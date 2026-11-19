@@ -13,7 +13,9 @@ import { introspect } from './actions/introspect.ts';
 import { me } from './actions/me.ts';
 import { issue } from './actions/operator-token/issue.ts';
 import { revoke } from './actions/operator-token/revoke.ts';
+import { pauseQueue } from './actions/pause-queue.ts';
 import { set as setQuota } from './actions/quota/set.ts';
+import { resumeQueue } from './actions/resume-queue.ts';
 import { retireApiVersion } from './actions/retire-api-version.ts';
 import { create as createTenant } from './actions/tenant/create.ts';
 import { enter } from './actions/tenant/enter.ts';
@@ -31,7 +33,9 @@ import { operators as subjectOperators } from './policies/erase-subject/operator
 import { operators as flagOperators } from './policies/flag/operators.ts';
 import { signedIn } from './policies/introspect/signed-in.ts';
 import { operators as operatorTokenOperators } from './policies/operator-token/operators.ts';
+import { operators as pauseQueueOperators } from './policies/pause-queue/operators.ts';
 import { operators as quotaOperators } from './policies/quota/operators.ts';
+import { operators as resumeQueueOperators } from './policies/resume-queue/operators.ts';
 import { operators as retireOperators } from './policies/retire-api-version/operators.ts';
 import { operators as tenantOperators } from './policies/tenant/operators.ts';
 import { syncDomains } from './reactions/sync-domains.ts';
@@ -46,6 +50,8 @@ export const core: Core = defineModule(coreBase, {
     capabilities,
     apiUsage,
     retireApiVersion,
+    pauseQueue,
+    resumeQueue,
     effectStatus,
     effectStatusWatch,
     eraseSubject,
@@ -62,6 +68,8 @@ export const core: Core = defineModule(coreBase, {
     composition: { operators },
     apiUsage: { operators: apiUsageOperators },
     retireApiVersion: { operators: retireOperators },
+    pauseQueue: { operators: pauseQueueOperators },
+    resumeQueue: { operators: resumeQueueOperators },
     operatorToken: { operators: operatorTokenOperators },
     backend: { operators: backendOperators },
     tenant: { operators: tenantOperators },

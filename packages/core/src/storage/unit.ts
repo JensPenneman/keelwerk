@@ -1,6 +1,7 @@
 import type { ControlLeaseStore } from '../control/control-lease-store.ts';
 import type { ControlLedger } from '../control/control-ledger.ts';
 import type { NamespaceIdentities } from '../control/namespace-identities.ts';
+import type { QueuePauses } from '../control/queue-pauses.ts';
 import type { ScopeMarks } from '../control/scope-marks.ts';
 import type { EventStore } from '../events/event-store.ts';
 import type { ApiUsageStore } from './api-usage-store.ts';
@@ -63,6 +64,8 @@ export interface Unit {
   readonly marks?: ScopeMarks;
   /** kw_leases (S-120); deployment-scope units only. */
   readonly leases?: ControlLeaseStore;
+  /** kw_queue_pauses (S-121); deployment-scope units only. */
+  readonly pauses?: QueuePauses;
   /**
    * A savepoint: rolls back to it when `fn` throws, then rethrows. A tenant unit may pass
    * `{ as: <backend scope>, readOnly: true }` to read backend data; no other `as` is allowed.

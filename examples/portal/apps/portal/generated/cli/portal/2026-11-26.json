@@ -2907,6 +2907,37 @@
       "flags": [
         {
           "kind": "string",
+          "name": "queue",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "scope-id",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "reason",
+          "required": true
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "core.pauseQueue",
+      "route": "call core.pauseQueue",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
           "name": "since",
           "required": true
         },
@@ -3446,6 +3477,32 @@
       "flags": [
         {
           "kind": "string",
+          "name": "queue",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "scope-id",
+          "required": false
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "core.resumeQueue",
+      "route": "call core.resumeQueue",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
           "name": "app",
           "required": true
         }
@@ -3861,5 +3918,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-wG6cD8bEhjIRQEbJpl54hpk6FiF2yJUupJikuGw7cNw"
+  "surface": "sha256-C6YFGmGRuMQ4DnX2VLJu1SXegTNLEhGKPcdoztaojxU"
 }

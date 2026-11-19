@@ -10,6 +10,7 @@ import type {
   NamespaceIdentities,
   NamespaceRef,
   NestedUnitOptions,
+  QueuePauses,
   ReceiptStore,
   RetentionRunStore,
   RowStore,
@@ -42,6 +43,7 @@ import { sqlJobStore } from './sql-job-store.ts';
 import type { SqlKeyWrapper } from './sql-key-wrapper.ts';
 import { sqlLedgerStore } from './sql-ledger-store.ts';
 import { sqlNamespaceIdentities } from './sql-namespace-identities.ts';
+import { sqlQueuePauses } from './sql-queue-pauses.ts';
 import { sqlReceiptStore } from './sql-receipt-store.ts';
 import { sqlRetentionRunStore } from './sql-retention-run-store.ts';
 import { sqlRowStore } from './sql-row-store.ts';
@@ -105,6 +107,8 @@ export interface SqlUnit {
   readonly retentionRuns?: RetentionRunStore;
   /** `kw_leases`; deployment-scope units only (S-120). */
   readonly leases?: ControlLeaseStore;
+  /** `kw_queue_pauses`; deployment-scope units only (S-121). */
+  readonly pauses?: QueuePauses;
   /** The counters of every scope of the namespace; namespace-scope units only (14.7.6). */
   readonly counters?: CounterStore;
   nested<T>(fn: (u: SqlUnit) => Promise<T>, options?: NestedUnitOptions): Promise<T>;
@@ -178,6 +182,7 @@ export function sqlUnit(session: SqlSession, parts: SqlUnitParts): SqlUnit {
             marks: sqlScopeMarks(ctx),
             retentionRuns: sqlRetentionRunStore(ctx),
             leases: sqlControlLeases(ctx),
+            pauses: sqlQueuePauses(ctx),
           }
         : {}),
       ...(current.scope.level === 'namespace' ? { counters: sqlCounterStore(ctx) } : {}),

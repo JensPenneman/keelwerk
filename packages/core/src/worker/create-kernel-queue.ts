@@ -1,4 +1,5 @@
 import type { ControlStore } from '../control/control-store.ts';
+import type { QueuePauses } from '../control/queue-pauses.ts';
 import { errors } from '../errors/errors.ts';
 import type { KeelwerkError } from '../errors/keelwerk-error.ts';
 import { coreError } from '../http/core-error.ts';
@@ -39,6 +40,8 @@ export interface KernelQueueOptions {
    * reads them now; the dispatcher asks the cache before each batch. Without them the default lane cap.
    */
   readonly quotas?: QuotaView;
+  /** The pauses the fetchers read once per round of a sweep (S-121). */
+  readonly pauses: Pick<QueuePauses, 'list'>;
 }
 
 /**
@@ -50,7 +53,8 @@ export interface KernelQueueOptions {
  * none sweeps every fetcher of its namespace), from `probe.wake()` (see `sweepUnseen`), from a slot
  * freed in a full fetcher (that fetcher only) and from `Job.heartbeat()` (a tick only; it wakes no
  * fetcher); the wall timer only re-checks, at most once a second, and never starts before `work`.
- * The queue is stopped when every fetcher has drained.
+ * The queue is stopped when every fetcher has drained. Pauses (S-121) are read once per round of
+ * each fetcher's sweep; a paused source or scope is left out of the take.
  */
 export function createKernelQueue(options: KernelQueueOptions): KernelQueue {
   const { sources, worker, clock, log } = options;

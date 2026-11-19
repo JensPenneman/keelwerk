@@ -81,6 +81,12 @@ export interface JobStore {
       readonly capabilitySets: readonly string[];
       readonly maxRevision: number;
       readonly leaseMs: number;
+      /**
+       * The scope ids whose lanes this take leaves out, in full however many (S-121); absent or empty:
+       * nothing is paused. A paused lane counts as a lane without work: not taken, not counted in
+       * `skippedLanes`, not part of the virtual-time floor; its jobs are not written.
+       */
+      readonly pausedScopes?: readonly string[];
     },
   ): Promise<{ readonly jobs: readonly StoredJob[]; readonly skippedLanes: number }>;
   /** Conditional on (worker, attempt); returns the attempts whose lease still holds. */

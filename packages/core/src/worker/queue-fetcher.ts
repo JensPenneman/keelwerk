@@ -9,6 +9,7 @@ import { defaultHeartbeatSeconds } from './default-heartbeat-seconds.ts';
 import type { FetcherHooks } from './fetcher-hooks.ts';
 import type { HeldJob } from './held-job.ts';
 import { jobOutcomeOfError } from './job-outcome-of-error.ts';
+import { queuePaused } from './queue-paused.ts';
 import type { QueueSource } from './queue-source.ts';
 import { releaseAttempts } from './release-attempts.ts';
 import { releaseLeftBehind } from './release-left-behind.ts';
@@ -69,6 +70,10 @@ export interface QueueFetcher {
  * all. A wake that arrives during a sweep is not lost: the sweep repeats once when it ends. An attempt
  * whose handler rejects is completed by the error taxonomy in a short unit of the job's scope,
  * which also fails the job's own accepted receipt when the job gives up (`settleJobAttempt`).
+ * Each round of a sweep first reads the pauses of its queue once, so a pause is in force one round
+ * after it is stored: a source paused for the whole namespace or deployment is not taken from (no
+ * promotion, no take); otherwise the paused scopes go to the take in full. A failed read fails the
+ * sweep, which takes nothing.
  */
 export function queueFetcher(input: {
   readonly queue: string;
@@ -202,6 +207,7 @@ export function queueFetcher(input: {
       if (draining) return false;
       saturated = slots.free() === 0;
       if (saturated) return false;
+      const pauses = await kernel.pauses.list(queue);
       let took = false;
       let skipped = false;
       let unready = false;
@@ -209,7 +215,12 @@ export function queueFetcher(input: {
       rotation += 1;
       for (let i = 0; i < swept.length && slots.free() > 0 && !draining; i += 1) {
         const source = swept[(first + i) % swept.length];
-        if (source === undefined || !(await readiness.ready(source))) {
+        if (source === undefined) continue;
+        const paused = queuePaused(pauses, queue, source.namespace.id);
+        // A resume wakes no fetcher: a source with a pause is never at rest, so the next sweep looks again.
+        if (paused.whole || paused.scopes.length > 0) unready = true;
+        if (paused.whole) continue;
+        if (!(await readiness.ready(source))) {
           unready = true;
           continue;
         }
@@ -220,6 +231,7 @@ export function queueFetcher(input: {
           capabilitySets: options.capabilitySets,
           maxRevision: options.revision,
           leaseMs: takeLeaseMs,
+          ...(paused.scopes.length === 0 ? {} : { pausedScopes: paused.scopes }),
         });
         // A drain that began while the take was in flight: nothing of the batch starts (no executor
         // runs after the gate closed or the process stopped) and its attempts are released before

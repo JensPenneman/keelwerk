@@ -57,6 +57,7 @@ async function holding(heartbeat: () => Promise<unknown>) {
     log,
     writer: {},
     random: () => 0.5,
+    pauses: { list: async () => [] },
   } as unknown as Parameters<typeof createKernelQueue>[0]);
   const release = Promise.withResolvers<void>();
   onTestFinished(async () => {

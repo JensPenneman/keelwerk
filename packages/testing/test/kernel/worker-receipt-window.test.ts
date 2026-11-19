@@ -14,6 +14,10 @@ const { runtime, spy } = await startWatched({ workers: true });
 afterAll(() => runtime.stop());
 
 test('a job that runs after its receipt window takes over its accepted receipt and appends the completed record', async () => {
+  const pinned = workerStart.add({ hours: 25 });
+  // The job starts only after the clock is pinned: until then the commands queue is refused.
+  spy.refuseTake = (queue) =>
+    queue === 'commands' && Temporal.Instant.compare(runtime.clock.now(), pinned) < 0;
   await lendBook(runtime, 'Dune');
   const accepted = await askCloseAll(runtime, commandId, testOperator('olive'));
   expect(accepted.ok).toBe(true);
@@ -31,6 +35,11 @@ test('a job that runs after its receipt window takes over its accepted receipt a
   );
   expect(after?.status).toBe('completed');
   expect(after?.fingerprint).toBe(before?.fingerprint);
+  const taken = spy.takes.filter((take) => take.queue === 'commands').flatMap((take) => take.jobs);
+  expect(taken).toHaveLength(1);
+  expect(taken[0]?.attempt.attempt).toBe(1);
+  expect(spy.completions).toHaveLength(1);
+  expect(spy.completions[0]?.attempt).toEqual(taken[0]?.attempt);
   expect(spy.completions.at(-1)?.outcome).toEqual({ kind: 'succeeded' });
   const page = await runtime.adapter.unit(runtime.namespace, acmeScope(runtime), (unit) =>
     unit.events.readAll(null, { limit: 100, includeTransient: true }),

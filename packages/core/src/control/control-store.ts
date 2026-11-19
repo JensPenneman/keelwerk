@@ -17,6 +17,7 @@ import type { ControlLedger } from './control-ledger.ts';
 import type { ControlQuotas } from './control-quotas.ts';
 import type { ControlRetention } from './control-retention.ts';
 import type { NamespaceIdentities } from './namespace-identities.ts';
+import type { QueuePauses } from './queue-pauses.ts';
 import type { ScopeMarks } from './scope-marks.ts';
 
 /**
@@ -53,6 +54,8 @@ export interface ControlStore {
   readonly identities: NamespaceIdentities;
   /** kw_scope_marks, each call in its own deployment unit; the answers of `bumped` and `bump` feed the epoch cache. */
   readonly marks: ScopeMarks;
+  /** kw_queue_pauses, each call in its own deployment unit (S-121). */
+  readonly pauses: QueuePauses;
   /** The descriptor of a core entity ('core.backend'). */
   entity(ref: string): EntityDescriptor;
   /** The targeting rows of core.flag and their change subscription (WP-98). */

@@ -141,5 +141,7 @@ test('the effect job of a held tenant waits: the executor runs after the complet
   await later.start(given);
   await second.advanceTo(start.add({ seconds: 6 }));
   await vi.waitFor(() => expect(queuesControl.executed).toBe(1));
+  // A sweep that came before the hold ended gave the deadline job back for one second: it gets its next chance.
+  await second.advanceTo(start.add({ seconds: 8 }));
   await vi.waitFor(async () => expect(await deliveries()).not.toEqual(['requested']));
 });

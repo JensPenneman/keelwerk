@@ -1,16 +1,10 @@
 import { utcDayOf } from '../api-versions/utc-day-of.ts';
 import type { ControlStore } from '../control/control-store.ts';
-import type { CommandRun, CommandRunner } from '../invoker/command-runner.ts';
+import type { CommandRunner } from '../invoker/command-runner.ts';
 import type { Clock } from '../kernel/clock.ts';
+import { answerCommandTwice } from './answer-command-twice.ts';
 import { answerRetireApiVersion } from './answer-retire-api-version.ts';
 import type { ServedApp } from './served-app.ts';
-
-/** What the first pass's handler throws: the first pass found no receipt for the command id (its unit is rolled back). */
-const claimed = new Error('no receipt answers the command id');
-
-function withHandler(run: CommandRun, handler: CommandRun['action']['handler']): CommandRun {
-  return { ...run, action: { ...run.action, handler } };
-}
 
 /**
  * The command runner with `core.retireApiVersion` answered by the runtime (18.5). The pipeline has
@@ -43,17 +37,6 @@ export function answerRetireCommand(
         },
         signal: run.signal,
       });
-    if (commandId === undefined) return { output: await retire() };
-    try {
-      return await runner(
-        withHandler(run, () => {
-          throw claimed;
-        }),
-      );
-    } catch (error) {
-      if (error !== claimed) throw error;
-    }
-    const output = await retire();
-    return runner(withHandler(run, () => ({ events: [], result: output })));
+    return answerCommandTwice(runner, run, retire);
   };
 }

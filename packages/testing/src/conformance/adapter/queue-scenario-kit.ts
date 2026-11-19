@@ -108,6 +108,7 @@ export function queueScenarioKit(subject: ConformanceSubject): QueueScenarioKit 
       log,
       writer,
       random: () => 0.999,
+      pauses: { list: async () => [] },
     });
   const worker = async (
     id: string,

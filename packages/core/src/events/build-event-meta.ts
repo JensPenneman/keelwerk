@@ -1,14 +1,9 @@
+import { actorIdOf } from '../principals/actor-id-of.ts';
 import type { Principal } from '../principals/principal.ts';
 import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
 import type { DecisionRecord } from './decision-record.ts';
 import type { EventMeta } from './event-meta.ts';
 import type { FlagRead } from './flag-read.ts';
-
-function actorIdOf(principal: Principal): string | null {
-  if (principal.kind === 'user') return principal.subject;
-  if (principal.kind === 'service') return principal.id;
-  return principal.ref?.principalId ?? null;
-}
 
 /** What the meta of one event is built from. */
 export interface EventMetaInput {

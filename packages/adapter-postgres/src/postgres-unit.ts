@@ -29,6 +29,7 @@ function toUnit(base: SqlUnit): Unit {
     ...(base.marks === undefined ? {} : { marks: base.marks }),
     ...(base.retentionRuns === undefined ? {} : { retentionRuns: base.retentionRuns }),
     ...(base.leases === undefined ? {} : { leases: base.leases }),
+    ...(base.pauses === undefined ? {} : { pauses: base.pauses }),
     ...(base.counters === undefined ? {} : { counters: base.counters }),
     nested: async (fn, options) => base.nested(async (inner) => fn(toUnit(inner)), options),
     afterCommit: (fn) => {

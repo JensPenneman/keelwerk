@@ -85,6 +85,7 @@ function kernelOver(
     clock: { now: extra.now ?? (() => Temporal.Instant.from('2026-03-01T08:00:00Z')) },
     log,
     writer: {},
+    pauses: { list: async () => [] },
   } as unknown as Parameters<typeof createKernelQueue>[0]);
 }
 

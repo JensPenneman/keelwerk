@@ -1317,6 +1317,22 @@ enum CoreOperatorTokenWatchItemType {
   RESTORED
 }
 
+input CorePauseQueueInput {
+  """The idempotency key of the command."""
+  commandId: String
+  namespace: String
+  queue: String!
+  reason: String!
+  scopeId: String
+}
+
+union CorePauseQueueResult = CorePauseQueueSuccess
+
+type CorePauseQueueSuccess {
+  commandId: String!
+  result: JSON
+}
+
 type CorePlacement implements Node {
   """The fields a rule hides from the caller on this row."""
   _masked: [String!]!
@@ -1776,6 +1792,25 @@ enum CoreQuotaWatchItemType {
   CREATED
   REMOVED
   RESTORED
+}
+
+input CoreResumeQueueInput {
+  """The idempotency key of the command."""
+  commandId: String
+  namespace: String
+  queue: String!
+  scopeId: String
+}
+
+type CoreResumeQueueOutput {
+  resumed: Boolean
+}
+
+union CoreResumeQueueResult = CoreResumeQueueSuccess
+
+type CoreResumeQueueSuccess {
+  commandId: String!
+  result: CoreResumeQueueOutput
 }
 
 input CoreRetireApiVersionInput {
@@ -2827,7 +2862,9 @@ type Mutation {
   coreFlagSet(input: CoreFlagSetInput!): CoreFlagSetResult
   coreOperatorTokenIssue(input: CoreOperatorTokenIssueInput!): CoreOperatorTokenIssueResult
   coreOperatorTokenRevoke(input: CoreOperatorTokenRevokeInput!): CoreOperatorTokenRevokeResult
+  corePauseQueue(input: CorePauseQueueInput!): CorePauseQueueResult
   coreQuotaSet(input: CoreQuotaSetInput!): CoreQuotaSetResult
+  coreResumeQueue(input: CoreResumeQueueInput!): CoreResumeQueueResult
   coreRetireApiVersion(input: CoreRetireApiVersionInput!): CoreRetireApiVersionResult
   coreTenantArchive(input: CoreTenantArchiveInput!): CoreTenantArchiveResult
   coreTenantCreate(input: CoreTenantCreateInput!): CoreTenantCreateResult

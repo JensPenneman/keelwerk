@@ -21992,6 +21992,38 @@
         ],
         "type": "object"
       },
+      "CorePauseQueueInput": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "queue": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "scopeId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queue",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "CorePauseQueueOutput": {
+        "type": "object"
+      },
       "CorePlacement": {
         "additionalProperties": false,
         "properties": {
@@ -25828,6 +25860,41 @@
         ],
         "type": "object"
       },
+      "CoreResumeQueueInput": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "queue": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "scopeId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queue"
+        ],
+        "type": "object"
+      },
+      "CoreResumeQueueOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "resumed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "resumed"
+        ],
+        "type": "object"
+      },
       "CoreRetireApiVersionInput": {
         "additionalProperties": false,
         "properties": {
@@ -28046,7 +28113,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-wG6cD8bEhjIRQEbJpl54hpk6FiF2yJUupJikuGw7cNw"
+    "version": "sha256-C6YFGmGRuMQ4DnX2VLJu1SXegTNLEhGKPcdoztaojxU"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -39912,6 +39979,90 @@
         "x-keelwerk-scope": "deployment"
       }
     },
+    "/core/pause-queue": {
+      "post": {
+        "operationId": "corePauseQueue",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorePauseQueueInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorePauseQueueOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "core"
+        ],
+        "x-keelwerk-action": "core.pauseQueue",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "deployment"
+      }
+    },
     "/core/placements": {
       "get": {
         "operationId": "corePlacementQuery",
@@ -41797,6 +41948,90 @@
         "x-keelwerk-scope": "deployment"
       }
     },
+    "/core/resume-queue": {
+      "post": {
+        "operationId": "coreResumeQueue",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoreResumeQueueInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoreResumeQueueOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "core"
+        ],
+        "x-keelwerk-action": "core.resumeQueue",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "deployment"
+      }
+    },
     "/core/retire-api-version": {
       "post": {
         "operationId": "coreRetireApiVersion",
@@ -43256,6 +43491,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-wG6cD8bEhjIRQEbJpl54hpk6FiF2yJUupJikuGw7cNw"
+    "surface": "sha256-C6YFGmGRuMQ4DnX2VLJu1SXegTNLEhGKPcdoztaojxU"
   }
 }

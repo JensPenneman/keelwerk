@@ -5,6 +5,7 @@ import type {
   JobSpec,
   KernelQueue,
   Logger,
+  QueuePauses,
   Scope,
   StoredJobSpec,
   WorkClassStats,
@@ -148,6 +149,8 @@ export function ownQueue(
     readonly random?: () => number;
     /** The adapter the queue works through, a wrapper of the runtime's own SQL adapter, say. */
     readonly adapter?: DataAdapter;
+    readonly pauses?: Pick<QueuePauses, 'list'>;
+    readonly takeLanes?: Readonly<Record<string, number>>;
   } = {},
 ) {
   return createKernelQueue({
@@ -166,6 +169,16 @@ export function ownQueue(
     log: runtime.log,
     writer: { hybridClock: hybridClock('test-node'), build: { id: 'test-build', revision: 1 } },
     random: over.random ?? (() => 0.999),
+    ...(over.takeLanes === undefined ? {} : { takeLanes: over.takeLanes }),
+    pauses: over.pauses ?? {
+      list: (queue) =>
+        runtime.control.adapter.unit(
+          runtime.control.namespace,
+          { level: 'deployment' },
+          async (unit) => unit.pauses?.list(queue) ?? [],
+          { readOnly: true },
+        ),
+    },
   });
 }
 

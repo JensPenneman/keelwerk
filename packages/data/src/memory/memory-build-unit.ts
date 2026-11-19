@@ -10,6 +10,7 @@ import { memoryKeyStore } from './memory-key-store.ts';
 import { memoryLedgerStore } from './memory-ledger-store.ts';
 import { memoryNamespaceIdentities } from './memory-namespace-identities.ts';
 import { memoryNestedContext } from './memory-nested-context.ts';
+import { memoryQueuePauses } from './memory-queue-pauses.ts';
 import { memoryReceiptStore } from './memory-receipt-store.ts';
 import { memoryRetentionRunStore } from './memory-retention-run-store.ts';
 import { memoryRowStore } from './memory-row-store.ts';
@@ -50,6 +51,7 @@ export function memoryBuildUnit(ctx: MemoryUnitContext, hooks: (() => void)[]): 
           marks: memoryScopeMarks(ctx),
           retentionRuns: memoryRetentionRunStore(ctx),
           leases: memoryControlLeases(ctx),
+          pauses: memoryQueuePauses(ctx),
         }
       : {}),
     ...(ctx.scope.level === 'namespace' ? { counters: memoryCounterStore(ctx) } : {}),

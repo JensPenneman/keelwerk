@@ -30,6 +30,7 @@ import { migrationCases } from './migration-cases.ts';
 import { namedValueKeyCases } from './named-value-key-cases.ts';
 import { paginationCases } from './pagination-cases.ts';
 import { processStreamCases } from './process-stream-cases.ts';
+import { queuePauseCases } from './queue-pause-cases.ts';
 import { queueScenarioCases } from './queue-scenario-cases.ts';
 import { queuedCapAdmissionCases } from './queued-cap-admission-cases.ts';
 import { queuedCapCountCases } from './queued-cap-count-cases.ts';
@@ -139,6 +140,8 @@ export function describeAdapterConformance(options: AdapterConformanceOptions): 
     describe('job store: keyed', () => jobStoreKeyedCases(subject));
     describe('job wake-ups', () => jobWakeCases(subject));
     describe('worker wake-ups', () => workerWakeCases(subject));
+    describe('queue pauses', () =>
+      queuePauseCases(subject, { table: subject.name === 'memory', jobs: true }));
     describe('consumers', () => consumerCases(subject));
     describe('schedules', () => scheduleCases(subject));
     describe('ledger', () => ledgerCases(subject));

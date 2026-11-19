@@ -51,6 +51,7 @@ function fetcherOf(
   sources = [source],
   ready: () => Promise<boolean> = async () => true,
   random?: () => number,
+  pauses: () => Promise<readonly never[]> = async () => [],
 ) {
   const log = { warn: () => undefined, error: () => undefined };
   return queueFetcher({
@@ -64,6 +65,7 @@ function fetcherOf(
       log,
       writer: {},
       ...(random === undefined ? {} : { random }),
+      pauses: { list: pauses },
     },
     held: new Map(),
     readiness: { ready, recheck: () => undefined },
@@ -107,6 +109,7 @@ describe('the fetcher of a queue that drains while a take is in flight', () => {
     const handler = vi.fn(async () => undefined);
     const fetcher = fetcherOf(handler, [releasing]);
     const ticking = fetcher.tick(Temporal.Now.instant());
+    await vi.waitFor(() => expect(seam.swept).toEqual(['n1']));
     // The take is waiting on the store when the drain begins, at a deadline that has passed already:
     // the drain still waits for the take and for the release of its batch, so nothing of the worker
     // runs on after the drain has answered.
@@ -125,6 +128,24 @@ describe('the fetcher of a queue that drains while a take is in flight', () => {
     expect(left).toBe(0);
     expect(handler).not.toHaveBeenCalled();
     // Conformance: job-store-release-cases (a released attempt is taken again under its number).
+  });
+
+  test('a drain that starts during the pause read takes nothing', async () => {
+    seam.answers = [{ jobs: [job], skippedLanes: 0, promoted: 0 }];
+    const reading = Promise.withResolvers<readonly never[]>();
+    const fetcher = fetcherOf(
+      async () => undefined,
+      [source],
+      undefined,
+      undefined,
+      () => reading.promise,
+    );
+    const ticking = fetcher.tick(Temporal.Now.instant());
+    const draining = fetcher.drain(Temporal.Now.instant());
+    reading.resolve([]);
+    await ticking;
+    await draining;
+    expect(seam.swept).toEqual([]);
   });
 
   test('a fetcher that began to drain takes nothing again, even for a wake or a promotion', async () => {

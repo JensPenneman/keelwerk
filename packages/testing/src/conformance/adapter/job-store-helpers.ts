@@ -15,6 +15,8 @@ export interface TakeOptions {
   readonly leaseMs?: number;
   /** The queue to take from; default `commands`. */
   readonly queue?: string;
+  /** The scope ids whose lanes the take leaves out (S-121). */
+  readonly pausedScopes?: readonly string[];
 }
 
 /** The enqueue, take and completion helpers the job store cases share. */
@@ -37,6 +39,7 @@ export function jobStoreHelpers(subject: Pick<ConformanceSubject, 'run'>): {
         capabilitySets: options.capabilitySets ?? [''],
         maxRevision: options.maxRevision ?? 100,
         leaseMs: options.leaseMs ?? 60_000,
+        ...(options.pausedScopes === undefined ? {} : { pausedScopes: options.pausedScopes }),
       });
       return taken.jobs;
     });

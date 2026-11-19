@@ -17,6 +17,8 @@ import type { ApiUsageDocument } from './api-usage-document.ts';
 import type { ApiVersionRetirement } from './api-version-retirement.ts';
 import type { CoreBase } from './core-base-type.ts';
 import type { MeDocument } from './me-document.ts';
+import type { QueuePauseDocument } from './queue-pause-document.ts';
+import type { PauseQueueInput, ResumeQueueInput } from './queue-pause-inputs.ts';
 
 type CoreQuery<Out = unknown> = ActionPart<
   'query',
@@ -150,6 +152,8 @@ export interface CoreLiteral {
       { readonly app: string; readonly version: string },
       ApiVersionRetirement
     >;
+    readonly pauseQueue: CoreCommand<PauseQueueInput, QueuePauseDocument>;
+    readonly resumeQueue: CoreCommand<ResumeQueueInput, { readonly resumed: boolean }>;
     readonly effectStatus: CoreInputQuery<EffectStatusInput, EffectStatus>;
     readonly effectStatusWatch: CoreSubscription<EffectStatusWatchInput, EffectStatus>;
     readonly eraseSubject: AsyncCommand<
@@ -175,6 +179,20 @@ export interface CoreLiteral {
       readonly operators: RulePart<
         CoreBase,
         CoreCommand<{ readonly app: string; readonly version: string }, ApiVersionRetirement>,
+        readonly []
+      >;
+    };
+    readonly pauseQueue: {
+      readonly operators: RulePart<
+        CoreBase,
+        CoreCommand<PauseQueueInput, QueuePauseDocument>,
+        readonly []
+      >;
+    };
+    readonly resumeQueue: {
+      readonly operators: RulePart<
+        CoreBase,
+        CoreCommand<ResumeQueueInput, { readonly resumed: boolean }>,
         readonly []
       >;
     };

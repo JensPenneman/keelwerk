@@ -116,6 +116,7 @@ describe('lane limits of a job (section 12.2)', () => {
       log: { warn: () => undefined } as never,
       writer: undefined as never,
       quotas,
+      pauses: { list: async () => [] },
     });
     await queue.enqueue(
       {

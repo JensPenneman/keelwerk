@@ -2,12 +2,12 @@
   "format": "keelwerk.orpc-comparison/1",
   "app": "orpc-conformance",
   "apiVersion": "2026-11-11",
-  "actions": 113,
+  "actions": 115,
   "own": {
     "producer": "@keelwerk/transport-rest",
     "openapi": "3.1.1",
-    "operations": 139,
-    "schemas": 278,
+    "operations": 141,
+    "schemas": 282,
     "problemDetails": {
       "errorMediaTypes": [
         "application/problem+json"
@@ -22,7 +22,7 @@
     "executionModes": {
       "acceptedResponses": 3,
       "preferHeader": 1,
-      "idempotencyKeyHeader": 31,
+      "idempotencyKeyHeader": 33,
       "receiptSchema": true
     },
     "versionHeaders": {
@@ -35,7 +35,7 @@
   "orpc": {
     "producer": "@orpc/openapi",
     "openapi": "3.1.1",
-    "operations": 113,
+    "operations": 115,
     "schemas": 0,
     "problemDetails": {
       "errorMediaTypes": [
@@ -60,14 +60,14 @@
   },
   "differences": [
     "producer: own \"@keelwerk/transport-rest\", orpc \"@orpc/openapi\"",
-    "operations: own 139, orpc 113",
-    "schemas: own 278, orpc 0",
+    "operations: own 141, orpc 115",
+    "schemas: own 282, orpc 0",
     "problemDetails.errorMediaTypes: own [\"application/problem+json\"], orpc [\"application/json\"]",
     "pagination.pagedOperations: own 26, orpc 13",
     "pagination.linkHeader: own true, orpc false",
     "executionModes.acceptedResponses: own 3, orpc 0",
     "executionModes.preferHeader: own 1, orpc 0",
-    "executionModes.idempotencyKeyHeader: own 31, orpc 0",
+    "executionModes.idempotencyKeyHeader: own 33, orpc 0",
     "executionModes.receiptSchema: own true, orpc false",
     "versionHeaders.responseHeaders: own [\"keelwerk-version\",\"link\"], orpc []"
   ]

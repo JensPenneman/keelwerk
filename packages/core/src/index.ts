@@ -168,6 +168,7 @@ export type { NamespaceIdentities } from './control/namespace-identities.ts';
 export type { NamespaceIdentity } from './control/namespace-identity.ts';
 export { namespaceRootOf } from './control/namespace-root-of.ts';
 export { presumedGoneAfterMs } from './control/presumed-gone-after-ms.ts';
+export type { QueuePauses } from './control/queue-pauses.ts';
 export { readBackendQuotas } from './control/read-backend-quotas.ts';
 export { recordScopeMarks } from './control/record-scope-marks.ts';
 export { recordedDeploymentId } from './control/recorded-deployment-id.ts';

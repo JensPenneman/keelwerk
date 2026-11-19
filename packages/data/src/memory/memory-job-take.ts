@@ -14,6 +14,8 @@ interface TakeRequest {
   readonly capabilitySets: readonly string[];
   readonly maxRevision: number;
   readonly leaseMs: number;
+  /** The scope ids whose lanes the take leaves out (S-121); absent or empty: none. */
+  readonly pausedScopes?: readonly string[];
 }
 
 interface PickedLane {
@@ -50,10 +52,15 @@ export function memoryJobTake(
   ctx.writable();
   memoryJobReclaim(ctx, queue);
   const now = ctx.clock.now();
+  const paused = new Set(request.pausedScopes ?? []);
   const candidates: PickedLane[] = [];
   for (const tables of memoryJobScopes(ctx)) {
     for (const [key, lane] of tables.lanes()) {
-      if (lane.queue === queue && request.capabilitySets.includes(lane.capabilitySet)) {
+      if (
+        lane.queue === queue &&
+        request.capabilitySets.includes(lane.capabilitySet) &&
+        !paused.has(lane.scopeId)
+      ) {
         candidates.push({ tables, key, lane });
       }
     }

@@ -91,6 +91,7 @@ export function startRuntimeServices(
       log: connected.log,
       writer: connected.control.writer,
       ...(quotas === undefined ? {} : { quotas }),
+      pauses: connected.control.pauses,
     });
     const context: RuntimeServiceContext = {
       build: connected.build,

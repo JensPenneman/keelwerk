@@ -14,6 +14,7 @@ import { createControlFlags } from './create-control-flags.ts';
 import { createControlIdentities } from './create-control-identities.ts';
 import { createControlLedger } from './create-control-ledger.ts';
 import { createControlMarks } from './create-control-marks.ts';
+import { createControlPauses } from './create-control-pauses.ts';
 import { createControlQuotas } from './create-control-quotas.ts';
 import { createControlRetention } from './create-control-retention.ts';
 import { createLeaseUnit } from './create-lease-unit.ts';
@@ -61,6 +62,7 @@ export function createControlStore(options: ControlStoreOptions): ControlStore {
     identities: createControlIdentities(adapter, namespace),
     marks: createControlMarks(adapter, namespace, epochs),
     writeLeases: createLeaseUnit(adapter, namespace),
+    pauses: createControlPauses(adapter, namespace),
     epochs: () => epochs,
     epochOf: (scope) =>
       epochs.get(

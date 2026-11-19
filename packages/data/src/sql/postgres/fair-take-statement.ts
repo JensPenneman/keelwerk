@@ -20,6 +20,8 @@ export interface FairTakeInput {
   readonly now: string;
   /** The unit's scope id; null in a namespace-scope unit, which reaches every scope. */
   readonly scopeId: string | null;
+  /** Scope ids whose lanes the pick leaves out; empty: none. */
+  readonly pausedScopes: readonly string[];
 }
 
 /**
@@ -48,7 +50,7 @@ export function fairTakeStatement(input: FairTakeInput): PostgresStatement {
   join ${root}.kw_job_lane_counts e on e.lane_id = l.id and e.kind = 'enqueued'
   join ${root}.kw_job_lane_counts d on d.lane_id = l.id and d.kind = 'done'
   where l.queue = $1::text and l.capability_set = any ($2::text[]) and e.value > l.taken and l.taken - d.value < l.cap
-    and ($8::uuid is null or l.scope_id = $8::uuid)
+    and ($8::uuid is null or l.scope_id = $8::uuid) and l.scope_id <> all ($9::uuid[])
   order by l.priority, (l.taken - d.value)::double precision / l.weight, greatest(l.vtime, $3::double precision), l.id
   limit $4::integer
   for no key update of l skip locked
@@ -78,6 +80,7 @@ order by p.priority, p.load, p.v, p.id, j.run_at, j.id`,
       String(input.maxRevision),
       input.now,
       input.scopeId,
+      input.pausedScopes,
     ],
   };
 }

@@ -74,6 +74,8 @@ export interface SqlTakeRequest {
   readonly capabilitySets: readonly string[];
   readonly maxRevision: number;
   readonly leaseMs: number;
+  /** The scope ids whose lanes the take leaves out (S-121); absent or empty: none. */
+  readonly pausedScopes?: readonly string[];
 }
 
 /**
@@ -101,11 +103,12 @@ export async function sqlJobTake(
   const now = ctx.clock.now();
   const nowText = encodeInstant(now);
   const scopeId = jobUnitScopeId(ctx);
+  const pausedScopes = request.pausedScopes ?? [];
   await sqlJobReclaim(ctx, buffer, queue, now);
   const heldLanes = new Set<string>();
   const [bounds] = await runSql(
     ctx.db,
-    takeBoundsStatement(root, queue, request.capabilitySets, scopeId),
+    takeBoundsStatement(root, queue, request.capabilitySets, scopeId, pausedScopes),
   );
   const eligible = Number(bounds?.eligible ?? 0);
   if (eligible === 0) return { jobs: [], skippedLanes: 0 };
@@ -123,6 +126,7 @@ export async function sqlJobTake(
       maxRevision: request.maxRevision,
       now: nowText,
       scopeId,
+      pausedScopes,
     }),
   );
   const lockedLanes = new Set(picked.map((row) => String(row.lane_id)));
