@@ -93,7 +93,7 @@ export interface Enqueued {
 
 /** A door a unit waits at: `entered` settles when one arrived, `release` lets every waiting unit through. */
 export interface Gate {
-  /** How many read-only units pass before the door holds one: the job's own read of its receipt passes, its principal resolution waits. */
+  /** How many read-only units of a tenant's scope pass before the door holds one: the job's own read of its receipt passes, its principal resolution waits. */
   readonly after: number;
   /** The units that arrived. */
   arrivals: number;
@@ -137,7 +137,7 @@ export interface JobSpy {
   refuseTake?: ((queue: string, worker: string) => boolean) | undefined;
   /** Runs in a unit that is about to enqueue a job, before the store sees it; the unit waits for a promise. */
   beforeEnqueue?: ((job: StoredJobSpec) => void | Promise<void>) | undefined;
-  /** A read-only unit waits for this gate before it opens (after the first `after` ones): the principal resolution of a job. */
+  /** A read-only unit of a tenant's scope waits for this gate before it opens (after the first `after` ones): the principal resolution of a job. */
   hold?: Gate;
   /** What the adapter of the app's placement reports at connect, merged over the in-memory capabilities. */
   capabilities?: Partial<AdapterCapabilities>;
@@ -174,7 +174,7 @@ export function jobSpy(
             spy.history?.(namespace) ?? adapter.schema.history(namespace),
         },
         unit: async (namespace, scope, fn, options) => {
-          if (options?.readOnly === true && spy.hold !== undefined) {
+          if (options?.readOnly === true && scope.level === 'tenant' && spy.hold !== undefined) {
             spy.hold.arrivals += 1;
             if (spy.hold.arrivals > spy.hold.after) {
               spy.hold.enter();

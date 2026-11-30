@@ -54,6 +54,32 @@ describe('stop drains the workers within its deadline', () => {
     expect(log.warnings.filter((line) => line.includes('still running'))).toEqual([]);
   });
 
+  test('the door counts only the read-only units of a tenant, so background reads of the namespace and deployment scopes never close it', async () => {
+    const { runtime, spy } = await startWatched({ workers: { queues: ['held'] } });
+    await enqueueHeld(runtime);
+    const door = gate(1);
+    spy.hold = door;
+    const read = () =>
+      runtime.adapter.unit(
+        runtime.namespace,
+        { level: 'namespace', reason: 'jobs' },
+        async () => undefined,
+        { readOnly: true },
+      );
+    const deploymentRead = () =>
+      runtime.adapter.unit(runtime.namespace, { level: 'deployment' }, async () => undefined, {
+        readOnly: true,
+      });
+    for (const each of [read(), deploymentRead(), read(), deploymentRead()]) void each;
+    const draining = runtime.drainJobs();
+    await door.entered;
+    expect(spy.takes.flatMap((take) => take.jobs)).toHaveLength(1);
+    expect(door.arrivals).toBe(2);
+    door.release();
+    await draining;
+    await runtime.stop();
+  });
+
   test('a handler that never settles holds stop past its deadline only for the give-back; the job is released for another worker', async () => {
     const log = lines();
     const { runtime, spy } = await startWatched({
