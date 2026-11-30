@@ -1,5 +1,5 @@
 import type { ErasureRecord, ErasureStep } from '@keelwerk/core';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { inBlocks } from './support/erasure-move-orders-blocks.ts';
 import {
   type Action,
   type Order,
@@ -14,12 +14,6 @@ import { bootWorld } from './support/erasure-move-orders-world.ts';
 let world: Awaited<ReturnType<typeof bootWorld>>;
 let cursor = 0n;
 let runs = 0;
-beforeAll(async () => {
-  world = await bootWorld();
-});
-afterAll(async () => {
-  await world.runtime.stop();
-});
 
 async function run(order: Order): Promise<Ending> {
   const { live, worker, runtime, operator, records } = world;
@@ -317,10 +311,18 @@ async function run(order: Order): Promise<Ending> {
   return { broken, digest };
 }
 
-test('after any order of moves, secrets, steps, crashes, reruns and a second erasure, no key of a living subject is destroyed, nothing of a living subject is erased or purged, nothing of the erased subject opens, and the same order always ends the same', {
-  timeout: 360_000,
-}, async () => {
-  const { failures, differing } = await runTwice(orders, run);
-  expect(failures.slice(0, 3)).toEqual([]);
-  expect(differing.slice(0, 3)).toEqual([]);
-});
+// A world of its own for each block of ten orders (twenty runs), and a case for each block.
+inBlocks(
+  'after any order of moves, secrets, steps, crashes, reruns and a second erasure, no key of a living subject is destroyed, nothing of a living subject is erased or purged, nothing of the erased subject opens, and the same order always ends the same',
+  orders,
+  10,
+  async (block, count) => {
+    world = await bootWorld();
+    cursor = 0n;
+    try {
+      return await runTwice(block, count(run));
+    } finally {
+      await world.runtime.stop();
+    }
+  },
+);
