@@ -10,9 +10,12 @@ export function releaseSummary(input: {
   readonly mode: 'staged' | 'trusted';
   readonly dryRun: boolean;
   readonly rows: readonly PublishRow[];
+  /** False for a dry run outside the pipeline, which cannot show the trusted exchange. */
+  readonly routeChecked?: boolean;
 }): string {
+  const unchecked = input.dryRun && input.mode === 'trusted' && input.routeChecked === false;
   const lines = [
-    `## keelwerk ${input.version}: ${input.mode}${input.dryRun ? ', dry run' : ''}`,
+    `## keelwerk ${input.version}: ${input.mode}${input.dryRun ? ', dry run' : ''}${unchecked ? ' (the trusted route was not checked: outside the pipeline)' : ''}`,
     '',
     '| Package | Version | Provenance | Outcome | Stage id |',
     '| --- | --- | --- | --- | --- |',
@@ -38,6 +41,13 @@ export function releaseSummary(input: {
           : `- ${row.name}: ${row.stageId}`,
       );
     }
+  }
+  const refused = input.rows.filter((row) => row.outcome === 'refused as staged');
+  if (refused.length > 0) {
+    lines.push(
+      '',
+      `${refused.length} package${refused.length === 1 ? ' was' : 's were'} refused as already staged, on the registry's words alone; the pipeline cannot confirm this. The Staged Packages page must list exactly these versions before anything is approved: ${refused.map((row) => `${row.name}@${row.version}`).join(', ')}.`,
+    );
   }
   lines.push(
     '',

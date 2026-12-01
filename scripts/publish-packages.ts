@@ -1,68 +1,36 @@
-import { execFile } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { checkTarballs } from './check-tarballs.ts';
+import { execRun } from './exec-run.ts';
+import { failureLine } from './failure-line.ts';
+import { maskSecrets } from './mask-secrets.ts';
 import type { ProcessRun } from './process-run.ts';
 import type { PublishOptions } from './publish-options.ts';
 import { publishOrder } from './publish-order.ts';
 import { publishRefusal } from './publish-refusal.ts';
-import type { PublishRow } from './publish-row.ts';
+import { exitCodeOf, type PublishRow } from './publish-row.ts';
 import { releaseSummary, stoppedSummary } from './release-summary.ts';
-import { binFiles, tarballProblems } from './tarball-problems.ts';
+import { stageIdOf, uuid } from './stage-id-of.ts';
+import { exchanged, oidcLine, unreleased } from './trusted-exchange.ts';
 
-const uuid = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
-const stageFlags = ['--provenance', '--access', 'public', '--tag', 'latest'] as const;
+// How the registry refuses a version that is staged or public already (the words of a staged one are a guess; the group of the first second start shows them).
+const takenVersion =
+  /\balready (?:staged|published|exists?)\b|previously published|cannot publish over/i;
+const newPackageAdvice =
+  'a package with no released version cannot have a trusted publisher before its first publish: that publish needs the token (NODE_AUTH_TOKEN), and a trusted publisher on npmjs.com comes after it';
+const tokenDetail = 'through NODE_AUTH_TOKEN; the trusted exchange failed';
 
-/** The stage id of `version` in the output of `npm stage list <name> --json`, when it names one. */
-function stageIdOf(output: string, version: string): string | undefined {
-  const search = (value: unknown): string | undefined => {
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        const found = search(item);
-        if (found !== undefined) return found;
-      }
-      return undefined;
-    }
-    if (typeof value !== 'object' || value === null) return undefined;
-    const record = value as Record<string, unknown>;
-    if (record.version === version) {
-      const own = JSON.stringify(record).match(uuid);
-      if (own !== null) return own[0];
-    }
-    for (const inner of Object.values(record)) {
-      const found = search(inner);
-      if (found !== undefined) return found;
-    }
-    return undefined;
-  };
-  try {
-    return search(JSON.parse(output));
-  } catch {
-    return undefined;
-  }
-}
-
-function lastLine(output: string): string {
-  const lines = output.split('\n').filter((line) => line.trim() !== '');
-  return lines.at(-1)?.trim() ?? 'no output';
-}
-
-/** The real runner: `execFile` without a shell, output of both streams, the environment unchanged. */
-function processRun(env: Readonly<Record<string, string | undefined>>): ProcessRun {
-  return (program, args) =>
-    new Promise((resolve) => {
-      execFile(
-        program,
-        [...args],
-        { env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-        (error, stdout, stderr) => {
-          const code = error === null ? 0 : typeof error.code === 'number' ? error.code : 1;
-          resolve({ code, output: `${stdout}${stderr}` });
-        },
-      );
-    });
-}
+// Verbose, because only its lines tell which way npm authenticated (see maskSecrets for what is kept out of the log).
+const stageFlags = [
+  '--provenance',
+  '--access',
+  'public',
+  '--tag',
+  'latest',
+  '--loglevel=verbose',
+] as const;
 
 /** The version and the package names for the summary of a stopped run, whatever can still be read. */
 function stoppedContext(root: string): {
@@ -90,7 +58,20 @@ function stoppedContext(root: string): {
   return { version, mode, names };
 }
 
-async function main(argv: readonly string[]): Promise<number> {
+if (import.meta.main) {
+  // biome-ignore lint/style/noProcessEnv: the command-line entry hands the environment to the library functions
+  const env = process.env;
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  process.exitCode = await main(process.argv.slice(2), root, env, execRun(env));
+}
+
+/** The command line: prints the rows and the summary, and returns the exit code (2 for a bad call, 1 for a stopped run or a row that did not end well). */
+export async function main(
+  argv: readonly string[],
+  root: string,
+  env: PublishOptions['env'],
+  run: ProcessRun,
+): Promise<number> {
   const at = argv.indexOf('--tarballs');
   const tarballs = at === -1 ? undefined : argv[at + 1];
   const dryRun = argv.includes('--dry-run');
@@ -101,12 +82,16 @@ async function main(argv: readonly string[]): Promise<number> {
     );
     return 2;
   }
-  const root = fileURLToPath(new URL('..', import.meta.url));
-  // biome-ignore lint/style/noProcessEnv: the command-line entry hands the environment to the library function
-  const env = process.env;
   let rows: readonly PublishRow[];
   try {
-    rows = await publishPackages({ root, tarballs, dryRun, env, run: processRun(env) });
+    rows = await publishPackages({
+      root,
+      tarballs,
+      dryRun,
+      env,
+      run,
+      write: (text) => process.stdout.write(text),
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     process.stderr.write(`${message}\n`);
@@ -133,15 +118,14 @@ async function main(argv: readonly string[]): Promise<number> {
     mode: (env.NODE_AUTH_TOKEN ?? '') === '' ? 'trusted' : 'staged',
     dryRun,
     rows,
+    routeChecked: env.GITHUB_ACTIONS === 'true',
   });
   process.stdout.write(`\n${summary}`);
   if (env.GITHUB_STEP_SUMMARY !== undefined && env.GITHUB_STEP_SUMMARY !== '') {
     appendFileSync(env.GITHUB_STEP_SUMMARY, `${summary}\n`);
   }
-  return rows.some((row) => row.outcome === 'failed' || row.outcome === 'not attempted') ? 1 : 0;
+  return exitCodeOf(rows);
 }
-
-if (import.meta.main) process.exitCode = await main(process.argv.slice(2));
 
 /**
  * All of the version or none. Checks every tarball and dry-runs every stage first, then stages in
@@ -150,7 +134,20 @@ if (import.meta.main) process.exitCode = await main(process.argv.slice(2));
  * run fails.
  */
 export async function publishPackages(options: PublishOptions): Promise<readonly PublishRow[]> {
-  const { root, tarballs, dryRun, env, run } = options;
+  const { root, tarballs, dryRun, env, run, write } = options;
+  // The only place npm runs: whatever it prints is masked before anything else reads it.
+  const npm = async (args: readonly string[]): Promise<{ code: number; output: string }> => {
+    const result = await run('npm', args);
+    return { code: result.code, output: maskSecrets(result.output, env) };
+  };
+  // npm's whole answer in one log group; every line behind '| ', so that none can start a workflow command.
+  const show = (title: string, output: string): void => {
+    const lines = output
+      .trimEnd()
+      .split('\n')
+      .map((line) => `| ${line}`);
+    write(`::group::npm output: ${title}\n${lines.join('\n')}\n::endgroup::\n`);
+  };
   const packages = publishOrder(root);
   const manifest = JSON.parse(
     readFileSync(join(root, '.release-please-manifest.json'), 'utf8'),
@@ -169,80 +166,53 @@ export async function publishPackages(options: PublishOptions): Promise<readonly
 
   if (!dryRun) {
     const tags = await run('git', ['tag', '--points-at', 'HEAD']);
-    const npm = await run('npm', ['--version']);
+    const npmVersion = await npm(['--version']);
     const refusal = publishRefusal({
       repository: env.GITHUB_REPOSITORY,
       ref: env.GITHUB_REF,
       version,
       tagAtCommit: tags.output.split('\n').some((line) => line.trim() === `v${version}`),
-      npmVersion: npm.code === 0 ? npm.output.trim() : '',
+      npmVersion: npmVersion.code === 0 ? npmVersion.output.trim() : '',
     });
     if (refusal !== undefined) throw new Error(refusal);
   }
 
-  const problems: string[] = [];
-  for (const entry of packages) {
-    const file = join(tarballs, entry.tarball);
-    const json = await run('tar', ['-xzOf', file, 'package/package.json']);
-    const listing = await run('tar', ['-tzf', file]);
-    if (json.code !== 0 || listing.code !== 0) {
-      problems.push(
-        `${entry.name}: cannot read ${entry.tarball}: ${lastLine(json.output + listing.output)}`,
-      );
-      continue;
-    }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(json.output);
-    } catch {
-      problems.push(`${entry.name}: package/package.json in ${entry.tarball} is not JSON`);
-      continue;
-    }
-    const files = listing.output
-      .split('\n')
-      .filter((line) => line.startsWith('package/'))
-      .map((line) => line.slice('package/'.length));
-    const binHeads: Record<string, string> = {};
-    for (const bin of binFiles(Object(parsed) as Record<string, unknown>)) {
-      const head = files.includes(bin) ? await run('tar', ['-xzOf', file, `package/${bin}`]) : null;
-      binHeads[bin] = head?.code === 0 ? (head.output.split('\n')[0] ?? '') : '';
-    }
-    problems.push(
-      ...tarballProblems(parsed, files, {
-        name: entry.name,
-        version,
-        directory: entry.directory,
-        binHeads,
-      }),
-    );
-  }
+  const problems = await checkTarballs(run, tarballs, packages, version);
   if (problems.length > 0)
     throw new Error(`the tarballs are not fit to stage:\n${problems.join('\n')}`);
 
+  const isPublic = async (name: string): Promise<boolean> => {
+    const view = await npm(['view', `${name}@${version}`, 'version', '--json']);
+    return view.code === 0 && view.output.includes(version);
+  };
+  // The registry's own listing of staged versions; only a token can read it.
+  const listed = async (name: string): Promise<PublishRow | undefined> => {
+    if (!staged) return undefined;
+    const list = await npm(['stage', 'list', name, '--json']);
+    if (list.code !== 0 || !list.output.includes(`"${version}"`)) return undefined;
+    const stageId = stageIdOf(list.output, version);
+    return {
+      name,
+      version,
+      outcome: 'already staged',
+      ...(stageId === undefined ? {} : { stageId }),
+    };
+  };
   const rows = new Map<string, PublishRow>();
   for (const entry of packages) {
-    const view = await run('npm', ['view', `${entry.name}@${version}`, 'version', '--json']);
-    if (view.code === 0 && view.output.includes(version)) {
+    if (await isPublic(entry.name)) {
       rows.set(entry.name, { name: entry.name, version, outcome: 'already published' });
       continue;
     }
-    if (staged) {
-      const list = await run('npm', ['stage', 'list', entry.name, '--json']);
-      if (list.code === 0 && list.output.includes(`"${version}"`)) {
-        const stageId = stageIdOf(list.output, version);
-        rows.set(entry.name, {
-          name: entry.name,
-          version,
-          outcome: 'already staged',
-          ...(stageId === undefined ? {} : { stageId }),
-        });
-      }
-    }
+    const row = await listed(entry.name);
+    if (row !== undefined) rows.set(entry.name, row);
   }
 
   const pending = packages.filter((entry) => !rows.has(entry.name));
+  // Without a token the job must authenticate through the trusted exchange; a dry run shows whether it will.
+  const notes = new Map<string, string>();
   for (const entry of pending) {
-    const check = await run('npm', [
+    const check = await npm([
       'stage',
       'publish',
       join(tarballs, entry.tarball),
@@ -250,13 +220,39 @@ export async function publishPackages(options: PublishOptions): Promise<readonly
       ...stageFlags,
     ]);
     if (check.code !== 0) {
-      throw new Error(`the dry run of ${entry.name}@${version} failed: ${lastLine(check.output)}`);
+      show(`${entry.name} dry run`, check.output);
+      throw new Error(
+        `the dry run of ${entry.name}@${version} failed: ${failureLine(check.output)}`,
+      );
     }
+    if (staged) {
+      if (!exchanged(check.output)) notes.set(entry.name, tokenDetail);
+      continue;
+    }
+    if (env.GITHUB_ACTIONS !== 'true' || exchanged(check.output)) continue;
+    // A package with no released version has no trusted publisher before its first publish; main between releases only warns.
+    const fresh = unreleased((await npm(['view', entry.name, 'versions', '--json'])).output);
+    if (fresh && dryRun && env.GITHUB_REF === 'refs/heads/main') {
+      notes.set(entry.name, `warning: no trusted exchange; ${newPackageAdvice}`);
+      continue;
+    }
+    show(`${entry.name} dry run`, check.output);
+    throw new Error(
+      `the dry run of ${entry.name}@${version} failed: no trusted exchange${fresh ? ` (${newPackageAdvice})` : ''}: ${oidcLine(check.output)}`,
+    );
   }
   if (dryRun) {
-    return packages.map(
-      (entry) => rows.get(entry.name) ?? { name: entry.name, version, outcome: 'dry run' },
-    );
+    return packages.map((entry) => {
+      const note = notes.get(entry.name);
+      return (
+        rows.get(entry.name) ?? {
+          name: entry.name,
+          version,
+          outcome: 'dry run',
+          ...(note === undefined ? {} : { detail: note }),
+        }
+      );
+    });
   }
 
   let stopped = false;
@@ -265,34 +261,49 @@ export async function publishPackages(options: PublishOptions): Promise<readonly
       rows.set(entry.name, { name: entry.name, version, outcome: 'not attempted' });
       continue;
     }
-    const result = await run('npm', [
-      'stage',
-      'publish',
-      join(tarballs, entry.tarball),
-      ...stageFlags,
-    ]);
+    const result = await npm(['stage', 'publish', join(tarballs, entry.tarball), ...stageFlags]);
+    show(entry.name, result.output);
     if (result.code === 0) {
       let stageId = result.output.match(uuid)?.[0];
       if (stageId === undefined && staged) {
-        const list = await run('npm', ['stage', 'list', entry.name, '--json']);
+        const list = await npm(['stage', 'list', entry.name, '--json']);
         stageId = stageIdOf(list.output, version);
       }
+      // Staged, but another way than the one asked for: it must never pass as the trusted route.
+      const detail = exchanged(result.output)
+        ? undefined
+        : staged
+          ? tokenDetail
+          : `not through the trusted exchange: ${oidcLine(result.output)}`;
+      stopped = detail !== undefined && !staged;
       rows.set(entry.name, {
         name: entry.name,
         version,
-        outcome: 'staged',
+        outcome: stopped ? 'failed' : 'staged',
+        ...(detail === undefined ? {} : { detail }),
         ...(stageId === undefined ? {} : { stageId }),
       });
-    } else if (/\bstaged\b/i.test(result.output) && /exist/i.test(result.output)) {
-      rows.set(entry.name, { name: entry.name, version, outcome: 'already staged' });
     } else {
-      rows.set(entry.name, {
-        name: entry.name,
-        version,
-        outcome: 'failed',
-        detail: lastLine(result.output),
-      });
-      stopped = true;
+      // Only npm's error lines decide: the verbose lines around them say "staged" and "exist" for other reasons.
+      const reason = failureLine(result.output);
+      if (!takenVersion.test(reason)) {
+        rows.set(entry.name, { name: entry.name, version, outcome: 'failed', detail: reason });
+        stopped = true;
+        continue;
+      }
+      // A public read or the registry's listing confirms the refusal; its words alone do not, and the run then ends with exit 1.
+      const detail = `seen from the registry's refusal: ${reason}`;
+      rows.set(
+        entry.name,
+        (await isPublic(entry.name))
+          ? { name: entry.name, version, outcome: 'already published', detail }
+          : ((await listed(entry.name)) ?? {
+              name: entry.name,
+              version,
+              outcome: 'refused as staged',
+              detail,
+            }),
+      );
     }
   }
   return packages.map(

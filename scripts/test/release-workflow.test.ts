@@ -21,6 +21,10 @@ test('the publish job refuses forks and asks for id-token write', () => {
   expect(publish).toContain('contents: read');
 });
 
+test('the publish job names no environment: the trusted publishers name this file and none', () => {
+  expect(workflowJob(workflow, 'publish')).not.toMatch(/^\s+environment:/m);
+});
+
 test('release-please runs only on main of the repository', () => {
   expect(workflowJob(workflow, 'release-please')).toContain(
     "if: github.repository == 'JensPenneman/keelwerk' && github.ref == 'refs/heads/main'",

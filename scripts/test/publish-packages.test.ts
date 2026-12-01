@@ -1,111 +1,31 @@
-import { rmSync } from 'node:fs';
 import { afterEach, expect, test } from 'vitest';
 import type { ProcessRun } from '../process-run.ts';
 import { publishPackages } from '../publish-packages.ts';
+import { exitCodeOf } from '../publish-row.ts';
+import { releaseSummary } from '../release-summary.ts';
 import { packageFixture } from './support/package-fixture.ts';
+import { envOf, fake, id, manifestOf, removeRoots, root, track } from './support/publish-fake.ts';
 
-const roots: string[] = [];
-const id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
-
-afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
-});
-
-function root(): string {
-  const dir = packageFixture([
-    { directory: 'c', manifest: { name: '@x/c', version: '0.1.0', dependencies: { '@x/b': '1' } } },
-    { directory: 'b', manifest: { name: '@x/b', version: '0.1.0', dependencies: { '@x/a': '1' } } },
-    { directory: 'a', manifest: { name: '@x/a', version: '0.1.0' } },
-  ]);
-  roots.push(dir);
-  return dir;
-}
-
-function manifestOf(name: string, directory: string, change: object = {}): object {
-  return {
-    name,
-    version: '0.1.0',
-    license: 'MIT',
-    engines: { node: '>=26' },
-    repository: {
-      type: 'git',
-      url: 'git+https://github.com/JensPenneman/keelwerk.git',
-      directory: `packages/${directory}`,
-    },
-    exports: { '.': { default: './dist/index.js' } },
-    ...change,
-  };
-}
-
-interface Behaviour {
-  readonly tarball?: (name: string) => object;
-  readonly view?: (name: string) => { code: number; output: string };
-  readonly list?: (name: string) => { code: number; output: string };
-  readonly dry?: (name: string) => { code: number; output: string };
-  readonly stage?: (name: string) => { code: number; output: string };
-  readonly tag?: string;
-  readonly npm?: string;
-  /** The packed content of dist/bin.js. */
-  readonly binHead?: string;
-}
-
-function fake(behaviour: Behaviour = {}): { run: ProcessRun; calls: string[] } {
-  const calls: string[] = [];
-  const nameOf = (args: readonly string[]): string =>
-    /x-([abc])-0\.1\.0\.tgz/.exec(args.join(' '))?.[1] ?? '';
-  const run: ProcessRun = (program, args) => {
-    calls.push([program, ...args].join(' '));
-    const ok = (output: string): Promise<{ code: number; output: string }> =>
-      Promise.resolve({ code: 0, output });
-    if (program === 'git') return ok(behaviour.tag ?? 'v0.1.0\n');
-    if (program === 'tar' && args[0] === '-xzOf' && args[2] === 'package/dist/bin.js') {
-      return ok(behaviour.binHead ?? '#!/usr/bin/env node\nimport "./index.js";\n');
-    }
-    if (program === 'tar' && args[0] === '-xzOf') {
-      const letter = nameOf(args);
-      const name = `@x/${letter}`;
-      return ok(JSON.stringify(behaviour.tarball?.(name) ?? manifestOf(name, letter)));
-    }
-    if (program === 'tar') {
-      return ok('package/package.json\npackage/dist/index.js\npackage/dist/bin.js\n');
-    }
-    if (args[0] === '--version') return ok(behaviour.npm ?? '11.21.1\n');
-    if (args[0] === 'view') {
-      const name = /@x\/[abc]/.exec(args[1] ?? '')?.[0] ?? '';
-      return Promise.resolve(behaviour.view?.(name) ?? { code: 1, output: 'E404' });
-    }
-    if (args[0] === 'stage' && args[1] === 'list') {
-      const name = args[2] ?? '';
-      return Promise.resolve(behaviour.list?.(name) ?? { code: 0, output: '[]' });
-    }
-    if (args[0] === 'stage' && args[1] === 'publish') {
-      const name = `@x/${nameOf(args)}`;
-      if (args.includes('--dry-run'))
-        return Promise.resolve(behaviour.dry?.(name) ?? { code: 0, output: '' });
-      return Promise.resolve(
-        behaviour.stage?.(name) ?? { code: 0, output: `+ ${name}@0.1.0 (staged with id ${id})\n` },
-      );
-    }
-    return ok('');
-  };
-  return { run, calls };
-}
-
-function envOf(repository: string, ref: string, token: string): Record<string, string> {
-  return Object.fromEntries([
-    ['GITHUB_REPOSITORY', repository],
-    ['GITHUB_REF', ref],
-    ['NODE_AUTH_TOKEN', token],
-  ]);
-}
+afterEach(removeRoots);
 
 const real = envOf('JensPenneman/keelwerk', 'refs/heads/main', 'token');
+
+/** What npm's answers wrote to the log, one entry per write. */
+const log: string[] = [];
 
 function options(
   extra: { dryRun: boolean; env?: Record<string, string | undefined> },
   run: ProcessRun,
 ) {
-  return { root: root(), tarballs: '/t', dryRun: extra.dryRun, env: extra.env ?? real, run };
+  log.length = 0;
+  return {
+    root: root(),
+    tarballs: '/t',
+    dryRun: extra.dryRun,
+    env: extra.env ?? real,
+    run,
+    write: (text: string) => log.push(text),
+  };
 }
 
 const writes = (calls: readonly string[]): string[] =>
@@ -206,21 +126,92 @@ test('the first failure stops the run and leaves the rest not attempted', async 
   expect(rows[1]?.detail).toBe('npm error E403 forbidden');
 });
 
-test('an answer that the version is staged already is not a failure', async () => {
-  const { run } = fake({
-    stage: () => ({ code: 1, output: 'npm error This version is already staged and exists' }),
-  });
-  const rows = await publishPackages(options({ dryRun: false }, run));
+const taken =
+  'npm error code E403\nnpm error 403 You cannot publish over the previously published versions: 0.1.0';
+
+const stage = () => ({ code: 1, output: taken });
+const trusted = envOf('JensPenneman/keelwerk', 'refs/heads/main', '');
+
+test("a refusal that rests on the registry's words alone is not a success: the run goes on and ends with exit 1", async () => {
+  const { run, calls } = fake({ stage });
+  const rows = await publishPackages(options({ dryRun: false, env: trusted }, run));
+  expect(rows.map((row) => row.outcome)).toEqual(Array(3).fill('refused as staged'));
+  expect(rows[0]?.detail).toContain("seen from the registry's refusal: npm error code E403 / ");
+  expect(writes(calls)).toHaveLength(3);
+  expect(calls.some((call) => call.includes('stage list'))).toBe(false);
+  expect(exitCodeOf(rows)).toBe(1);
+  expect(exitCodeOf(rows.map((row) => ({ ...row, outcome: 'already staged' as const })))).toBe(0);
+  const summary = releaseSummary({ version: '0.1.0', mode: 'trusted', dryRun: false, rows });
+  expect(summary).toContain('3 packages were refused as already staged');
+  expect(summary).toContain('the pipeline cannot confirm this');
+  expect(summary).toContain(
+    'must list exactly these versions before anything is approved: @x/a@0.1.0, @x/b@0.1.0, @x/c@0.1.0.',
+  );
+});
+
+test("with a token the registry's listing of staged versions confirms the refusal", async () => {
+  // The listing is empty at the first look and names the version after the refusal.
+  const looks = new Map<string, number>();
+  const list = (name: string) => {
+    looks.set(name, (looks.get(name) ?? 0) + 1);
+    return { code: 0, output: looks.get(name) === 1 ? '[]' : '[{"version":"0.1.0"}]' };
+  };
+  const rows = await publishPackages(options({ dryRun: false }, fake({ stage, list }).run));
+  expect(rows.map((row) => row.outcome)).toEqual(Array(3).fill('already staged'));
+  expect(exitCodeOf(rows)).toBe(0);
+  // A listing that does not name it leaves the refusal unconfirmed.
+  const unlisted = await publishPackages(options({ dryRun: false }, fake({ stage }).run));
+  expect(unlisted.map((row) => row.outcome)).toEqual(Array(3).fill('refused as staged'));
+});
+
+test('a refusal is already published when npm view finds the version public', async () => {
+  let looks = 0;
+  const view = (name: string) => {
+    if (name === '@x/b') looks += 1;
+    return looks > 1 && name === '@x/b'
+      ? { code: 0, output: '"0.1.0"' }
+      : { code: 1, output: 'E404' };
+  };
+  const rows = await publishPackages(
+    options({ dryRun: false, env: trusted }, fake({ stage, view }).run),
+  );
   expect(rows.map((row) => row.outcome)).toEqual([
-    'already staged',
-    'already staged',
-    'already staged',
+    'refused as staged',
+    'already published',
+    'refused as staged',
   ]);
+});
+
+// Only npm's error lines decide: the same words in its verbose lines, and error lines that are not about a taken version, decide nothing.
+test.each([
+  [
+    'verbose lines that say already staged',
+    'npm verbose the version was already staged, already published and already exists\nnpm error code E403\nnpm error 403 Forbidden - PUT @x/a',
+    'npm error code E403 / npm error 403 Forbidden - PUT @x/a',
+  ],
+  [
+    'a conflict by its number alone',
+    'npm error code E409\nnpm error 409 Conflict - PUT @x/a - Conflict',
+    'npm error code E409 / npm error 409 Conflict - PUT @x/a - Conflict',
+  ],
+  [
+    'another thing that is already so',
+    'npm error code E401\nnpm error 401 the token was already revoked',
+    'npm error code E401 / npm error 401 the token was already revoked',
+  ],
+])('a refusal in other words stops the run: %s', async (_, output, detail) => {
+  const { run } = fake({ stage: () => ({ code: 1, output }) });
+  const rows = await publishPackages(options({ dryRun: false, env: trusted }, run));
+  expect(rows.map((row) => row.outcome)).toEqual(['failed', 'not attempted', 'not attempted']);
+  expect(rows[0]?.detail).toBe(detail);
 });
 
 test('trusted mode stages without a token and never runs npm stage list', async () => {
   const { run, calls } = fake({
-    stage: (name) => ({ code: 0, output: `+ ${name}@0.1.0 (staged)` }),
+    stage: (name) => ({
+      code: 0,
+      output: `npm verbose oidc Successfully retrieved and set token\n+ ${name}@0.1.0 (staged)`,
+    }),
   });
   const env = envOf('JensPenneman/keelwerk', 'refs/heads/main', '');
   const rows = await publishPackages(options({ dryRun: false, env }, run));
@@ -260,10 +251,65 @@ test('the stage id comes from the stage output, else from npm stage list', async
 });
 
 test('a package version that differs from the release version is refused', async () => {
-  const dir = packageFixture([{ directory: 'a', manifest: { name: '@x/a', version: '0.2.0' } }]);
-  roots.push(dir);
+  const dir = track(
+    packageFixture([{ directory: 'a', manifest: { name: '@x/a', version: '0.2.0' } }]),
+  );
   const { run } = fake();
   await expect(
-    publishPackages({ root: dir, tarballs: '/t', dryRun: true, env: {}, run }),
+    publishPackages({ root: dir, tarballs: '/t', dryRun: true, env: {}, run, write: () => 0 }),
   ).rejects.toThrow('package versions differ from 0.1.0: @x/a@0.2.0');
+});
+
+const refusal = [
+  'npm verbose cli /usr/bin/node',
+  'npm error code E403',
+  'npm error 403 Forbidden - PUT https://registry.npmjs.org/-/stage/package/@x%2fb',
+  'npm error A complete log of this run can be found in: /home/runner/.npm/_logs/1.log',
+].join('\n');
+const group = (title: string, lines: readonly string[]): string =>
+  `::group::npm output: ${title}\n${lines.map((line) => `| ${line}`).join('\n')}\n::endgroup::\n`;
+
+test('a failed stage shows npm whole answer in one group and names its error code', async () => {
+  const { run } = fake({
+    stage: (name) =>
+      name === '@x/b'
+        ? { code: 1, output: `${refusal}\n` }
+        : { code: 0, output: `+ ${name}@0.1.0 (staged with id ${id})\n` },
+  });
+  const rows = await publishPackages(options({ dryRun: false }, run));
+  expect(log).toContain(group('@x/b', refusal.split('\n')));
+  expect(log.filter((text) => text.startsWith('::group::npm output: @x/b'))).toHaveLength(1);
+  expect(rows[1]?.detail).toBe(
+    'npm error code E403 / npm error 403 Forbidden - PUT https://registry.npmjs.org/-/stage/package/@x%2fb',
+  );
+});
+
+test('a failed dry run shows its group and throws with the error code line', async () => {
+  const { run, calls } = fake({
+    dry: (name) => (name === '@x/b' ? { code: 1, output: refusal } : { code: 0, output: '' }),
+  });
+  await expect(publishPackages(options({ dryRun: false }, run))).rejects.toThrow(
+    'the dry run of @x/b@0.1.0 failed: npm error code E403 / npm error 403 Forbidden',
+  );
+  expect(log).toEqual([group('@x/b dry run', refusal.split('\n'))]);
+  expect(writes(calls)).toEqual([]);
+});
+
+test('every stage call is verbose and no other npm call is', async () => {
+  const { run, calls } = fake();
+  await publishPackages(options({ dryRun: false }, run));
+  const stages = calls.filter((call) => call.includes('stage publish'));
+  expect(stages).toHaveLength(6);
+  for (const call of stages) expect(call).toContain('--loglevel=verbose');
+  for (const call of calls.filter((call) => !call.includes('stage publish'))) {
+    expect(call).not.toContain('--loglevel');
+  }
+});
+
+test('a successful stage shows its answer in a group too', async () => {
+  const { run } = fake();
+  await publishPackages(options({ dryRun: false }, run));
+  expect(log).toEqual(
+    ['@x/a', '@x/b', '@x/c'].map((name) => group(name, [`+ ${name}@0.1.0 (staged with id ${id})`])),
+  );
 });

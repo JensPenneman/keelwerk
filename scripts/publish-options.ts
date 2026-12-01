@@ -8,4 +8,6 @@ export interface PublishOptions {
   readonly dryRun: boolean;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly run: ProcessRun;
+  /** Where npm's whole answers go: the job log. */
+  readonly write: (text: string) => void;
 }
