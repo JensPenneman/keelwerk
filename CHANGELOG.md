@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/JensPenneman/keelwerk/compare/v0.3.0...v0.3.1) (2026-12-04)
+
+
+### Features
+
+* **transport-http:** bound connections, time, headers and body bytes ([8e040cd](https://github.com/JensPenneman/keelwerk/commit/8e040cd6d6c1e9bf2711e5695ddbc8cab23b8998))
+
 ## [0.3.0](https://github.com/JensPenneman/keelwerk/compare/v0.2.0...v0.3.0) (2026-11-27)
 
 
