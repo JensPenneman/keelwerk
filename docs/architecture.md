@@ -11476,6 +11476,12 @@ Rules for the host:
   the control store, the placements the process serves and the queue are reachable. Both are
   deployment-level and unauthenticated, for orchestrators; per-backend health remains the
   `app.health` and `app.ready` actions (section 11).
+- Added 2026-12-04: the TCP listener and the operator socket each hold at most `maxConnections`
+  connections, give a client `headersTimeoutMs` to send its headers and `requestTimeoutMs` to send its
+  whole request (both checked every `timeoutCheckMs`), keep an idle connection `keepAliveTimeoutMs`
+  and read at most `maxHeaderBytes` of request line and headers; the TCP listener reads at most
+  `maxBodyBytesInFlight` of request bodies at once. Defaults and what a client sees are in section
+  16.4.11.
 
 As built in M1 (added 2026-11-05; register entries 393, 394, 400 and 434): allowed origins are
 computed per matched transport, the tenant's domains for the invocation protocol and the domains
@@ -12081,6 +12087,28 @@ anonymous-address bounds (section 15.4.10).
   of their backend's config (minimum 1024, default 1 MiB) to the body they read.
 - Batch sizes are bounded: GraphQL by the operation limits of section 16.6.6, tRPC batches and
   invocation-protocol batches by 20 invocations.
+- Added 2026-12-04, the bounds of the HTTP host (`httpHost({ ... })`; each a positive integer,
+  checked at definition): `maxConnections` per listener, default `live.maxStreams` + 1,024 (11,024),
+  past which Node closes a new connection without an answer and the host counts the drop;
+  `headersTimeoutMs` (default 10,000, or `requestTimeoutMs` when that is lower) and
+  `requestTimeoutMs` (default 60,000, at least `headersTimeoutMs`), past which the client gets 408
+  and the connection closes, each at most 2,147,483,647 and checked every `timeoutCheckMs` (default
+  1,000); `keepAliveTimeoutMs` (default 5,000, sent as `Keep-Alive: timeout=5`); `maxHeaderBytes`
+  (default 16,384), above which the client gets 431 and the connection closes; and, on the TCP
+  listener only, `maxBodyBytesInFlight` (default the larger of 64 MiB and 4 x `maxBodyBytes`, at
+  least `maxBodyBytes`): a body that does not fit in what is left, by its declared length before it
+  is read, or as soon as the bytes that have arrived outgrow what is left, is `unavailable` with
+  code `core.unavailable` (503) and `Retry-After: 1`. A body admitted while the budget had room can
+  therefore get 503 mid-upload when other bodies fill the budget. Bytes are taken as they arrive, so
+  a client that has sent nothing holds nothing, and are given back when the read ends however it
+  ends; the one copy of a body handed to its action is not counted, so each request whose action is
+  running holds up to `maxBodyBytes` more. Streams and live sockets count toward `maxConnections`
+  and are never cut by the time limits, which cover receiving a request only. `maxConnections` x
+  `maxHeaderBytes` plus `maxBodyBytesInFlight` plus `maxBodyBytes` for each request whose action
+  runs must fit the process's memory, and the container's open-file limit must exceed
+  `maxConnections` plus the database pools and files. Fairness between clients and bandwidth belong
+  to the proxy: behind a proxy every request arrives from the proxy's address, so the host cannot
+  tell clients apart.
 
 A command's timeout aborts its signal and then waits for the runner to finish: a commit that
 races the timer is reported as committed, never as `core.timeout` (added 2026-11-05, register entry
@@ -13238,6 +13266,9 @@ N subscribers".
 | `http.server.request.duration` | histogram, seconds | method, route, status, transport, backend |
 | `http.server.active_requests` | up-down counter | transport |
 | `keelwerk.transport.errors` | counter | transport, kind, code |
+| `keelwerk.transport.active_connections` | up-down counter | listener (`tcp` or `operator`) |
+| `keelwerk.transport.dropped_connections` | counter | listener |
+| `keelwerk.transport.body_bytes_in_flight` | up-down counter, bytes | none |
 | `keelwerk.live.connections` | up-down counter | carrier, backend |
 | `keelwerk.live.subscriptions` | up-down counter | action, backend |
 | `keelwerk.live.items.delivered` | counter | action |

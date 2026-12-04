@@ -223,7 +223,13 @@ export async function serveRequest(
   let bytes: Uint8Array<ArrayBuffer> = new Uint8Array();
   try {
     if (!bodyless.has(request.method)) {
-      bytes = await bodyLimit(request, host.maxBodyBytes);
+      bytes = await bodyLimit(
+        request,
+        host.maxBodyBytes,
+        bindings.incoming !== undefined && bindings.operatorSocket === undefined
+          ? host.bodyBudget
+          : undefined,
+      );
     }
   } catch (failure) {
     return errorResponse(host, state, asKeelwerkError(failure));

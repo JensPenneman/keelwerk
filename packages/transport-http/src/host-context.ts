@@ -1,5 +1,6 @@
 import type { Meter } from '@keelwerk/core';
 import type { WebSocketServer } from 'ws';
+import type { BodyBudget } from './body-budget.ts';
 import type { HttpHostDeps } from './http-host-deps.ts';
 import type { Lifecycle } from './lifecycle.ts';
 import type { LiveSocketHostOptions } from './live-socket-host-options.ts';
@@ -15,6 +16,8 @@ import type { UpgradeRegistration } from './upgrade-registration.ts';
 export interface HostContext {
   readonly deps: HttpHostDeps;
   readonly maxBodyBytes: number;
+  /** The TCP listener's budget of body bytes being read at once. */
+  readonly bodyBudget: BodyBudget;
   readonly proxies: TrustedProxies;
   /** The mount table of each app. */
   readonly mounts: Map<string, MountTable>;

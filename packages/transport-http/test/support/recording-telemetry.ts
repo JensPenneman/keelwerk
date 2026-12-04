@@ -14,15 +14,28 @@ export interface RecordingTelemetry {
     readonly value: number;
     readonly attributes: unknown;
   }[];
+  /** Resolves once a measurement named `name` that `matches` (default: any) has been recorded, earlier or later. */
+  recorded(name: string, matches?: (value: number, attributes: unknown) => boolean): Promise<void>;
 }
 
 /** A tracer and a meter that remember what they were given. */
 export function createRecordingTelemetry(): RecordingTelemetry {
   const spans: RecordedSpan[] = [];
   const measurements: RecordingTelemetry['measurements'] = [];
+  const waiters = new Set<{
+    name: string;
+    matches: (value: number, attributes: unknown) => boolean;
+    resolve: () => void;
+  }>();
   const instrument = (name: string, method: string) => ({
     [method]: (value: number, attributes?: unknown) => {
       measurements.push({ name, value, attributes });
+      for (const waiter of [...waiters]) {
+        if (waiter.name === name && waiter.matches(value, attributes)) {
+          waiters.delete(waiter);
+          waiter.resolve();
+        }
+      }
     },
   });
   const telemetry = {
@@ -50,5 +63,16 @@ export function createRecordingTelemetry(): RecordingTelemetry {
       createCounter: (name: string) => instrument(name, 'add'),
     },
   } as unknown as Telemetry;
-  return { telemetry, spans, measurements };
+  const recorded = (
+    name: string,
+    matches: (value: number, attributes: unknown) => boolean = () => true,
+  ) =>
+    new Promise<void>((resolve) => {
+      if (measurements.some((m) => m.name === name && matches(m.value, m.attributes))) {
+        resolve();
+        return;
+      }
+      waiters.add({ name, matches, resolve });
+    });
+  return { telemetry, spans, measurements, recorded };
 }

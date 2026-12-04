@@ -2,12 +2,14 @@ import { createServer, IncomingMessage, type Server } from 'node:http';
 import process from 'node:process';
 import { getRequestListener } from '@hono/node-server';
 import { WebSocketServer } from 'ws';
+import { createBodyBudget } from './create-body-budget.ts';
 import { createDispatcher } from './create-dispatcher.ts';
 import { createLifecycle } from './create-lifecycle.ts';
 import { createMountTable } from './create-mount-table.ts';
 import { createRequestTelemetry } from './create-request-telemetry.ts';
 import { createStreamLimits } from './create-stream-limits.ts';
-import { defaultMaxBodyBytes } from './default-max-body-bytes.ts';
+import { defaultMaxStreams } from './default-max-streams.ts';
+import { hostBounds } from './host-bounds.ts';
 import type { HostContext } from './host-context.ts';
 import { hostFetch } from './host-fetch.ts';
 import type { HttpHostDeps } from './http-host-deps.ts';
@@ -63,7 +65,7 @@ function liveBounds(given: SseHostOptions = {}): Required<SseHostOptions> {
     maxStreamsPerPrincipal: given.maxStreamsPerPrincipal ?? 20,
     maxStreamsPerTenant: given.maxStreamsPerTenant ?? 1000,
     maxAnonymousStreamsPerTenant: given.maxAnonymousStreamsPerTenant ?? 200,
-    maxStreams: given.maxStreams ?? 10_000,
+    maxStreams: given.maxStreams ?? defaultMaxStreams,
   };
 }
 
@@ -90,12 +92,27 @@ export function createHttpHost(options: HttpHostOptions, deps: HttpHostDeps): Ht
   const errorCounter = deps.telemetry.meter.createCounter('keelwerk.transport.errors', {
     description: 'Errors answered by a transport, by kind and code.',
   });
+  const bounds = hostBounds(options);
+  const connections = deps.telemetry.meter.createUpDownCounter(
+    'keelwerk.transport.active_connections',
+    {
+      description: 'Connections a listener holds now.',
+    },
+  );
+  const dropped = deps.telemetry.meter.createCounter('keelwerk.transport.dropped_connections', {
+    description: 'Connections a listener closed unanswered at its connection limit.',
+  });
+  const bodyBytes = deps.telemetry.meter.createUpDownCounter(
+    'keelwerk.transport.body_bytes_in_flight',
+    { description: 'Bytes of request bodies being read now.', unit: 'By' },
+  );
   const live = liveBounds(options.live);
-  const maxBodyBytes = options.maxBodyBytes ?? defaultMaxBodyBytes;
+  const { maxBodyBytes } = bounds;
   const liveSocket = liveSocketBounds(options.liveSocket, maxBodyBytes);
   const host: HostContext = {
     deps,
     maxBodyBytes,
+    bodyBudget: createBodyBudget(bounds.maxBodyBytesInFlight, bodyBytes),
     proxies: trustedProxies(options.trustedProxies ?? []),
     mounts: new Map(),
     connectionIds: new WeakMap(),
@@ -127,10 +144,16 @@ export function createHttpHost(options: HttpHostOptions, deps: HttpHostDeps): Ht
   const dispatcher = createDispatcher(host, createRequestTelemetry(deps.telemetry, errorCounter));
   const servers: Server[] = [];
   const serverFor = (socketPath?: string) => {
+    const listener = { listener: socketPath === undefined ? 'tcp' : 'operator' };
     const server = createServer(
-      // Only a WebSocket upgrade goes to the upgrade listener; others (h2c) are served as requests.
       {
+        // Only a WebSocket upgrade goes to the upgrade listener; others (h2c) are served as requests.
         shouldUpgradeCallback: (request) => request.headers.upgrade?.toLowerCase() === 'websocket',
+        headersTimeout: bounds.headersTimeoutMs,
+        requestTimeout: bounds.requestTimeoutMs,
+        keepAliveTimeout: bounds.keepAliveTimeoutMs,
+        connectionsCheckingInterval: bounds.timeoutCheckMs,
+        maxHeaderSize: bounds.maxHeaderBytes,
       },
       getRequestListener((request, env) => {
         const { incoming } = env;
@@ -141,7 +164,13 @@ export function createHttpHost(options: HttpHostOptions, deps: HttpHostDeps): Ht
       }),
     );
     // The peer address is read now: Node forgets it once the client resets the connection.
-    server.on('connection', (socket) => noteConnection(host.connectionIds, socket));
+    server.maxConnections = bounds.maxConnections;
+    server.on('connection', (socket) => {
+      noteConnection(host.connectionIds, socket);
+      connections.add(1, listener);
+      socket.once('close', () => connections.add(-1, listener));
+    });
+    server.on('drop', () => dropped.add(1, listener));
     server.on('upgrade', upgradeListener(dispatcher, host, socketPath));
     return server;
   };

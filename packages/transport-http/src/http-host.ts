@@ -1,6 +1,6 @@
 import { contracts } from '@keelwerk/core';
 import { createHttpHost } from './create-http-host.ts';
-import { defaultMaxBodyBytes } from './default-max-body-bytes.ts';
+import { hostBounds } from './host-bounds.ts';
 import type { HttpHostEntry } from './http-host-entry.ts';
 import type { HttpHostOptions } from './http-host-options.ts';
 import { trustedProxies } from './trusted-proxies.ts';
@@ -12,10 +12,7 @@ import { trustedProxies } from './trusted-proxies.ts';
  */
 export function httpHost(options: HttpHostOptions = {}): HttpHostEntry {
   trustedProxies(options.trustedProxies ?? []);
-  const limit = options.maxBodyBytes ?? defaultMaxBodyBytes;
-  if (!Number.isInteger(limit) || limit < 1) {
-    throw new TypeError('httpHost: maxBodyBytes must be a positive integer.');
-  }
+  hostBounds(options);
   return {
     kind: 'httpHost',
     provides: [contracts.httpHost],
