@@ -59,7 +59,9 @@ export interface BootedApiKeys {
 /** Boots the app with one backend and two tenants, acme and globex, on a clock the test moves. */
 export async function bootApiKeys(
   kind: KeysStorage,
-  options: Pick<TestRuntimeOptions, 'logger' | 'external'> & { readonly erasing?: boolean } = {},
+  options: Pick<TestRuntimeOptions, 'logger' | 'external' | 'config'> & {
+    readonly erasing?: boolean;
+  } = {},
 ): Promise<BootedApiKeys> {
   const worker = erasure({ pollMs: 3_600_000 });
   const runtime = await startTestRuntime(keysApp, {
@@ -70,6 +72,7 @@ export async function bootApiKeys(
     ...(options.erasing === true ? { operators: true, eventWorkers: [worker] } : {}),
     ...(options.logger === undefined ? {} : { logger: options.logger as Logger }),
     ...(options.external === undefined ? {} : { external: options.external }),
+    ...(options.config === undefined ? {} : { config: options.config }),
   });
   const nextAddress = clientAddresses();
   const carrierOf = (token: string, tenant: Tenant, transport: string) => ({

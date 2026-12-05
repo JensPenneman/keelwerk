@@ -49,8 +49,8 @@ interface WatchedAttempt {
   readonly outcome: JobOutcome;
 }
 
-/** The instant of a job that waits: no test clock reaches it, and a test that wants the job moves the clock there. */
-export const neverDue = Temporal.Instant.from('9999-01-01T00:00:00Z');
+/** The instant of a job that waits: no test clock reaches it, and it lies before the default expiry of a key created at `bootedAt`, so a refusal there is never an expiry. A test that wants the job moves the clock there. */
+export const neverDue = Temporal.Instant.from('2027-06-01T00:00:00Z');
 
 /** What the watch counts of the key store, in the read-only units the principal resolvers run in. */
 export interface KeyStoreCalls {

@@ -1,4 +1,4 @@
-import { defineCommand, errors, field, shape } from '@keelwerk/core';
+import { defineCommand, errors, field, type KeelwerkError, shape } from '@keelwerk/core';
 import { apiKeysBase } from '../base.ts';
 import { key } from '../entities/key.ts';
 import { apiKeyPrefix } from '../lib/api-key-prefix.ts';
@@ -6,6 +6,11 @@ import { normalizedScopes } from '../lib/normalized-scopes.ts';
 
 /** Unrevoked keys one person may hold: more are refused, so a person's keys stay few enough to revoke at once. */
 const keyLimit = 100;
+
+/** A refusal of the expiry, reported on the field. */
+function expiryRefused(message: string): KeelwerkError {
+  return errors.validation(message, { issues: [{ path: ['expiresAt'], message }] });
+}
 
 const scopePattern = '^(read|write|transport:[a-z][a-z0-9-]{0,62})$';
 
@@ -33,9 +38,14 @@ const createDef = defineCommand(apiKeysBase, {
   *decide(input, ctx) {
     const scopes = normalizedScopes(input.scopes);
     const now = ctx.clock.now();
+    const latest = now.add({ hours: 24 * ctx.config.maxLifetimeDays });
     if (input.expiresAt !== undefined && Temporal.Instant.compare(input.expiresAt, now) <= 0) {
-      throw errors.validation('The expiry must lie in the future.');
+      throw expiryRefused('The expiry must lie in the future.');
     }
+    if (input.expiresAt !== undefined && Temporal.Instant.compare(input.expiresAt, latest) > 0) {
+      throw expiryRefused(`The expiry may lie at most ${ctx.config.maxLifetimeDays} days ahead.`);
+    }
+    const expiresAt = input.expiresAt ?? latest;
     const held = yield* ctx.load.apiKeys.key.count({
       subject: ctx.principal.subject,
       revokedAt: { isNull: true },
@@ -56,7 +66,7 @@ const createDef = defineCommand(apiKeysBase, {
           verifier: issued.verifier,
           label: input.label,
           scopes,
-          ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
+          expiresAt,
           ...(input.apiVersion === undefined ? {} : { apiVersion: input.apiVersion }),
         }),
       ],
@@ -64,7 +74,7 @@ const createDef = defineCommand(apiKeysBase, {
         id,
         key: issued.plain,
         publicId: issued.publicId,
-        ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
+        expiresAt,
       },
     };
   },
