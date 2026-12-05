@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/JensPenneman/keelwerk/compare/v0.3.1...v0.3.2) (2026-12-05)
+
+
+### Features
+
+* **module-api-keys:** publish the package with a maximum key lifetime ([b9a2544](https://github.com/JensPenneman/keelwerk/commit/b9a2544c016404f15cb077495105b11a9b711cf9))
+
 ## [0.3.1](https://github.com/JensPenneman/keelwerk/compare/v0.3.0...v0.3.1) (2026-12-04)
 
 
