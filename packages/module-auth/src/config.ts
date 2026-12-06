@@ -22,6 +22,8 @@ export const config = shape({
   resetRequestsPerHour: field.integer({ min: 1 }).default(3),
   /** Attempts per minute per remote address, across sign-up and login. */
   addressAttemptsPerMinute: field.integer({ min: 1 }).default(10),
+  /** New passkey ceremonies per minute per tenant (17.2.6); every ceremony start pays one. */
+  ceremonyStartsPerMinute: field.integer({ min: 1 }).default(60),
   /** Failed attempts per identifier within `identifierFailureWindowMinutes`. */
   identifierFailedAttempts: field.integer({ min: 1 }).default(5),
   identifierFailureWindowMinutes: field.integer({ min: 1 }).default(15),

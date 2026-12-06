@@ -619,7 +619,7 @@ const credentialDef = defineEntity({
     subject: field.subject().index(),          // the auth subject, a SubjectId (section 8.5)
     kind: field.enum(['password', 'passkey']),
     identifier: field.string({ format: 'email' }).optional().personal({ normalize: 'email' }),  // login name of password credentials; the unique index implies 'eq' (section 14.7.9)
-    verifier: field.verifier(),                // password hash or passkey public key: hidden, sealed in events (section 6.6)
+    verifier: field.verifier().optional(),     // password hash of a password credential: hidden, sealed in events (section 6.6); a passkey's public key is in the hidden personal field `publicKey` (section 17.2.2)
     label: field.string().optional().merge('lww'),
     lastUsedAt: field.instant().optional().maskable(),   // rules may hide it (section 8.1)
     revokedAt: field.instant().optional(),
@@ -13416,7 +13416,7 @@ reads roles trusts every fill the application composed.
 
 | Entity | History | Fields |
 |---|---|---|
-| `auth.credential` | chain, `dataSubject: 'subject'`, generated set off | `subject`, `kind` (`password` or `passkey`), `identifier` (the normalised e-mail address of a password credential; unique among active password credentials), `verifier` (an Argon2id hash of the password; for passkeys the public key in a hidden field), passkey metadata (credential id, sign counter, transports), `label`, `lastUsedAt` (maskable), `revokedAt` |
+| `auth.credential` | chain, `dataSubject: 'subject'`, generated set off | `subject`, `kind` (`password` or `passkey`), `identifier` (the normalised e-mail address of a password credential; unique among active password credentials), `verifier` (an Argon2id hash of the password; absent for a passkey), for a passkey the hidden personal fields `passkeyId` (the credential id; unique among passkeys), `publicKey` (the COSE key) and `userHandle`, and `algorithm`, `signCount`, `rpId`, `aaguid`, `transports`, `backupEligible`, `backedUp` and `addedBy`, `label`, `lastUsedAt` (maskable), `revokedAt` |
 | `auth.session` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier` (`field.verifier()`), `authenticatedAt` (the last full authentication), `lastSeenAt`, `idleExpiresAt`, `absoluteExpiresAt`, `revokedAt`, `rotatedFrom`, client metadata (user agent and address, personal) |
 | `auth.resetToken` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier`, `expiresAt`, `usedAt` (section 17.2.5) |
 
@@ -13479,9 +13479,15 @@ reads roles trusts every fill the application composed.
   verified lookup (login, sign-up and the reset request of section 17.2.5), so a known and an
   unknown identifier make the same calls on the key store; the equality is claimed for those store
   calls, not for time: the unwrap of a found key is not equalised.
-- **Passkeys** use `@simplewebauthn/server` (14.0.3) for registration and authentication ceremonies;
-  the challenge lives in a short-lived row of the session or of the pending registration, never in
-  process memory, so any process can finish a ceremony.
+- **Passkeys** are own code in `auth`, with no WebAuthn library: a decision is a synchronous pure
+  generator and such a library verifies only asynchronously. The module reads the bytes (base64url,
+  CBOR, the authenticator data, the COSE key, the client data through `JSON.parse`; strict, bounded
+  parsers that never throw) and every signature check is `verifySignature` of `@keelwerk/core/crypto`,
+  one `createPublicKey` and one `verify` of node:crypto; the module writes no cryptography of its own.
+  The public key is in the hidden personal field `publicKey`, not in `verifier`, because a pure check
+  cannot open a sealed verifier. The relying party (host name and origins) is one row per tenant set
+  by the operator; the challenge lives in a ceremony row of five minutes, used once, never in process
+  memory, so any process can finish a ceremony. Attestation `none` and packed self attestation only.
 - **App passwords and API keys** are `api-keys.key` rows with scopes and allowed transports (rules
   over credential scopes, gap G13); they are not `auth` credentials, because they authenticate
   programs and protocol clients (IMAP, SMTP submission), not people at a login page.
@@ -18681,7 +18687,7 @@ Checked on 2026-10-11 with `npm view` (packages) or the project's repository (co
 | `pg-boss` | 12.37.1 (12.38.0 on 2026-10-25, A.6) | MIT | examined; the kernel queue covers its primitives (section 9.5.7) |
 | `ws` | 8.22.0 | MIT | WebSocket server under the HTTP host |
 | `@orpc/server` | 1.15.5 | MIT | examined for the agent protocol on 2026-10-11; the oRPC transport of section 16.7.7 no longer uses this release; the release in use is the one `packages/transport-orpc/package.json` pins |
-| `@simplewebauthn/server` | 14.0.3 | MIT | passkeys in `auth` |
+| *(none)* | | | passkeys in `auth` are own code over `verifySignature` of `@keelwerk/core/crypto` (node:crypto); no WebAuthn library (section 17.2.2) |
 | `@octokit/app` | 16.1.4 | MIT | GitHub App authentication |
 | `@octokit/rest` | 22.0.1 | MIT | GitHub REST calls |
 | `@octokit/webhooks` | 14.2.0 | MIT | webhook signature verification |
@@ -18701,7 +18707,7 @@ Checked on 2026-10-11 with `npm view` (packages) or the project's repository (co
 |---|---|---|---|
 | `typescript` | 7.0.2 and 5.9.3 | Apache-2.0 | the checks of the section 4.7 listing, the synthetic apps and the declaration-emit chain |
 | Node.js `node:crypto` `argon2` | Node 24.21.0 | MIT | Argon2id password hashing in `auth` (section 17.2.2), run without an experimental warning; checked again on Node 26.13.0 on 2026-11-04, no warning |
-| `@simplewebauthn/server` | 14.0.3 | MIT | passkeys in `auth` |
+| *(none)* | | | passkeys in `auth` are own code over `verifySignature` of `@keelwerk/core/crypto` (node:crypto); no WebAuthn library (section 17.2.2) |
 
 ### A.5 Added with addendum 3 (2026-10-24)
 

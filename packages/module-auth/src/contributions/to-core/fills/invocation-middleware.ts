@@ -22,8 +22,13 @@ const limited = [
   'accounts.profile.changePassword',
   'auth.requestPasswordReset',
   'auth.resetPassword',
+  'auth.startPasskeyRegistration',
+  'auth.finishPasskeyRegistration',
 ] as const;
+/** The actions that write a ceremony: each start pays one token of the tenant's `ceremony-starts` bucket, so the rows cannot grow faster than that. */
+const ceremonyStarts = ['auth.startPasskeyRegistration'] as const;
 const secondsPerMinute = 60;
+const ceremonyBurnSeconds = 300;
 
 function identifierOf(input: unknown): string | undefined {
   if (typeof input !== 'object' || input === null || !('identifier' in input)) return undefined;
@@ -33,6 +38,11 @@ function identifierOf(input: unknown): string | undefined {
 function tokenOf(input: unknown): string | undefined {
   if (typeof input !== 'object' || input === null || !('token' in input)) return undefined;
   return typeof input.token === 'string' ? input.token : undefined;
+}
+
+function ceremonyIdOf(input: unknown): string | undefined {
+  if (typeof input !== 'object' || input === null || !('ceremonyId' in input)) return undefined;
+  return typeof input.ceremonyId === 'string' ? input.ceremonyId : undefined;
 }
 
 function currentPasswordGiven(input: unknown): boolean {
@@ -66,10 +76,38 @@ function failureKey(input: AdmissionInput, registry: NormalizerRegistry): string
   return identifier === undefined ? undefined : identifierBucket(identifier, registry);
 }
 
+/** What one declared failure of an attempt costs, per action. A refused finish uses up its ceremony: one failure, refilled after five minutes. */
+function failureCharge(
+  input: AdmissionInput,
+  registry: NormalizerRegistry,
+  limits: {
+    readonly identifierFailedAttempts: number;
+    readonly identifierFailureWindowMinutes: number;
+  },
+): BucketCharge | undefined {
+  if (input.action === 'auth.finishPasskeyRegistration') {
+    const ceremonyId = ceremonyIdOf(input.input);
+    return ceremonyId === undefined
+      ? undefined
+      : { bucket: `ceremony:${ceremonyId}`, capacity: 1, refillPerSecond: 1 / ceremonyBurnSeconds };
+  }
+  const bucket = failureKey(input, registry);
+  return bucket === undefined
+    ? undefined
+    : {
+        bucket,
+        capacity: limits.identifierFailedAttempts,
+        refillPerSecond:
+          limits.identifierFailedAttempts /
+          (limits.identifierFailureWindowMinutes * secondsPerMinute),
+      };
+}
+
 /**
  * The rate-limit rule of 17.2.6 (S-36): per remote address a bucket charged at `admit`, per
  * identifier a bucket charged only when the attempt fails with a declared error. The kernel keys
- * both by an HMAC, so no plain address or identifier is stored.
+ * both by an HMAC, so no plain address or identifier is stored. A passkey ceremony start also pays
+ * one token of the tenant's `ceremony-starts` bucket, and a refused passkey finish burns its ceremony.
  */
 export const invocationMiddlewareFill = defineFill(
   within(authBase, toCore),
@@ -82,7 +120,7 @@ export const invocationMiddlewareFill = defineFill(
       const limits = own.config;
       // A carrier without a connection shares one bucket, so an in-process call or a transport that builds its own carrier cannot go past the address limit.
       const address = input.request.connection?.remote.address ?? unknownClientAddress;
-      const failure = failureKey(input, registry);
+      const failure = failureCharge(input, registry, limits);
       const admit: BucketCharge[] = [
         {
           bucket: `address:${addressBucket(address)}`,
@@ -90,18 +128,14 @@ export const invocationMiddlewareFill = defineFill(
           refillPerSecond: limits.addressAttemptsPerMinute / secondsPerMinute,
         },
       ];
-      const onDeclaredError: BucketCharge[] =
-        failure === undefined
-          ? []
-          : [
-              {
-                bucket: failure,
-                capacity: limits.identifierFailedAttempts,
-                refillPerSecond:
-                  limits.identifierFailedAttempts /
-                  (limits.identifierFailureWindowMinutes * secondsPerMinute),
-              },
-            ];
+      const onDeclaredError: BucketCharge[] = failure === undefined ? [] : [failure];
+      if ((ceremonyStarts as readonly string[]).includes(input.action)) {
+        admit.push({
+          bucket: 'ceremony-starts',
+          capacity: limits.ceremonyStartsPerMinute,
+          refillPerSecond: limits.ceremonyStartsPerMinute / secondsPerMinute,
+        });
+      }
       return { kind: 'charge', demand: { admit, onDeclaredError } };
     };
   },

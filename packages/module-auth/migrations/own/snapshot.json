@@ -1,12 +1,253 @@
 {
   "entities": {
+    "auth.ceremony": {
+      "events": {},
+      "evolveHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fields": {
+        "challenge": {
+          "codec": null,
+          "column": "challenge",
+          "constraints": {
+            "maxLength": 43
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 3,
+          "unique": false
+        },
+        "expiresAt": {
+          "codec": null,
+          "column": "expires_at",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "instant",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 6,
+          "unique": false
+        },
+        "kind": {
+          "codec": null,
+          "column": "kind",
+          "constraints": {
+            "values": ["register", "signIn"]
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "enum",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 1,
+          "unique": false
+        },
+        "rpId": {
+          "codec": null,
+          "column": "rp_id",
+          "constraints": {
+            "maxLength": 253
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 4,
+          "unique": false
+        },
+        "subject": {
+          "codec": null,
+          "column": "subject",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "subject",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 2,
+          "unique": false
+        },
+        "usedAt": {
+          "codec": null,
+          "column": "used_at",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "instant",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 7,
+          "unique": false
+        },
+        "userHandle": {
+          "codec": null,
+          "column": "user_handle",
+          "constraints": {
+            "maxLength": 43
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 5,
+          "unique": false
+        }
+      },
+      "history": "state",
+      "mergeState": false,
+      "renames": []
+    },
     "auth.credential": {
       "events": {
+        "loggedIn": 1,
         "revoked": 1,
         "signedUp": 1
       },
       "evolveHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "fields": {
+        "aaguid": {
+          "codec": null,
+          "column": "aaguid",
+          "constraints": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 15,
+          "unique": false
+        },
+        "addedBy": {
+          "codec": null,
+          "column": "added_by",
+          "constraints": {
+            "values": ["session", "link"]
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "enum",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 19,
+          "unique": false
+        },
+        "algorithm": {
+          "codec": null,
+          "column": "algorithm",
+          "constraints": {
+            "max": -7,
+            "min": -257
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "integer",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 12,
+          "unique": false
+        },
+        "backedUp": {
+          "codec": null,
+          "column": "backed_up",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "boolean",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 18,
+          "unique": false
+        },
+        "backupEligible": {
+          "codec": null,
+          "column": "backup_eligible",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "boolean",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 17,
+          "unique": false
+        },
         "identifier": {
           "codec": null,
           "column": "identifier",
@@ -124,6 +365,98 @@
           "tag": 8,
           "unique": false
         },
+        "passkeyId": {
+          "codec": null,
+          "column": "passkey_id",
+          "constraints": {
+            "maxLength": 1366,
+            "minLength": 1
+          },
+          "hidden": {
+            "history": false
+          },
+          "indexed": true,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": {
+            "keys": "tenant",
+            "normalize": {
+              "id": "exact",
+              "version": 1
+            },
+            "params": {
+              "contains": {
+                "bits": 12
+              },
+              "eq": {
+                "bits": 128
+              },
+              "order": {
+                "bytes": 16
+              },
+              "prefix": {
+                "max": 32,
+                "min": 3
+              }
+            },
+            "queries": ["eq"],
+            "subject": "subject"
+          },
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 9,
+          "unique": false
+        },
+        "publicKey": {
+          "codec": null,
+          "column": "public_key",
+          "constraints": {
+            "maxLength": 2048,
+            "minLength": 1
+          },
+          "hidden": {
+            "history": false
+          },
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": {
+            "keys": "tenant",
+            "normalize": {
+              "id": "nfc",
+              "version": 1
+            },
+            "params": {
+              "contains": {
+                "bits": 12
+              },
+              "eq": {
+                "bits": 128
+              },
+              "order": {
+                "bytes": 16
+              },
+              "prefix": {
+                "max": 32,
+                "min": 3
+              }
+            },
+            "queries": [],
+            "subject": "subject"
+          },
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 10,
+          "unique": false
+        },
         "revokedAt": {
           "codec": null,
           "column": "revoked_at",
@@ -140,6 +473,47 @@
           "sealed": false,
           "stateOnly": false,
           "tag": 7,
+          "unique": false
+        },
+        "rpId": {
+          "codec": null,
+          "column": "rp_id",
+          "constraints": {
+            "maxLength": 253
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 14,
+          "unique": false
+        },
+        "signCount": {
+          "codec": null,
+          "column": "sign_count",
+          "constraints": {
+            "max": 4294967295,
+            "min": 0
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "integer",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 13,
           "unique": false
         },
         "subject": {
@@ -160,6 +534,89 @@
           "tag": 1,
           "unique": false
         },
+        "transports": {
+          "codec": null,
+          "column": "transports",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": {
+            "codec": null,
+            "column": "",
+            "constraints": {
+              "values": ["usb", "nfc", "ble", "internal", "hybrid", "smart-card"]
+            },
+            "hidden": false,
+            "indexed": false,
+            "inner": null,
+            "kind": "enum",
+            "maskable": false,
+            "merge": "lww",
+            "optional": false,
+            "personal": false,
+            "ref": null,
+            "sealed": false,
+            "stateOnly": false,
+            "tag": 16,
+            "unique": false
+          },
+          "kind": "list",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 16,
+          "unique": false
+        },
+        "userHandle": {
+          "codec": null,
+          "column": "user_handle",
+          "constraints": {
+            "maxLength": 43,
+            "minLength": 43
+          },
+          "hidden": {
+            "history": false
+          },
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": {
+            "keys": "tenant",
+            "normalize": {
+              "id": "nfc",
+              "version": 1
+            },
+            "params": {
+              "contains": {
+                "bits": 12
+              },
+              "eq": {
+                "bits": 128
+              },
+              "order": {
+                "bytes": 16
+              },
+              "prefix": {
+                "max": 32,
+                "min": 3
+              }
+            },
+            "queries": [],
+            "subject": "subject"
+          },
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 11,
+          "unique": false
+        },
         "verifier": {
           "codec": null,
           "column": "verifier",
@@ -172,13 +629,121 @@
           "kind": "verifier",
           "maskable": false,
           "merge": "lww",
-          "optional": false,
+          "optional": true,
           "personal": false,
           "ref": null,
           "sealed": true,
           "stateOnly": false,
           "tag": 4,
           "unique": false
+        }
+      },
+      "history": "chain",
+      "mergeState": false,
+      "renames": []
+    },
+    "auth.relyingParty": {
+      "events": {},
+      "evolveHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fields": {
+        "name": {
+          "codec": null,
+          "column": "name",
+          "constraints": {
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 3,
+          "unique": false
+        },
+        "origins": {
+          "codec": null,
+          "column": "origins",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": {
+            "codec": null,
+            "column": "",
+            "constraints": {
+              "maxLength": 300
+            },
+            "hidden": false,
+            "indexed": false,
+            "inner": null,
+            "kind": "string",
+            "maskable": false,
+            "merge": "lww",
+            "optional": false,
+            "personal": false,
+            "ref": null,
+            "sealed": false,
+            "stateOnly": false,
+            "tag": 4,
+            "unique": false
+          },
+          "kind": "list",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 4,
+          "unique": false
+        },
+        "rpId": {
+          "codec": null,
+          "column": "rp_id",
+          "constraints": {
+            "maxLength": 253,
+            "minLength": 1
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 2,
+          "unique": false
+        },
+        "slot": {
+          "codec": null,
+          "column": "slot",
+          "constraints": {
+            "values": ["tenant"]
+          },
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "enum",
+          "maskable": false,
+          "merge": "exclusive",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 1,
+          "unique": true
         }
       },
       "history": "chain",
@@ -668,6 +1233,151 @@
           "nullable": true
         },
         {
+          "constraints": {
+            "values": ["register", "signIn"]
+          },
+          "default": null,
+          "field": "kind",
+          "kind": "enum",
+          "name": "kind",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "subject",
+          "kind": "subject",
+          "name": "subject",
+          "nullable": true
+        },
+        {
+          "constraints": {
+            "maxLength": 43
+          },
+          "default": null,
+          "field": "challenge",
+          "kind": "string",
+          "name": "challenge",
+          "nullable": false
+        },
+        {
+          "constraints": {
+            "maxLength": 253
+          },
+          "default": null,
+          "field": "rpId",
+          "kind": "string",
+          "name": "rp_id",
+          "nullable": false
+        },
+        {
+          "constraints": {
+            "maxLength": 43
+          },
+          "default": null,
+          "field": "userHandle",
+          "kind": "string",
+          "name": "user_handle",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "expiresAt",
+          "kind": "instant",
+          "name": "expires_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "usedAt",
+          "kind": "instant",
+          "name": "used_at",
+          "nullable": true
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [],
+      "name": "auth__ceremony",
+      "primaryKey": ["tenant_id", "id"],
+      "scoped": "tenant"
+    },
+    {
+      "columns": [
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "uuid",
+          "name": "tenant_id",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "uuid",
+          "name": "id",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "created_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "updated_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "archived_at",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": 1,
+          "field": null,
+          "kind": "integer",
+          "name": "version",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "framework",
+          "name": "kw_last_hlc",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "framework",
+          "name": "kw_last_hash",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "kw_erased_at",
+          "nullable": true
+        },
+        {
           "constraints": {},
           "default": null,
           "field": "subject",
@@ -712,7 +1422,7 @@
           "field": "verifier",
           "kind": "verifier",
           "name": "verifier",
-          "nullable": false
+          "nullable": true
         },
         {
           "constraints": {},
@@ -745,6 +1455,111 @@
           "kind": "boolean",
           "name": "link_pending",
           "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "passkeyId",
+          "kind": "sealed",
+          "name": "passkey_id",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "derived": {
+            "kind": "binary",
+            "query": "eq",
+            "unicode": "17.0"
+          },
+          "field": "passkeyId",
+          "kind": "tags",
+          "name": "passkey_id__eq",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "publicKey",
+          "kind": "sealed",
+          "name": "public_key",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "userHandle",
+          "kind": "sealed",
+          "name": "user_handle",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "algorithm",
+          "kind": "integer",
+          "name": "algorithm",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "signCount",
+          "kind": "integer",
+          "name": "sign_count",
+          "nullable": true
+        },
+        {
+          "constraints": {
+            "maxLength": 253
+          },
+          "default": null,
+          "field": "rpId",
+          "kind": "string",
+          "name": "rp_id",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "aaguid",
+          "kind": "string",
+          "name": "aaguid",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "transports",
+          "kind": "list",
+          "name": "transports",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "backupEligible",
+          "kind": "boolean",
+          "name": "backup_eligible",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "backedUp",
+          "kind": "boolean",
+          "name": "backed_up",
+          "nullable": true
+        },
+        {
+          "constraints": {
+            "values": ["session", "link"]
+          },
+          "default": null,
+          "field": "addedBy",
+          "kind": "enum",
+          "name": "added_by",
+          "nullable": true
         }
       ],
       "foreignKeys": [],
@@ -760,6 +1575,13 @@
           "columns": ["tenant_id", "identifier__eq"],
           "method": "btree",
           "name": "auth__credential__identifier__eq_ix",
+          "unique": false,
+          "where": null
+        },
+        {
+          "columns": ["tenant_id", "passkey_id__eq"],
+          "method": "btree",
+          "name": "auth__credential__passkey_id__eq_ix",
           "unique": false,
           "where": null
         },
@@ -783,9 +1605,151 @@
             ],
             "op": "and"
           }
+        },
+        {
+          "columns": ["tenant_id", "passkey_id__eq"],
+          "method": "btree",
+          "name": "auth__credential__passkey_id_uq",
+          "unique": true,
+          "where": {
+            "field": "kind",
+            "op": "eq",
+            "value": "passkey"
+          }
         }
       ],
       "name": "auth__credential",
+      "primaryKey": ["tenant_id", "id"],
+      "scoped": "tenant"
+    },
+    {
+      "columns": [
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "uuid",
+          "name": "tenant_id",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "uuid",
+          "name": "id",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "created_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "updated_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "archived_at",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": 1,
+          "field": null,
+          "kind": "integer",
+          "name": "version",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "framework",
+          "name": "kw_last_hlc",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "framework",
+          "name": "kw_last_hash",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "kw_erased_at",
+          "nullable": true
+        },
+        {
+          "constraints": {
+            "values": ["tenant"]
+          },
+          "default": null,
+          "field": "slot",
+          "kind": "enum",
+          "name": "slot",
+          "nullable": false
+        },
+        {
+          "constraints": {
+            "maxLength": 253
+          },
+          "default": null,
+          "field": "rpId",
+          "kind": "string",
+          "name": "rp_id",
+          "nullable": false
+        },
+        {
+          "constraints": {
+            "maxLength": 64
+          },
+          "default": null,
+          "field": "name",
+          "kind": "string",
+          "name": "name",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "origins",
+          "kind": "list",
+          "name": "origins",
+          "nullable": false
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "columns": ["tenant_id", "slot"],
+          "method": "btree",
+          "name": "auth__relying_party__slot_uq",
+          "unique": true,
+          "where": {
+            "field": "archivedAt",
+            "op": "isNull",
+            "value": true
+          }
+        }
+      ],
+      "name": "auth__relying_party",
       "primaryKey": ["tenant_id", "id"],
       "scoped": "tenant"
     },
@@ -1161,5 +2125,5 @@
     }
   ],
   "track": "auth",
-  "version": 2
+  "version": 3
 }

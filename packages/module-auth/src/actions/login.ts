@@ -41,12 +41,13 @@ const loginDef = defineCommand(authBase, {
     const found = yield* ctx.load.auth.credential.one({
       where: { identifier: input.identifier, kind: 'password', revokedAt: { isNull: true } },
     });
-    const ok = yield* ctx.compute.argon2idVerify(verifierOrDummy(found?.verifier), input.password);
-    if (found === undefined || !ok) throw invalidCredentials();
+    const stored = found?.verifier;
+    const ok = yield* ctx.compute.argon2idVerify(verifierOrDummy(stored), input.password);
+    if (found === undefined || stored === undefined || !ok) throw invalidCredentials();
     // After the proof of the password and before any draft: the cap bounds what a login appends to the credential.
     yield* checkSessionRate(ctx, found);
     // The stored verifier is sealed text: the kernel opens it to compare the parameters (17.2.2).
-    const rehashed = (yield* ctx.compute.argon2idNeedsRehash(found.verifier))
+    const rehashed = (yield* ctx.compute.argon2idNeedsRehash(stored))
       ? yield* ctx.compute.argon2idHash(input.password, yield* ctx.random(saltBytes))
       : undefined;
     const now = ctx.clock.now();
