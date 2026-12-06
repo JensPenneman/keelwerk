@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/JensPenneman/keelwerk/compare/v0.3.2...v0.3.3) (2026-12-06)
+
+
+### Features
+
+* **module-auth:** register passkeys ([4ee029a](https://github.com/JensPenneman/keelwerk/commit/4ee029a4e24a2011cbe724e1d3ff3d1ae39fd723))
+
 ## [0.3.2](https://github.com/JensPenneman/keelwerk/compare/v0.3.1...v0.3.2) (2026-12-05)
 
 
