@@ -28,14 +28,14 @@
   ],
   "dependencies": {
     "@keelwerk/core": "workspace:*",
-    "@scalar/hono-api-reference": "0.12.25",
-    "hono": "4.13.22"
+    "@scalar/hono-api-reference": "0.12.26",
+    "hono": "4.13.23"
   },
   "devDependencies": {
     "@keelwerk/live": "workspace:*",
     "@keelwerk/testing": "workspace:*",
     "@keelwerk/transport-http": "workspace:*",
-    "@scalar/openapi-parser": "0.29.28",
+    "@scalar/openapi-parser": "0.29.29",
     "vitest": "5.1.2"
   }
 }
