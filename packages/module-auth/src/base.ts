@@ -5,7 +5,9 @@ import { whenLive } from './conditional/when-live/condition.ts';
 import { config } from './config.ts';
 import { toAccounts } from './contributions/to-accounts/contribution.ts';
 import { toCore } from './contributions/to-core/contribution.ts';
+import { ceremony } from './entities/ceremony.ts';
 import { credential } from './entities/credential.ts';
+import { relyingParty } from './entities/relying-party.ts';
 import { resetToken } from './entities/reset-token.ts';
 import { session } from './entities/session.ts';
 import { resetDelivery } from './extension-points/reset-delivery.ts';
@@ -20,7 +22,7 @@ const authBaseDef = defineModuleBase({
     credentialId: field.ref.own('credential'),
     sessionId: field.ref.own('session'),
   }),
-  entities: { credential, resetToken, session },
+  entities: { ceremony, credential, relyingParty, resetToken, session },
   contributions: { toAccounts, toCore },
   conditions: { whenAccounts, whenLive },
 });

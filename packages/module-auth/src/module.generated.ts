@@ -3,6 +3,7 @@ import { defineModule, type ModuleType } from '@keelwerk/core';
 import { revoke as credentialRevoke } from './actions/credential/revoke.ts';
 import { deliverPasswordReset } from './actions/deliver-password-reset.ts';
 import { extendSession } from './actions/extend-session.ts';
+import { finishPasskeyRegistration } from './actions/finish-passkey-registration.ts';
 import { issueResetLink } from './actions/issue-reset-link.ts';
 import { login } from './actions/login.ts';
 import { logout } from './actions/logout.ts';
@@ -12,9 +13,12 @@ import { resetPassword } from './actions/reset-password.ts';
 import { revokeSessions } from './actions/revoke-sessions.ts';
 import { revokeSubject } from './actions/revoke-subject.ts';
 import { revoke as sessionRevoke } from './actions/session/revoke.ts';
+import { setRelyingParty } from './actions/set-relying-party.ts';
 import { signUp } from './actions/sign-up.ts';
+import { startPasskeyRegistration } from './actions/start-passkey-registration.ts';
 import { whoami } from './actions/whoami.ts';
 import { authBase } from './base.ts';
+import { linkPasskeyProfile } from './conditional/when-accounts/reactions/link-passkey-profile.ts';
 import { linkProfile } from './conditional/when-accounts/reactions/link-profile.ts';
 import { recordLogin } from './conditional/when-accounts/reactions/record-login.ts';
 import { registerProfile } from './conditional/when-accounts/reactions/register-profile.ts';
@@ -39,7 +43,9 @@ import { selfRevoke } from './policies/credential/self-revoke.ts';
 import { sessionOnly as credentialSessionOnly } from './policies/credential/session-only.ts';
 import { sessionOnly as extendSessionSessionOnly } from './policies/extend-session/session-only.ts';
 import { signedIn as extendSessionSignedIn } from './policies/extend-session/signed-in.ts';
-import { operator } from './policies/issue-reset-link/operator.ts';
+import { sessionOnly as finishPasskeyRegistrationSessionOnly } from './policies/finish-passkey-registration/session-only.ts';
+import { signedIn as finishPasskeyRegistrationSignedIn } from './policies/finish-passkey-registration/signed-in.ts';
+import { operator as issueResetLinkOperator } from './policies/issue-reset-link/operator.ts';
 import { open as loginOpen } from './policies/login/open.ts';
 import { sessionOnly as logoutSessionOnly } from './policies/logout/session-only.ts';
 import { signedIn as logoutSignedIn } from './policies/logout/signed-in.ts';
@@ -49,7 +55,10 @@ import { open as requestPasswordResetOpen } from './policies/request-password-re
 import { open as resetPasswordOpen } from './policies/reset-password/open.ts';
 import { selfSessions } from './policies/session/self-sessions.ts';
 import { sessionOnly as sessionSessionOnly } from './policies/session/session-only.ts';
+import { operator as setRelyingPartyOperator } from './policies/set-relying-party/operator.ts';
 import { open as signUpOpen } from './policies/sign-up/open.ts';
+import { sessionOnly as startPasskeyRegistrationSessionOnly } from './policies/start-passkey-registration/session-only.ts';
+import { signedIn as startPasskeyRegistrationSignedIn } from './policies/start-passkey-registration/signed-in.ts';
 import { signedIn as whoamiSignedIn } from './policies/whoami/signed-in.ts';
 import { hashPassword } from './services/hash-password.ts';
 import { verifyPassword } from './services/verify-password.ts';
@@ -58,6 +67,7 @@ const authDef = defineModule(authBase, {
   actions: {
     deliverPasswordReset,
     extendSession,
+    finishPasskeyRegistration,
     issueResetLink,
     login,
     logout,
@@ -66,7 +76,9 @@ const authDef = defineModule(authBase, {
     resetPassword,
     revokeSessions,
     revokeSubject,
+    setRelyingParty,
     signUp,
+    startPasskeyRegistration,
     whoami,
   },
   entityActions: { credential: { revoke: credentialRevoke }, session: { revoke: sessionRevoke } },
@@ -78,14 +90,23 @@ const authDef = defineModule(authBase, {
       sessionOnly: credentialSessionOnly,
     },
     extendSession: { sessionOnly: extendSessionSessionOnly, signedIn: extendSessionSignedIn },
-    issueResetLink: { operator },
+    finishPasskeyRegistration: {
+      sessionOnly: finishPasskeyRegistrationSessionOnly,
+      signedIn: finishPasskeyRegistrationSignedIn,
+    },
+    issueResetLink: { operator: issueResetLinkOperator },
     login: { open: loginOpen },
     logout: { sessionOnly: logoutSessionOnly, signedIn: logoutSignedIn },
     reauthenticate: { sessionOnly: reauthenticateSessionOnly, signedIn: reauthenticateSignedIn },
     requestPasswordReset: { open: requestPasswordResetOpen },
     resetPassword: { open: resetPasswordOpen },
     session: { selfSessions, sessionOnly: sessionSessionOnly },
+    setRelyingParty: { operator: setRelyingPartyOperator },
     signUp: { open: signUpOpen },
+    startPasskeyRegistration: {
+      sessionOnly: startPasskeyRegistrationSessionOnly,
+      signedIn: startPasskeyRegistrationSignedIn,
+    },
     whoami: { signedIn: whoamiSignedIn },
   },
   services: { hashPassword, verifyPassword },
@@ -114,6 +135,7 @@ const authDef = defineModule(authBase, {
   conditional: {
     whenAccounts: {
       reactions: {
+        linkPasskeyProfile,
         linkProfile,
         recordLogin,
         registerProfile,

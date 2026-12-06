@@ -619,7 +619,7 @@ const credentialDef = defineEntity({
     subject: field.subject().index(),          // the auth subject, a SubjectId (section 8.5)
     kind: field.enum(['password', 'passkey']),
     identifier: field.string({ format: 'email' }).optional().personal({ normalize: 'email' }),  // login name of password credentials; the unique index implies 'eq' (section 14.7.9)
-    verifier: field.verifier(),                // password hash or passkey public key: hidden, sealed in events (section 6.6)
+    verifier: field.verifier().optional(),     // password hash of a password credential: hidden, sealed in events (section 6.6); a passkey's public key is in the hidden personal field `publicKey` (section 17.2.2)
     label: field.string().optional().merge('lww'),
     lastUsedAt: field.instant().optional().maskable(),   // rules may hide it (section 8.1)
     revokedAt: field.instant().optional(),
@@ -2906,7 +2906,7 @@ generator, so `yield*` types each answer (as in Effect); a bare `yield` is a lin
   answerer drives what `f` returned, kept beside the request.
 - Pure helpers need no request: modules call their `lib/` functions, and the core exports pure
   primitives that need `node:*` (`@keelwerk/core/crypto`: `sha256`, `hmacSha256`,
-  `timingSafeEqual`).
+  `timingSafeEqual`, `verifySignature`, `isSignatureKey`).
 - Queries may not request ids, random values, issued secrets or effects (a compose error). Offline
   commands may not request random values, issued secrets or inline effects; their ids are answered
   from the ids the pushed mutation carries.
@@ -13443,13 +13443,15 @@ reads roles trusts every fill the application composed.
 
 #### 17.2.2 Credentials, sessions and tokens
 
-`auth` owns three entities and shares one token format with `api-keys` and `nodes`:
+`auth` owns five entities and shares one token format with `api-keys` and `nodes`:
 
 | Entity | History | Fields |
 |---|---|---|
-| `auth.credential` | chain, `dataSubject: 'subject'`, generated set off | `subject`, `kind` (`password` or `passkey`), `identifier` (the normalised e-mail address of a password credential; unique among active password credentials), `verifier` (an Argon2id hash of the password; for passkeys the public key in a hidden field), passkey metadata (credential id, sign counter, transports), `label`, `lastUsedAt` (maskable), `revokedAt` |
+| `auth.credential` | chain, `dataSubject: 'subject'`, generated set off | `subject`, `kind` (`password` or `passkey`), `identifier` (the normalised e-mail address of a password credential; unique among active password credentials), `verifier` (an Argon2id hash of the password; absent for a passkey), for a passkey the hidden personal fields `passkeyId` (the credential id; unique among passkeys), `publicKey` (the COSE key) and `userHandle`, and `algorithm`, `signCount`, `rpId`, `aaguid`, `transports`, `backupEligible`, `backedUp` and `addedBy`, `label`, `lastUsedAt` (maskable), `revokedAt` |
 | `auth.session` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier` (`field.verifier()`), `authenticatedAt` (the last full authentication), `lastSeenAt`, `idleExpiresAt`, `absoluteExpiresAt`, `revokedAt`, `rotatedFrom`, client metadata (user agent and address, personal) |
 | `auth.resetToken` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier`, `expiresAt`, `usedAt` (section 17.2.5) |
+| `auth.ceremony` | state, `dataSubject: 'subject'` | `kind` (`register` or `signIn`), `subject` (indexed), `challenge`, `rpId`, `userHandle` (hidden personal), `expiresAt`, `usedAt` (section 17.2.2) |
+| `auth.relyingParty` | chain, no personal fields | `slot` (`tenant`, unique), `rpId`, `name`, `origins` (section 17.2.2) |
 
 - **Sign-up.** `auth.signUp` (public, rate-limited; `identifier`, `password`, optional
   `displayName`) creates a password credential under a fresh opaque subject and records the sign-up
@@ -13510,9 +13512,42 @@ reads roles trusts every fill the application composed.
   verified lookup (login, sign-up and the reset request of section 17.2.5), so a known and an
   unknown identifier make the same calls on the key store; the equality is claimed for those store
   calls, not for time: the unwrap of a found key is not equalised.
-- **Passkeys** use `@simplewebauthn/server` (14.0.3) for registration and authentication ceremonies;
-  the challenge lives in a short-lived row of the session or of the pending registration, never in
-  process memory, so any process can finish a ceremony.
+- **Passkeys** are own code in `auth`, with no WebAuthn library: a decision is a synchronous pure
+  generator and such a library verifies only asynchronously. The module reads the bytes (base64url,
+  CBOR, the authenticator data, the COSE key, the client data through `JSON.parse`; strict, bounded
+  parsers that never throw) and every signature check is `verifySignature` of `@keelwerk/core/crypto`,
+  one `createPublicKey` and one `verify` of node:crypto; the module writes no cryptography of its own.
+  `verifyRegistration` first refuses an unusable key with `isSignatureKey`, because under
+  attestation `none` no signature is checked at registration: a P-256 point off the curve and an RSA
+  key under 2,048 bits are refused, and RSA keys of 2,048 to 4,096 bits are taken. For Ed25519 only
+  the length is checked (node does not check the point), so a passkey with an off-curve Ed25519 key
+  under attestation `none` is stored and never verifies, which harms only its owner.
+  A subject holds at most 25 live passkeys. The cap is checked per finish: finishes of one subject
+  that run at the same moment can each pass, bounded by the start buckets and the five-minute
+  lifetime of a ceremony, and a later work package serialises it.
+  The public key is in the hidden personal field `publicKey`, not in `verifier`, because a pure check
+  cannot open a sealed verifier. The relying party (host name and origins) is one row per tenant set
+  by the operator; the challenge lives in a ceremony row of five minutes, used once, never in process
+  memory, so any process can finish a ceremony. A ceremony of kind `register` is owned by its
+  subject (data subject `subject`, indexed) and keeps the user handle as a hidden personal field.
+  The start, `auth.startPasskeyRegistration`, takes one input, `handleNonce`: exactly 32 bytes as
+  unpadded base64url, drawn fresh from a cryptographic random source for every start and kept
+  nowhere; any other form is refused with `core.validation`. The decision record keeps the answer of
+  `ctx.random` in plain and the chain hash protects it from erasure, so a user handle that was only
+  that answer could be read back after the subject is erased. A new handle is therefore the SHA-256
+  of the 32 bytes of `ctx.random(32)` followed by the 32 decoded bytes of `handleNonce`; a constant
+  or reused nonce lets the recorded random part give the handle back. The nonce is a plain input
+  member, covered by the input digest alone (the start declares no trace of its input). A handle
+  reused from a live passkey of the subject, or else from the subject's open ceremony of kind
+  `register` (unused, unexpired), ignores the nonce and draws nothing, and the finish refuses with
+  `auth.ceremony_invalid` a ceremony whose handle none of the live passkeys carries, so the
+  passkeys of a subject share one handle. Two starts that read at the same moment, before either
+  wrote, can still draw two handles, and two finishes that run at the same moment can still both
+  pass: the same bound as the cap of 25 above. A subject left with two handles can still register,
+  because a ceremony that carries either handle finishes. The finish,
+  `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's answer only: registration
+  stores no name for the passkey.
+  Attestation `none` and packed self attestation only.
 - **App passwords and API keys** are `api-keys.key` rows with scopes and allowed transports (rules
   over credential scopes, gap G13); they are not `auth` credentials, because they authenticate
   programs and protocol clients (IMAP, SMTP submission), not people at a login page.
@@ -13700,6 +13735,14 @@ rows of `kw_rate_buckets` (section 12.2), keyed by an HMAC of the address or the
 limits hold across processes and no plain address is stored. The per-identifier bucket is an
 `onDeclaredError` charge, taken after an attempt fails with a declared error such as
 `auth.invalid_credentials`. Failures are counted in metrics and in the decision log.
+
+A passkey ceremony start also pays one token of the per-tenant bucket `ceremony-starts` (the setting
+`ceremonyStartsPerMinute`, default 60), so the ceremony rows, which nothing purges until `purgeRows`
+exists, cannot grow faster than that: the default is low on purpose and an application with many
+users raises it knowingly. A refused passkey finish is charged to the per-ceremony failure bucket
+`ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error, so the next
+finish with that id is refused at `admit` with `core.rate_limited`; the charge is taken after the
+answer in its own unit, so the burn is best effort.
 
 As built in M1 (added 2026-11-05, register entries 387 and 428): an exhausted per-identifier bucket
 refuses the next attempt at `admit` with `rate_limited` and `retryAfter`, before the password is
@@ -14193,7 +14236,7 @@ principal needs no rule on other deployments.
 - Session cookies, origin checks (`Origin` and `Sec-Fetch-Site`) and trusted proxies for the client
   address are concerns of the HTTP host (sections 16.3.3 and 16.4.10); rate limits on login,
   passkey and token actions are `auth`'s admission rule at `admit` (section 17.2.6).
-- Passkeys stay on `@simplewebauthn/server` (14.0.3, MIT) inside `auth` (section 17.2.2).
+- Passkeys are own code inside `auth`, over `verifySignature` of `@keelwerk/core/crypto` (section 17.2.2).
 - The home node that runs keelwerk and PostgreSQL is itself a Launchway node, and its agent
   controls Docker. A project with `trustedMounts` could mount keelwerk's volumes or the Docker
   socket, so on that node `allowedBindRoots` excludes keelwerk's volumes and the Docker socket by
@@ -17051,8 +17094,8 @@ keelwerk/
                              field model, surface derivation, kernel write path with the effect interpreter (section 7.9),
                              key service, computation pool, job queue, core module, the module-manifest generator
                              (section 23.5), subpaths /wire (dependency-free codecs for clients), /ledger (the file ledger
-                             sink), /crypto (pure primitives: sha256, hmacSha256, timingSafeEqual) and /manifest (the
-                             generator's Node-only entry points)
+                             sink), /crypto (pure primitives: sha256, hmacSha256, timingSafeEqual, verifySignature,
+                             isSignatureKey) and /manifest (the generator's Node-only entry points)
     data/                    @keelwerk/data: the Kysely SQL family with every dialect's SQL (src/sql/postgres/ serves
                              adapter-postgres and PGlite), migration planner with tracks, introspection, the in-memory
                              and PGlite adapters, what runs below the contract for absent capabilities (src/fallbacks/,
@@ -18712,7 +18755,7 @@ Checked on 2026-10-11 with `npm view` (packages) or the project's repository (co
 | `pg-boss` | 12.37.1 (12.38.0 on 2026-10-25, A.6) | MIT | examined; the kernel queue covers its primitives (section 9.5.7) |
 | `ws` | 8.22.0 | MIT | WebSocket server under the HTTP host |
 | `@orpc/server` | 1.15.5 | MIT | examined for the agent protocol on 2026-10-11; the oRPC transport of section 16.7.7 no longer uses this release; the release in use is the one `packages/transport-orpc/package.json` pins |
-| `@simplewebauthn/server` | 14.0.3 | MIT | passkeys in `auth` |
+| *(none)* | | | passkeys in `auth` are own code over `verifySignature` of `@keelwerk/core/crypto` (node:crypto); no WebAuthn library (section 17.2.2) |
 | `@octokit/app` | 16.1.4 | MIT | GitHub App authentication |
 | `@octokit/rest` | 22.0.1 | MIT | GitHub REST calls |
 | `@octokit/webhooks` | 14.2.0 | MIT | webhook signature verification |
@@ -18732,7 +18775,7 @@ Checked on 2026-10-11 with `npm view` (packages) or the project's repository (co
 |---|---|---|---|
 | `typescript` | 7.0.2 and 5.9.3 | Apache-2.0 | the checks of the section 4.7 listing, the synthetic apps and the declaration-emit chain |
 | Node.js `node:crypto` `argon2` | Node 24.21.0 | MIT | Argon2id password hashing in `auth` (section 17.2.2), run without an experimental warning; checked again on Node 26.13.0 on 2026-11-04, no warning |
-| `@simplewebauthn/server` | 14.0.3 | MIT | passkeys in `auth` |
+| *(none)* | | | passkeys in `auth` are own code over `verifySignature` of `@keelwerk/core/crypto` (node:crypto); no WebAuthn library (section 17.2.2) |
 
 ### A.5 Added with addendum 3 (2026-10-24)
 

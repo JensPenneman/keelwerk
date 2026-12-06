@@ -423,7 +423,7 @@ Packages and modules:
 - Apps built on keelwerk ship their checks as package scripts and never a workflow file:
   `keelwerk init` and the preset write none, and a test keeps `init` from writing a `.github`
   directory. The deployment platform runs the checks from those scripts (register entry 493).
-- `@keelwerk/module-auth` gains passkeys (`@simplewebauthn/server`, architecture.md section
+- `@keelwerk/module-auth` gains passkeys (own code, architecture.md section
   17.2.2), because Trail signs in with passkeys only; the device authorization flow follows in M4.
 - `@keelwerk/transport-webhooks` (gap G8): receivers for requests that are not JSON actions (raw
   bodies, query-string protocols, non-JSON answers), which Trail's tracking-app endpoints need and
