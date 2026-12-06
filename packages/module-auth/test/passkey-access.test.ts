@@ -2,7 +2,7 @@ import { testOperator, testPrincipal } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { asBearer, codeOf, enrol, grace, signIn, subjectOf } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth, type StorageKind } from './support/boot-auth.ts';
-import { configurePasskeys, registerPasskey } from './support/passkey-calls.ts';
+import { configurePasskeys, freshHandleNonce, registerPasskey } from './support/passkey-calls.ts';
 import { softAuthenticator } from './support/soft-authenticator.ts';
 
 describe.each(['memory', 'pglite'] as const)('passkey access on %s', (kind: StorageKind) => {
@@ -45,7 +45,7 @@ describe.each(['memory', 'pglite'] as const)('passkey access on %s', (kind: Stor
     const operator = auth.client(testOperator());
     const ceremonyId = crypto.randomUUID();
     const calls: readonly [string, unknown][] = [
-      ['auth.startPasskeyRegistration', {}],
+      ['auth.startPasskeyRegistration', { handleNonce: freshHandleNonce() }],
       ['auth.finishPasskeyRegistration', { ceremonyId, credential: credentialInput }],
     ];
     for (const [action, input] of calls) {
@@ -69,24 +69,50 @@ describe.each(['memory', 'pglite'] as const)('passkey access on %s', (kind: Stor
   }, async () => {
     const { auth, headers } = await boot();
     auth.clock.advance({ minutes: 10 });
-    expect((await auth.request('auth.startPasskeyRegistration', {}, { headers })).ok).toBe(true);
+    expect(
+      (
+        await auth.request(
+          'auth.startPasskeyRegistration',
+          { handleNonce: freshHandleNonce() },
+          { headers },
+        )
+      ).ok,
+    ).toBe(true);
     expect(await count(auth, 'auth.ceremony')).toBe(1);
     auth.clock.advance({ milliseconds: 1 });
-    expect(codeOf(await auth.request('auth.startPasskeyRegistration', {}, { headers }))).toBe(
-      'auth.reauthentication_required',
-    );
+    expect(
+      codeOf(
+        await auth.request(
+          'auth.startPasskeyRegistration',
+          { handleNonce: freshHandleNonce() },
+          { headers },
+        ),
+      ),
+    ).toBe('auth.reauthentication_required');
     expect(await count(auth, 'auth.ceremony')).toBe(1);
   });
 
   test('refuses every start without a relying party', { timeout }, async () => {
     const { auth, headers } = await boot({}, false);
-    expect(codeOf(await auth.request('auth.startPasskeyRegistration', {}, { headers }))).toBe(
-      'auth.passkeys_not_configured',
-    );
+    expect(
+      codeOf(
+        await auth.request(
+          'auth.startPasskeyRegistration',
+          { handleNonce: freshHandleNonce() },
+          { headers },
+        ),
+      ),
+    ).toBe('auth.passkeys_not_configured');
     await configurePasskeys(auth, 'globex');
-    expect(codeOf(await auth.request('auth.startPasskeyRegistration', {}, { headers }))).toBe(
-      'auth.passkeys_not_configured',
-    );
+    expect(
+      codeOf(
+        await auth.request(
+          'auth.startPasskeyRegistration',
+          { handleNonce: freshHandleNonce() },
+          { headers },
+        ),
+      ),
+    ).toBe('auth.passkeys_not_configured');
     expect(await count(auth, 'auth.ceremony')).toBe(0);
   });
 
@@ -135,7 +161,11 @@ describe.each(['memory', 'pglite'] as const)('passkey access on %s', (kind: Stor
     };
     expect((await operator.attempt('auth.setRelyingParty', local)).ok).toBe(true);
     expect(await count(auth, 'auth.relyingParty')).toBe(1);
-    const started = await auth.request('auth.startPasskeyRegistration', {}, { headers });
+    const started = await auth.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: freshHandleNonce() },
+      { headers },
+    );
     expect(started.ok && (started.value as { options: { rp: unknown } }).options.rp).toEqual({
       id: 'localhost',
       name: 'Local',
@@ -144,7 +174,11 @@ describe.each(['memory', 'pglite'] as const)('passkey access on %s', (kind: Stor
 
   test('a ceremony started before the relying party changed is refused', { timeout }, async () => {
     const { auth, headers } = await boot();
-    const started = await auth.request('auth.startPasskeyRegistration', {}, { headers });
+    const started = await auth.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: freshHandleNonce() },
+      { headers },
+    );
     if (!started.ok) throw started.error;
     const { ceremonyId, options } = started.value as { ceremonyId: string; options: unknown };
     const moved = await auth.client(testOperator()).attempt('auth.setRelyingParty', {
@@ -170,7 +204,11 @@ describe.each(['memory', 'pglite'] as const)('passkey access on %s', (kind: Stor
   test('limits starts per address and per tenant', { timeout }, async () => {
     const { auth, headers } = await boot({ ceremonyStartsPerMinute: 3 });
     const startAt = (address: string, tenant: 'acme' | 'globex' = 'acme', as = headers) =>
-      auth.request('auth.startPasskeyRegistration', {}, { headers: as, address, tenant });
+      auth.request(
+        'auth.startPasskeyRegistration',
+        { handleNonce: freshHandleNonce() },
+        { headers: as, address, tenant },
+      );
     for (const address of ['203.0.113.1', '203.0.113.2', '203.0.113.3']) {
       expect((await startAt(address)).ok, address).toBe(true);
     }
@@ -184,7 +222,11 @@ describe.each(['memory', 'pglite'] as const)('passkey access on %s', (kind: Stor
   test('limits starts per address', { timeout }, async () => {
     const { auth, headers } = await boot();
     const startAt = (address: string) =>
-      auth.request('auth.startPasskeyRegistration', {}, { headers, address });
+      auth.request(
+        'auth.startPasskeyRegistration',
+        { handleNonce: freshHandleNonce() },
+        { headers, address },
+      );
     for (let index = 0; index < 10; index += 1) {
       expect((await startAt('203.0.113.7')).ok, `start ${index + 1}`).toBe(true);
     }

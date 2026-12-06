@@ -13,12 +13,11 @@ import { verifyRegistration } from '../lib/verify-registration.ts';
  * check on the answer. A refused answer writes nothing and logs the name of the failed check; the
  * ceremony is burnt by the failure bucket of the admission rule. On success the credential and the
  * used ceremony are written in one unit, both at the versions read, so two finishes of one ceremony
- * cannot both commit.
+ * cannot both commit. Registration stores no name for the passkey.
  */
 const finishPasskeyRegistrationDef = defineCommand(authBase, {
   input: shape({
     ceremonyId: field.ref.own('ceremony'),
-    label: field.string({ minLength: 1, maxLength: 60 }).optional(),
     credential: field.json(
       shape({
         id: field.string({ maxLength: 1366 }),
@@ -71,7 +70,6 @@ const finishPasskeyRegistrationDef = defineCommand(authBase, {
       });
       throw checked.check === 'tooMany' ? tooManyRecords() : passkeyRefused();
     }
-    const label = input.label?.trim();
     const id = yield* ctx.newId(credential);
     return {
       events: [
@@ -79,7 +77,6 @@ const finishPasskeyRegistrationDef = defineCommand(authBase, {
           id,
           subject,
           kind: 'passkey',
-          ...(label === undefined || label === '' ? {} : { label }),
           ...checked.value,
           userHandle: current.userHandle,
           rpId: current.rpId,

@@ -1,5 +1,5 @@
 import { defineCommand, field, shape } from '@keelwerk/core';
-import { encodeBase64Url } from '@keelwerk/core/wire';
+import { decodeBase64Url, encodeBase64Url } from '@keelwerk/core/wire';
 import { authBase } from '../base.ts';
 import { ceremony } from '../entities/ceremony.ts';
 import { passkeysNotConfigured } from '../errors/passkeys-not-configured.ts';
@@ -10,9 +10,17 @@ import { isRecentlyAuthenticated } from '../lib/is-recently-authenticated.ts';
 import { livePasskeys } from '../lib/live-passkeys.ts';
 import { maxPasskeys } from '../lib/max-passkeys.ts';
 import { passkeyAlgorithms } from '../lib/passkey-algorithms.ts';
+import { sha256Bytes } from '../lib/sha256-bytes.ts';
 
 const challengeBytes = 32;
 const timeoutMs = ceremonyMinutes * 60_000;
+
+/** The canonical unpadded base64url form of exactly 32 bytes: 43 characters, the last with its two spare bits zero. */
+const handleNonceField = field.string({
+  minLength: 43,
+  maxLength: 43,
+  pattern: '^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$',
+});
 
 /** The browser's creation options (WebAuthn's JSON form) without the names of the person, which the app adds. */
 const creationOptions = shape({
@@ -47,16 +55,24 @@ const creationOptions = shape({
  * tenant's relying party, fewer than 25 live passkeys; then a ceremony of five minutes and the
  * options for the browser. The options hold the credential ids to exclude, so they are shown once and
  * never kept in the receipt. All passkeys of a subject share one user handle, so an authenticator
- * that holds one replaces it instead of adding another; the handle is random, never the subject.
+ * that holds one replaces it instead of adding another; the handle is never the subject.
+ *
+ * The decision record keeps the answer of `ctx.random` in plain and the chain hash protects it from
+ * erasure, so a handle that was only that answer could be read back after the subject is erased. A
+ * new handle is therefore the SHA-256 of that answer followed by the 32 bytes of `handleNonce`, which
+ * the caller draws from a cryptographic random source for every start and keeps nowhere. The nonce
+ * is a plain input member (the input digest covers it, a re-decide with another nonce is refused)
+ * and the start declares no trace of it. A constant or reused nonce lets the recorded random part
+ * give the handle back. A handle reused from a live passkey ignores the nonce and draws nothing.
  */
 const startPasskeyRegistrationDef = defineCommand(authBase, {
-  input: shape({}),
+  input: shape({ handleNonce: handleNonceField }),
   output: shape({ ceremonyId: field.ref.own('ceremony'), options: field.json(creationOptions) }),
   shownOnce: ['options'],
   principal: 'user',
   errors: [reauthenticationRequired, passkeysNotConfigured, tooManyRecords],
   execution: 'sync',
-  *decide(_input, ctx) {
+  *decide(input, ctx) {
     if (!(yield* isRecentlyAuthenticated(ctx))) throw reauthenticationRequired();
     const party = yield* ctx.load.auth.relyingParty.one({ where: { slot: 'tenant' } });
     if (party === undefined) throw passkeysNotConfigured();
@@ -64,9 +80,13 @@ const startPasskeyRegistrationDef = defineCommand(authBase, {
     const live = yield* livePasskeys(ctx, subject);
     if (live.length >= maxPasskeys) throw tooManyRecords();
     const challenge = encodeBase64Url(yield* ctx.random(challengeBytes));
-    const userHandle =
-      live.find((row) => row.userHandle !== undefined)?.userHandle ??
-      encodeBase64Url(yield* ctx.random(challengeBytes));
+    let userHandle = live.find((row) => row.userHandle !== undefined)?.userHandle;
+    if (userHandle === undefined) {
+      const nonce = decodeBase64Url(input.handleNonce);
+      if (nonce?.length !== challengeBytes) throw new Error('handleNonce is not 32 bytes');
+      const random = yield* ctx.random(challengeBytes);
+      userHandle = encodeBase64Url(sha256Bytes(Uint8Array.from([...random, ...nonce])));
+    }
     const id = yield* ctx.newId(ceremony);
     return {
       events: [

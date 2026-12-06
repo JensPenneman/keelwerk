@@ -642,11 +642,6 @@
         },
         {
           "kind": "string",
-          "name": "label",
-          "required": false
-        },
-        {
-          "kind": "string",
           "name": "credential.id",
           "required": true
         },
@@ -1146,7 +1141,13 @@
     {
       "aliases": [],
       "auth": "policy",
-      "flags": [],
+      "flags": [
+        {
+          "kind": "string",
+          "name": "handle-nonce",
+          "required": true
+        }
+      ],
       "kind": "command",
       "positionals": [],
       "ref": "auth.startPasskeyRegistration",
@@ -3653,5 +3654,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-xmqpacI-41MXut2dQT9MLTyqS-7eDmioWClikiOQUKo"
+  "surface": "sha256-9j9XpaSVnRxx3etwjD71g6WdPTkpbO3IYbAaQ7ckTB4"
 }

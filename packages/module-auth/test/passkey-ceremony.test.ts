@@ -1,7 +1,7 @@
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { ada, asBearer, codeOf, enrol, grace, signIn } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth, type StorageKind } from './support/boot-auth.ts';
-import { configurePasskeys, registerPasskey } from './support/passkey-calls.ts';
+import { configurePasskeys, freshHandleNonce, registerPasskey } from './support/passkey-calls.ts';
 import { softAuthenticator } from './support/soft-authenticator.ts';
 
 describe.each(['memory', 'pglite'] as const)('passkey ceremonies on %s', (kind: StorageKind) => {
@@ -32,7 +32,11 @@ describe.each(['memory', 'pglite'] as const)('passkey ceremonies on %s', (kind: 
     headers: Record<string, string>,
     tenant: 'acme' | 'globex' = 'acme',
   ) {
-    const started = await auth.request('auth.startPasskeyRegistration', {}, { headers, tenant });
+    const started = await auth.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: freshHandleNonce() },
+      { headers, tenant },
+    );
     if (!started.ok) throw started.error;
     return started.value as { ceremonyId: string; options: { challenge: string } };
   }
@@ -71,9 +75,7 @@ describe.each(['memory', 'pglite'] as const)('passkey ceremonies on %s', (kind: 
     const device = softAuthenticator('Ed25519');
     const first = await start(auth, headers);
     const credential = device.create(first.options, { origin: 'https://acme.example' });
-    expect(
-      (await finish(auth, headers, first.ceremonyId, credential, { label: '  Laptop  ' })).ok,
-    ).toBe(true);
+    expect((await finish(auth, headers, first.ceremonyId, credential)).ok).toBe(true);
     expect(codeOf(await finish(auth, headers, first.ceremonyId, credential))).toBe(
       'auth.ceremony_invalid',
     );
@@ -91,18 +93,20 @@ describe.each(['memory', 'pglite'] as const)('passkey ceremonies on %s', (kind: 
     expect(await passkeys(auth)).toBe(2);
   });
 
-  test('keeps a trimmed label and drops a blank one', { timeout }, async () => {
+  test('stores no name for a passkey and refuses a finish that carries a label', {
+    timeout,
+  }, async () => {
     const { auth, headers } = await boot();
-    const labels: string[] = [];
-    for (const label of ['  Phone  ', '   ']) {
-      const ceremony = await start(auth, headers);
-      const credential = softAuthenticator('Ed25519').create(ceremony.options, {
-        origin: 'https://acme.example',
-      });
-      expect((await finish(auth, headers, ceremony.ceremonyId, credential, { label })).ok).toBe(
-        true,
-      );
-    }
+    const ceremony = await start(auth, headers);
+    const credential = softAuthenticator('Ed25519').create(ceremony.options, {
+      origin: 'https://acme.example',
+    });
+    const named = await finish(auth, headers, ceremony.ceremonyId, credential, {
+      label: "Ada's pocket phone",
+    });
+    expect(codeOf(named)).toBe('core.validation');
+    expect(await passkeys(auth)).toBe(0);
+    expect((await finish(auth, headers, ceremony.ceremonyId, credential)).ok).toBe(true);
     const descriptor = auth.runtime.app.registry.entities.get('auth.credential')?.descriptor;
     if (descriptor === undefined) throw new Error('no auth.credential');
     const rows = await auth.inUnit(
@@ -110,8 +114,9 @@ describe.each(['memory', 'pglite'] as const)('passkey ceremonies on %s', (kind: 
         (await unit.rows.find(descriptor, { select: Object.keys(descriptor.fields) })).rows,
       { sealed: true },
     );
-    for (const row of rows) if (row.kind === 'passkey') labels.push(String(row.label));
-    expect(labels.sort()).toEqual(['Phone', 'undefined']);
+    const stored = rows.filter((row) => row.kind === 'passkey');
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.label ?? undefined).toBeUndefined();
   });
 
   test('refuses at expiresAt and accepts one millisecond before', { timeout }, async () => {
@@ -238,8 +243,14 @@ describe.each(['memory', 'pglite'] as const)('passkey ceremonies on %s', (kind: 
     expect(codeOf(await finish(auth, headers, loser.ceremonyId, make(loser)))).toBe(
       'auth.too_many_records',
     );
-    expect(codeOf(await auth.request('auth.startPasskeyRegistration', {}, { headers }))).toBe(
-      'auth.too_many_records',
-    );
+    expect(
+      codeOf(
+        await auth.request(
+          'auth.startPasskeyRegistration',
+          { handleNonce: freshHandleNonce() },
+          { headers },
+        ),
+      ),
+    ).toBe('auth.too_many_records');
   });
 });

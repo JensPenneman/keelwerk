@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { testOperator } from '@keelwerk/testing';
 import type { Requester } from './auth-calls.ts';
 import type { BootedAuth } from './boot-auth.ts';
@@ -16,6 +17,11 @@ export async function configurePasskeys(
   if (!done.ok) throw done.error;
 }
 
+/** A fresh handle nonce: 32 bytes from a cryptographic random source, as unpadded base64url. */
+export function freshHandleNonce(): string {
+  return randomBytes(32).toString('base64url');
+}
+
 /** Starts a registration as the holder of `headers`, then finishes it with `device` (overrides apply to the finish only). */
 export async function registerPasskey(
   app: Requester,
@@ -24,7 +30,11 @@ export async function registerPasskey(
   overrides: SoftOverrides = {},
   tenant: 'acme' | 'globex' = 'acme',
 ): ReturnType<BootedAuth['request']> {
-  const started = await app.request('auth.startPasskeyRegistration', {}, { headers, tenant });
+  const started = await app.request(
+    'auth.startPasskeyRegistration',
+    { handleNonce: freshHandleNonce() },
+    { headers, tenant },
+  );
   if (!started.ok) return started;
   const { ceremonyId, options } = started.value as { ceremonyId: string; options: unknown };
   return app.request(

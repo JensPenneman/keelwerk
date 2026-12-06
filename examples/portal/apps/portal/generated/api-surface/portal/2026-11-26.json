@@ -3148,21 +3148,13 @@
             },
             "kind": "shape",
             "optional": false,
-            "tag": 3
-          },
-          "label": {
-            "access": "read-write",
-            "kind": "string",
-            "maxLength": 60,
-            "minLength": 1,
-            "optional": true,
             "tag": 2
           }
         },
         "kind": "shape",
         "optional": false
       },
-      "inputHash": "sha256-zxhE4Tft4gFqXRAL8UM2S9YiyQOXcp1yEbMmPq3R5J0",
+      "inputHash": "sha256-7352NyqqT7nBem-RcQ82QxzgkRtoUu6yI7L3Di9SQoc",
       "instance": false,
       "kind": "command",
       "module": "auth",
@@ -5102,10 +5094,21 @@
       "idempotent": false,
       "input": {
         "access": "read-write",
-        "kind": "void",
+        "fields": {
+          "handleNonce": {
+            "access": "read-write",
+            "kind": "string",
+            "maxLength": 43,
+            "minLength": 43,
+            "optional": false,
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "tag": 1
+          }
+        },
+        "kind": "shape",
         "optional": false
       },
-      "inputHash": "sha256-zej-bMEJmGGq_mKCuqNPNDJAucdkfnebQhqSUKsBmg8",
+      "inputHash": "sha256-EsNo0fK0pfoPz2wnXeJknWTVAKm3QnL0Id79ijlyMyk",
       "instance": false,
       "kind": "command",
       "module": "auth",
@@ -19030,7 +19033,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-xmqpacI-41MXut2dQT9MLTyqS-7eDmioWClikiOQUKo",
+  "hash": "sha256-9j9XpaSVnRxx3etwjD71g6WdPTkpbO3IYbAaQ7ckTB4",
   "modules": [
     {
       "id": "accounts",

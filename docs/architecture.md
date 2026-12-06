@@ -13412,13 +13412,15 @@ reads roles trusts every fill the application composed.
 
 #### 17.2.2 Credentials, sessions and tokens
 
-`auth` owns three entities and shares one token format with `api-keys` and `nodes`:
+`auth` owns five entities and shares one token format with `api-keys` and `nodes`:
 
 | Entity | History | Fields |
 |---|---|---|
 | `auth.credential` | chain, `dataSubject: 'subject'`, generated set off | `subject`, `kind` (`password` or `passkey`), `identifier` (the normalised e-mail address of a password credential; unique among active password credentials), `verifier` (an Argon2id hash of the password; absent for a passkey), for a passkey the hidden personal fields `passkeyId` (the credential id; unique among passkeys), `publicKey` (the COSE key) and `userHandle`, and `algorithm`, `signCount`, `rpId`, `aaguid`, `transports`, `backupEligible`, `backedUp` and `addedBy`, `label`, `lastUsedAt` (maskable), `revokedAt` |
 | `auth.session` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier` (`field.verifier()`), `authenticatedAt` (the last full authentication), `lastSeenAt`, `idleExpiresAt`, `absoluteExpiresAt`, `revokedAt`, `rotatedFrom`, client metadata (user agent and address, personal) |
 | `auth.resetToken` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier`, `expiresAt`, `usedAt` (section 17.2.5) |
+| `auth.ceremony` | state, `dataSubject: 'subject'` | `kind` (`register` or `signIn`), `subject` (indexed), `challenge`, `rpId`, `userHandle` (hidden personal), `expiresAt`, `usedAt` (section 17.2.2) |
+| `auth.relyingParty` | chain, no personal fields | `slot` (`tenant`, unique), `rpId`, `name`, `origins` (section 17.2.2) |
 
 - **Sign-up.** `auth.signUp` (public, rate-limited; `identifier`, `password`, optional
   `displayName`) creates a password credential under a fresh opaque subject and records the sign-up
@@ -13497,6 +13499,17 @@ reads roles trusts every fill the application composed.
   by the operator; the challenge lives in a ceremony row of five minutes, used once, never in process
   memory, so any process can finish a ceremony. A ceremony of kind `register` is owned by its
   subject (data subject `subject`, indexed) and keeps the user handle as a hidden personal field.
+  The start, `auth.startPasskeyRegistration`, takes one input, `handleNonce`: exactly 32 bytes as
+  unpadded base64url, drawn fresh from a cryptographic random source for every start and kept
+  nowhere; any other form is refused with `core.validation`. The decision record keeps the answer of
+  `ctx.random` in plain and the chain hash protects it from erasure, so a user handle that was only
+  that answer could be read back after the subject is erased. A new handle is therefore the SHA-256
+  of the 32 bytes of `ctx.random(32)` followed by the 32 decoded bytes of `handleNonce`; a constant
+  or reused nonce lets the recorded random part give the handle back. The nonce is a plain input
+  member, covered by the input digest alone (the start declares no trace of its input). A handle
+  reused from a live passkey of the subject ignores the nonce and draws nothing. The finish,
+  `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's answer only: registration
+  stores no name for the passkey.
   Attestation `none` and packed self attestation only.
 - **App passwords and API keys** are `api-keys.key` rows with scopes and allowed transports (rules
   over credential scopes, gap G13); they are not `auth` credentials, because they authenticate

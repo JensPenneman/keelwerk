@@ -5,7 +5,7 @@ import type { CborValue } from '../src/lib/read-cbor.ts';
 import { asBearer, codeOf, enrol, signIn } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { encodeCbor } from './support/encode-cbor.ts';
-import { configurePasskeys, registerPasskey } from './support/passkey-calls.ts';
+import { configurePasskeys, freshHandleNonce, registerPasskey } from './support/passkey-calls.ts';
 import {
   type SoftAlgorithm,
   type SoftAuthenticator,
@@ -172,7 +172,11 @@ describe.each(['memory', 'pglite'] as const)('passkey tampering on %s', (kind: S
   test('logs one line with ceremonyId and check, and nothing secret', { timeout }, async () => {
     lines.length = 0;
     const device = softAuthenticator('Ed25519');
-    const started = await auth.request('auth.startPasskeyRegistration', {}, { headers });
+    const started = await auth.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: freshHandleNonce() },
+      { headers },
+    );
     if (!started.ok) throw started.error;
     const { ceremonyId, options } = started.value as {
       ceremonyId: string;

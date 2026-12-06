@@ -4,7 +4,7 @@ import { asBearer, enrol, signIn, subjectOf } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { type BootedBoth, bootBoth } from './support/boot-both.ts';
 import { encodeCbor } from './support/encode-cbor.ts';
-import { configurePasskeys, registerPasskey } from './support/passkey-calls.ts';
+import { configurePasskeys, freshHandleNonce, registerPasskey } from './support/passkey-calls.ts';
 import { softAuthenticator } from './support/soft-authenticator.ts';
 import { walkStore } from './support/store-walk.ts';
 
@@ -101,9 +101,13 @@ describe.each(['memory', 'pglite'] as const)('passkey registration on %s', (kind
     const { text } = await walk.contents();
     expect(text.length).toBeGreaterThan(0);
     expect(findPlaintext(text, secrets)).toEqual([]);
-    const second = await both.request('auth.startPasskeyRegistration', {}, { headers });
+    const second = await both.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: freshHandleNonce() },
+      { headers },
+    );
     expect(second.ok && json(second.value)).toContain(secrets[0]);
-    // The ceremony row keeps the user handle sealed, like the credential (the decision record is the open gap below).
+    // The ceremony row keeps the user handle sealed, like the credential.
     const handle = second.ok
       ? (second.value as { options: { user: { id: string } } }).options.user.id
       : '';
@@ -115,25 +119,16 @@ describe.each(['memory', 'pglite'] as const)('passkey registration on %s', (kind
     expect(findPlaintext((await walk.contents()).text, secrets)).toEqual([]);
   });
 
-  // A gap that awaits a ruling: the decision record keeps the random bytes of a new handle in plain.
-  test.fails('keeps a new user handle in no row, event, meta or receipt before any erasure', {
-    timeout,
-  }, async () => {
-    const { both, headers } = await boot();
-    const walk = walkStore(both, kind);
-    const started = await both.request('auth.startPasskeyRegistration', {}, { headers });
-    if (!started.ok) throw started.error;
-    const handle = (started.value as { options: { user: { id: string } } }).options.user.id;
-    expect(handle).toHaveLength(43);
-    expect(findPlaintext((await walk.contents()).text, [handle])).toEqual([]);
-  });
-
   test('answers creation options without user names and shows them once', { timeout }, async () => {
     const { both, headers, subject } = await boot();
     const first = softAuthenticator('Ed25519');
     expect((await registerPasskey(both, headers, first)).ok).toBe(true);
     const commandId = crypto.randomUUID();
-    const started = await both.request('auth.startPasskeyRegistration', {}, { headers, commandId });
+    const started = await both.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: freshHandleNonce() },
+      { headers, commandId },
+    );
     if (!started.ok) throw started.error;
     const { ceremonyId, options } = started.value as {
       ceremonyId: string;
@@ -183,7 +178,11 @@ describe.each(['memory', 'pglite'] as const)('passkey registration on %s', (kind
     expect(json(receipt)).toContain(ceremonyId);
     expect(json(receipt)).not.toContain(options.challenge);
     expect(json(receipt)).not.toContain(Buffer.from(first.credentialId).toString('base64url'));
-    const replay = await both.request('auth.startPasskeyRegistration', {}, { headers, commandId });
+    const replay = await both.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: freshHandleNonce() },
+      { headers, commandId },
+    );
     expect(replay.ok ? undefined : replay.error.kind).toBe('conflict');
   });
 

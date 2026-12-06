@@ -11,11 +11,19 @@ import {
   type StorageKind,
 } from './support/boot-auth.ts';
 import { encodeCbor } from './support/encode-cbor.ts';
-import { configurePasskeys } from './support/passkey-calls.ts';
+import { configurePasskeys, freshHandleNonce } from './support/passkey-calls.ts';
 import { type SoftAuthenticator, softAuthenticator } from './support/soft-authenticator.ts';
 import { walkStore } from './support/store-walk.ts';
 
 type Row = Readonly<Record<string, unknown>>;
+
+/** Every form a user handle and its nonce could be found in: base64url text, hex, and the raw bytes as latin1. */
+function handleForms(handle: string, handleNonce: string): string[] {
+  return [handle, handleNonce].flatMap((text) => {
+    const bytes = Buffer.from(text, 'base64url');
+    return [text, bytes.toString('hex'), bytes.toString('latin1')];
+  });
+}
 
 /** The rows of an entity with sealed values opened (an erased subject's read as absent); with `includeErased`, also the erased tombstones that no load of the module sees. */
 function rowsOf(auth: BootedAuth, entity: string, includeErased = false): Promise<readonly Row[]> {
@@ -73,9 +81,15 @@ describe.each(['memory', 'pglite'] as const)(
         await worker.pass();
         await auth.runtime.drainJobs();
       };
-      /** Starts and finishes one registration; the finish carries the command id given. */
-      const register = async (device: SoftAuthenticator, label?: string) => {
-        const started = await auth.request('auth.startPasskeyRegistration', {}, { headers });
+      /** Starts and finishes one registration with a fresh nonce; the start and the finish carry command ids of their own. */
+      const register = async (device: SoftAuthenticator) => {
+        const handleNonce = freshHandleNonce();
+        const startId = crypto.randomUUID();
+        const started = await auth.request(
+          'auth.startPasskeyRegistration',
+          { handleNonce },
+          { headers, commandId: startId },
+        );
         if (!started.ok) throw started.error;
         const { ceremonyId, options } = started.value as { ceremonyId: string; options: unknown };
         const finishId = crypto.randomUUID();
@@ -84,7 +98,6 @@ describe.each(['memory', 'pglite'] as const)(
           'auth.finishPasskeyRegistration',
           {
             ceremonyId,
-            ...(label === undefined ? {} : { label }),
             credential: device.create(options, { origin: 'https://acme.example' }),
           },
           { headers, commandId: finishId },
@@ -94,6 +107,8 @@ describe.each(['memory', 'pglite'] as const)(
         return {
           finishDigests: end.digests.filter((digest) => !mid.digests.includes(digest)),
           finishId,
+          startId,
+          handleNonce,
           credentialRowId: (done.value as { credentialId: string }).credentialId,
         };
       };
@@ -105,7 +120,7 @@ describe.each(['memory', 'pglite'] as const)(
     }, async () => {
       const { auth, walk, subject, erase, register } = await boot();
       const device = softAuthenticator('P-256');
-      const { finishDigests, finishId, credentialRowId } = await register(device);
+      const { finishDigests, finishId, credentialRowId, handleNonce } = await register(device);
       const credentialId = Buffer.from(device.credentialId).toString('base64url');
       const publicKey = Buffer.from(encodeCbor(device.coseKey)).toString('base64url');
       const handle = device.userHandle ?? '';
@@ -145,6 +160,7 @@ describe.each(['memory', 'pglite'] as const)(
         publicKey,
         Buffer.from(device.credentialId).toString('latin1'),
         Buffer.from(encodeCbor(device.coseKey)).toString('latin1'),
+        ...handleForms(handle, handleNonce),
       ];
       expect(findPlaintext(text, markers)).toEqual([]);
       // The probe sees raw bytes that a stored base64url blob (a kept attestationObject) carries.
@@ -160,27 +176,29 @@ describe.each(['memory', 'pglite'] as const)(
       expect(finishDigests.every((digest) => digest.startsWith('kwd1.'))).toBe(true);
     });
 
-    // Two gaps that await a ruling; each flips to a failure of its own as soon as it is closed, so it is then made a plain test.
-    test.fails('the user handle is found nowhere after the erasure (the start records its random bytes in plain)', {
+    test('the user handle and its nonce are found nowhere after the erasure, and the start receipt holds no keyed fingerprint', {
       timeout,
     }, async () => {
-      const { walk, erase, register } = await boot();
+      const { auth, walk, erase, register } = await boot();
       const device = softAuthenticator('P-256');
-      await register(device);
+      const { startId, handleNonce } = await register(device);
+      const handle = device.userHandle ?? '';
+      expect(handle).toHaveLength(43);
+      const markers = handleForms(handle, handleNonce);
+      const before = await auth.inUnit((unit) => unit.receipts.get(startId));
+      expect(before?.fingerprint).toMatch(/^kwf1\.[0-9a-f]{64}$/);
       await erase();
       const { text } = await walk.contents();
-      expect(findPlaintext(text, [device.userHandle ?? ''])).toEqual([]);
-    });
-
-    test.fails('a typed label is found nowhere after the erasure (the label is stored in plain on a chained entity)', {
-      timeout,
-    }, async () => {
-      const { walk, erase, register } = await boot();
-      const label = "Ada's pocket phone, kept for travel";
-      await register(softAuthenticator('P-256'), label);
-      await erase();
-      const { text } = await walk.contents();
-      expect(findPlaintext(text, [label])).toEqual([]);
+      expect(text.length).toBeGreaterThan(0);
+      expect(findPlaintext(text, markers)).toEqual([]);
+      // The probe sees each form: the handle in the text of a blob, and the raw bytes inside one.
+      const blob = JSON.stringify({
+        kept: Buffer.from([1, ...Buffer.from(handle, 'base64url'), 4]).toString('base64url'),
+      });
+      expect(findPlaintext(blob, markers)).toHaveLength(1);
+      // The start's receipt holds the nonce only in its keyed fingerprint, which goes with the subject's key.
+      const left = await auth.inUnit((unit) => unit.receipts.get(startId));
+      expect(left?.fingerprint ?? '').not.toMatch(/^kwf1\./);
     });
   },
 );
