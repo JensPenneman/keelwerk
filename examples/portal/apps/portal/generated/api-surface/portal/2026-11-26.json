@@ -16396,13 +16396,6 @@
           "optional": true,
           "tag": 7
         },
-        "userHandle": {
-          "access": "read-write",
-          "kind": "string",
-          "maxLength": 43,
-          "optional": true,
-          "tag": 5
-        },
         "version": {
           "access": "read",
           "kind": "integer",
@@ -19036,7 +19029,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-DhFUvSFhv9FQ2Qv6K51f_6iSbCFTs0R439Q-_WZOUtI",
+  "hash": "sha256-ctGtr_uvQ_7vUYE01Vw5SwqGENyOkS_9mZ2xnVHeUDI",
   "modules": [
     {
       "id": "accounts",

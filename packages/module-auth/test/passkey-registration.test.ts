@@ -103,6 +103,15 @@ describe.each(['memory', 'pglite'] as const)('passkey registration on %s', (kind
     expect(findPlaintext(text, secrets)).toEqual([]);
     const second = await both.request('auth.startPasskeyRegistration', {}, { headers });
     expect(second.ok && json(second.value)).toContain(secrets[0]);
+    // The user handle reaches the person's device only; the ceremony row keeps it sealed, like the credential.
+    const handle = second.ok
+      ? (second.value as { options: { user: { id: string } } }).options.user.id
+      : '';
+    expect(handle).toHaveLength(43);
+    const ceremonies = await both.rows('auth.ceremony');
+    expect(ceremonies.length).toBeGreaterThan(0);
+    expect(json(ceremonies)).not.toContain(handle);
+    expect(json(await both.rows('auth.ceremony', { sealed: true }))).toContain(handle);
     expect(findPlaintext((await walk.contents()).text, secrets)).toEqual([]);
   });
 

@@ -2906,7 +2906,7 @@ generator, so `yield*` types each answer (as in Effect); a bare `yield` is a lin
   answerer drives what `f` returned, kept beside the request.
 - Pure helpers need no request: modules call their `lib/` functions, and the core exports pure
   primitives that need `node:*` (`@keelwerk/core/crypto`: `sha256`, `hmacSha256`,
-  `timingSafeEqual`).
+  `timingSafeEqual`, `verifySignature`, `isSignatureKey`).
 - Queries may not request ids, random values, issued secrets or effects (a compose error). Offline
   commands may not request random values, issued secrets or inline effects; their ids are answered
   from the ids the pushed mutation carries.
@@ -13484,6 +13484,9 @@ reads roles trusts every fill the application composed.
   CBOR, the authenticator data, the COSE key, the client data through `JSON.parse`; strict, bounded
   parsers that never throw) and every signature check is `verifySignature` of `@keelwerk/core/crypto`,
   one `createPublicKey` and one `verify` of node:crypto; the module writes no cryptography of its own.
+  `verifyRegistration` first refuses an unusable key (an off-curve point, an RSA key under 2,048
+  bits) with `isSignatureKey`, because under attestation `none` no signature is checked at
+  registration; RSA keys of 2,048 to 4,096 bits are taken.
   The public key is in the hidden personal field `publicKey`, not in `verifier`, because a pure check
   cannot open a sealed verifier. The relying party (host name and origins) is one row per tenant set
   by the operator; the challenge lives in a ceremony row of five minutes, used once, never in process
@@ -13675,6 +13678,14 @@ rows of `kw_rate_buckets` (section 12.2), keyed by an HMAC of the address or the
 limits hold across processes and no plain address is stored. The per-identifier bucket is an
 `onDeclaredError` charge, taken after an attempt fails with a declared error such as
 `auth.invalid_credentials`. Failures are counted in metrics and in the decision log.
+
+A passkey ceremony start also pays one token of the per-tenant bucket `ceremony-starts` (the setting
+`ceremonyStartsPerMinute`, default 60), so the ceremony rows, which nothing purges until `purgeRows`
+exists, cannot grow faster than that: the default is low on purpose and an application with many
+users raises it knowingly. A refused passkey finish is charged to the per-ceremony failure bucket
+`ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error, so the next
+finish with that id is refused at `admit` with `core.rate_limited`; the charge is taken after the
+answer in its own unit, so the burn is best effort.
 
 As built in M1 (added 2026-11-05, register entries 387 and 428): an exhausted per-identifier bucket
 refuses the next attempt at `admit` with `rate_limited` and `retryAfter`, before the password is
@@ -14168,7 +14179,7 @@ principal needs no rule on other deployments.
 - Session cookies, origin checks (`Origin` and `Sec-Fetch-Site`) and trusted proxies for the client
   address are concerns of the HTTP host (sections 16.3.3 and 16.4.10); rate limits on login,
   passkey and token actions are `auth`'s admission rule at `admit` (section 17.2.6).
-- Passkeys stay on `@simplewebauthn/server` (14.0.3, MIT) inside `auth` (section 17.2.2).
+- Passkeys are own code inside `auth`, over `verifySignature` of `@keelwerk/core/crypto` (section 17.2.2).
 - The home node that runs keelwerk and PostgreSQL is itself a Launchway node, and its agent
   controls Docker. A project with `trustedMounts` could mount keelwerk's volumes or the Docker
   socket, so on that node `allowedBindRoots` excludes keelwerk's volumes and the Docker socket by
@@ -17026,8 +17037,8 @@ keelwerk/
                              field model, surface derivation, kernel write path with the effect interpreter (section 7.9),
                              key service, computation pool, job queue, core module, the module-manifest generator
                              (section 23.5), subpaths /wire (dependency-free codecs for clients), /ledger (the file ledger
-                             sink), /crypto (pure primitives: sha256, hmacSha256, timingSafeEqual) and /manifest (the
-                             generator's Node-only entry points)
+                             sink), /crypto (pure primitives: sha256, hmacSha256, timingSafeEqual, verifySignature,
+                             isSignatureKey) and /manifest (the generator's Node-only entry points)
     data/                    @keelwerk/data: the Kysely SQL family with every dialect's SQL (src/sql/postgres/ serves
                              adapter-postgres and PGlite), migration planner with tracks, introspection, the in-memory
                              and PGlite adapters, what runs below the contract for absent capabilities (src/fallbacks/,

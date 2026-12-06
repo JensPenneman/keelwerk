@@ -124,14 +124,39 @@
           "constraints": {
             "maxLength": 43
           },
-          "hidden": false,
+          "hidden": {
+            "history": false
+          },
           "indexed": false,
           "inner": null,
           "kind": "string",
           "maskable": false,
           "merge": "lww",
           "optional": true,
-          "personal": false,
+          "personal": {
+            "keys": "tenant",
+            "normalize": {
+              "id": "nfc",
+              "version": 1
+            },
+            "params": {
+              "contains": {
+                "bits": 12
+              },
+              "eq": {
+                "bits": 128
+              },
+              "order": {
+                "bytes": 16
+              },
+              "prefix": {
+                "max": 32,
+                "min": 3
+              }
+            },
+            "queries": [],
+            "subject": "subject"
+          },
           "ref": null,
           "sealed": false,
           "stateOnly": false,
@@ -1271,12 +1296,10 @@
           "nullable": false
         },
         {
-          "constraints": {
-            "maxLength": 43
-          },
+          "constraints": {},
           "default": null,
           "field": "userHandle",
-          "kind": "string",
+          "kind": "sealed",
           "name": "user_handle",
           "nullable": true
         },

@@ -1,7 +1,14 @@
 import type { DataAdapter } from '@keelwerk/core';
 import { type DumpQuery, dumpDatabase } from '@keelwerk/testing';
 import type { StorageKind } from './boot-auth.ts';
-import type { BootedBoth } from './boot-both.ts';
+
+/** What a walk needs of a booted app: its data store and its control store. */
+interface Walkable {
+  readonly runtime: {
+    readonly adapter: DataAdapter;
+    readonly control: { readonly adapter: DataAdapter };
+  };
+}
 
 /** Everything a store holds that a test looks through: its text and the digests it keeps. */
 interface StoreContents {
@@ -54,10 +61,7 @@ async function column(query: DumpQuery, table: string, expression: string): Prom
  * unit the runtime opens from now on is recorded, with what each store method was given and what it
  * answered, which is what the store holds.
  */
-function walkStore(
-  both: Pick<BootedBoth, 'runtime'>,
-  kind: StorageKind,
-): { contents(): Promise<StoreContents> } {
+function walkStore(both: Walkable, kind: StorageKind): { contents(): Promise<StoreContents> } {
   if (kind === 'pglite') {
     const queries = [ownerQuery(both.runtime.adapter), ownerQuery(both.runtime.control.adapter)];
     return {

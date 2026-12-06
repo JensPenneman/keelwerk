@@ -1,5 +1,5 @@
-import { createPublicKey, verify } from 'node:crypto';
-import { isSignatureKey } from './is-signature-key.ts';
+import { verify } from 'node:crypto';
+import { signaturePublicKey } from './signature-public-key.ts';
 
 export type SignatureAlgorithm = 'EdDSA' | 'ES256' | 'RS256';
 
@@ -23,9 +23,12 @@ export function verifySignature(
 ): boolean {
   try {
     const wanted = algorithm === 'EdDSA' ? 'OKP' : algorithm === 'ES256' ? 'EC' : 'RSA';
-    if (wanted !== key.kty || !isSignatureKey(key)) return false;
-    const publicKey = createPublicKey({ key, format: 'jwk' });
-    return verify(algorithm === 'EdDSA' ? null : 'sha256', data, publicKey, signature);
+    if (wanted !== key.kty) return false;
+    const publicKey = signaturePublicKey(key);
+    return (
+      publicKey !== undefined &&
+      verify(algorithm === 'EdDSA' ? null : 'sha256', data, publicKey, signature)
+    );
   } catch {
     return false;
   }

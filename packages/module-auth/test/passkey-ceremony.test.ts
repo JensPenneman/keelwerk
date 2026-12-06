@@ -187,6 +187,24 @@ describe.each(['memory', 'pglite'] as const)('passkey ceremonies on %s', (kind: 
     expect(await passkeys(auth)).toBe(0);
   });
 
+  test('a refused finish burns its ceremony under every spelling of the id', {
+    timeout,
+  }, async () => {
+    const { auth, headers } = await boot();
+    const device = softAuthenticator('Ed25519');
+    const ceremony = await start(auth, headers);
+    const bad = device.create(ceremony.options, { origin: 'https://evil.example' });
+    const good = device.create(ceremony.options, { origin: 'https://acme.example' });
+    expect(ceremony.ceremonyId).toMatch(/[a-f]/);
+    expect(codeOf(await finish(auth, headers, ceremony.ceremonyId, bad))).toBe(
+      'auth.passkey_refused',
+    );
+    expect(codeOf(await finish(auth, headers, ceremony.ceremonyId.toUpperCase(), good))).toBe(
+      'core.rate_limited',
+    );
+    expect(await passkeys(auth)).toBe(0);
+  });
+
   test('refuses a credential id registered before, also a revoked one, and the 26th live passkey', {
     timeout: timeout * 3,
   }, async () => {

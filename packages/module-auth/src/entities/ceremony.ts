@@ -2,12 +2,13 @@ import { defineEntity, type EntityType, field } from '@keelwerk/core';
 
 const ceremonyDef = defineEntity({
   prefix: 'cer',
+  dataSubject: 'subject',
   fields: {
     kind: field.enum(['register', 'signIn']),
     subject: field.subject().optional(),
     challenge: field.string({ maxLength: 43 }),
     rpId: field.string({ maxLength: 253 }),
-    userHandle: field.string({ maxLength: 43 }).optional(),
+    userHandle: field.string({ maxLength: 43 }).optional().hidden().personal(),
     expiresAt: field.instant(),
     usedAt: field.instant().optional(),
   },

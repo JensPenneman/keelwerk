@@ -11,6 +11,7 @@ function keyOf(publicKey: KeyObject): SignatureKey {
 const ed25519 = generateKeyPairSync('ed25519');
 const p256 = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const small = generateKeyPairSync('rsa', { modulusLength: 1024 });
 
 const edSignature = sign(null, data, ed25519.privateKey);
 const esSignature = sign('sha256', data, p256.privateKey);
@@ -39,7 +40,6 @@ describe('verifySignature', () => {
     const point = keyOf(p256.publicKey);
     if (point.kty !== 'EC') throw new Error('expected an EC key');
     const offCurve: SignatureKey = { ...point, y: point.x };
-    const small = generateKeyPairSync('rsa', { modulusLength: 1024 });
     const smallSignature = sign('sha256', data, small.privateKey);
     expect(verifySignature('ES256', offCurve, data, esSignature)).toBe(false);
     expect(verifySignature('RS256', keyOf(small.publicKey), data, smallSignature)).toBe(false);
@@ -53,7 +53,6 @@ describe('verifySignature', () => {
   it('isSignatureKey accepts the three key kinds and refuses an off-curve point, a 1024-bit RSA key and garbage', () => {
     const point = keyOf(p256.publicKey);
     if (point.kty !== 'EC') throw new Error('expected an EC key');
-    const small = generateKeyPairSync('rsa', { modulusLength: 1024 });
     expect(isSignatureKey(keyOf(ed25519.publicKey))).toBe(true);
     expect(isSignatureKey(point)).toBe(true);
     expect(isSignatureKey(keyOf(rsa.publicKey))).toBe(true);

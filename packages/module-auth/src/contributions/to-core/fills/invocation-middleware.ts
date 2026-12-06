@@ -40,9 +40,10 @@ function tokenOf(input: unknown): string | undefined {
   return typeof input.token === 'string' ? input.token : undefined;
 }
 
+/** The id as validation reads it: a UUID in either case is one ceremony, so both spellings share one bucket. */
 function ceremonyIdOf(input: unknown): string | undefined {
   if (typeof input !== 'object' || input === null || !('ceremonyId' in input)) return undefined;
-  return typeof input.ceremonyId === 'string' ? input.ceremonyId : undefined;
+  return typeof input.ceremonyId === 'string' ? input.ceremonyId.toLowerCase() : undefined;
 }
 
 function currentPasswordGiven(input: unknown): boolean {

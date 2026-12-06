@@ -131,6 +131,7 @@ describe('readCoseKey', () => {
     expect(check(new Map([...edKey, [-1, 4]]))).toBe('cose');
     expect(check(new Map([...edKey, [-2, fill(33, 1)]]))).toBe('cose');
     expect(check(rsaKey(fill(255, 5)))).toBe('cose');
+    expect(check(rsaKey(fill(512, 5)))).toBe('ok');
     expect(check(rsaKey(fill(513, 5)))).toBe('cose');
     expect(check(rsaKey(join(Uint8Array.of(0), fill(256, 5))))).toBe('cose');
     expect(check(new Map([...rsaKey(fill(256, 5)), [-2, Uint8Array.of(3)]]))).toBe('cose');

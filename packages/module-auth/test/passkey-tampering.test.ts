@@ -91,6 +91,14 @@ const tamperings: readonly Tampering[] = [
     },
   },
   {
+    name: 'an Ed25519 key whose base64url text is over 2,048 characters',
+    check: 'cose',
+    algorithm: 'Ed25519',
+    overrides: (device) => ({
+      coseKey: encodeCbor(new Map(device.coseKey).set(4, new Uint8Array(1600).fill(7))),
+    }),
+  },
+  {
     name: 'fmt none with a non-empty attStmt',
     check: 'attestation',
     overrides: () => ({ attStmt: new Map<number | string, CborValue>([['a', 1]]) }),

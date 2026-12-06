@@ -119,12 +119,10 @@ export const migration: MigrationFile = {
             nullable: false,
           },
           {
-            constraints: {
-              maxLength: 43,
-            },
+            constraints: {},
             default: null,
             field: 'userHandle',
-            kind: 'string',
+            kind: 'sealed',
             name: 'user_handle',
             nullable: true,
           },

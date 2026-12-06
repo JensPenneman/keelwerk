@@ -2532,10 +2532,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "userHandle": {
-            "maxLength": 43,
-            "type": "string"
-          },
           "version": {
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
@@ -2582,10 +2578,6 @@
           },
           "usedAt": {
             "format": "date-time",
-            "type": "string"
-          },
-          "userHandle": {
-            "maxLength": 43,
             "type": "string"
           }
         },
@@ -3249,78 +3241,6 @@
               }
             ]
           },
-          "userHandle": {
-            "anyOf": [
-              {
-                "maxLength": 43,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              },
-              {
-                "additionalProperties": false,
-                "minProperties": 1,
-                "properties": {
-                  "contains": {
-                    "type": "string"
-                  },
-                  "eq": {
-                    "maxLength": 43,
-                    "type": "string"
-                  },
-                  "gt": {
-                    "maxLength": 43,
-                    "type": "string"
-                  },
-                  "gte": {
-                    "maxLength": 43,
-                    "type": "string"
-                  },
-                  "in": {
-                    "items": {
-                      "maxLength": 43,
-                      "type": "string"
-                    },
-                    "type": "array"
-                  },
-                  "isNull": {
-                    "type": "boolean"
-                  },
-                  "lt": {
-                    "maxLength": 43,
-                    "type": "string"
-                  },
-                  "lte": {
-                    "maxLength": 43,
-                    "type": "string"
-                  },
-                  "ne": {
-                    "anyOf": [
-                      {
-                        "maxLength": 43,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "nin": {
-                    "items": {
-                      "maxLength": 43,
-                      "type": "string"
-                    },
-                    "type": "array"
-                  },
-                  "startsWith": {
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            ]
-          },
           "version": {
             "anyOf": [
               {
@@ -3451,10 +3371,6 @@
           },
           "usedAt": {
             "format": "date-time",
-            "type": "string"
-          },
-          "userHandle": {
-            "maxLength": 43,
             "type": "string"
           }
         },
@@ -26595,7 +26511,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-DhFUvSFhv9FQ2Qv6K51f_6iSbCFTs0R439Q-_WZOUtI"
+    "version": "sha256-ctGtr_uvQ_7vUYE01Vw5SwqGENyOkS_9mZ2xnVHeUDI"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -40480,6 +40396,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-DhFUvSFhv9FQ2Qv6K51f_6iSbCFTs0R439Q-_WZOUtI"
+    "surface": "sha256-ctGtr_uvQ_7vUYE01Vw5SwqGENyOkS_9mZ2xnVHeUDI"
   }
 }
