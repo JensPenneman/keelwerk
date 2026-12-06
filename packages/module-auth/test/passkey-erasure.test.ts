@@ -196,7 +196,8 @@ describe.each(['memory', 'pglite'] as const)(
         kept: Buffer.from([1, ...Buffer.from(handle, 'base64url'), 4]).toString('base64url'),
       });
       expect(findPlaintext(blob, markers)).toHaveLength(1);
-      // The start's receipt holds the nonce only in its keyed fingerprint, which goes with the subject's key.
+      // The start ran for a signed-in user, so its receipt's fingerprint is keyed under that subject's
+      // data key: the erasure destroys the key and replaces the fingerprint with the erased marker.
       const left = await auth.inUnit((unit) => unit.receipts.get(startId));
       expect(left?.fingerprint ?? '').not.toMatch(/^kwf1\./);
     });

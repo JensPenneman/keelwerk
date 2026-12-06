@@ -13507,7 +13507,13 @@ reads roles trusts every fill the application composed.
   of the 32 bytes of `ctx.random(32)` followed by the 32 decoded bytes of `handleNonce`; a constant
   or reused nonce lets the recorded random part give the handle back. The nonce is a plain input
   member, covered by the input digest alone (the start declares no trace of its input). A handle
-  reused from a live passkey of the subject ignores the nonce and draws nothing. The finish,
+  reused from a live passkey of the subject, or else from the subject's open ceremony of kind
+  `register` (unused, unexpired), ignores the nonce and draws nothing, and the finish refuses with
+  `auth.ceremony_invalid` a ceremony whose handle none of the live passkeys carries, so the
+  passkeys of a subject share one handle. Two starts that read at the same moment, before either
+  wrote, can still draw two handles, and two finishes that run at the same moment can still both
+  pass: the same bound as the cap of 25 above. A subject left with two handles can still register,
+  because a ceremony that carries either handle finishes. The finish,
   `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's answer only: registration
   stores no name for the passkey.
   Attestation `none` and packed self attestation only.

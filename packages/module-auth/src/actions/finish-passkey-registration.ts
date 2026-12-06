@@ -13,7 +13,8 @@ import { verifyRegistration } from '../lib/verify-registration.ts';
  * check on the answer. A refused answer writes nothing and logs the name of the failed check; the
  * ceremony is burnt by the failure bucket of the admission rule. On success the credential and the
  * used ceremony are written in one unit, both at the versions read, so two finishes of one ceremony
- * cannot both commit. Registration stores no name for the passkey.
+ * cannot both commit. A ceremony whose user handle differs from a live passkey's is refused as
+ * invalid. Registration stores no name for the passkey.
  */
 const finishPasskeyRegistrationDef = defineCommand(authBase, {
   input: shape({
@@ -59,6 +60,12 @@ const finishPasskeyRegistrationDef = defineCommand(authBase, {
       kind: 'passkey',
     });
     const live = yield* livePasskeys(ctx, subject);
+    // A start reuses the handle of a live passkey, so a ceremony that drew another one is refused
+    // when none of the live passkeys carries its handle. Two finishes at the same moment on
+    // PostgreSQL can leave two handles; a ceremony that matches either one still finishes.
+    if (live.length > 0 && !live.some((row) => row.userHandle === current.userHandle)) {
+      throw ceremonyInvalid();
+    }
     const checked = verifyRegistration(current, party, input.credential, {
       taken,
       live: live.length,
