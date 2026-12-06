@@ -16420,6 +16420,7 @@
         "sortable": [
           "createdAt",
           "id",
+          "subject",
           "updatedAt"
         ]
       },
@@ -19029,7 +19030,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-ctGtr_uvQ_7vUYE01Vw5SwqGENyOkS_9mZ2xnVHeUDI",
+  "hash": "sha256-xmqpacI-41MXut2dQT9MLTyqS-7eDmioWClikiOQUKo",
   "modules": [
     {
       "id": "accounts",

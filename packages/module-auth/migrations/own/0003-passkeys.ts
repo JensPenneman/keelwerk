@@ -144,7 +144,15 @@ export const migration: MigrationFile = {
           },
         ],
         foreignKeys: [],
-        indexes: [],
+        indexes: [
+          {
+            columns: ['tenant_id', 'subject'],
+            method: 'btree',
+            name: 'auth__ceremony__subject_ix',
+            unique: false,
+            where: null,
+          },
+        ],
         name: 'auth__ceremony',
         primaryKey: ['tenant_id', 'id'],
         scoped: 'tenant',

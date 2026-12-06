@@ -5,7 +5,7 @@ const ceremonyDef = defineEntity({
   dataSubject: 'subject',
   fields: {
     kind: field.enum(['register', 'signIn']),
-    subject: field.subject().optional(),
+    subject: field.subject().optional().index(),
     challenge: field.string({ maxLength: 43 }),
     rpId: field.string({ maxLength: 253 }),
     userHandle: field.string({ maxLength: 43 }).optional().hidden().personal(),

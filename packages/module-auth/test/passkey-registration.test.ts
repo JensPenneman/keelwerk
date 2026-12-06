@@ -103,7 +103,7 @@ describe.each(['memory', 'pglite'] as const)('passkey registration on %s', (kind
     expect(findPlaintext(text, secrets)).toEqual([]);
     const second = await both.request('auth.startPasskeyRegistration', {}, { headers });
     expect(second.ok && json(second.value)).toContain(secrets[0]);
-    // The user handle reaches the person's device only; the ceremony row keeps it sealed, like the credential.
+    // The ceremony row keeps the user handle sealed, like the credential (the decision record is the open gap below).
     const handle = second.ok
       ? (second.value as { options: { user: { id: string } } }).options.user.id
       : '';
@@ -113,6 +113,19 @@ describe.each(['memory', 'pglite'] as const)('passkey registration on %s', (kind
     expect(json(ceremonies)).not.toContain(handle);
     expect(json(await both.rows('auth.ceremony', { sealed: true }))).toContain(handle);
     expect(findPlaintext((await walk.contents()).text, secrets)).toEqual([]);
+  });
+
+  // A gap that awaits a ruling: the decision record keeps the random bytes of a new handle in plain.
+  test.fails('keeps a new user handle in no row, event, meta or receipt before any erasure', {
+    timeout,
+  }, async () => {
+    const { both, headers } = await boot();
+    const walk = walkStore(both, kind);
+    const started = await both.request('auth.startPasskeyRegistration', {}, { headers });
+    if (!started.ok) throw started.error;
+    const handle = (started.value as { options: { user: { id: string } } }).options.user.id;
+    expect(handle).toHaveLength(43);
+    expect(findPlaintext((await walk.contents()).text, [handle])).toEqual([]);
   });
 
   test('answers creation options without user names and shows them once', { timeout }, async () => {

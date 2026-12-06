@@ -13484,13 +13484,20 @@ reads roles trusts every fill the application composed.
   CBOR, the authenticator data, the COSE key, the client data through `JSON.parse`; strict, bounded
   parsers that never throw) and every signature check is `verifySignature` of `@keelwerk/core/crypto`,
   one `createPublicKey` and one `verify` of node:crypto; the module writes no cryptography of its own.
-  `verifyRegistration` first refuses an unusable key (an off-curve point, an RSA key under 2,048
-  bits) with `isSignatureKey`, because under attestation `none` no signature is checked at
-  registration; RSA keys of 2,048 to 4,096 bits are taken.
+  `verifyRegistration` first refuses an unusable key with `isSignatureKey`, because under
+  attestation `none` no signature is checked at registration: a P-256 point off the curve and an RSA
+  key under 2,048 bits are refused, and RSA keys of 2,048 to 4,096 bits are taken. For Ed25519 only
+  the length is checked (node does not check the point), so a passkey with an off-curve Ed25519 key
+  under attestation `none` is stored and never verifies, which harms only its owner.
+  A subject holds at most 25 live passkeys. The cap is checked per finish: finishes of one subject
+  that run at the same moment can each pass, bounded by the start buckets and the five-minute
+  lifetime of a ceremony, and a later work package serialises it.
   The public key is in the hidden personal field `publicKey`, not in `verifier`, because a pure check
   cannot open a sealed verifier. The relying party (host name and origins) is one row per tenant set
   by the operator; the challenge lives in a ceremony row of five minutes, used once, never in process
-  memory, so any process can finish a ceremony. Attestation `none` and packed self attestation only.
+  memory, so any process can finish a ceremony. A ceremony of kind `register` is owned by its
+  subject (data subject `subject`, indexed) and keeps the user handle as a hidden personal field.
+  Attestation `none` and packed self attestation only.
 - **App passwords and API keys** are `api-keys.key` rows with scopes and allowed transports (rules
   over credential scopes, gap G13); they are not `auth` credentials, because they authenticate
   programs and protocol clients (IMAP, SMTP submission), not people at a login page.
