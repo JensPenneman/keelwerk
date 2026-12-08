@@ -431,6 +431,22 @@
     },
     {
       "aliases": [],
+      "auth": "public",
+      "flags": [
+        {
+          "kind": "secret",
+          "name": "token-stdin",
+          "required": false
+        }
+      ],
+      "kind": "query",
+      "positionals": [],
+      "ref": "auth.checkPasskeyLink",
+      "route": "call auth.checkPasskeyLink",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
       "auth": "policy",
       "flags": [
         {
@@ -594,6 +610,28 @@
       "flags": [
         {
           "kind": "string",
+          "name": "label",
+          "required": true
+        }
+      ],
+      "kind": "command",
+      "positionals": [
+        {
+          "kind": "ref",
+          "name": "id",
+          "required": false
+        }
+      ],
+      "ref": "auth.credential.rename",
+      "route": "call auth.credential.rename",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
           "name": "reason",
           "required": false
         }
@@ -629,6 +667,47 @@
       "positionals": [],
       "ref": "auth.extendSession",
       "route": "call auth.extendSession",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
+      "auth": "public",
+      "flags": [
+        {
+          "kind": "ref",
+          "name": "ceremony-id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "credential.id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "credential.raw-id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "credential.type",
+          "required": true
+        },
+        {
+          "kind": "json",
+          "name": "credential.client-extension-results-json",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "credential.authenticator-attachment",
+          "required": false
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "auth.finishLinkRegistration",
+      "route": "call auth.finishLinkRegistration",
       "scope": "tenant"
     },
     {
@@ -670,6 +749,32 @@
       "positionals": [],
       "ref": "auth.finishPasskeyRegistration",
       "route": "call auth.finishPasskeyRegistration",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "subject",
+          "name": "subject",
+          "required": false
+        },
+        {
+          "kind": "boolean",
+          "name": "allow-existing",
+          "required": false
+        },
+        {
+          "kind": "boolean",
+          "name": "no-allow-existing",
+          "required": false
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "auth.issuePasskeyLink",
+      "route": "call auth.issuePasskeyLink",
       "scope": "tenant"
     },
     {
@@ -1197,6 +1302,27 @@
       "positionals": [],
       "ref": "auth.signUp",
       "route": "call auth.signUp",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
+      "auth": "public",
+      "flags": [
+        {
+          "kind": "secret",
+          "name": "token-stdin",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "handle-nonce",
+          "required": true
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "auth.startLinkRegistration",
+      "route": "call auth.startLinkRegistration",
       "scope": "tenant"
     },
     {
@@ -3725,5 +3851,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
+  "surface": "sha256-ibXWSVNyZu5w14-O7wGD18Rc3swInnva3PTGSJittbg"
 }

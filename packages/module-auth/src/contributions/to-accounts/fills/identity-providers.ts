@@ -20,7 +20,7 @@ export const identityProvidersFill = defineFill(
         });
         return rows.map((row) => ({
           kind: row.kind,
-          label: row.label ?? (row.kind === 'password' ? 'Password' : 'Passkey'),
+          label: row.name ?? (row.kind === 'password' ? 'Password' : 'Passkey'),
           createdAt: row.createdAt,
         }));
       },

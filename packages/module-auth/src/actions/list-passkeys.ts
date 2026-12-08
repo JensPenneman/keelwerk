@@ -4,8 +4,8 @@ import { livePasskeys } from '../lib/live-passkeys.ts';
 
 /**
  * The passkeys of the signed-in person, oldest first (17.2.8): only live ones, and never the key,
- * the credential id of the authenticator, the user handle or the counter. Registration stores no
- * name, so `label` is absent until a later release sets one.
+ * the credential id of the authenticator, the user handle or the counter. `label` is the name a
+ * rename set, and absent until one did.
  */
 const listPasskeysDef = defineQuery(authBase, {
   output: shape({
@@ -38,7 +38,7 @@ const listPasskeysDef = defineQuery(authBase, {
     return {
       passkeys: oldestFirst.map((row) => ({
         credentialId: row.id,
-        ...(row.label === undefined ? {} : { label: row.label }),
+        ...(row.name === undefined ? {} : { label: row.name }),
         ...(row.rpId === undefined ? {} : { rpId: row.rpId }),
         ...(row.aaguid === undefined ? {} : { aaguid: row.aaguid }),
         ...(row.backupEligible === undefined ? {} : { backupEligible: row.backupEligible }),

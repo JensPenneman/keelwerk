@@ -2516,6 +2516,10 @@
             ],
             "type": "string"
           },
+          "linkId": {
+            "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
           "rpId": {
             "maxLength": 253,
             "type": "string"
@@ -2567,6 +2571,10 @@
               "register",
               "signIn"
             ],
+            "type": "string"
+          },
+          "linkId": {
+            "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string"
           },
           "rpId": {
@@ -2983,6 +2991,56 @@
               }
             ]
           },
+          "linkId": {
+            "anyOf": [
+              {
+                "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
           "not": {
             "$ref": "#/components/schemas/AuthCeremonyFilter"
           },
@@ -3362,6 +3420,10 @@
             ],
             "type": "string"
           },
+          "linkId": {
+            "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
           "rpId": {
             "maxLength": 253,
             "type": "string"
@@ -3374,6 +3436,36 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "AuthCheckPasskeyLinkInput": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "AuthCheckPasskeyLinkOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "expiresAt"
+        ],
         "type": "object"
       },
       "AuthCredential": {
@@ -5457,6 +5549,34 @@
         ],
         "type": "object"
       },
+      "AuthCredentialRenameInput": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^(?:[^\\x00-\\x1F\\x7F-\\x9F\\uD800-\\uDFFF]|[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      },
+      "AuthCredentialRenameOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "credentialId": {
+            "pattern": "^cred_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credentialId"
+        ],
+        "type": "object"
+      },
       "AuthCredentialRevokeInput": {
         "additionalProperties": false,
         "properties": {
@@ -5597,6 +5717,129 @@
         },
         "required": [
           "sessionId"
+        ],
+        "type": "object"
+      },
+      "AuthFinishLinkRegistrationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "ceremonyId": {
+            "pattern": "^cer_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "credential": {
+            "additionalProperties": false,
+            "properties": {
+              "authenticatorAttachment": {
+                "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
+                "type": "string"
+              },
+              "clientExtensionResults": {
+                "type": "object"
+              },
+              "id": {
+                "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              "rawId": {
+                "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              "response": {
+                "additionalProperties": false,
+                "properties": {
+                  "attestationObject": {
+                    "maxLength": 16384,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "authenticatorData": {
+                    "maxLength": 16384,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "clientDataJSON": {
+                    "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "publicKey": {
+                    "maxLength": 1024,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "publicKeyAlgorithm": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "transports": {
+                    "items": {
+                      "maxLength": 32,
+                      "pattern": "^[\\x20-\\x7E]*$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "clientDataJSON",
+                  "attestationObject"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "rawId",
+              "type",
+              "response"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "credential"
+        ],
+        "type": "object"
+      },
+      "AuthFinishLinkRegistrationOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "credentialId": {
+            "pattern": "^cred_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "pattern": "^sess_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "sessionToken": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionToken",
+          "sessionId",
+          "expiresAt",
+          "subject",
+          "credentialId"
         ],
         "type": "object"
       },
@@ -5755,6 +5998,39 @@
           }
         ]
       },
+      "AuthIssuePasskeyLinkInput": {
+        "additionalProperties": false,
+        "properties": {
+          "allowExisting": {
+            "type": "boolean"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AuthIssuePasskeyLinkOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt",
+          "subject"
+        ],
+        "type": "object"
+      },
       "AuthIssueResetLinkInput": {
         "additionalProperties": false,
         "properties": {
@@ -5784,6 +6060,56 @@
           "expiresAt"
         ],
         "type": "object"
+      },
+      "AuthLastCredentialProblem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "description": "This is the last way to sign in to this account.",
+            "properties": {
+              "code": {
+                "const": "auth.last_credential"
+              },
+              "kind": {
+                "const": "conflict"
+              },
+              "retryable": {
+                "const": false
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "AuthLinkInvalidProblem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "description": "This passkey link is unknown, expired or already used.",
+            "properties": {
+              "code": {
+                "const": "auth.link_invalid"
+              },
+              "kind": {
+                "const": "not_found"
+              },
+              "retryable": {
+                "const": false
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "AuthListPasskeysOutput": {
         "additionalProperties": false,
@@ -5893,6 +6219,721 @@
           "sessionId",
           "expiresAt"
         ],
+        "type": "object"
+      },
+      "AuthPasskeyExistsProblem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "description": "This subject already has a passkey.",
+            "properties": {
+              "code": {
+                "const": "auth.passkey_exists"
+              },
+              "kind": {
+                "const": "conflict"
+              },
+              "retryable": {
+                "const": false
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "AuthPasskeyLink": {
+        "additionalProperties": false,
+        "properties": {
+          "$masked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "archivedAt": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "publicId": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "usedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "expiresAt",
+          "id",
+          "publicId",
+          "subject",
+          "updatedAt",
+          "version"
+        ],
+        "type": "object"
+      },
+      "AuthPasskeyLinkCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "publicId": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "usedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expiresAt",
+          "publicId",
+          "subject"
+        ],
+        "type": "object"
+      },
+      "AuthPasskeyLinkFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "and": {
+            "items": {
+              "$ref": "#/components/schemas/AuthPasskeyLinkFilter"
+            },
+            "type": "array"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "id": {
+            "anyOf": [
+              {
+                "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "pattern": "^plnk_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "not": {
+            "$ref": "#/components/schemas/AuthPasskeyLinkFilter"
+          },
+          "or": {
+            "items": {
+              "$ref": "#/components/schemas/AuthPasskeyLinkFilter"
+            },
+            "type": "array"
+          },
+          "publicId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "contains": {
+                    "type": "string"
+                  },
+                  "eq": {
+                    "type": "string"
+                  },
+                  "gt": {
+                    "type": "string"
+                  },
+                  "gte": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "type": "string"
+                  },
+                  "lte": {
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "startsWith": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "usedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "version": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "gt": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "gte": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "in": {
+                    "items": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "lte": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "AuthPasskeyLinkPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "publicId": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "usedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "AuthPasskeyRefusedProblem": {
@@ -9859,6 +10900,176 @@
         },
         "required": [
           "credentialId"
+        ],
+        "type": "object"
+      },
+      "AuthStartLinkRegistrationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "handleNonce": {
+            "maxLength": 43,
+            "minLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "token",
+          "handleNonce"
+        ],
+        "type": "object"
+      },
+      "AuthStartLinkRegistrationOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "ceremonyId": {
+            "pattern": "^cer_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "attestation": {
+                "enum": [
+                  "none"
+                ],
+                "type": "string"
+              },
+              "authenticatorSelection": {
+                "additionalProperties": false,
+                "properties": {
+                  "requireResidentKey": {
+                    "type": "boolean"
+                  },
+                  "residentKey": {
+                    "enum": [
+                      "required"
+                    ],
+                    "type": "string"
+                  },
+                  "userVerification": {
+                    "enum": [
+                      "required"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "residentKey",
+                  "requireResidentKey",
+                  "userVerification"
+                ],
+                "type": "object"
+              },
+              "challenge": {
+                "type": "string"
+              },
+              "excludeCredentials": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "transports": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "type": {
+                      "enum": [
+                        "public-key"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "pubKeyCredParams": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "alg": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "type": {
+                      "enum": [
+                        "public-key"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "alg"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "rp": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "timeout": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "user": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "rp",
+              "user",
+              "challenge",
+              "pubKeyCredParams",
+              "timeout",
+              "excludeCredentials",
+              "authenticatorSelection",
+              "attestation"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "options"
         ],
         "type": "object"
       },
@@ -26799,7 +28010,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
+    "version": "sha256-ibXWSVNyZu5w14-O7wGD18Rc3swInnva3PTGSJittbg"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -28490,6 +29701,125 @@
         "x-keelwerk-scope": "tenant"
       }
     },
+    "/auth/check-passkey-link": {
+      "post": {
+        "operationId": "authCheckPasskeyLink",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthCheckPasskeyLinkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthCheckPasskeyLinkOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.link_invalid": "#/components/schemas/AuthLinkInvalidProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthLinkInvalidProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.link_invalid"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not found",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {},
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.checkPasskeyLink",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-safe": true,
+        "x-keelwerk-scope": "tenant"
+      }
+    },
     "/auth/credentials": {
       "get": {
         "operationId": "authCredentialQuery",
@@ -29060,6 +30390,111 @@
         "x-keelwerk-scope": "tenant"
       }
     },
+    "/auth/credentials/{id}/rename": {
+      "post": {
+        "operationId": "authCredentialRename",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^cred_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/ifMatch"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthCredentialRenameInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthCredentialRenameOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/etag"
+              },
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "404": {
+            "$ref": "#/components/responses/problem404"
+          },
+          "412": {
+            "$ref": "#/components/responses/problem412"
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.credential.rename",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "tenant"
+      }
+    },
     "/auth/credentials/{id}/revoke": {
       "post": {
         "operationId": "authCredentialRevoke",
@@ -29128,10 +30563,101 @@
             "$ref": "#/components/responses/problem401"
           },
           "403": {
-            "$ref": "#/components/responses/problem403"
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.reauthentication_required": "#/components/schemas/AuthReauthenticationRequiredProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthReauthenticationRequiredProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.reauthentication_required"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/problem404"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.last_credential": "#/components/schemas/AuthLastCredentialProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthLastCredentialProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.last_credential"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Conflict",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
           },
           "412": {
             "$ref": "#/components/responses/problem412"
@@ -29238,6 +30764,240 @@
           "auth"
         ],
         "x-keelwerk-action": "auth.extendSession",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "tenant"
+      }
+    },
+    "/auth/finish-link-registration": {
+      "post": {
+        "operationId": "authFinishLinkRegistration",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthFinishLinkRegistrationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthFinishLinkRegistrationOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "Set-Cookie": {
+                "description": "Sets or clears the `__Host-keelwerk_session` cookie (browser requests only).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.link_invalid": "#/components/schemas/AuthLinkInvalidProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthLinkInvalidProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.link_invalid"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not found",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.too_many_records": "#/components/schemas/AuthTooManyRecordsProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthTooManyRecordsProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.too_many_records"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Conflict",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.ceremony_invalid": "#/components/schemas/AuthCeremonyInvalidProblem",
+                      "auth.passkey_refused": "#/components/schemas/AuthPasskeyRefusedProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthCeremonyInvalidProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthPasskeyRefusedProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.ceremony_invalid",
+                              "auth.passkey_refused"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Validation failed or unsupported",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {},
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.finishLinkRegistration",
         "x-keelwerk-execution": "sync",
         "x-keelwerk-scope": "tenant"
       }
@@ -29418,6 +31178,142 @@
           "auth"
         ],
         "x-keelwerk-action": "auth.finishPasskeyRegistration",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "tenant"
+      }
+    },
+    "/auth/issue-passkey-link": {
+      "post": {
+        "operationId": "authIssuePasskeyLink",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthIssuePasskeyLinkInput"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthIssuePasskeyLinkOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.passkey_exists": "#/components/schemas/AuthPasskeyExistsProblem",
+                      "auth.too_many_records": "#/components/schemas/AuthTooManyRecordsProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthPasskeyExistsProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthTooManyRecordsProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.passkey_exists",
+                              "auth.too_many_records"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Conflict",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.issuePasskeyLink",
         "x-keelwerk-execution": "sync",
         "x-keelwerk-scope": "tenant"
       }
@@ -31790,6 +33686,229 @@
           "auth"
         ],
         "x-keelwerk-action": "auth.signUp",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "tenant"
+      }
+    },
+    "/auth/start-link-registration": {
+      "post": {
+        "operationId": "authStartLinkRegistration",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthStartLinkRegistrationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStartLinkRegistrationOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.passkeys_not_configured": "#/components/schemas/AuthPasskeysNotConfiguredProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthPasskeysNotConfiguredProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.passkeys_not_configured"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.link_invalid": "#/components/schemas/AuthLinkInvalidProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthLinkInvalidProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.link_invalid"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not found",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.too_many_records": "#/components/schemas/AuthTooManyRecordsProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthTooManyRecordsProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.too_many_records"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Conflict",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {},
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.startLinkRegistration",
         "x-keelwerk-execution": "sync",
         "x-keelwerk-scope": "tenant"
       }
@@ -41054,6 +43173,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
+    "surface": "sha256-ibXWSVNyZu5w14-O7wGD18Rc3swInnva3PTGSJittbg"
   }
 }

@@ -63,6 +63,8 @@ export interface ActionEntry {
   readonly trace?: { readonly input: 'sealed'; readonly retention?: string };
   /** Output members shown once: the receipt keeps none of them and a replay answers `conflict`. */
   readonly shownOnce?: readonly string[];
+  /** Commands that declare it: the unit opens at this level. */
+  readonly isolation?: 'read-committed' | 'serializable';
   /** `decide`, `read` or `source`. */
   readonly handler: ActionHandler;
   /** Sync commands only (section 7.9.4, phase 2). */

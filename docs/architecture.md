@@ -2333,7 +2333,7 @@ interface ActionOptions<I, O> {
   scope?: 'tenant' | 'backend' | 'deployment' | 'invocation'   // default 'tenant'; 'invocation' added 2026-11-11 (section 3.1)
   execution?: 'sync' | 'async' | 'either'       // commands only; default 'sync'
   async?: AsyncJobOptions                       // asynchronous commands: queue, key, ordering, group (concurrency, rate, scope), priority, cost, retry, onGiveUp (section 9.5.1)
-  isolation?: 'read-committed' | 'serializable' // commands only; default 'read-committed' (section 14.3.6)
+  isolation?: 'read-committed' | 'serializable' // commands only; default 'read-committed'; the command's unit opens at the declared level (section 14.3.6)
   idempotent?: boolean                          // queries: always true; commands: default false
   idempotency?: { window: string }              // receipt retention as an ISO 8601 duration; default 'PT24H'
   offline?: boolean                             // commands only: may be authored offline (section 15.3.5); default false
@@ -6729,6 +6729,14 @@ always admitted.
   the snapshot fails that update with 40001, even when the units touch different entities; 36 to
   77 % of units failed after three retries, at 99 to 200 units per second against 337 to 843 at
   `READ COMMITTED`.
+- A command that declares `isolation` opens its unit at that level (added 2026-12-08: until then
+  the declaration was read by nothing, and only a generated `set` with `ifInState` ran serializable).
+  `serializable` begins the unit at `SERIALIZABLE` on PostgreSQL; of two units that read the same rows
+  and write on them, the second to commit fails with a serialization failure, the write path repeats
+  it (at most three attempts, with jitter), and the repeat reads what the first committed. The
+  memory adapter and PGlite run one unit of a scope at a time, so a test of such a race there
+  proves nothing and a PostgreSQL test holds one unit open (`parkUnits`) while the other runs.
+  A command without the declaration opens its unit with no isolation option, as before.
 - Nested units are savepoints: a command requested with an `invoke` effect runs after the decision
   that requested it, in a savepoint of the same unit, and its failure fails the unit (the decision
   saw no result to catch; section 7.9.5). `unit.nested(fn, { as?, readOnly? })` opens the
@@ -13522,9 +13530,12 @@ reads roles trusts every fill the application composed.
   key under 2,048 bits are refused, and RSA keys of 2,048 to 4,096 bits are taken. For Ed25519 only
   the length is checked (node does not check the point), so a passkey with an off-curve Ed25519 key
   under attestation `none` is stored and never verifies, which harms only its owner.
-  A subject holds at most 25 live passkeys. The cap is checked per finish: finishes of one subject
-  that run at the same moment can each pass, bounded by the start buckets and the five-minute
-  lifetime of a ceremony, and a later work package serialises it.
+  A subject holds at most 25 live passkeys. Both finishes (`auth.finishPasskeyRegistration` and
+  `auth.finishLinkRegistration`) declare `isolation: 'serializable'` (section 14.3.6), so on
+  PostgreSQL two finishes of one subject that read the same live passkeys cannot both commit: the
+  repeat sees the other's passkey and answers `auth.too_many_records` at the limit, or
+  `auth.ceremony_invalid` when its ceremony carries another handle (amended 2026-12-08; before it,
+  finishes at the same moment could each pass).
   The public key is in the hidden personal field `publicKey`, not in `verifier`, because a pure check
   cannot open a sealed verifier. The relying party (host name and origins) is one row per tenant set
   by the operator; the challenge lives in a ceremony row of five minutes, used once, never in process
@@ -13542,11 +13553,16 @@ reads roles trusts every fill the application composed.
   `register` (unused, unexpired), ignores the nonce and draws nothing, and the finish refuses with
   `auth.ceremony_invalid` a ceremony whose handle none of the live passkeys carries, so the
   passkeys of a subject share one handle. Two starts that read at the same moment, before either
-  wrote, can still draw two handles, and two finishes that run at the same moment can still both
-  pass: the same bound as the cap of 25 above. A subject left with two handles can still register,
-  because a ceremony that carries either handle finishes. The finish,
-  `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's answer only: registration
-  stores no name for the passkey. Its input limits are fixed: `id` and `rawId` at most 1,366
+  wrote, can still draw two handles; the finishes are serializable (above), so a later finish passes
+  only with a handle a live passkey carries. Rows written by release 0.3.3 may carry two handles, and
+  a subject left with two handles can still register, because a ceremony that carries either handle
+  finishes. The finish, `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's
+  answer only: registration stores no name for the passkey. `auth.credential.rename` names it
+  (added 2026-12-08): its input `label` is trimmed and must hold one to 60 characters without a
+  control character or a lone surrogate (else `core.validation`), and the text is written to the
+  hidden personal field `name`, sealed under the subject's key and erased with the subject; the
+  field `label` stays as released and is never written. Only the signed-in owner of a live
+  credential renames it, and a rename needs no recent sign-in. Its input limits are fixed: `id` and `rawId` at most 1,366
   characters, `type` and `authenticatorAttachment` 32, `clientExtensionResults` a plain object of at
   most 4,096 characters of canonical JSON (a value that cannot be canonicalised, such as an infinite
   number or a lone surrogate, is refused too), and in `response` `clientDataJSON` at most 4,096,
@@ -13577,7 +13593,7 @@ reads roles trusts every fill the application composed.
   new and the stored one are 0. The session is opened as a password login opens it, and a session
   the caller presented is revoked in the same unit. A refused sign-in burns its ceremony. The list,
   `auth.listPasskeys`, answers the signed-in person's live passkeys oldest first without any key,
-  credential id or user handle; `label` is absent until a release stores one. The orphan entry of
+  credential id or user handle; `label` is the name a rename set, absent until one did. The orphan entry of
   the two-handle race above: when two starts drew two handles and the later finish is refused, the
   authenticator already holds a discoverable credential under the second handle that the server
   never stored; a sign-in with it answers `auth.unknown_credential`, which the app passes to
@@ -13736,6 +13752,32 @@ or of the credential and ends.
   returns the one-time token and its expiry for the operator to pass on.
   `auth.resetPassword` consumes the token, sets the new password and revokes every session of the
   subject.
+- **Passkey links** (added 2026-12-08). The operator command `auth.issuePasskeyLink`
+  (`{subject?, allowExisting?}`) answers a one-time token `pkl_<public id>_<secret>` (shown once), its
+  expiry and the subject: 15 minutes, one use, stored as an `auth.passkeyLink` row (public id and
+  verifier, as a reset token). Without `subject` it draws a fresh opaque subject as `auth.signUp`
+  does, for a person the app records before it hands the link out; a subject that holds a live
+  passkey needs `allowExisting` (else `auth.passkey_exists`); a new link retires the subject's older
+  ones, and it writes one `info` line `passkey link issued` with the subject and expiry, never the
+  token. With the link a person without a session registers a passkey and is signed in:
+  `auth.checkPasskeyLink {token}` answers the subject and the expiry; `auth.startLinkRegistration
+  {token, handleNonce}` is the session start without the recent sign-in (handle, nonce and options
+  as in section 17.2.2, shown once) and writes a ceremony that carries the link and ends no later
+  than the link, and does not use the link up; `auth.finishLinkRegistration {ceremonyId,
+  credential}` writes the passkey with `addedBy: 'link'`, marks the ceremony and the link used and
+  opens a session as a passkey sign-in does. An unknown, forged, wrong-prefix, used or expired token
+  is `auth.link_invalid` (kind `not_found`, one answer for all) on all three; a finish at the link's
+  expiry answers `auth.ceremony_invalid`, as the ceremony ends with the link. A link belongs to its
+  tenant, and its ceremony accepts only the origins of that tenant's relying party. A session
+  ceremony on the link finish and a link ceremony on the session finish are `auth.ceremony_invalid`.
+- **Removing a passkey** (added 2026-12-08). `auth.credential.revoke` on a passkey needs a session
+  authenticated within `reauthenticateWithinMinutes` (`auth.reauthentication_required`) and never
+  removes the last way to sign in: another live password or passkey of the subject must remain
+  (`auth.last_credential`, kind `conflict`). The command declares `isolation: 'serializable'` and
+  loads the subject's credentials in its decision, so on PostgreSQL two removals of the last two
+  passkeys cannot both commit: the second to commit is repeated and answers `auth.last_credential`.
+  Removing a passkey ends every session opened with it, the caller's own included. A password is
+  revoked as before, with no recent sign-in and no guard.
 - Operators help users through `core.tenant.enter` and these actions, never by reading verifiers.
 
 As built in M1 (added 2026-11-05, register entries 439 and 440): `accounts.profile.changePassword`
@@ -13770,7 +13812,8 @@ limits hold across processes and no plain address is stored. The per-identifier 
 `onDeclaredError` charge, taken after an attempt fails with a declared error such as
 `auth.invalid_credentials`. Failures are counted in metrics and in the decision log.
 
-A passkey ceremony start (`auth.startPasskeyRegistration` or `auth.startPasskeySignIn`) also pays
+A passkey ceremony start (`auth.startPasskeyRegistration`, `auth.startLinkRegistration` or
+`auth.startPasskeySignIn`) also pays
 one token of the per-tenant bucket `ceremony-starts` (the setting `ceremonyStartsPerMinute`, default
 60), so the ceremony rows, which nothing purges until `purgeRows` exists, cannot grow faster than
 that: the default is low on purpose and an application with many users raises it knowingly. Accepted
@@ -13780,9 +13823,15 @@ starts included, while they keep going; sessions already open are not touched. A
 people sign in only with passkeys keeps a second way in or raises the setting. The bucket goes when
 ceremonies stop being lasting rows. A refused passkey finish or sign-in
 (`auth.finishPasskeyRegistration`, `auth.signInWithPasskey`) is charged to the per-ceremony failure
-bucket `ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error, so the
+bucket `ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error (the link
+finish `auth.finishLinkRegistration` too), so the
 next finish or sign-in with that id is refused at `admit` with `core.rate_limited`; the charge is
 taken after the answer in its own unit, so the burn is best effort.
+
+The link actions `auth.checkPasskeyLink`, `auth.startLinkRegistration` and `auth.finishLinkRegistration`
+take part in the address bucket. The check and the start charge each declared failure to the bucket
+`passkey-link:<public id of the token>` (5 failed attempts per 15 minutes, as a reset token), so the
+sixth wrong try on one link is `core.rate_limited`.
 
 As built in M1 (added 2026-11-05, register entries 387 and 428): an exhausted per-identifier bucket
 refuses the next attempt at `admit` with `rate_limited` and `retryAfter`, before the password is
@@ -13822,7 +13871,13 @@ export const signedIn = defineRule(authBase, [logout, reauthenticate], { effect:
 // modules/auth/src/policies/credential/self.ts, self-revoke.ts and already-revoked.ts
 export const self = defineRule(authBase, credential, { effect: 'allow', actions: ['read'], principal: 'user', where: (ctx) => ({ subject: ctx.principal.subject }), fields: ['lastUsedAt'] })
 export const selfRevoke = defineRule(authBase, credential, { effect: 'allow', actions: ['revoke'], principal: 'user', where: (ctx) => ({ subject: ctx.principal.subject }) })
-export const alreadyRevoked = defineRule(authBase, credential, { effect: 'deny', actions: ['revoke'], where: () => ({ revokedAt: { isNull: false } }), reason: 'This credential is already revoked.' })
+export const alreadyRevoked = defineRule(authBase, credential, { effect: 'deny', actions: ['rename', 'revoke'], where: () => ({ revokedAt: { isNull: false } }), reason: 'This credential is already revoked.' })
+// credential/self-rename.ts, and session-only.ts (deny unless the module's session, actions: ['rename', 'revoke'])
+export const selfRename = defineRule(authBase, credential, { effect: 'allow', actions: ['rename'], principal: 'user', where: (ctx) => ({ subject: ctx.principal.subject }) })
+// issue-passkey-link/operator.ts: the link is issued by the operator alone
+export const issuePasskeyLinkOperator = defineRule(authBase, issuePasskeyLink, { effect: 'allow', principal: 'operator' })
+// check-passkey-link/open.ts, start-link-registration/open.ts, finish-link-registration/open.ts: the one-time link is the authority
+export const linkActions = defineRule(authBase, [checkPasskeyLink, startLinkRegistration, finishLinkRegistration], { effect: 'allow', public: true })
 // modules/auth/src/policies/session/self-sessions.ts
 export const selfSessions = defineRule(authBase, session, { effect: 'allow', actions: ['read', 'revoke'], principal: 'user', where: (ctx) => ({ subject: ctx.principal.subject }) })
 ```

@@ -2,10 +2,14 @@ import { contracts, defineApp, defineModule, defineModuleBase, type Row } from '
 import { accounts } from '@keelwerk/module-accounts';
 import type { ExpectValidApp, HasAction, HasEntity } from '@keelwerk/testing/types';
 import { describe, expectTypeOf, test } from 'vitest';
+import { checkPasskeyLink } from './actions/check-passkey-link.ts';
+import { rename as credentialRename } from './actions/credential/rename.ts';
 import { revoke as credentialRevoke } from './actions/credential/revoke.ts';
 import { deliverPasswordReset } from './actions/deliver-password-reset.ts';
 import { extendSession } from './actions/extend-session.ts';
+import { finishLinkRegistration } from './actions/finish-link-registration.ts';
 import { finishPasskeyRegistration } from './actions/finish-passkey-registration.ts';
+import { issuePasskeyLink } from './actions/issue-passkey-link.ts';
 import { issueResetLink } from './actions/issue-reset-link.ts';
 import { listPasskeys } from './actions/list-passkeys.ts';
 import { login } from './actions/login.ts';
@@ -19,6 +23,7 @@ import { revoke as sessionRevoke } from './actions/session/revoke.ts';
 import { setRelyingParty } from './actions/set-relying-party.ts';
 import { signInWithPasskey } from './actions/sign-in-with-passkey.ts';
 import { signUp } from './actions/sign-up.ts';
+import { startLinkRegistration } from './actions/start-link-registration.ts';
 import { startPasskeyRegistration } from './actions/start-passkey-registration.ts';
 import { startPasskeySignIn } from './actions/start-passkey-sign-in.ts';
 import { whoami } from './actions/whoami.ts';
@@ -42,11 +47,15 @@ import { reauthenticationRequired } from './errors/reauthentication-required.ts'
 import { resetTokenInvalid } from './errors/reset-token-invalid.ts';
 import { onTenantCreated } from './lifecycle/on-tenant-created.ts';
 import { type Auth, auth } from './module.generated.ts';
+import { open as checkPasskeyLinkOpen } from './policies/check-passkey-link/open.ts';
 import { alreadyRevoked } from './policies/credential/already-revoked.ts';
 import { self as credentialSelf } from './policies/credential/self.ts';
+import { selfRename } from './policies/credential/self-rename.ts';
 import { selfRevoke } from './policies/credential/self-revoke.ts';
 import { signedIn as extendSessionSignedIn } from './policies/extend-session/signed-in.ts';
+import { open as finishLinkRegistrationOpen } from './policies/finish-link-registration/open.ts';
 import { signedIn as finishPasskeyRegistrationSignedIn } from './policies/finish-passkey-registration/signed-in.ts';
+import { operator as issuePasskeyLinkOperator } from './policies/issue-passkey-link/operator.ts';
 import { operator } from './policies/issue-reset-link/operator.ts';
 import { signedIn as listPasskeysSignedIn } from './policies/list-passkeys/signed-in.ts';
 import { open as loginOpen } from './policies/login/open.ts';
@@ -58,6 +67,7 @@ import { selfSessions } from './policies/session/self-sessions.ts';
 import { operator as setRelyingPartyOperator } from './policies/set-relying-party/operator.ts';
 import { open as signInWithPasskeyOpen } from './policies/sign-in-with-passkey/open.ts';
 import { open as signUpOpen } from './policies/sign-up/open.ts';
+import { open as startLinkRegistrationOpen } from './policies/start-link-registration/open.ts';
 import { signedIn as startPasskeyRegistrationSignedIn } from './policies/start-passkey-registration/signed-in.ts';
 import { open as startPasskeySignInOpen } from './policies/start-passkey-sign-in/open.ts';
 import { signedIn as whoamiSignedIn } from './policies/whoami/signed-in.ts';
@@ -68,8 +78,11 @@ describe('the auth manifest', () => {
   test('has the type of the same module written in one file', () => {
     const written = defineModule(authBase, {
       actions: {
+        checkPasskeyLink,
         deliverPasswordReset,
         extendSession,
+        finishLinkRegistration,
+        issuePasskeyLink,
         issueResetLink,
         listPasskeys,
         login,
@@ -82,19 +95,23 @@ describe('the auth manifest', () => {
         setRelyingParty,
         signInWithPasskey,
         signUp,
+        startLinkRegistration,
         startPasskeyRegistration,
         startPasskeySignIn,
         finishPasskeyRegistration,
         whoami,
       },
       entityActions: {
-        credential: { revoke: credentialRevoke },
+        credential: { rename: credentialRename, revoke: credentialRevoke },
         session: { revoke: sessionRevoke },
       },
       policies: {
-        credential: { alreadyRevoked, self: credentialSelf, selfRevoke },
+        checkPasskeyLink: { open: checkPasskeyLinkOpen },
+        credential: { alreadyRevoked, self: credentialSelf, selfRename, selfRevoke },
         extendSession: { signedIn: extendSessionSignedIn },
+        finishLinkRegistration: { open: finishLinkRegistrationOpen },
         finishPasskeyRegistration: { signedIn: finishPasskeyRegistrationSignedIn },
+        issuePasskeyLink: { operator: issuePasskeyLinkOperator },
         issueResetLink: { operator },
         listPasskeys: { signedIn: listPasskeysSignedIn },
         login: { open: loginOpen },
@@ -106,6 +123,7 @@ describe('the auth manifest', () => {
         setRelyingParty: { operator: setRelyingPartyOperator },
         signInWithPasskey: { open: signInWithPasskeyOpen },
         signUp: { open: signUpOpen },
+        startLinkRegistration: { open: startLinkRegistrationOpen },
         startPasskeyRegistration: { signedIn: startPasskeyRegistrationSignedIn },
         startPasskeySignIn: { open: startPasskeySignInOpen },
         whoami: { signedIn: whoamiSignedIn },

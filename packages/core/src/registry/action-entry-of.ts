@@ -247,6 +247,9 @@ export function actionEntryOf(
     ...(spec.shownOnce === undefined || part.kind !== 'command'
       ? {}
       : { shownOnce: spec.shownOnce }),
+    ...(spec.isolation === undefined || part.kind !== 'command'
+      ? {}
+      : { isolation: spec.isolation }),
     hints: spec.hints ?? {},
     ...(mount.contributedBy === undefined ? {} : { contributedBy: mount.contributedBy }),
     ...(spec.description === undefined ? {} : { description: spec.description }),

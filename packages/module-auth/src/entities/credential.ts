@@ -32,6 +32,8 @@ const credentialDef = defineEntity({
     backupEligible: field.boolean().optional(),
     backedUp: field.boolean().optional(),
     addedBy: field.enum(['session', 'link']).optional(),
+    // Written by a rename only, never by a registration.
+    name: field.string({ minLength: 1, maxLength: 60 }).optional().hidden().personal(),
   },
   indexes: [
     {
