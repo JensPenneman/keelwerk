@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.3](https://github.com/JensPenneman/keelwerk/compare/v0.3.2...v0.3.3) (2026-12-08)
+
+
+### Features
+
+* **module-auth:** register passkeys ([4ee029a](https://github.com/JensPenneman/keelwerk/commit/4ee029a4e24a2011cbe724e1d3ff3d1ae39fd723))
+* **module-auth:** sign in with a passkey ([36c70f2](https://github.com/JensPenneman/keelwerk/commit/36c70f25affa74050dc08bf26450b61fc5d74e03))
+
+
+### Bug Fixes
+
+* **core:** select authorization rules by the call's transport ([08eeeb9](https://github.com/JensPenneman/keelwerk/commit/08eeeb9c063c693241132d1779bd4e0edd5359db))
+
+### Upgrade notes
+
+* **Repair:** in 0.3.2 an app with a deny rule bound to one transport lost row-level access on the other transports (lists came back empty, single items answered not found); 0.3.3 repairs it. Nobody saw more than allowed; owners saw less.
+* **State tokens:** the `check` of a state token now follows the transport of the call. The token's format is unchanged, but in an app with read rules bound to transports a token issued by 0.3.2 is stale once after the upgrade (an `ifInState` call or a resumed `after` fails once as stale), and a token from one transport is refused on another whenever their read rules differ. Both fail closed.
+* **API:** the repair is a fix, but five exported types gained an optional `transport` member (nothing renamed or removed): `RedecideInput` (`@keelwerk/core/replay`), `RunCommandInput`, `RunGeneratedReadInput` and `RunReadInput` (`@keelwerk/core`), and `ExpectReproducesOptions` (`@keelwerk/testing`). `redecide` and `expectReproduces` now read the receipt's transport by default.
+
 ## [0.3.2](https://github.com/JensPenneman/keelwerk/compare/v0.3.1...v0.3.2) (2026-12-05)
 
 
