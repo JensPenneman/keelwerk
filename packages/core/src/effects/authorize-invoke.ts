@@ -21,6 +21,8 @@ export interface AuthorizeInvokeInput {
   readonly input: unknown;
   /** The invocation's flag snapshot; absent: declared defaults. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
+  readonly transport: string | null;
   /** The module whose code invokes the command; only the code of M acts as `M.system` on M's actions. */
   readonly caller: string;
 }
@@ -47,6 +49,7 @@ export function authorizeInvoke(input: AuthorizeInvokeInput): void {
     rules: input.rules,
     action,
     context: principalContextOf(input.registry, principal, input.scope, input.flags),
+    transport: input.transport,
     input: input.input,
   });
   if (result.allowed) return;

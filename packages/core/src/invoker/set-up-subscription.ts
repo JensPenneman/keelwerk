@@ -25,6 +25,7 @@ import { decodeStateToken } from '../tokens/decode-state-token.ts';
 import { bindSubscriptionSession } from './bind-subscription-session.ts';
 import { completeLivePlan } from './complete-live-plan.ts';
 import { createLiveKernel } from './create-live-kernel.ts';
+import { gateTransportOf } from './gate-transport-of.ts';
 import type { Invocation } from './invocation.ts';
 import type { InvocationSession } from './invocation-session.ts';
 import type { InvokerEnv } from './invoker-env.ts';
@@ -35,6 +36,7 @@ import { moduleConfigOf } from './module-config-of.ts';
 import type { OpenedSubscription } from './opened-subscription.ts';
 import type { Outcome } from './outcome.ts';
 import { registerPokesView } from './register-pokes-view.ts';
+import { reportDecision } from './report-decision.ts';
 import { requestInfoOf } from './request-info-of.ts';
 import { sessionOf } from './session-of.ts';
 import { sourceContextOf } from './source-context-of.ts';
@@ -118,7 +120,7 @@ export async function setUpSubscription(
     }
     // The two facts of the carrier the stream keeps, read once: the regate below must not hold the carrier itself for the life of the stream.
     const clientId = flagClientIdOf(inv.carrier);
-    const { transport } = inv.carrier;
+    const transport = gateTransportOf(inv.carrier);
     state.stage = 'admit';
     const flags = await buildSnapshot({
       registry,
@@ -151,7 +153,7 @@ export async function setUpSubscription(
       rules,
       action,
       session,
-      transport: inv.carrier.transport,
+      transport,
       value: input,
       flags,
     });
@@ -204,6 +206,7 @@ export async function setUpSubscription(
             bound,
             details,
             entity,
+            transport,
             span,
             authority?.entity === entity ? authority : undefined,
           );
@@ -231,6 +234,7 @@ export async function setUpSubscription(
         trace: span,
         rules,
         authorities,
+        transport,
       },
       () => subject,
       inv.signal,
@@ -260,6 +264,7 @@ export async function setUpSubscription(
           authorities,
           flags,
           action,
+          transport,
         }),
         resume?.after,
       );
@@ -273,7 +278,7 @@ export async function setUpSubscription(
     // refusal of the input is a refusal of the setup, never a failure of the stream.
     if (plan.kind === 'pokes') {
       if (plan.after !== undefined) assertTokenScope(decodeStateToken(plan.after), scope);
-      await registerPokesView(env, bound, details, action, span);
+      await registerPokesView(env, bound, details, action, transport, span);
     } else {
       await liveKernelOf(bound, plan.entity).prepare(plan.input, plan.after);
     }
@@ -297,20 +302,14 @@ export async function setUpSubscription(
     throw outcome.error;
   } finally {
     complete({ span, log: state.log, action: state.action?.ref ?? inv.action, outcome });
-    if (env.options.onDecision !== undefined) {
-      try {
-        env.options.onDecision({
-          kind: 'subscribe',
-          requestId: inv.requestId,
-          action: state.action?.ref ?? inv.action,
-          transport: inv.carrier.transport,
-          stage: outcome.ok ? 'complete' : state.stage,
-          rules: state.rules ?? (outcome.ok ? [] : (outcome.error.rules ?? [])),
-          ...(outcome.ok ? {} : { error: outcome.error }),
-        });
-      } catch (error) {
-        state.log.warn('the decision hook failed', { error: String(error) });
-      }
-    }
+    reportDecision(env.options.onDecision, state.log, {
+      kind: 'subscribe',
+      requestId: inv.requestId,
+      action: state.action?.ref ?? inv.action,
+      transport: inv.carrier.transport,
+      stage: outcome.ok ? 'complete' : state.stage,
+      rules: state.rules ?? (outcome.ok ? [] : (outcome.error.rules ?? [])),
+      ...(outcome.ok ? {} : { error: outcome.error }),
+    });
   }
 }

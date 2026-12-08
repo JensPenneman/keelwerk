@@ -75,7 +75,6 @@ async function replayIn(
   const given = await recordedInputOf(unit, record, commandId, input.input);
   const source = { ...input, input: given, action, fingerprintKey: secrets.fingerprintKey };
   await checkRecordedInput(unit, source, events, record.inputDigest);
-  const authority = action.contributedBy ?? action.module;
   const principal = input.principal ?? principalOfActor(first.actor, input.scope);
   const recordedRequest = await recordedRequestOf(
     unit,
@@ -117,6 +116,7 @@ async function replayIn(
     trace: input.trace,
     rules: input.rules,
     flags: recordedFlagSnapshot(registry, first.flags),
+    transport: null, // not recorded: every deny that lists transports applies
     apiVersion: input.apiVersion,
     build,
     behaviours: input.behaviours,
@@ -231,7 +231,7 @@ async function replayIn(
       registry,
       behaviours: input.behaviours,
       drafts: decided.drafts,
-      authority,
+      authority: action.contributedBy ?? action.module,
       now: clock.now(),
       meta: () => meta,
       reads,

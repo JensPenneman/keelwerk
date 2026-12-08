@@ -47,6 +47,8 @@ export interface RunReadInput {
   readonly config?: (module: string) => unknown;
   /** The invocation's flag snapshot; absent: declared defaults. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. Absent: `null`. */
+  readonly transport?: string | null;
   /** Normalised rules after the policy overrides; default: the registry's rules. */
   readonly rules?: readonly NormalizedRule[];
   /** Produces the `queryState` of a `query` load; default: the decimal position (the state-token work package supplies the token of 15.2.6). */

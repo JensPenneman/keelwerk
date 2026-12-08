@@ -49,6 +49,7 @@ function inputOf(over: Partial<ShapeInput> & Pick<ShapeInput, 'action' | 'output
     rules: [normalizeRule(own)],
     principal: user('ada'),
     scope: { level: 'tenant', backendId: 'b1', tenantId: 't1' },
+    transport: null,
     environment: 'test',
     onDropped: () => undefined,
     ...over,
@@ -276,6 +277,26 @@ describe('a command of a caller without read rights', () => {
       title: 'mine',
       $masked: ['note', 'secret'],
     });
+  });
+
+  test("a command's output row over Y is shaped when a deny is bound to X", async () => {
+    const denyX = ruleEntry({
+      id: 'app.noUserOverX',
+      module: 'app',
+      effect: 'deny',
+      principal: 'user',
+      subject: { transports: ['x'] },
+      actions: ['*'],
+      reason: 'Not over x.',
+    });
+    const rules = [normalizeRule(writeOnly), normalizeRule(reveal), normalizeRule(denyX)];
+    const row = { id: '1', ownerId: 'ada', title: 'mine', secret: 's', note: 'n', version: 2 };
+    expect(
+      await shapeStage(inputOf({ registry, rules, action: update, output: row, transport: 'y' })),
+    ).toEqual({ id: '1', ownerId: 'ada', title: 'mine', version: 2, $masked: ['note', 'secret'] });
+    expect(
+      await shapeStage(inputOf({ registry, rules, action: update, output: row, transport: null })),
+    ).toEqual({ entity: 'doc.post', id: '1', version: 2 });
   });
 
   test('a page drops the rows outside the plan without failing', async () => {

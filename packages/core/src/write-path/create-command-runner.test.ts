@@ -102,3 +102,26 @@ describe('the marks the command runner passes on', () => {
     expect(vi.mocked(runCommand).mock.calls.at(-1)?.[0]).not.toHaveProperty('controlPath');
   });
 });
+
+describe('the transport the command runner passes on', () => {
+  beforeEach(() => {
+    vi.mocked(runCommand).mockClear();
+  });
+
+  async function transportOf(carrier: object): Promise<unknown> {
+    await createCommandRunner({ deploymentId: 'dep-1', behaviours: () => ({}) as never })(
+      runOf({ invocation: { requestId: 'req-1', carrier } }),
+    );
+    return vi.mocked(runCommand).mock.calls.at(-1)?.[0].transport;
+  }
+
+  test("a job's command runs under the transport its carrier keeps", async () => {
+    const kept = (transport: string | null) => ({
+      transport: 'job',
+      job: { reaction: true, signal: new AbortController().signal, transport },
+    });
+    expect(await transportOf(kept('y'))).toBe('y');
+    expect(await transportOf(kept(null))).toBeNull();
+    expect(await transportOf({ transport: 'http' })).toBe('http');
+  });
+});

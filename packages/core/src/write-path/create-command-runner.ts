@@ -4,6 +4,7 @@ import { errors } from '../errors/errors.ts';
 import { checkCallerCommandId } from '../ids/check-caller-command-id.ts';
 import { isOpaqueId } from '../ids/is-opaque-id.ts';
 import type { CommandRunner } from '../invoker/command-runner.ts';
+import { gateTransportOf } from '../invoker/gate-transport-of.ts';
 import { admitPrepare } from '../quotas/admit-prepare.ts';
 import { commandReceiptId } from './command-receipt-id.ts';
 import { defaultNodeId } from './default-node-id.ts';
@@ -82,6 +83,7 @@ export function createCommandRunner(options: CommandRunnerOptions): CommandRunne
       trace: run.span,
       rules: run.rules,
       flags: run.flags,
+      transport: gateTransportOf(invocation.carrier),
       apiVersion: run.session.apiVersion,
       build: run.build,
       behaviours: options.behaviours?.(run.session.app) ?? registryBehaviours(run.registry),

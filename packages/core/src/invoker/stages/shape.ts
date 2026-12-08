@@ -103,6 +103,7 @@ async function shapeRows(
     rules: input.rules,
     action: plannedAs(entry, input.action, form),
     context: principalContextOf(input.registry, input.principal, input.scope, input.flags),
+    transport: input.transport,
   });
   const answerer = input.relations ?? noRelations;
   const matches = await createRowMatcher([view.plan.where], list, {
@@ -187,6 +188,8 @@ export interface ShapeInput {
   readonly scope: Scope;
   /** The invocation's flag snapshot; absent: declared defaults. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
+  readonly transport: string | null;
   readonly environment: RowEnvironment;
   /** Finds the entity rows of an output; default: read from the registry on every call (the invoker memoises it). */
   readonly outputOf?: (action: ActionEntry) => EntityOutput | undefined;

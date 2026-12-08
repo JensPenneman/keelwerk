@@ -29,7 +29,7 @@ export async function runRead(given: RunReadInput): Promise<RunReadResult> {
       'runRead runs the `read` of a module query, not a command or a generated action',
     );
   }
-  return runReadUnit({ ...input, action }, (handler, answer) =>
+  return runReadUnit({ ...input, action, transport: input.transport ?? null }, (handler, answer) =>
     driveHandler(action.handler(input.input, handler), answer),
   );
 }

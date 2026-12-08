@@ -29,6 +29,8 @@ export interface LoadTargetInput {
   readonly reads: RecordedRead[];
   /** The invocation's flag snapshot; absent: declared defaults. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
+  readonly transport: string | null;
 }
 
 /**
@@ -46,6 +48,7 @@ export async function loadTarget(input: LoadTargetInput): Promise<StorageRow> {
     action: input.action,
     entity: input.entry.descriptor,
     context: principalContextOf(input.registry, input.principal, input.scope, input.flags),
+    transport: input.transport,
   });
   const found = await createEntityRepository(input.unit, input.entry).find({
     where: allOf([{ op: 'eq', field: 'id', value: id }, plan.where]),

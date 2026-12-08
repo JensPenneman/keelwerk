@@ -95,6 +95,7 @@ export async function driveDecision(given: DriveDecisionInput): Promise<Normaliz
     log: silent,
     trace: noSpan,
     action,
+    transport: null,
   });
   const entry =
     action.instance && action.entity !== undefined

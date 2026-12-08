@@ -38,6 +38,7 @@ export function setResultWithState(
           epochOf: run.epochOf,
           sealKey,
           flags: run.flags,
+          transport: run.transport ?? null,
         },
         entry.ref,
         run.scope,

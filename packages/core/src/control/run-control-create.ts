@@ -71,6 +71,8 @@ export async function runControlCreate(
     log: store.log,
     trace: span,
     rules: effectiveRules(registry),
+    // The control path is no call of a carrier: no transport gated it.
+    transport: null,
     apiVersion: who.apiVersion ?? coreApiVersions.dates[0] ?? '',
     build: store.writer.build,
     behaviours: registryBehaviours(registry),

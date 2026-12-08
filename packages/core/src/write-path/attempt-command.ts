@@ -237,6 +237,7 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
     scope: run.scope,
     written,
     flags: run.flags,
+    transport: run.transport ?? null,
   });
 
   const effects = await runKernelEffects({

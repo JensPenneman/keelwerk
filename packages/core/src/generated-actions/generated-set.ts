@@ -140,6 +140,7 @@ export interface GeneratedSetInput {
 export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
   const { run, unit, entry, decision } = input;
   const args = argumentsOf(run.input);
+  const transport = run.transport ?? null;
   const token = readString(args.ifInState, 'ifInState');
   const tokens: StateTokenContext = {
     registry: run.registry,
@@ -149,6 +150,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
     epochOf: run.epochOf,
     sealKey: await stateSealKeyOf(run),
     flags: run.flags,
+    transport,
   };
   if (token !== undefined) await assertState(input, tokens, token);
   const oldState = issueStateToken(tokens, entry.ref, run.scope, (await unit.events.head()) ?? 0n);
@@ -163,7 +165,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
         rules: run.rules,
         action,
         context,
-        transport: null,
+        transport,
         input: run.input,
       });
       allowed.set(
@@ -208,6 +210,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
         action: itemAction(setAction, 'create'),
         entity: entry.descriptor,
         context,
+        transport,
       });
       const conditions = [...plan.allows, ...plan.denies].map((clause) => clause.where);
       if (conditions.every((condition) => conditionFields(condition).quantifiers.length === 0)) {
@@ -251,6 +254,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
         action: itemAction(setAction, operation),
         entity: entry.descriptor,
         context,
+        transport,
       });
       const found = await createEntityRepository(unit, entry).find({
         where: allOf([{ op: 'eq', field: 'id', value: id }, plan.where]),

@@ -33,6 +33,7 @@ export type CallerViews = (entry: EntityEntry, context: AnswerContext) => Caller
 export function createCallerViews(
   rules: readonly NormalizedRule[],
   invoked: ActionEntry | undefined,
+  transport: string | null,
 ): CallerViews {
   const views = new Map<string, CallerView>();
   return (entry, context) => {
@@ -50,6 +51,7 @@ export function createCallerViews(
         context.scope,
         context.flagSnapshot,
       ),
+      transport,
     });
     views.set(entry.ref, view);
     return view;

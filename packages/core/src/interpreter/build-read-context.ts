@@ -42,6 +42,8 @@ export interface ReadContextInput {
   readonly authorities: RequestAuthorities;
   /** The invocation's flag snapshot; rules read it through the principal context. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
+  readonly transport: string | null;
   /** The invoked action: `ctx.target` of its module is its entity's loads through its plan. */
   readonly action?: ActionEntry;
 }
@@ -102,7 +104,12 @@ export function buildReadContext(input: ReadContextInput): ContextFactory {
       scope,
       principal: input.principal,
       get ability() {
-        ability ??= createAbility({ registry, context: principalContext, rules: input.rules });
+        ability ??= createAbility({
+          registry,
+          context: principalContext,
+          rules: input.rules,
+          transport: input.transport,
+        });
         return ability;
       },
       config: input.config(module.id),

@@ -21,7 +21,7 @@ export async function checkErasureGrant(unit: Unit, input: RunCommandInput): Pro
     rules: input.rules,
     action: input.action,
     context: principalContextOf(input.registry, input.principal, input.scope, input.flags),
-    transport: input.request.transport,
+    transport: input.transport ?? null,
     input: input.input,
   });
   const denial = {

@@ -27,13 +27,38 @@ const context = {
 
 describe('createCallerViews', () => {
   test('a command on its own entity plans forCaller as the read plan, never its own rules', () => {
-    const view = createCallerViews([closers], command)(entry, context);
+    const view = createCallerViews([closers], command, null)(entry, context);
     expect(view.plan.kind).toBe('never');
     expect(view.plan.action).toBe('doc.post.query');
-    expect(createCallerViews([readers, closers], command)(entry, context).plan.kind).toBe('always');
+    expect(createCallerViews([readers, closers], command, null)(entry, context).plan.kind).toBe(
+      'always',
+    );
+  });
+
+  test("a custom action's view over Y keeps the owner's plan when a deny is bound to X", () => {
+    const denyX = normalizeRule(
+      ruleEntry({
+        id: 'app.noUserOverX',
+        module: 'app',
+        effect: 'deny',
+        principal: 'user',
+        subject: { transports: ['x'] },
+        actions: ['*'],
+        reason: 'Not over that transport.',
+      }),
+    );
+    expect(createCallerViews([readers, denyX], query, 'y')(entry, context).plan.kind).toBe(
+      'always',
+    );
+    expect(createCallerViews([readers, denyX], query, 'x')(entry, context).plan.kind).toBe('never');
+    expect(createCallerViews([readers, denyX], query, null)(entry, context).plan.kind).toBe(
+      'never',
+    );
   });
 
   test('a query on its own entity is planned as invoked', () => {
-    expect(createCallerViews([readers], query)(entry, context).plan.action).toBe('doc.post.search');
+    expect(createCallerViews([readers], query, null)(entry, context).plan.action).toBe(
+      'doc.post.search',
+    );
   });
 });

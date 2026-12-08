@@ -42,6 +42,7 @@ export async function loadCommandTarget(unit: Unit, run: RunCommandInput): Promi
     input: run.input,
     reads,
     flags: run.flags,
+    transport: run.transport ?? null,
   });
   loaded.set(`${entry.ref}/${String(target.id)}`, target);
   return { entry, target, reads, loaded };

@@ -68,6 +68,8 @@ export interface RunCommandInput {
   readonly rules: readonly NormalizedRule[];
   /** The invocation's flag snapshot; absent: declared defaults. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. Absent: `null`. */
+  readonly transport?: string | null;
   /** The API version the outcome is expressed in; the fingerprint covers it. */
   readonly apiVersion: string;
   /** The build that appends the events (section 19.1). */

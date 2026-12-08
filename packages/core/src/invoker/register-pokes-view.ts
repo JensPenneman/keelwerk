@@ -17,6 +17,7 @@ export async function registerPokesView(
   bound: InvocationSession,
   details: SessionDetails,
   action: ActionEntry,
+  transport: string | null,
   span: Pick<Span, 'setAttribute'>,
 ): Promise<void> {
   let first: LivePokesView | undefined = await createLivePokesView(
@@ -25,6 +26,7 @@ export async function registerPokesView(
     details,
     action,
     bound,
+    transport,
     span,
   );
   livePokesViews.set(bound, (other) => {
@@ -33,6 +35,6 @@ export async function registerPokesView(
       first = undefined;
       return Promise.resolve(kept);
     }
-    return createLivePokesView(env, bound, details, action, other, span);
+    return createLivePokesView(env, bound, details, action, other, transport, span);
   });
 }

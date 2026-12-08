@@ -27,6 +27,8 @@ export async function liveTokenContextOf(input: {
   /** The scope of the target: the seal key is the scope's. */
   readonly scope: Scope;
   readonly epoch: number;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
+  readonly transport: string | null;
   readonly log: Logger;
   readonly span: Pick<Span, 'setAttribute'> | undefined;
 }): Promise<{ readonly flags: FlagSnapshot; readonly tokens: StateTokenContext }> {
@@ -52,6 +54,7 @@ export async function liveTokenContextOf(input: {
     epochOf: env.options.epochOf,
     sealKey: await stateTokenKey(env.options.keys, input.scope),
     flags,
+    transport: input.transport,
   };
   return { flags, tokens };
 }

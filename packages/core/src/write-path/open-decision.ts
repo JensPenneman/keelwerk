@@ -67,6 +67,7 @@ export function openDecision(input: OpenDecisionInput): OpenedDecision {
   const { run, unit } = input;
   const { registry, adapter, action } = run;
   const { rules } = run;
+  const transport = run.transport ?? null;
   const authority = action.contributedBy ?? action.module;
   const reads: RecordedRead[] = [];
   const answers: RecordedAnswer[] = [];
@@ -85,6 +86,7 @@ export function openDecision(input: OpenDecisionInput): OpenedDecision {
     log: run.log,
     trace: run.trace,
     flags: run.flags,
+    transport,
   });
   const inScope: ScopeRunner =
     run.concurrentUnits === true
@@ -93,6 +95,7 @@ export function openDecision(input: OpenDecisionInput): OpenedDecision {
       : (from, scope, fn) => from.nested(fn, { as: scope, readOnly: true });
   const answerer = createRequestAnswerer({
     rules,
+    transport,
     action,
     inScope,
     contexts,

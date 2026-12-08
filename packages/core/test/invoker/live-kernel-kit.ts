@@ -10,11 +10,14 @@ import { createInvokerEnv } from '../../src/invoker/invoker-env.ts';
 import type { InvokerOptions } from '../../src/invoker/invoker-options.ts';
 import type { LiveKernel } from '../../src/live/live-kernel.ts';
 import type { Principal } from '../../src/principals/principal.ts';
+import type { Registry } from '../../src/registry/registry.ts';
+import type { RuleEntry } from '../../src/registry/rule-entry.ts';
 import type { DataAdapter } from '../../src/storage/data-adapter.ts';
 import type { NamespaceRef } from '../../src/storage/namespace-ref.ts';
 import type { Scope } from '../../src/storage/scope.ts';
 import { accounts } from '../fixtures/modules/accounts/src/module.generated.ts';
 import { auth } from '../fixtures/modules/auth/src/module.generated.ts';
+import { live } from '../sketch-stand-ins/live.ts';
 import { fixedKeys } from './fixed-keys.ts';
 
 const silentLog = {
@@ -71,6 +74,22 @@ const notes = defineModule(notesBase, {
     },
   },
 });
+const noUserOverX: RuleEntry = {
+  id: 'app.noUserOverX',
+  module: 'app',
+  effect: 'deny',
+  subject: { transports: ['x'] },
+  actions: ['*'],
+  principal: 'user',
+  reason: 'Not over x.',
+  disabled: false,
+};
+/** The registry of `app` with the `watch` generator and a deny for users bound to the transport `x`. */
+const deniedRegistry = defineApp({
+  id: 'portal',
+  modules: [accounts, auth, live],
+  policies: { add: [noUserOverX] },
+}).registry;
 const notesApp = defineApp({ id: 'notes-app', modules: [notes] });
 const served = { registry: notesApp.registry, head: '2026-11-04' };
 const entity = 'accounts.profile';
@@ -113,9 +132,9 @@ function operator(): Principal {
   } as unknown as Principal;
 }
 
-function setup(over: Partial<InvokerOptions> = {}) {
+function setup(over: Partial<InvokerOptions> = {}, servedRegistry: Registry = registry) {
   const { adapter, matching } = recordingAdapter();
-  const served = { registry, head: '2026-11-04' };
+  const served = { registry: servedRegistry, head: '2026-11-04' };
   const env = createInvokerEnv({
     apps: new Map([
       ['portal', served],
@@ -158,12 +177,16 @@ function setup(over: Partial<InvokerOptions> = {}) {
     });
     return session;
   };
-  const kernelOf = (session: InvocationSession, name = entity): LiveKernel => {
+  const kernelOf = (
+    session: InvocationSession,
+    name = entity,
+    transport: string | null = null,
+  ): LiveKernel => {
     const details = env.sessions.detailsOf(session);
     if (details === undefined) throw new Error('the session is registered');
-    return createLiveKernel(env, session, details, name);
+    return createLiveKernel(env, session, details, name, transport);
   };
   return { env, matching, open, kernelOf };
 }
 
-export { entity, operator, registry, served, setup, tenant };
+export { deniedRegistry, entity, operator, registry, served, setup, tenant };
