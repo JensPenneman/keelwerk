@@ -5612,6 +5612,7 @@
             "properties": {
               "authenticatorAttachment": {
                 "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "type": "string"
               },
               "clientExtensionResults": {
@@ -5619,10 +5620,12 @@
               },
               "id": {
                 "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "type": "string"
               },
               "rawId": {
                 "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "type": "string"
               },
               "response": {
@@ -5630,18 +5633,22 @@
                 "properties": {
                   "attestationObject": {
                     "maxLength": 16384,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "authenticatorData": {
                     "maxLength": 16384,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "clientDataJSON": {
                     "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "publicKey": {
                     "maxLength": 1024,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "publicKeyAlgorithm": {
@@ -5652,6 +5659,7 @@
                   "transports": {
                     "items": {
                       "maxLength": 32,
+                      "pattern": "^[\\x20-\\x7E]*$",
                       "type": "string"
                     },
                     "type": "array"
@@ -5665,6 +5673,7 @@
               },
               "type": {
                 "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "type": "string"
               }
             },
@@ -9719,6 +9728,7 @@
             "properties": {
               "authenticatorAttachment": {
                 "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "type": "string"
               },
               "clientExtensionResults": {
@@ -9726,10 +9736,12 @@
               },
               "id": {
                 "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "type": "string"
               },
               "rawId": {
                 "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "type": "string"
               },
               "response": {
@@ -9737,18 +9749,22 @@
                 "properties": {
                   "authenticatorData": {
                     "maxLength": 2048,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "clientDataJSON": {
                     "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "signature": {
                     "maxLength": 1024,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "userHandle": {
                     "maxLength": 88,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   }
                 },
@@ -9761,6 +9777,7 @@
               },
               "type": {
                 "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "type": "string"
               }
             },
@@ -26782,7 +26799,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-zHEmBEQktfG_hh7WzyDbKgheMjwo4xqEzmsW7gMK2QI"
+    "version": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -41037,6 +41054,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-zHEmBEQktfG_hh7WzyDbKgheMjwo4xqEzmsW7gMK2QI"
+    "surface": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
   }
 }

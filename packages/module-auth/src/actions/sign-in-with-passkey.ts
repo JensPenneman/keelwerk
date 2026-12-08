@@ -3,10 +3,12 @@ import { authBase } from '../base.ts';
 import { ceremonyInvalid } from '../errors/ceremony-invalid.ts';
 import { passkeyRefused } from '../errors/passkey-refused.ts';
 import { unknownCredential } from '../errors/unknown-credential.ts';
+import { base64urlPattern } from '../lib/base64url-pattern.ts';
 import { checkSessionRate } from '../lib/check-session-rate.ts';
 import type { PasskeyCheck } from '../lib/checked.ts';
 import { clientExtensionResults } from '../lib/client-extension-results.ts';
 import { openPasskeySession } from '../lib/open-passkey-session.ts';
+import { printableAsciiPattern } from '../lib/printable-ascii-pattern.ts';
 import { readAssertion } from '../lib/read-assertion.ts';
 import { sessionCookieName } from '../lib/session-cookie-name.ts';
 import { verifyAssertion } from '../lib/verify-assertion.ts';
@@ -28,19 +30,21 @@ const signInWithPasskeyDef = defineCommand(authBase, {
     ceremonyId: field.ref.own('ceremony'),
     credential: field.json(
       shape({
-        id: field.string({ maxLength: 1366 }),
-        rawId: field.string({ maxLength: 1366 }),
-        type: field.string({ maxLength: 32 }),
+        id: field.string({ maxLength: 1366, pattern: base64urlPattern }),
+        rawId: field.string({ maxLength: 1366, pattern: base64urlPattern }),
+        type: field.string({ maxLength: 32, pattern: printableAsciiPattern }),
         // The browser's own members, read by nothing: no extension is acted on.
         clientExtensionResults: field.json(clientExtensionResults).optional(),
-        authenticatorAttachment: field.string({ maxLength: 32 }).optional(),
+        authenticatorAttachment: field
+          .string({ maxLength: 32, pattern: printableAsciiPattern })
+          .optional(),
         response: field.json(
           shape({
             // biome-ignore lint/style/useNamingConvention: the member name of WebAuthn's JSON form
-            clientDataJSON: field.string({ maxLength: 4096 }),
-            authenticatorData: field.string({ maxLength: 2048 }),
-            signature: field.string({ maxLength: 1024 }),
-            userHandle: field.string({ maxLength: 88 }).optional(),
+            clientDataJSON: field.string({ maxLength: 4096, pattern: base64urlPattern }),
+            authenticatorData: field.string({ maxLength: 2048, pattern: base64urlPattern }),
+            signature: field.string({ maxLength: 1024, pattern: base64urlPattern }),
+            userHandle: field.string({ maxLength: 88, pattern: base64urlPattern }).optional(),
           }),
         ),
       }),

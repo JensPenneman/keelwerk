@@ -3095,6 +3095,7 @@
                 "kind": "string",
                 "maxLength": 32,
                 "optional": true,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "tag": 5
               },
               "clientExtensionResults": {
@@ -3117,6 +3118,7 @@
                 "kind": "string",
                 "maxLength": 1366,
                 "optional": false,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "tag": 1
               },
               "rawId": {
@@ -3124,6 +3126,7 @@
                 "kind": "string",
                 "maxLength": 1366,
                 "optional": false,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "tag": 2
               },
               "response": {
@@ -3134,6 +3137,7 @@
                     "kind": "string",
                     "maxLength": 16384,
                     "optional": false,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 2
                   },
                   "authenticatorData": {
@@ -3141,6 +3145,7 @@
                     "kind": "string",
                     "maxLength": 16384,
                     "optional": true,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 5
                   },
                   "clientDataJSON": {
@@ -3148,6 +3153,7 @@
                     "kind": "string",
                     "maxLength": 4096,
                     "optional": false,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 1
                   },
                   "publicKey": {
@@ -3155,6 +3161,7 @@
                     "kind": "string",
                     "maxLength": 1024,
                     "optional": true,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 3
                   },
                   "publicKeyAlgorithm": {
@@ -3170,7 +3177,8 @@
                       "access": "read-write",
                       "kind": "string",
                       "maxLength": 32,
-                      "optional": false
+                      "optional": false,
+                      "pattern": "^[\\x20-\\x7E]*$"
                     },
                     "kind": "list",
                     "optional": true,
@@ -3186,6 +3194,7 @@
                 "kind": "string",
                 "maxLength": 32,
                 "optional": false,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "tag": 3
               }
             },
@@ -3197,7 +3206,7 @@
         "kind": "shape",
         "optional": false
       },
-      "inputHash": "sha256-Io9JNUgpEh2lX__nb00Y4ya7G16-h5R5ltl_YEV3j0E",
+      "inputHash": "sha256-FqteS52sfsLCQKjgbd-ocn1hzYRFG8kW6CHVbLt5vXY",
       "instance": false,
       "kind": "command",
       "module": "auth",
@@ -5226,6 +5235,7 @@
                 "kind": "string",
                 "maxLength": 32,
                 "optional": true,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "tag": 5
               },
               "clientExtensionResults": {
@@ -5248,6 +5258,7 @@
                 "kind": "string",
                 "maxLength": 1366,
                 "optional": false,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "tag": 1
               },
               "rawId": {
@@ -5255,6 +5266,7 @@
                 "kind": "string",
                 "maxLength": 1366,
                 "optional": false,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "tag": 2
               },
               "response": {
@@ -5265,6 +5277,7 @@
                     "kind": "string",
                     "maxLength": 2048,
                     "optional": false,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 2
                   },
                   "clientDataJSON": {
@@ -5272,6 +5285,7 @@
                     "kind": "string",
                     "maxLength": 4096,
                     "optional": false,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 1
                   },
                   "signature": {
@@ -5279,6 +5293,7 @@
                     "kind": "string",
                     "maxLength": 1024,
                     "optional": false,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 3
                   },
                   "userHandle": {
@@ -5286,6 +5301,7 @@
                     "kind": "string",
                     "maxLength": 88,
                     "optional": true,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "tag": 4
                   }
                 },
@@ -5298,6 +5314,7 @@
                 "kind": "string",
                 "maxLength": 32,
                 "optional": false,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "tag": 3
               }
             },
@@ -5309,7 +5326,7 @@
         "kind": "shape",
         "optional": false
       },
-      "inputHash": "sha256-_qcNFqvBCpaLnXZ4Meh7D_rTwJ02iGnq6XmXXPtyQs8",
+      "inputHash": "sha256-hS96gEbehmQhGmU08HKFq9AT1FKXKL6evQIxiBUe8_8",
       "instance": false,
       "kind": "command",
       "module": "auth",
@@ -19466,7 +19483,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-zHEmBEQktfG_hh7WzyDbKgheMjwo4xqEzmsW7gMK2QI",
+  "hash": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc",
   "modules": [
     {
       "id": "accounts",

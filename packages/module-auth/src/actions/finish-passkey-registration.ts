@@ -4,8 +4,10 @@ import { credential } from '../entities/credential.ts';
 import { ceremonyInvalid } from '../errors/ceremony-invalid.ts';
 import { passkeyRefused } from '../errors/passkey-refused.ts';
 import { tooManyRecords } from '../errors/too-many-records.ts';
+import { base64urlPattern } from '../lib/base64url-pattern.ts';
 import { clientExtensionResults } from '../lib/client-extension-results.ts';
 import { livePasskeys } from '../lib/live-passkeys.ts';
+import { printableAsciiPattern } from '../lib/printable-ascii-pattern.ts';
 import { verifyRegistration } from '../lib/verify-registration.ts';
 
 /**
@@ -24,23 +26,29 @@ const finishPasskeyRegistrationDef = defineCommand(authBase, {
     ceremonyId: field.ref.own('ceremony'),
     credential: field.json(
       shape({
-        id: field.string({ maxLength: 1366 }),
-        rawId: field.string({ maxLength: 1366 }),
-        type: field.string({ maxLength: 32 }),
+        id: field.string({ maxLength: 1366, pattern: base64urlPattern }),
+        rawId: field.string({ maxLength: 1366, pattern: base64urlPattern }),
+        type: field.string({ maxLength: 32, pattern: printableAsciiPattern }),
         // The browser's own members, read by nothing: no extension is acted on.
         clientExtensionResults: field.json(clientExtensionResults).optional(),
-        authenticatorAttachment: field.string({ maxLength: 32 }).optional(),
+        authenticatorAttachment: field
+          .string({ maxLength: 32, pattern: printableAsciiPattern })
+          .optional(),
         response: field.json(
           shape({
             // biome-ignore lint/style/useNamingConvention: the member name of WebAuthn's JSON form
-            clientDataJSON: field.string({ maxLength: 4096 }),
-            attestationObject: field.string({ maxLength: 16384 }),
+            clientDataJSON: field.string({ maxLength: 4096, pattern: base64urlPattern }),
+            attestationObject: field.string({ maxLength: 16384, pattern: base64urlPattern }),
             // The convenience copies of the attestation that RegistrationResponseJSON adds; the
             // attestation object is the one source read.
-            publicKey: field.string({ maxLength: 1024 }).optional(),
+            publicKey: field.string({ maxLength: 1024, pattern: base64urlPattern }).optional(),
             publicKeyAlgorithm: field.integer().optional(),
-            authenticatorData: field.string({ maxLength: 16384 }).optional(),
-            transports: field.list(field.string({ maxLength: 32 })).optional(),
+            authenticatorData: field
+              .string({ maxLength: 16384, pattern: base64urlPattern })
+              .optional(),
+            transports: field
+              .list(field.string({ maxLength: 32, pattern: printableAsciiPattern }))
+              .optional(),
           }),
         ),
       }),

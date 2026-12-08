@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import type { Logger } from '@keelwerk/core';
 import { testOperator } from '@keelwerk/testing';
 import { onTestFinished } from 'vitest';
 import { asBearer, enrol, type Requester, type Session, signIn, subjectOf } from './auth-calls.ts';
@@ -119,13 +120,14 @@ export async function sealedRows(
 export async function bootPasskeys(
   kind: StorageKind,
   config: Readonly<Record<string, unknown>> = {},
+  logger?: Logger,
 ): Promise<{
   readonly auth: BootedAuth;
   readonly session: Session;
   readonly headers: Record<string, string>;
   readonly subject: string;
 }> {
-  const auth = await bootAuth(kind, config);
+  const auth = await bootAuth(kind, config, logger);
   onTestFinished(() => auth.runtime.stop());
   await configurePasskeys(auth);
   await enrol(auth);
