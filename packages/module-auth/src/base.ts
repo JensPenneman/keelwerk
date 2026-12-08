@@ -7,6 +7,7 @@ import { toAccounts } from './contributions/to-accounts/contribution.ts';
 import { toCore } from './contributions/to-core/contribution.ts';
 import { ceremony } from './entities/ceremony.ts';
 import { credential } from './entities/credential.ts';
+import { passkeyLink } from './entities/passkey-link.ts';
 import { relyingParty } from './entities/relying-party.ts';
 import { resetToken } from './entities/reset-token.ts';
 import { session } from './entities/session.ts';
@@ -22,7 +23,7 @@ const authBaseDef = defineModuleBase({
     credentialId: field.ref.own('credential'),
     sessionId: field.ref.own('session'),
   }),
-  entities: { ceremony, credential, relyingParty, resetToken, session },
+  entities: { ceremony, credential, passkeyLink, relyingParty, resetToken, session },
   contributions: { toAccounts, toCore },
   conditions: { whenAccounts, whenLive },
 });

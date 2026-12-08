@@ -2009,6 +2009,60 @@
       "since": "2026-11-26"
     },
     {
+      "auth": "public",
+      "changedIn": [],
+      "errors": [
+        "auth.link_invalid"
+      ],
+      "execution": "sync",
+      "hints": {},
+      "idempotent": true,
+      "input": {
+        "access": "read-write",
+        "fields": {
+          "token": {
+            "access": "write",
+            "kind": "secret",
+            "optional": false,
+            "tag": 1
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "inputHash": "sha256-nmelP6xyU_GuFHNYqRIP_y3mWEKQkcZ2UMN0w-lh8lg",
+      "instance": false,
+      "kind": "query",
+      "module": "auth",
+      "mount": "module",
+      "name": "checkPasskeyLink",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "expiresAt": {
+            "access": "read-write",
+            "kind": "instant",
+            "optional": false,
+            "tag": 2
+          },
+          "subject": {
+            "access": "read-write",
+            "kind": "subject",
+            "optional": false,
+            "tag": 1
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-98tvmUz1_pOjexgMD3HJeyCXuukXJAMwnxvZRSUoSBM",
+      "ref": "auth.checkPasskeyLink",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
       "auth": "policy",
       "changedIn": [],
       "entity": "auth.credential",
@@ -2830,6 +2884,76 @@
             "tag": 3,
             "wide": false
           },
+          "label": {
+            "access": "read-write",
+            "kind": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "optional": false,
+            "pattern": "^(?:[^\\x00-\\x1F\\x7F-\\x9F\\uD800-\\uDFFF]|[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])*$",
+            "personal": true,
+            "tag": 1
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "inputHash": "sha256-5oeDbCtfUw7s3a8oDqfsRkrwz_WYokwx_3_35qPx8qo",
+      "instance": true,
+      "kind": "command",
+      "module": "auth",
+      "mount": "entity",
+      "name": "rename",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "credentialId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cred",
+            "tag": 1,
+            "target": "auth.credential"
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-h_FqXJoX10bHXkZ__tILU1-tngKpxhJVZ0eLn0Ttzww",
+      "ref": "auth.credential.rename",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
+      "auth": "policy",
+      "changedIn": [],
+      "entity": "auth.credential",
+      "errors": [
+        "auth.last_credential",
+        "auth.reauthentication_required"
+      ],
+      "execution": "sync",
+      "hints": {},
+      "idempotent": false,
+      "input": {
+        "access": "read-write",
+        "fields": {
+          "id": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cred",
+            "target": "auth.credential"
+          },
+          "ifVersion": {
+            "access": "read-write",
+            "kind": "integer",
+            "optional": true,
+            "tag": 3,
+            "wide": false
+          },
           "reason": {
             "access": "read-write",
             "kind": "string",
@@ -3066,6 +3190,215 @@
       "since": "2026-11-26"
     },
     {
+      "auth": "public",
+      "changedIn": [],
+      "errors": [
+        "auth.ceremony_invalid",
+        "auth.link_invalid",
+        "auth.passkey_refused",
+        "auth.too_many_records"
+      ],
+      "execution": "sync",
+      "hints": {
+        "http": {
+          "cookie": {
+            "omitFromBody": [
+              "sessionToken"
+            ],
+            "set": {
+              "expiresFrom": "expiresAt",
+              "from": "sessionToken",
+              "name": "__Host-keelwerk_session"
+            }
+          }
+        }
+      },
+      "idempotent": false,
+      "input": {
+        "access": "read-write",
+        "fields": {
+          "ceremonyId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cer",
+            "tag": 1,
+            "target": "auth.ceremony"
+          },
+          "credential": {
+            "access": "read-write",
+            "fields": {
+              "authenticatorAttachment": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 32,
+                "optional": true,
+                "pattern": "^[\\x20-\\x7E]*$",
+                "tag": 5
+              },
+              "clientExtensionResults": {
+                "access": "read-write",
+                "input": {
+                  "type": "object"
+                },
+                "kind": "json",
+                "optional": true,
+                "output": {
+                  "type": "object"
+                },
+                "schema": {
+                  "type": "object"
+                },
+                "tag": 4
+              },
+              "id": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 1366,
+                "optional": false,
+                "pattern": "^[A-Za-z0-9_-]*$",
+                "tag": 1
+              },
+              "rawId": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 1366,
+                "optional": false,
+                "pattern": "^[A-Za-z0-9_-]*$",
+                "tag": 2
+              },
+              "response": {
+                "access": "read-write",
+                "fields": {
+                  "attestationObject": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 16384,
+                    "optional": false,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "tag": 2
+                  },
+                  "authenticatorData": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 16384,
+                    "optional": true,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "tag": 5
+                  },
+                  "clientDataJSON": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 4096,
+                    "optional": false,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "tag": 1
+                  },
+                  "publicKey": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 1024,
+                    "optional": true,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "tag": 3
+                  },
+                  "publicKeyAlgorithm": {
+                    "access": "read-write",
+                    "kind": "integer",
+                    "optional": true,
+                    "tag": 4,
+                    "wide": false
+                  },
+                  "transports": {
+                    "access": "read-write",
+                    "item": {
+                      "access": "read-write",
+                      "kind": "string",
+                      "maxLength": 32,
+                      "optional": false,
+                      "pattern": "^[\\x20-\\x7E]*$"
+                    },
+                    "kind": "list",
+                    "optional": true,
+                    "tag": 6
+                  }
+                },
+                "kind": "shape",
+                "optional": false,
+                "tag": 6
+              },
+              "type": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 32,
+                "optional": false,
+                "pattern": "^[\\x20-\\x7E]*$",
+                "tag": 3
+              }
+            },
+            "kind": "shape",
+            "optional": false,
+            "tag": 2
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "inputHash": "sha256-FqteS52sfsLCQKjgbd-ocn1hzYRFG8kW6CHVbLt5vXY",
+      "instance": false,
+      "kind": "command",
+      "module": "auth",
+      "mount": "module",
+      "name": "finishLinkRegistration",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "credentialId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cred",
+            "tag": 5,
+            "target": "auth.credential"
+          },
+          "expiresAt": {
+            "access": "read-write",
+            "kind": "instant",
+            "optional": false,
+            "tag": 3
+          },
+          "sessionId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "sess",
+            "tag": 2,
+            "target": "auth.session"
+          },
+          "sessionToken": {
+            "access": "read-write",
+            "kind": "string",
+            "optional": false,
+            "tag": 1
+          },
+          "subject": {
+            "access": "read-write",
+            "kind": "subject",
+            "optional": false,
+            "tag": 4
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-YFNknHTQBGBEEoq-6cBQt9qFzii5rsKhPbt3NDmh880",
+      "ref": "auth.finishLinkRegistration",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
       "auth": "policy",
       "changedIn": [],
       "errors": [
@@ -3230,6 +3563,73 @@
       },
       "outputHash": "sha256-h_FqXJoX10bHXkZ__tILU1-tngKpxhJVZ0eLn0Ttzww",
       "ref": "auth.finishPasskeyRegistration",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
+      "auth": "policy",
+      "changedIn": [],
+      "errors": [
+        "auth.passkey_exists",
+        "auth.too_many_records"
+      ],
+      "execution": "sync",
+      "hints": {},
+      "idempotent": false,
+      "input": {
+        "access": "read-write",
+        "fields": {
+          "allowExisting": {
+            "access": "read-write",
+            "kind": "boolean",
+            "optional": true,
+            "tag": 2
+          },
+          "subject": {
+            "access": "read-write",
+            "kind": "subject",
+            "optional": true,
+            "tag": 1
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "inputHash": "sha256-RW95sXapuHQ6iwg14TSlA-msEYG-VQHEuIYdkBLbUUc",
+      "instance": false,
+      "kind": "command",
+      "module": "auth",
+      "mount": "module",
+      "name": "issuePasskeyLink",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "expiresAt": {
+            "access": "read-write",
+            "kind": "instant",
+            "optional": false,
+            "tag": 2
+          },
+          "subject": {
+            "access": "read-write",
+            "kind": "subject",
+            "optional": false,
+            "tag": 3
+          },
+          "token": {
+            "access": "read-write",
+            "kind": "string",
+            "optional": false,
+            "tag": 1
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-LH06RHd9m65DTq9bHaQsI7pMa59JsVNTE5CGNiwfH8U",
+      "ref": "auth.issuePasskeyLink",
       "resumable": false,
       "scope": "tenant",
       "since": "2026-11-26"
@@ -5443,6 +5843,231 @@
       },
       "outputHash": "sha256-h_FqXJoX10bHXkZ__tILU1-tngKpxhJVZ0eLn0Ttzww",
       "ref": "auth.signUp",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
+      "auth": "public",
+      "changedIn": [],
+      "errors": [
+        "auth.link_invalid",
+        "auth.passkeys_not_configured",
+        "auth.too_many_records"
+      ],
+      "execution": "sync",
+      "hints": {},
+      "idempotent": false,
+      "input": {
+        "access": "read-write",
+        "fields": {
+          "handleNonce": {
+            "access": "read-write",
+            "kind": "string",
+            "maxLength": 43,
+            "minLength": 43,
+            "optional": false,
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "tag": 2
+          },
+          "token": {
+            "access": "write",
+            "kind": "secret",
+            "optional": false,
+            "tag": 1
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "inputHash": "sha256-9Hbrp9kuTVC-NumHz9lQgSb_OZp39O0TQqmYiQINC5A",
+      "instance": false,
+      "kind": "command",
+      "module": "auth",
+      "mount": "module",
+      "name": "startLinkRegistration",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "ceremonyId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cer",
+            "tag": 1,
+            "target": "auth.ceremony"
+          },
+          "options": {
+            "access": "read-write",
+            "fields": {
+              "attestation": {
+                "access": "read-write",
+                "kind": "enum",
+                "optional": false,
+                "tag": 8,
+                "values": [
+                  "none"
+                ]
+              },
+              "authenticatorSelection": {
+                "access": "read-write",
+                "fields": {
+                  "requireResidentKey": {
+                    "access": "read-write",
+                    "kind": "boolean",
+                    "optional": false,
+                    "tag": 2
+                  },
+                  "residentKey": {
+                    "access": "read-write",
+                    "kind": "enum",
+                    "optional": false,
+                    "tag": 1,
+                    "values": [
+                      "required"
+                    ]
+                  },
+                  "userVerification": {
+                    "access": "read-write",
+                    "kind": "enum",
+                    "optional": false,
+                    "tag": 3,
+                    "values": [
+                      "required"
+                    ]
+                  }
+                },
+                "kind": "shape",
+                "optional": false,
+                "tag": 7
+              },
+              "challenge": {
+                "access": "read-write",
+                "kind": "string",
+                "optional": false,
+                "tag": 3
+              },
+              "excludeCredentials": {
+                "access": "read-write",
+                "item": {
+                  "access": "read-write",
+                  "fields": {
+                    "id": {
+                      "access": "read-write",
+                      "kind": "string",
+                      "optional": false,
+                      "tag": 1
+                    },
+                    "transports": {
+                      "access": "read-write",
+                      "item": {
+                        "access": "read-write",
+                        "kind": "string",
+                        "optional": false
+                      },
+                      "kind": "list",
+                      "optional": true,
+                      "tag": 3
+                    },
+                    "type": {
+                      "access": "read-write",
+                      "kind": "enum",
+                      "optional": false,
+                      "tag": 2,
+                      "values": [
+                        "public-key"
+                      ]
+                    }
+                  },
+                  "kind": "shape",
+                  "optional": false
+                },
+                "kind": "list",
+                "optional": false,
+                "tag": 6
+              },
+              "pubKeyCredParams": {
+                "access": "read-write",
+                "item": {
+                  "access": "read-write",
+                  "fields": {
+                    "alg": {
+                      "access": "read-write",
+                      "kind": "integer",
+                      "optional": false,
+                      "tag": 2,
+                      "wide": false
+                    },
+                    "type": {
+                      "access": "read-write",
+                      "kind": "enum",
+                      "optional": false,
+                      "tag": 1,
+                      "values": [
+                        "public-key"
+                      ]
+                    }
+                  },
+                  "kind": "shape",
+                  "optional": false
+                },
+                "kind": "list",
+                "optional": false,
+                "tag": 4
+              },
+              "rp": {
+                "access": "read-write",
+                "fields": {
+                  "id": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "optional": false,
+                    "tag": 1
+                  },
+                  "name": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "optional": false,
+                    "tag": 2
+                  }
+                },
+                "kind": "shape",
+                "optional": false,
+                "tag": 1
+              },
+              "timeout": {
+                "access": "read-write",
+                "kind": "integer",
+                "optional": false,
+                "tag": 5,
+                "wide": false
+              },
+              "user": {
+                "access": "read-write",
+                "fields": {
+                  "id": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "optional": false,
+                    "tag": 1
+                  }
+                },
+                "kind": "shape",
+                "optional": false,
+                "tag": 2
+              }
+            },
+            "kind": "shape",
+            "optional": false,
+            "tag": 2
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-42tSBWYIY4hyN4iaVTXVxrHXYpD8xQFMBUAgvY3ZrH4",
+      "ref": "auth.startLinkRegistration",
       "resumable": false,
       "scope": "tenant",
       "since": "2026-11-26"
@@ -16819,6 +17444,14 @@
             "signIn"
           ]
         },
+        "linkId": {
+          "access": "read-write",
+          "kind": "ref",
+          "optional": true,
+          "prefix": "plnk",
+          "tag": 8,
+          "target": "auth.passkeyLink"
+        },
         "rpId": {
           "access": "read-write",
           "kind": "string",
@@ -17067,6 +17700,90 @@
       },
       "prefix": "cred",
       "ref": "auth.credential",
+      "relations": {},
+      "tenancy": "tenant"
+    },
+    {
+      "fields": {
+        "archivedAt": {
+          "access": "read",
+          "kind": "instant",
+          "optional": true
+        },
+        "createdAt": {
+          "access": "read",
+          "kind": "instant",
+          "optional": false
+        },
+        "expiresAt": {
+          "access": "read-write",
+          "kind": "instant",
+          "optional": false,
+          "tag": 4
+        },
+        "id": {
+          "access": "read",
+          "kind": "id",
+          "optional": false,
+          "prefix": "plnk",
+          "target": "auth.passkeyLink"
+        },
+        "publicId": {
+          "access": "read-write",
+          "kind": "string",
+          "merge": "exclusive",
+          "optional": false,
+          "tag": 2,
+          "unique": true
+        },
+        "subject": {
+          "access": "read-write",
+          "kind": "subject",
+          "optional": false,
+          "tag": 1
+        },
+        "updatedAt": {
+          "access": "read",
+          "kind": "instant",
+          "optional": false
+        },
+        "usedAt": {
+          "access": "read-write",
+          "kind": "instant",
+          "optional": true,
+          "tag": 5
+        },
+        "version": {
+          "access": "read",
+          "kind": "integer",
+          "optional": false,
+          "wide": false
+        }
+      },
+      "generated": [],
+      "history": "state",
+      "module": "auth",
+      "name": "passkeyLink",
+      "origin": {},
+      "page": {
+        "defaultSize": 50,
+        "defaultSort": [
+          {
+            "direction": "asc",
+            "field": "id"
+          }
+        ],
+        "maxSize": 500,
+        "sortable": [
+          "createdAt",
+          "id",
+          "publicId",
+          "subject",
+          "updatedAt"
+        ]
+      },
+      "prefix": "plnk",
+      "ref": "auth.passkeyLink",
       "relations": {},
       "tenancy": "tenant"
     },
@@ -18725,6 +19442,24 @@
       "retryable": false
     },
     {
+      "code": "auth.last_credential",
+      "kind": "conflict",
+      "message": "This is the last way to sign in to this account.",
+      "retryable": false
+    },
+    {
+      "code": "auth.link_invalid",
+      "kind": "not_found",
+      "message": "This passkey link is unknown, expired or already used.",
+      "retryable": false
+    },
+    {
+      "code": "auth.passkey_exists",
+      "kind": "conflict",
+      "message": "This subject already has a passkey.",
+      "retryable": false
+    },
+    {
       "code": "auth.passkey_refused",
       "kind": "validation",
       "message": "The passkey could not be verified.",
@@ -19483,7 +20218,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc",
+  "hash": "sha256-ibXWSVNyZu5w14-O7wGD18Rc3swInnva3PTGSJittbg",
   "modules": [
     {
       "id": "accounts",

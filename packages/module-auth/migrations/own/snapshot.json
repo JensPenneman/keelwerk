@@ -62,6 +62,27 @@
           "tag": 1,
           "unique": false
         },
+        "linkId": {
+          "codec": null,
+          "column": "link_id",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "ref",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": {
+            "entity": "auth.passkeyLink",
+            "foreignKey": true
+          },
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 8,
+          "unique": false
+        },
         "rpId": {
           "codec": null,
           "column": "rp_id",
@@ -390,6 +411,52 @@
           "tag": 8,
           "unique": false
         },
+        "name": {
+          "codec": null,
+          "column": "name",
+          "constraints": {
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "hidden": {
+            "history": false
+          },
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": {
+            "keys": "tenant",
+            "normalize": {
+              "id": "nfc",
+              "version": 1
+            },
+            "params": {
+              "contains": {
+                "bits": 12
+              },
+              "eq": {
+                "bits": 128
+              },
+              "order": {
+                "bytes": 16
+              },
+              "prefix": {
+                "max": 32,
+                "min": 3
+              }
+            },
+            "queries": [],
+            "subject": "subject"
+          },
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 20,
+          "unique": false
+        },
         "passkeyId": {
           "codec": null,
           "column": "passkey_id",
@@ -664,6 +731,107 @@
         }
       },
       "history": "chain",
+      "mergeState": false,
+      "renames": []
+    },
+    "auth.passkeyLink": {
+      "events": {},
+      "evolveHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fields": {
+        "expiresAt": {
+          "codec": null,
+          "column": "expires_at",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "instant",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 4,
+          "unique": false
+        },
+        "publicId": {
+          "codec": null,
+          "column": "public_id",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "string",
+          "maskable": false,
+          "merge": "exclusive",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 2,
+          "unique": true
+        },
+        "subject": {
+          "codec": null,
+          "column": "subject",
+          "constraints": {},
+          "hidden": false,
+          "indexed": true,
+          "inner": null,
+          "kind": "subject",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 1,
+          "unique": false
+        },
+        "tokenVerifier": {
+          "codec": null,
+          "column": "token_verifier",
+          "constraints": {},
+          "hidden": {
+            "history": false
+          },
+          "indexed": false,
+          "inner": null,
+          "kind": "verifier",
+          "maskable": false,
+          "merge": "lww",
+          "optional": false,
+          "personal": false,
+          "ref": null,
+          "sealed": true,
+          "stateOnly": false,
+          "tag": 3,
+          "unique": false
+        },
+        "usedAt": {
+          "codec": null,
+          "column": "used_at",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "instant",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": false,
+          "stateOnly": false,
+          "tag": 5,
+          "unique": false
+        }
+      },
+      "history": "state",
       "mergeState": false,
       "renames": []
     },
@@ -1318,9 +1486,26 @@
           "kind": "instant",
           "name": "used_at",
           "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "linkId",
+          "kind": "ref",
+          "name": "link_id",
+          "nullable": true
         }
       ],
-      "foreignKeys": [],
+      "foreignKeys": [
+        {
+          "columns": ["tenant_id", "link_id"],
+          "name": "auth__ceremony__link_id_fk",
+          "references": {
+            "columns": ["tenant_id", "id"],
+            "table": "auth__passkey_link"
+          }
+        }
+      ],
       "indexes": [
         {
           "columns": ["tenant_id", "subject"],
@@ -1591,6 +1776,14 @@
           "kind": "enum",
           "name": "added_by",
           "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "name",
+          "kind": "sealed",
+          "name": "name",
+          "nullable": true
         }
       ],
       "foreignKeys": [],
@@ -1650,6 +1843,146 @@
         }
       ],
       "name": "auth__credential",
+      "primaryKey": ["tenant_id", "id"],
+      "scoped": "tenant"
+    },
+    {
+      "columns": [
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "uuid",
+          "name": "tenant_id",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "uuid",
+          "name": "id",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "created_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "updated_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "archived_at",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": 1,
+          "field": null,
+          "kind": "integer",
+          "name": "version",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "framework",
+          "name": "kw_last_hlc",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "framework",
+          "name": "kw_last_hash",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": null,
+          "kind": "instant",
+          "name": "kw_erased_at",
+          "nullable": true
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "subject",
+          "kind": "subject",
+          "name": "subject",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "publicId",
+          "kind": "string",
+          "name": "public_id",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "tokenVerifier",
+          "kind": "verifier",
+          "name": "token_verifier",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "expiresAt",
+          "kind": "instant",
+          "name": "expires_at",
+          "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "usedAt",
+          "kind": "instant",
+          "name": "used_at",
+          "nullable": true
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "columns": ["tenant_id", "subject"],
+          "method": "btree",
+          "name": "auth__passkey_link__subject_ix",
+          "unique": false,
+          "where": null
+        },
+        {
+          "columns": ["tenant_id", "public_id"],
+          "method": "btree",
+          "name": "auth__passkey_link__public_id_uq",
+          "unique": true,
+          "where": {
+            "field": "archivedAt",
+            "op": "isNull",
+            "value": true
+          }
+        }
+      ],
+      "name": "auth__passkey_link",
       "primaryKey": ["tenant_id", "id"],
       "scoped": "tenant"
     },
@@ -2156,5 +2489,5 @@
     }
   ],
   "track": "auth",
-  "version": 3
+  "version": 4
 }

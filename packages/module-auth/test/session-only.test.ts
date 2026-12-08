@@ -110,6 +110,12 @@ const publicByDesign: Readonly<Record<string, string>> = {
   'auth.resetPassword': 'public: it is authorized by the one-time link, not by a session',
   'auth.startPasskeySignIn': 'public: it proves a passkey and asks for no session',
   'auth.signInWithPasskey': 'public: it proves a passkey and asks for no session',
+  'auth.checkPasskeyLink':
+    "public: it is authorized by the operator's one-time link, not by a session",
+  'auth.startLinkRegistration':
+    "public: it is authorized by the operator's one-time link, not by a session",
+  'auth.finishLinkRegistration':
+    "public: it is authorized by the operator's one-time link, not by a session",
 };
 
 describe('every command of the module that admits a user', () => {
@@ -135,7 +141,9 @@ describe('every command of the module that admits a user', () => {
       (Array.isArray(rule.principal) ? rule.principal : [rule.principal]).includes('user');
     const commands = [...actions.values()].filter(
       (action) =>
-        (action.kind === 'command' || action.ref === 'auth.listPasskeys') &&
+        (action.kind === 'command' ||
+          action.ref === 'auth.listPasskeys' ||
+          action.ref === 'auth.checkPasskeyLink') &&
         (action.module === 'auth' || action.contributedBy === 'auth'),
     );
     expect(commands.length).toBeGreaterThan(8);

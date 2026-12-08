@@ -11,6 +11,7 @@ const ceremonyDef = defineEntity({
     userHandle: field.string({ maxLength: 43 }).optional().hidden().personal(),
     expiresAt: field.instant(),
     usedAt: field.instant().optional(),
+    linkId: field.ref.own('passkeyLink').optional(),
   },
   history: 'state',
   reason: 'A ceremony is used once and lives five minutes; the credential carries the audit trail.',

@@ -38,6 +38,7 @@ export interface ActionSpecView {
   readonly creates?: boolean;
   readonly trace?: { readonly input: 'sealed'; readonly retention?: string };
   readonly shownOnce?: readonly string[];
+  readonly isolation?: 'read-committed' | 'serializable';
   readonly page?: {
     readonly sortable?: readonly string[];
     readonly defaultSize?: number;

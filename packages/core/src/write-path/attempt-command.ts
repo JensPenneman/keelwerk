@@ -45,6 +45,7 @@ import { sealCommandOutput } from './seal-command-output.ts';
 import { sealDecisionParts } from './seal-decision-parts.ts';
 import { sealDrafts } from './seal-drafts.ts';
 import { stateSealKeyOf } from './state-seal-key-of.ts';
+import { unitIsolationOf } from './unit-isolation-of.ts';
 import { writeStateRows } from './write-state-rows.ts';
 
 /** What one attempt of a command runs with. */
@@ -63,13 +64,20 @@ export interface AttemptInput {
   /** What `prepare` produced: its record joins the decision record, its flags `meta.flags`. */
   readonly preparedRun?: PreparedRun;
   /**
-   * An `invoke` runs the command nested: how deep, the command that invoked it, and whether the
-   * unit it runs in declares no storage limit (decided by the command the unit was opened for).
+   * An `invoke` runs the command nested: how deep, the command that invoked it, whether the unit
+   * it runs in declares no storage limit, and whether the command the unit was opened for runs
+   * serializable (both decided by that command).
    */
   readonly nested?: {
     readonly depth: number;
     readonly causationId: string;
     readonly unitExempt: boolean;
+    /**
+     * Whether the command the unit was opened for runs at serializable by its declaration
+     * (`unitIsolationOf`: declared serializable, or a generated set with `ifInState`). A real run
+     * opens its unit at that level; the explain dry run predicts with it and does not open at it.
+     */
+    readonly unitSerializable: boolean;
   };
 }
 
@@ -88,6 +96,8 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
   const now = clock.now();
   // Decided once, for the command the unit was opened for, and handed on to what runs in it.
   const unitExempt = input.nested?.unitExempt ?? isUnitExemptFromTail(action);
+  const unitSerializable =
+    input.nested?.unitSerializable ?? unitIsolationOf(action, run.input) === 'serializable';
 
   const job = input.nested === undefined ? run.job : undefined;
   // A nested command is caused by the command that invoked it; a continuation job by its effect.
@@ -255,6 +265,13 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
       ? {}
       : { cause: { eventId: opened.event.id, actor: opened.event.actor } }),
     runNested: async (nestedUnit, nestedRun, nested) => {
+      // A nested command runs in this unit at this unit's level: a stricter declaration cannot be
+      // kept.
+      if (nestedRun.action.isolation === 'serializable' && !unitSerializable) {
+        throw errors.internal(
+          `"${nestedRun.action.ref}" declares isolation serializable but is invoked inside a unit that is not serializable`,
+        );
+      }
       const { fingerprintKey } = nestedRun;
       if (fingerprintKey === undefined)
         throw errors.internal('the nested run has no fingerprint key');
@@ -265,7 +282,7 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
           ...nestedFingerprint({ ...nestedRun, fingerprintKey }),
           clock,
           prepared: undefined,
-          nested: { ...nested, unitExempt },
+          nested: { ...nested, unitExempt, unitSerializable },
         },
         nestedUnit,
       );
