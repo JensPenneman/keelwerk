@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.4](https://github.com/JensPenneman/keelwerk/compare/v0.3.3...v0.3.4) (2026-12-08)
+
+
+### Features
+
+* **module-auth:** add passkey links, rename and guarded revoke ([fba4b02](https://github.com/JensPenneman/keelwerk/commit/fba4b026794592924fb834e035b8b06931b8af51))
+
+### Upgrade notes
+
+* **Serializable invokes:** core now honours a command's declared `isolation`. An inline invoke of a command that declares serializable isolation now fails with core.internal, writes nothing and is not recorded, unless the command that opened the unit declares serializable; declare it there, or invoke with prefer async where the invoked command's execution is either. `isolation` is declarable in defineCommand since 0.1.0 and such a call committed up to 0.3.3, so a request repeated, or a job queued under 0.3.3, fails again until it gives up.
+* **Credential revoke:** `auth.credential.revoke` can now answer `auth.last_credential` (the last way to sign in is never removed) and `auth.reauthentication_required` (revoking a passkey needs a recent sign-in); both write nothing.
+* **Migration:** module-auth's migration 0004 (passkey links) only adds: the table of `auth.passkeyLink`, the nullable column `linkId` on `auth.ceremony` with its foreign key, and the nullable sealed column `name` on `auth.credential`. Boot applies it; there is no contract step.
+
 ## [0.3.3](https://github.com/JensPenneman/keelwerk/compare/v0.3.2...v0.3.3) (2026-12-08)
 
 
