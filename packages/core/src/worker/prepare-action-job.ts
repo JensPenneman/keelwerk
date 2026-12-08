@@ -45,7 +45,9 @@ export interface PreparedJob {
    * The transport the gate judges the job under: the one its accepted receipt records, so the check
    * at execution is the one made at acceptance; null for a job with no receipt of its own (an
    * `enqueue` effect), where every transport-scoped deny rule applies and an allow rule limited to
-   * a transport does not.
+   * a transport does not. A receipt that a job's own run wrote keeps `'job'`, and a job that takes
+   * such a receipt over (an `enqueue` effect that reuses the command id) is judged under null too:
+   * a job never picks its rules under `'job'`.
    */
   readonly transport: string | null;
 }
@@ -98,7 +100,10 @@ export async function prepareActionJob(
                   ),
                 ),
               ),
-        transport: receipt?.request.transport ?? null,
+        transport:
+          receipt === undefined || receipt.request.transport === 'job'
+            ? null
+            : receipt.request.transport,
       };
     },
     { readOnly: true },

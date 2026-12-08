@@ -63,7 +63,12 @@ describe('the sites where rules are selected', () => {
   test("every call that selects rules in core names the call's transport", () => {
     for (const { file, calls } of calling) {
       for (const call of calls) {
-        expect(call, `${file} calls a leaf without a transport`).toMatch(/\btransport\b/);
+        // The leaves take the transport as an optional member (rules keep their public API), so the
+        // compiler cannot find a call that omits it: only a top-level member counts here, not the word
+        // inside a nested call or array.
+        expect(topLevelOf(call), `${file} calls a leaf without a transport`).toMatch(
+          namesTransport,
+        );
       }
     }
   });
@@ -109,15 +114,19 @@ function literalsOf(where: RegExp, except: readonly string[] = []) {
   });
 }
 
-/** The code of a literal or call: comments removed, and what is nested in a brace pair below the first dropped. */
+/**
+ * The code of a literal or of a call whose argument is a literal: comments removed, and what is
+ * nested below the literal's own members dropped, whether in a brace pair, a call's argument list
+ * or an array.
+ */
 function topLevelOf(text: string): string {
   const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   let depth = 0;
   let kept = '';
   for (const char of code) {
-    if (char === '}') depth -= 1;
+    if (char === '}' || char === ')' || char === ']') depth -= 1;
     if (depth <= 1) kept += char;
-    if (char === '{') depth += 1;
+    if (char === '{' || char === '(' || char === '[') depth += 1;
   }
   return kept;
 }

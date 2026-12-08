@@ -21,6 +21,11 @@ describe('the transport a re-decide runs under', () => {
     expect(await recordedTransportOf(unit, { commandId: 'c1' }, 'library.book.reserve')).toBeNull();
   });
 
+  test("a receipt a tenant hook or a control command wrote says 'runtime', which is null too", async () => {
+    const unit = unitWith(receiptOf('library.book.reserve', 'runtime'));
+    expect(await recordedTransportOf(unit, { commandId: 'c1' }, 'library.book.reserve')).toBeNull();
+  });
+
   test('a receipt of another action, or none, is unknown', async () => {
     const other = unitWith(receiptOf('library.book.return', 'y'));
     expect(

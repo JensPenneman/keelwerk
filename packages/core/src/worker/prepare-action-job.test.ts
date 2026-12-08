@@ -4,6 +4,7 @@ import { shape } from '../fields/shape.ts';
 import { secretRefOwner } from '../keys/secret-ref-owner.ts';
 import type { ActionEntry } from '../registry/action-entry.ts';
 import type { EffectEntry } from '../registry/effect-entry.ts';
+import type { Receipt } from '../storage/receipt.ts';
 import type { StoredJob } from '../storage/stored-job.ts';
 import type { Unit } from '../storage/unit.ts';
 import { prepareActionJob } from './prepare-action-job.ts';
@@ -22,9 +23,9 @@ const deliver = {
   output: shape({ token: field.secret(), status: field.integer() }),
 } as unknown as EffectEntry;
 
-function sourceOf(action: Partial<ActionEntry>): QueueSource {
+function sourceOf(action: Partial<ActionEntry>, receipt?: Receipt): QueueSource {
   const entry = { ref: 'courier.record', input: shape({}), ...action } as unknown as ActionEntry;
-  const unit = { receipts: { get: () => Promise.resolve(undefined) } } as unknown as Unit;
+  const unit = { receipts: { get: () => Promise.resolve(receipt) } } as unknown as Unit;
   return {
     namespace: { id: 'main' },
     handle: {
@@ -66,5 +67,35 @@ describe('the input of a continuation (outcomeEffect)', () => {
     const failed = { outcome: { ok: false, error: { code: 'core.unavailable', message: 'x' } } };
     const { input } = await prepared({ outcomeEffect: 'courier.deliver' }, failed);
     expect(input).toEqual(failed);
+  });
+});
+
+describe('the transport a job is gated under', () => {
+  const job = { ...stored, causation: { commandId } } as unknown as StoredJob;
+  const receiptOver = (transport: string) =>
+    ({
+      action: 'courier.record',
+      principal: stored.principal,
+      request: { transport, remoteAddress: null, userAgent: null },
+    }) as unknown as Receipt;
+  const transportOf = async (receipt?: Receipt) =>
+    (
+      await prepareActionJob(sourceOf({}, receipt), job, {
+        action: 'courier.record',
+        input: {},
+        commandId,
+      })
+    ).transport;
+
+  test('the transport of its accepted receipt', async () => {
+    expect(await transportOf(receiptOver('y'))).toBe('y');
+  });
+
+  test('no receipt of its own is null', async () => {
+    expect(await transportOf(undefined)).toBeNull();
+  });
+
+  test("a receipt a job's own run wrote says 'job', which is null here too", async () => {
+    expect(await transportOf(receiptOver('job'))).toBeNull();
   });
 });
