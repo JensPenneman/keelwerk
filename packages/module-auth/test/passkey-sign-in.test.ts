@@ -68,6 +68,39 @@ describe.each(['memory', 'pglite'] as const)('passkey sign-in on %s', (kind: Sto
     }
   });
 
+  test('accepts the members a browser adds, refuses any other, and ignores what the extensions hold', {
+    timeout,
+  }, async () => {
+    const { auth, headers } = await bootPasskeys(kind);
+    const device = softAuthenticator('Ed25519');
+    await registeredPasskey(auth, headers, device);
+    const origin = 'https://acme.example';
+    const send = async (extra: Record<string, unknown>) => {
+      const { ceremonyId, options } = await startSignInCeremony(auth);
+      const credential = { ...device.assert(options, { origin }), ...extra };
+      return auth.request('auth.signInWithPasskey', { ceremonyId, credential });
+    };
+    expect(
+      (
+        await send({
+          clientExtensionResults: { credProps: { rk: true }, prf: { enabled: true } },
+          authenticatorAttachment: 'platform',
+        })
+      ).ok,
+    ).toBe(true);
+    expect((await send({ clientExtensionResults: {} })).ok).toBe(true);
+    for (const extra of [
+      { clientExtensionResults: [] },
+      { clientExtensionResults: 'x' },
+      { clientExtensionResults: { big: 'x'.repeat(5000) } },
+      { authenticatorAttachment: 'x'.repeat(33) },
+      { authenticatorAttachment: 3 },
+      { somethingElse: true },
+    ]) {
+      expect(codeOf(await send(extra)), JSON.stringify(extra).slice(0, 40)).toBe('core.validation');
+    }
+  });
+
   test('the surface gives the sign-in the cookie hint of login, and no CLI hint', {
     timeout,
   }, async () => {

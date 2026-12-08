@@ -1,6 +1,6 @@
 import { findPlaintext, testPrincipal } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { asBearer, enrol, signIn, subjectOf } from './support/auth-calls.ts';
+import { asBearer, codeOf, enrol, signIn, subjectOf } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { type BootedBoth, bootBoth } from './support/boot-both.ts';
 import { encodeCbor } from './support/encode-cbor.ts';
@@ -32,6 +32,60 @@ describe.each(['memory', 'pglite'] as const)('passkey registration on %s', (kind
       subject: await subjectOf(both, session),
     };
   }
+
+  test('accepts the members a browser adds to its answer and refuses any other', {
+    timeout,
+  }, async () => {
+    const { both, headers } = await boot();
+    const origin = 'https://acme.example';
+    const send = async (
+      extra: Record<string, unknown>,
+      inResponse: Record<string, unknown> = {},
+    ) => {
+      const started = await both.request(
+        'auth.startPasskeyRegistration',
+        { handleNonce: freshHandleNonce() },
+        { headers },
+      );
+      if (!started.ok) throw started.error;
+      const { ceremonyId, options } = started.value as { ceremonyId: string; options: unknown };
+      const credential = softAuthenticator('Ed25519').create(options, { origin });
+      return both.request(
+        'auth.finishPasskeyRegistration',
+        {
+          ceremonyId,
+          credential: {
+            ...credential,
+            ...extra,
+            response: { ...credential.response, ...inResponse },
+          },
+        },
+        { headers },
+      );
+    };
+    const browser = {
+      clientExtensionResults: { credProps: { rk: true } },
+      authenticatorAttachment: 'platform',
+    };
+    expect(
+      (
+        await send(browser, {
+          publicKey: 'MCowBQYDK2VwAyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+          publicKeyAlgorithm: -8,
+          authenticatorData: 'AAAA',
+        })
+      ).ok,
+    ).toBe(true);
+    for (const [extra, inResponse] of [
+      [{ somethingElse: true }, {}],
+      [{ clientExtensionResults: [] }, {}],
+      [{}, { somethingElse: true }],
+      [{}, { publicKeyAlgorithm: 'x' }],
+    ] as const) {
+      const refused = await send(extra, inResponse);
+      expect(codeOf(refused), JSON.stringify([extra, inResponse])).toBe('core.validation');
+    }
+  });
 
   test('registers an Ed25519, a P-256 and an RSA-2048 passkey with the stored fields and addedBy session', {
     timeout,

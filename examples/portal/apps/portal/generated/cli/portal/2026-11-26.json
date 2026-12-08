@@ -654,6 +654,16 @@
           "kind": "string",
           "name": "credential.type",
           "required": true
+        },
+        {
+          "kind": "json",
+          "name": "credential.client-extension-results-json",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "credential.authenticator-attachment",
+          "required": false
         }
       ],
       "kind": "command",
@@ -1145,6 +1155,16 @@
           "kind": "string",
           "name": "credential.type",
           "required": true
+        },
+        {
+          "kind": "json",
+          "name": "credential.client-extension-results-json",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "credential.authenticator-attachment",
+          "required": false
         }
       ],
       "kind": "command",
@@ -3705,5 +3725,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-AdR1lzrykxBhyC1kdAnMlBgjulJPq22cwQDecchkG10"
+  "surface": "sha256-zHEmBEQktfG_hh7WzyDbKgheMjwo4xqEzmsW7gMK2QI"
 }

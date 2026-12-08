@@ -5,6 +5,7 @@ import { passkeyRefused } from '../errors/passkey-refused.ts';
 import { unknownCredential } from '../errors/unknown-credential.ts';
 import { checkSessionRate } from '../lib/check-session-rate.ts';
 import type { PasskeyCheck } from '../lib/checked.ts';
+import { clientExtensionResults } from '../lib/client-extension-results.ts';
 import { openPasskeySession } from '../lib/open-passkey-session.ts';
 import { readAssertion } from '../lib/read-assertion.ts';
 import { sessionCookieName } from '../lib/session-cookie-name.ts';
@@ -19,7 +20,8 @@ import { verifyAssertion } from '../lib/verify-assertion.ts';
  * nothing and logs the name of the failed check; the ceremony is burnt by the failure bucket of the
  * admission rule. On success the credential (counter, backup state, last use), the used ceremony and
  * the new session are written in one unit, each at the version read, so two sign-ins of one counting
- * passkey cannot both commit. A session the caller presented is revoked in the same unit.
+ * passkey cannot both commit. A session the caller presented is revoked in the same unit. The
+ * browser's `clientExtensionResults` and `authenticatorAttachment` are accepted and ignored.
  */
 const signInWithPasskeyDef = defineCommand(authBase, {
   input: shape({
@@ -29,6 +31,9 @@ const signInWithPasskeyDef = defineCommand(authBase, {
         id: field.string({ maxLength: 1366 }),
         rawId: field.string({ maxLength: 1366 }),
         type: field.string({ maxLength: 32 }),
+        // The browser's own members, read by nothing: no extension is acted on.
+        clientExtensionResults: field.json(clientExtensionResults).optional(),
+        authenticatorAttachment: field.string({ maxLength: 32 }).optional(),
         response: field.json(
           shape({
             // biome-ignore lint/style/useNamingConvention: the member name of WebAuthn's JSON form

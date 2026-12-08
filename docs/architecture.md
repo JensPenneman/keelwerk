@@ -13755,13 +13755,15 @@ limits hold across processes and no plain address is stored. The per-identifier 
 `onDeclaredError` charge, taken after an attempt fails with a declared error such as
 `auth.invalid_credentials`. Failures are counted in metrics and in the decision log.
 
-A passkey ceremony start also pays one token of the per-tenant bucket `ceremony-starts` (the setting
-`ceremonyStartsPerMinute`, default 60), so the ceremony rows, which nothing purges until `purgeRows`
-exists, cannot grow faster than that: the default is low on purpose and an application with many
-users raises it knowingly. A refused passkey finish is charged to the per-ceremony failure bucket
-`ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error, so the next
-finish with that id is refused at `admit` with `core.rate_limited`; the charge is taken after the
-answer in its own unit, so the burn is best effort.
+A passkey ceremony start (`auth.startPasskeyRegistration` or `auth.startPasskeySignIn`) also pays
+one token of the per-tenant bucket `ceremony-starts` (the setting `ceremonyStartsPerMinute`,
+default 60), so the ceremony rows, which nothing purges until `purgeRows` exists, cannot grow
+faster than that: the default is low on purpose and an application with many users raises it
+knowingly. A refused passkey finish or sign-in (`auth.finishPasskeyRegistration`,
+`auth.signInWithPasskey`) is charged to the per-ceremony failure bucket `ceremony:<ceremonyId>`
+(capacity 1, refilled in 300 seconds) on any declared error, so the next finish or sign-in with
+that id is refused at `admit` with `core.rate_limited`; the charge is taken after the answer in its
+own unit, so the burn is best effort.
 
 As built in M1 (added 2026-11-05, register entries 387 and 428): an exhausted per-identifier bucket
 refuses the next attempt at `admit` with `rate_limited` and `retryAfter`, before the password is
@@ -13791,10 +13793,11 @@ checked; IPv6 addresses are bucketed by their /64 prefix; bucket keys are module
 export const publicActions = defineRule(authBase, [signUp, login, requestPasswordReset, resetPassword], { effect: 'allow', public: true })
 // modules/auth/src/policies/issue-reset-link/operator.ts: auth.issueResetLink.operator
 export const operator = defineRule(authBase, issueResetLink, { effect: 'allow', principal: 'operator' })
-// modules/auth/src/policies/start-passkey-sign-in/open.ts and sign-in-with-passkey/open.ts: the passkey sign-in's two actions
-export const open = defineRule(authBase, startPasskeySignIn, { effect: 'allow', public: true })
-// modules/auth/src/policies/list-passkeys/signed-in.ts and session-only.ts: the list is for a person signed in with a session
-export const signedIn = defineRule(authBase, listPasskeys, { effect: 'allow', principal: 'user' })
+// modules/auth/src/policies/passkey-sign-in.ts (M1 form: start-passkey-sign-in/open.ts and sign-in-with-passkey/open.ts): the passkey sign-in's two actions are open to anyone
+export const passkeySignIn = defineRule(authBase, [startPasskeySignIn, signInWithPasskey], { effect: 'allow', public: true })
+// modules/auth/src/policies/list-passkeys/signed-in.ts and session-only.ts: the list is for a person signed in with a session (each rule is in its own file; the names here differ only so that this block declares each name once)
+export const listSignedIn = defineRule(authBase, listPasskeys, { effect: 'allow', principal: 'user' })
+export const listSessionOnly = defineRule(authBase, listPasskeys, { effect: 'deny', principal: 'user', when: (ctx) => !signedInBySession(ctx.principal), reason: sessionOnlyReason })
 // modules/auth/src/policies/signed-in.ts: auth.signed-in
 export const signedIn = defineRule(authBase, [logout, reauthenticate], { effect: 'allow', principal: 'user' })
 // modules/auth/src/policies/credential/self.ts, self-revoke.ts and already-revoked.ts

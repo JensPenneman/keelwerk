@@ -3090,6 +3090,28 @@
           "credential": {
             "access": "read-write",
             "fields": {
+              "authenticatorAttachment": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 32,
+                "optional": true,
+                "tag": 5
+              },
+              "clientExtensionResults": {
+                "access": "read-write",
+                "input": {
+                  "type": "object"
+                },
+                "kind": "json",
+                "optional": true,
+                "output": {
+                  "type": "object"
+                },
+                "schema": {
+                  "type": "object"
+                },
+                "tag": 4
+              },
               "id": {
                 "access": "read-write",
                 "kind": "string",
@@ -3114,12 +3136,33 @@
                     "optional": false,
                     "tag": 2
                   },
+                  "authenticatorData": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 16384,
+                    "optional": true,
+                    "tag": 5
+                  },
                   "clientDataJSON": {
                     "access": "read-write",
                     "kind": "string",
                     "maxLength": 4096,
                     "optional": false,
                     "tag": 1
+                  },
+                  "publicKey": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 1024,
+                    "optional": true,
+                    "tag": 3
+                  },
+                  "publicKeyAlgorithm": {
+                    "access": "read-write",
+                    "kind": "integer",
+                    "optional": true,
+                    "tag": 4,
+                    "wide": false
                   },
                   "transports": {
                     "access": "read-write",
@@ -3131,12 +3174,12 @@
                     },
                     "kind": "list",
                     "optional": true,
-                    "tag": 3
+                    "tag": 6
                   }
                 },
                 "kind": "shape",
                 "optional": false,
-                "tag": 4
+                "tag": 6
               },
               "type": {
                 "access": "read-write",
@@ -3154,7 +3197,7 @@
         "kind": "shape",
         "optional": false
       },
-      "inputHash": "sha256-7352NyqqT7nBem-RcQ82QxzgkRtoUu6yI7L3Di9SQoc",
+      "inputHash": "sha256-Io9JNUgpEh2lX__nb00Y4ya7G16-h5R5ltl_YEV3j0E",
       "instance": false,
       "kind": "command",
       "module": "auth",
@@ -5178,6 +5221,28 @@
           "credential": {
             "access": "read-write",
             "fields": {
+              "authenticatorAttachment": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 32,
+                "optional": true,
+                "tag": 5
+              },
+              "clientExtensionResults": {
+                "access": "read-write",
+                "input": {
+                  "type": "object"
+                },
+                "kind": "json",
+                "optional": true,
+                "output": {
+                  "type": "object"
+                },
+                "schema": {
+                  "type": "object"
+                },
+                "tag": 4
+              },
               "id": {
                 "access": "read-write",
                 "kind": "string",
@@ -5226,7 +5291,7 @@
                 },
                 "kind": "shape",
                 "optional": false,
-                "tag": 4
+                "tag": 6
               },
               "type": {
                 "access": "read-write",
@@ -5244,7 +5309,7 @@
         "kind": "shape",
         "optional": false
       },
-      "inputHash": "sha256-AIr9hvacRMqQbEOU_dV3Rk14W8HX-216BANR0vUePgc",
+      "inputHash": "sha256-_qcNFqvBCpaLnXZ4Meh7D_rTwJ02iGnq6XmXXPtyQs8",
       "instance": false,
       "kind": "command",
       "module": "auth",
@@ -19401,7 +19466,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-AdR1lzrykxBhyC1kdAnMlBgjulJPq22cwQDecchkG10",
+  "hash": "sha256-zHEmBEQktfG_hh7WzyDbKgheMjwo4xqEzmsW7gMK2QI",
   "modules": [
     {
       "id": "accounts",

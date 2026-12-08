@@ -12,14 +12,16 @@ const millisPerSecond = 1000;
 /**
  * Refuses a step that writes the credential when the credential already opened
  * `successfulLoginsPerMinute` sessions in the last minute (17.2.6). The count is of the sessions
- * whose `authenticatedAt` is in that minute: every login opens one, so does the rotation of a
- * password change, and a reauthentication of a session sets its `authenticatedAt` to now, so it
- * counts like a login. The three share the cap, and only a person who holds the password can use
- * it up. It is called only after the password was verified, so a caller who does not know the
- * password never uses it up and learns nothing from it, and before anything is drafted, so a
- * refused step appends nothing. The count is read inside the unit that appends to the credential's
- * stream: a concurrent step that commits first moves the stream's version, the unit repeats, and
- * the count is read again, so no burst passes the cap.
+ * whose `authenticatedAt` is in that minute: every login and every passkey sign-in opens one, so
+ * does the rotation of a password change, and a reauthentication of a session sets its
+ * `authenticatedAt` to now, so it counts like a login. They share the cap. The callers are `login`
+ * and the password change, which call it after the password was verified, and `signInWithPasskey`,
+ * which calls it after the assertion was verified; each calls it before anything is drafted, so a
+ * refused step appends nothing. Only a person who holds the password or the passkey can use the cap
+ * up: a caller who can prove neither never uses it up and learns nothing from it. The count is read
+ * inside the unit that appends to the credential's stream: a concurrent step that commits first
+ * moves the stream's version, the unit repeats, and the count is read again, so no burst passes the
+ * cap.
  */
 export function* checkSessionRate(
   ctx: RateContext,
