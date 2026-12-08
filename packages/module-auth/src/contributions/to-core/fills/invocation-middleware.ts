@@ -24,9 +24,11 @@ const limited = [
   'auth.resetPassword',
   'auth.startPasskeyRegistration',
   'auth.finishPasskeyRegistration',
+  'auth.startPasskeySignIn',
+  'auth.signInWithPasskey',
 ] as const;
 /** The actions that write a ceremony: each start pays one token of the tenant's `ceremony-starts` bucket, so the rows cannot grow faster than that. */
-const ceremonyStarts = ['auth.startPasskeyRegistration'] as const;
+const ceremonyStarts = ['auth.startPasskeyRegistration', 'auth.startPasskeySignIn'] as const;
 const secondsPerMinute = 60;
 const ceremonyBurnSeconds = 300;
 
@@ -77,7 +79,7 @@ function failureKey(input: AdmissionInput, registry: NormalizerRegistry): string
   return identifier === undefined ? undefined : identifierBucket(identifier, registry);
 }
 
-/** What one declared failure of an attempt costs, per action. A refused finish uses up its ceremony: one failure, refilled after five minutes. */
+/** What one declared failure of an attempt costs, per action. A refused passkey finish or sign-in burns its ceremony: one failure, refilled after five minutes. */
 function failureCharge(
   input: AdmissionInput,
   registry: NormalizerRegistry,
@@ -86,7 +88,10 @@ function failureCharge(
     readonly identifierFailureWindowMinutes: number;
   },
 ): BucketCharge | undefined {
-  if (input.action === 'auth.finishPasskeyRegistration') {
+  if (
+    input.action === 'auth.finishPasskeyRegistration' ||
+    input.action === 'auth.signInWithPasskey'
+  ) {
     const ceremonyId = ceremonyIdOf(input.input);
     return ceremonyId === undefined
       ? undefined
@@ -108,7 +113,7 @@ function failureCharge(
  * The rate-limit rule of 17.2.6 (S-36): per remote address a bucket charged at `admit`, per
  * identifier a bucket charged only when the attempt fails with a declared error. The kernel keys
  * both by an HMAC, so no plain address or identifier is stored. A passkey ceremony start also pays
- * one token of the tenant's `ceremony-starts` bucket, and a refused passkey finish burns its ceremony.
+ * one token of the tenant's `ceremony-starts` bucket, and a refused passkey finish or sign-in burns its ceremony.
  */
 export const invocationMiddlewareFill = defineFill(
   within(authBase, toCore),

@@ -226,8 +226,8 @@ describe.each(['memory', 'pglite'] as const)(
       expect((await registerPasskey(both, headers, device)).ok).toBe(true);
       const open = await startOnce(both, headers);
       expect(open.options.user.id).toBe(device.userHandle);
-      // Two starts that read at the same moment can each draw a handle, and the runtime serialises
-      // requests, so the ceremony of a second handle is written as that race would leave it.
+      // Two starts that read at the same moment can each draw a handle. The memory and PGlite stores
+      // serialise units, so the ceremony of a second handle is written as a race on PostgreSQL would leave it.
       const descriptor = both.runtime.app.registry.entities.get('auth.ceremony')?.descriptor;
       if (descriptor === undefined) throw new Error('no auth.ceremony');
       const strangerId = crypto.randomUUID();
@@ -267,8 +267,9 @@ describe.each(['memory', 'pglite'] as const)(
       const { both, headers } = await boot();
       expect((await registerPasskey(both, headers, softAuthenticator('P-256'))).ok).toBe(true);
       // Two starts that read at the same moment, then two finishes at the same moment, can leave two
-      // handles on PostgreSQL; the runtime serialises requests, so the second passkey is written as
-      // that race would leave it: a copy of the first under another handle and another passkey id.
+      // handles on PostgreSQL. The memory and PGlite stores serialise units, so the credential copy is
+      // written as a race on PostgreSQL would leave it: a copy of the first under another handle and
+      // another passkey id.
       const descriptor = both.runtime.app.registry.entities.get('auth.credential')?.descriptor;
       if (descriptor === undefined) throw new Error('no auth.credential');
       await both.inUnit(

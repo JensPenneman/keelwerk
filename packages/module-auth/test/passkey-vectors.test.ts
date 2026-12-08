@@ -1,10 +1,12 @@
 import { verifySignature } from '@keelwerk/core/crypto';
 import { describe, expect, it } from 'vitest';
 import { checkAttestation } from '../src/lib/check-attestation.ts';
+import { readAssertion } from '../src/lib/read-assertion.ts';
 import { readAuthData } from '../src/lib/read-auth-data.ts';
 import { readCbor } from '../src/lib/read-cbor.ts';
 import { readCoseKey } from '../src/lib/read-cose-key.ts';
 import { sha256Bytes } from '../src/lib/sha256-bytes.ts';
+import { verifyAssertion } from '../src/lib/verify-assertion.ts';
 import { verifyRegistration } from '../src/lib/verify-registration.ts';
 import { webauthnVectors } from './support/webauthn-l3-vectors.ts';
 
@@ -69,6 +71,41 @@ function assertionVerifies(number: string, flipBit: boolean): boolean {
   return verifySignature(key.algorithm, key.key, signed, signature);
 }
 
+/** The vector's sign-in against the credential its registration stores; the vectors carry no user handle, so both sides get one chosen value. */
+function verifyAuthentication(number: string) {
+  const found = vector(number);
+  const stored = parsed(number);
+  const userHandle = Buffer.from(new Uint8Array(32).fill(7)).toString('base64url');
+  const clientData: { challenge: string } = JSON.parse(
+    Buffer.from(found.assertionClientData, 'hex').toString('utf8'),
+  );
+  const read = readAssertion({
+    id: base64Url(found.credentialId),
+    rawId: base64Url(found.credentialId),
+    type: 'public-key',
+    response: {
+      // biome-ignore lint/style/useNamingConvention: the member name of WebAuthn's JSON form
+      clientDataJSON: base64Url(found.assertionClientData),
+      authenticatorData: base64Url(found.assertionAuthenticatorData),
+      signature: base64Url(found.assertionSignature),
+      userHandle,
+    },
+  });
+  if (!read.ok) throw new Error(`assertion ${read.check}`);
+  return verifyAssertion(
+    { challenge: clientData.challenge, rpId: 'example.org' },
+    relyingParty,
+    {
+      publicKey: Buffer.from(stored.authData.attested?.publicKey ?? []).toString('base64url'),
+      backupEligible: (stored.authData.flags & 0x08) !== 0,
+      signCount: 0,
+      rpId: 'example.org',
+      userHandle,
+    },
+    read.value,
+  );
+}
+
 describe('the WebAuthn Level 3 test vectors', () => {
   it("16.3 is accepted with the vector's id, aaguid, key, flags and counter 0", () => {
     const found = vector('16.3');
@@ -126,5 +163,21 @@ describe('the WebAuthn Level 3 test vectors', () => {
       expect(verify(number), number).toEqual({ ok: false, check });
     }
     expect(parsed('16.6').authData.attested?.credentialId.length).toBe(1023);
+  });
+
+  it('the sign-ins of 16.6 and 16.7 are accepted with counter 0, the others refused at the named checks', () => {
+    const accepted = { ok: true, value: { signCount: 0, backedUp: false } };
+    expect(verifyAuthentication('16.6')).toEqual(accepted);
+    expect(verifyAuthentication('16.7')).toEqual(accepted);
+    const refusals: Readonly<Record<string, string>> = {
+      '16.2': 'flags.uv',
+      '16.3': 'flags.uv',
+      '16.10': 'flags.uv',
+      '16.11': 'flags.uv',
+      '16.4': 'crossOrigin',
+    };
+    for (const [number, check] of Object.entries(refusals)) {
+      expect(verifyAuthentication(number), number).toEqual({ ok: false, check });
+    }
   });
 });

@@ -654,6 +654,16 @@
           "kind": "string",
           "name": "credential.type",
           "required": true
+        },
+        {
+          "kind": "json",
+          "name": "credential.client-extension-results-json",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "credential.authenticator-attachment",
+          "required": false
         }
       ],
       "kind": "command",
@@ -676,6 +686,16 @@
       "positionals": [],
       "ref": "auth.issueResetLink",
       "route": "call auth.issueResetLink",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [],
+      "kind": "query",
+      "positionals": [],
+      "ref": "auth.listPasskeys",
+      "route": "call auth.listPasskeys",
       "scope": "tenant"
     },
     {
@@ -1117,6 +1137,47 @@
       "auth": "public",
       "flags": [
         {
+          "kind": "ref",
+          "name": "ceremony-id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "credential.id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "credential.raw-id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "credential.type",
+          "required": true
+        },
+        {
+          "kind": "json",
+          "name": "credential.client-extension-results-json",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "credential.authenticator-attachment",
+          "required": false
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "auth.signInWithPasskey",
+      "route": "call auth.signInWithPasskey",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
+      "auth": "public",
+      "flags": [
+        {
           "kind": "string",
           "name": "identifier",
           "required": true
@@ -1152,6 +1213,16 @@
       "positionals": [],
       "ref": "auth.startPasskeyRegistration",
       "route": "call auth.startPasskeyRegistration",
+      "scope": "tenant"
+    },
+    {
+      "aliases": [],
+      "auth": "public",
+      "flags": [],
+      "kind": "command",
+      "positionals": [],
+      "ref": "auth.startPasskeySignIn",
+      "route": "call auth.startPasskeySignIn",
       "scope": "tenant"
     },
     {
@@ -3654,5 +3725,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-9j9XpaSVnRxx3etwjD71g6WdPTkpbO3IYbAaQ7ckTB4"
+  "surface": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
 }

@@ -33,6 +33,19 @@ function holderOf(runtime: Tenanted, subject: string, session: Session): Princip
   };
 }
 
+/** The principal of a caller that presented nothing. */
+function anonymousOf(runtime: Tenanted): Principal {
+  return {
+    kind: 'anonymous',
+    scope: { backend: runtime.backendId, tenant: runtime.tenants.acme?.id ?? null },
+    claims: {},
+    roles: [],
+    memberships: [],
+    via: 'core.invoker',
+    ref: null,
+  };
+}
+
 describe.each([
   ['memory', false],
   ['pglite', false],
@@ -135,6 +148,52 @@ describe.each([
           '1 recorded reaction decisions were not re-decided',
         ],
       });
+    });
+
+    test('a passkey sign-in start', { timeout }, async () => {
+      const { both } = await boot();
+      const commandId = crypto.randomUUID();
+      const started = await both.request('auth.startPasskeySignIn', {}, { commandId });
+      expect(started.ok).toBe(true);
+      const result = await expectReproduces(both.runtime, {
+        commandId,
+        input: {},
+        principal: anonymousOf(both.runtime),
+      });
+      expect(result.reproduced).toBe(true);
+    });
+
+    test('a passkey sign-in', { timeout }, async () => {
+      const { both, headers } = await boot();
+      const device = softAuthenticator('P-256');
+      expect((await registerPasskey(both, headers, device)).ok).toBe(true);
+      const started = await both.request('auth.startPasskeySignIn', {});
+      if (!started.ok) throw started.error;
+      const { ceremonyId, options } = started.value as { ceremonyId: string; options: unknown };
+      const input = {
+        ceremonyId,
+        credential: device.assert(options, { origin: 'https://acme.example' }),
+      };
+      const commandId = crypto.randomUUID();
+      const address = '203.0.113.9';
+      expect((await both.request('auth.signInWithPasskey', input, { commandId, address })).ok).toBe(
+        true,
+      );
+      // The session keeps the address of the request, which a record does not hold.
+      const result = await expectReproduces(both.runtime, {
+        commandId,
+        input,
+        principal: anonymousOf(both.runtime),
+        request: {
+          connection: {
+            id: 'c1',
+            listener: 'http',
+            remote: { address, port: 40000 },
+            local: { address: '127.0.0.1', port: 8080 },
+          },
+        },
+      });
+      expect(result.reproduced).toBe(true);
     });
   },
 );

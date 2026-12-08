@@ -48,9 +48,9 @@
         "reason": "api-keys with its key entity, create, revoke, revokeSubject, the key resolver, the read-only and operator rules, and the deactivation reaction under the accounts condition (2,497 B manifest and 16,776 B package measured on 2026-11-12 plus 15 %, rounded up to 256 B)"
       },
       "packages/module-auth": {
-        "manifestBytes": 13824,
+        "manifestBytes": 16896,
         "packageBytes": 110336,
-        "reason": "auth with accounts: contribution, conditional parts, reset flow, the actions that deliver a reset link, revoke the sessions of a deactivated subject page by page and extend a session as the module's service principal, the six session-only deny rules with their lib files, and the session-rate, password-length and liveness checks (11,850 B manifest and 69,391 B package measured on 2026-11-18 plus 15 %, rounded up to 256 B); WP-284 adds the passkey registration: the relying-party and ceremony entities, the setRelyingParty, startPasskeyRegistration and finishPasskeyRegistration actions with their rules, the link reaction and about fourteen parser and verifier lib files (13,554 B manifest and 95,867 B package measured on 2026-12-04 plus 15 %, rounded up to 256 B) (sheets/WP-284-lead.md, Answer 2)"
+        "reason": "auth with accounts: contribution, conditional parts, reset flow, the actions that deliver a reset link, revoke the sessions of a deactivated subject page by page and extend a session as the module's service principal, the six session-only deny rules with their lib files, and the session-rate, password-length and liveness checks (11,850 B manifest and 69,391 B package measured on 2026-11-18 plus 15 %, rounded up to 256 B); WP-284 adds the passkey registration: the relying-party and ceremony entities, the setRelyingParty, startPasskeyRegistration and finishPasskeyRegistration actions with their rules, the link reaction and about fourteen parser and verifier lib files (13,554 B manifest and 95,867 B package measured on 2026-12-04 plus 15 %, rounded up to 256 B) (sheets/WP-284-lead.md, Answer 2); WP-285 adds passkey sign-in and the list (14,605 B manifest and 108,386 B package measured on 2026-12-08, the manifest plus 15 %, rounded up to 256 B; the package stays under its line)"
       },
       "packages/module-members": {
         "manifestBytes": 6144,

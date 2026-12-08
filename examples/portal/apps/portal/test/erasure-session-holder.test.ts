@@ -4,6 +4,7 @@ import { testOperator } from '@keelwerk/testing';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { type LocalPortal, startLocalPortal } from './support/local-portal.ts';
 import { credentialsOf, freshPerson, sessionCookie } from './support/people.ts';
+import { softPasskey } from './support/soft-passkey.ts';
 
 const operator = testOperator();
 let now = Temporal.Instant.from('2026-11-12T09:00:00Z');
@@ -47,16 +48,18 @@ function kitOf(portal: LocalPortal) {
         .invoke('auth.issueResetLink', { identifier: person.identifier });
       return { sessionToken, sessionId, subject, resetToken: link.token };
     },
-    /** The rows of an entity that name the subject, archived and erased ones included (the kernel's read). */
-    rowsOfSubject: (ref: string, subject: string) =>
-      inTenant(async (unit) =>
+    /** The rows of an entity that name the subject, archived and erased ones included; with `sealed`, as the kernel sees them with sealed values opened (erased ones show as absent). */
+    rowsOfSubject: (ref: string, subject: string, { sealed = false } = {}) => {
+      const read = async (unit: Unit) =>
         (
           await unit.rows.find(descriptor(ref), {
+            ...(sealed ? { select: Object.keys(descriptor(ref).fields) } : {}),
             includeArchived: true,
             includeErased: true,
           })
-        ).rows.filter((row) => row.subject === subject),
-      ),
+        ).rows.filter((row) => row.subject === subject);
+      return sealed ? runtime.sealed.unit(runtime.namespace, scope, read) : inTenant(read);
+    },
     receiptsOf: (principalId: string) =>
       inTenant(async (unit) =>
         (
@@ -150,6 +153,83 @@ describe('the holder of a session of an erased subject (14.7.5, 17.2.4)', () => 
       expect(JSON.stringify(bearer.error)).toBe(JSON.stringify(revoked.error));
     }
     expect(await kit.receiptsOf(me.sessionId)).toEqual([]);
+  });
+
+  test('the session of a passkey sign-in ends the same way, and the passkey reads as absent', {
+    timeout: 180_000,
+  }, async () => {
+    // The portal's requests share the one address bucket of a carrier without a connection.
+    now = now.add({ minutes: 1 });
+    await portal.client(operator).invoke('auth.setRelyingParty', {
+      rpId: 'acme.example',
+      name: 'Acme',
+      origins: ['https://acme.example'],
+    });
+    const me = await kit.enrol('passkey');
+    const device = softPasskey();
+    const started = await portal.request(
+      'auth.startPasskeyRegistration',
+      { handleNonce: Buffer.alloc(32, 7).toString('base64url') },
+      { headers: asBearer(me.sessionToken) },
+    );
+    if (!started.ok) throw started.error;
+    const registration = started.value as { ceremonyId: string; options: unknown };
+    const registered = await portal.request(
+      'auth.finishPasskeyRegistration',
+      {
+        ceremonyId: registration.ceremonyId,
+        credential: device.register(registration.options, 'https://acme.example'),
+      },
+      { headers: asBearer(me.sessionToken) },
+    );
+    expect(registered.ok).toBe(true);
+    const begun = await portal.request('auth.startPasskeySignIn', {});
+    if (!begun.ok) throw begun.error;
+    const sign = begun.value as { ceremonyId: string; options: unknown };
+    const opened = await portal.request('auth.signInWithPasskey', {
+      ceremonyId: sign.ceremonyId,
+      credential: device.assert(sign.options, 'https://acme.example'),
+    });
+    if (!opened.ok) throw opened.error;
+    const passkey = opened.value as { sessionToken: string; sessionId: string };
+    // A command the passkey session ran leaves a receipt whose principal is that session.
+    const ran = await portal.request(
+      'auth.extendSession',
+      { sessionId: passkey.sessionId },
+      { headers: asBearer(passkey.sessionToken), commandId: crypto.randomUUID() },
+    );
+    expect(ran.ok).toBe(true);
+    expect((await kit.receiptsOf(passkey.sessionId)).length).toBeGreaterThan(0);
+    const live = await kit.opened(asCookie(passkey.sessionToken));
+    expect(live.ok && live.value.principal.kind).toBe('user');
+
+    const accepted = await portal
+      .client(operator)
+      .invoke(
+        'core.eraseSubject',
+        { subjectId: me.subject as never, reason: 'operator' },
+        { prefer: 'async' },
+      );
+    expect(accepted).toMatchObject({ status: 'accepted' });
+    await portal.runtime.drainJobs();
+    await worker.pass();
+    await portal.runtime.drainJobs();
+
+    const cookie = await kit.opened(asCookie(passkey.sessionToken));
+    expect(cookie.ok && cookie.value.principal.kind).toBe('anonymous');
+    expect(cookie.ok && cookie.value.clearCookies).toEqual([sessionCookie]);
+    expect((await kit.opened(asBearer(passkey.sessionToken))).ok).toBe(false);
+    const sessions = await kit.rowsOfSubject('auth.session', me.subject);
+    expect(sessions).toHaveLength(2);
+    expect(sessions.every((row) => row.kwErasedAt !== undefined)).toBe(true);
+    expect(await kit.receiptsOf(passkey.sessionId)).toEqual([]);
+    const credential = (
+      await kit.rowsOfSubject('auth.credential', me.subject, { sealed: true })
+    ).find((row) => row.kind === 'passkey');
+    expect(credential).toBeDefined();
+    for (const member of ['passkeyId', 'publicKey', 'userHandle']) {
+      expect(credential?.[member] ?? undefined, member).toBeUndefined();
+    }
   });
 });
 

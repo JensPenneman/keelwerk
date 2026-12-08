@@ -1,46 +1,22 @@
-import type { Unit } from '@keelwerk/core';
 import { erasure } from '@keelwerk/events';
 import { findPlaintext } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { livePasskeys } from '../src/lib/live-passkeys.ts';
-import { asBearer, enrol, signIn, subjectOf } from './support/auth-calls.ts';
-import {
-  authErasingApp,
-  type BootedAuth,
-  bootAuth,
-  type StorageKind,
-} from './support/boot-auth.ts';
+import { asBearer, enrol, grace, signIn, subjectOf } from './support/auth-calls.ts';
+import { authErasingApp, bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { encodeCbor } from './support/encode-cbor.ts';
-import { configurePasskeys, freshHandleNonce } from './support/passkey-calls.ts';
+import {
+  base64urlForms,
+  configurePasskeys,
+  freshHandleNonce,
+  passkeyAnswer,
+  sealedRows,
+  startSignInCeremony,
+} from './support/passkey-calls.ts';
 import { type SoftAuthenticator, softAuthenticator } from './support/soft-authenticator.ts';
 import { walkStore } from './support/store-walk.ts';
 
 type Row = Readonly<Record<string, unknown>>;
-
-/** Every form a user handle and its nonce could be found in: base64url text, hex, and the raw bytes as latin1. */
-function handleForms(handle: string, handleNonce: string): string[] {
-  return [handle, handleNonce].flatMap((text) => {
-    const bytes = Buffer.from(text, 'base64url');
-    return [text, bytes.toString('hex'), bytes.toString('latin1')];
-  });
-}
-
-/** The rows of an entity with sealed values opened (an erased subject's read as absent); with `includeErased`, also the erased tombstones that no load of the module sees. */
-function rowsOf(auth: BootedAuth, entity: string, includeErased = false): Promise<readonly Row[]> {
-  const descriptor = auth.runtime.app.registry.entities.get(entity)?.descriptor;
-  if (descriptor === undefined) throw new Error(`no ${entity}`);
-  return auth.inUnit(
-    async (unit: Unit) =>
-      (
-        await unit.rows.find(descriptor, {
-          select: Object.keys(descriptor.fields),
-          includeErased,
-          includeArchived: includeErased,
-        })
-      ).rows,
-    { sealed: true },
-  );
-}
 
 /** Runs `livePasskeys` over rows that are already loaded: the filter it applies, without a decision. */
 function liveAmong(rows: readonly Row[], subject: string): readonly unknown[] {
@@ -126,13 +102,15 @@ describe.each(['memory', 'pglite'] as const)(
       const handle = device.userHandle ?? '';
       expect(handle).toHaveLength(43);
 
-      const rows = (await rowsOf(auth, 'auth.credential')).filter((row) => row.kind === 'passkey');
+      const rows = (await sealedRows(auth, 'auth.credential')).filter(
+        (row) => row.kind === 'passkey',
+      );
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({ passkeyId: credentialId, publicKey, userHandle: handle });
       expect(liveAmong(rows, subject)).toHaveLength(1);
-      expect(await rowsOf(auth, 'auth.ceremony')).toMatchObject([{ userHandle: handle }]);
+      expect(await sealedRows(auth, 'auth.ceremony')).toMatchObject([{ userHandle: handle }]);
 
-      // The finish's receipt and decision digests are keyed under the subject, before the erasure.
+      // The finish's decision digests are keyed under the subject (kwd1) and its receipt holds a keyed fingerprint (kwf1).
       expect(finishDigests.length).toBeGreaterThan(0);
       const receipt = await auth.inUnit((unit) => unit.receipts.get(finishId));
       expect(receipt?.fingerprint).toMatch(/^kwf1\.[0-9a-f]{64}$/);
@@ -140,15 +118,15 @@ describe.each(['memory', 'pglite'] as const)(
       await erase();
 
       // An erased row is a tombstone that no load of the module sees; the kernel's own read shows what it holds.
-      expect(await rowsOf(auth, 'auth.credential')).toEqual([]);
-      const after = (await rowsOf(auth, 'auth.credential', true)).filter(
+      expect(await sealedRows(auth, 'auth.credential')).toEqual([]);
+      const after = (await sealedRows(auth, 'auth.credential', { includeErased: true })).filter(
         (row) => row.id === credentialRowId,
       );
       expect(after).toHaveLength(1);
       for (const member of ['passkeyId', 'publicKey', 'userHandle']) {
         expect(after[0]?.[member] ?? undefined, member).toBeUndefined();
       }
-      const ceremonies = await rowsOf(auth, 'auth.ceremony', true);
+      const ceremonies = await sealedRows(auth, 'auth.ceremony', { includeErased: true });
       expect(ceremonies).toHaveLength(1);
       expect(ceremonies[0]?.userHandle ?? undefined).toBeUndefined();
       expect(liveAmong(after, subject)).toEqual([]);
@@ -160,7 +138,7 @@ describe.each(['memory', 'pglite'] as const)(
         publicKey,
         Buffer.from(device.credentialId).toString('latin1'),
         Buffer.from(encodeCbor(device.coseKey)).toString('latin1'),
-        ...handleForms(handle, handleNonce),
+        ...base64urlForms(handle, handleNonce),
       ];
       expect(findPlaintext(text, markers)).toEqual([]);
       // The probe sees raw bytes that a stored base64url blob (a kept attestationObject) carries.
@@ -184,7 +162,7 @@ describe.each(['memory', 'pglite'] as const)(
       const { startId, handleNonce } = await register(device);
       const handle = device.userHandle ?? '';
       expect(handle).toHaveLength(43);
-      const markers = handleForms(handle, handleNonce);
+      const markers = base64urlForms(handle, handleNonce);
       const before = await auth.inUnit((unit) => unit.receipts.get(startId));
       expect(before?.fingerprint).toMatch(/^kwf1\.[0-9a-f]{64}$/);
       await erase();
@@ -196,10 +174,66 @@ describe.each(['memory', 'pglite'] as const)(
         kept: Buffer.from([1, ...Buffer.from(handle, 'base64url'), 4]).toString('base64url'),
       });
       expect(findPlaintext(blob, markers)).toHaveLength(1);
-      // The start ran for a signed-in user, so its receipt's fingerprint is keyed under that subject's
-      // data key: the erasure destroys the key and replaces the fingerprint with the erased marker.
+      // The start wrote the ceremony, a row the subject owns, so the erasure sets its receipt's
+      // fingerprint, keyed under the tenant's fingerprint key, to the erased marker.
       const left = await auth.inUnit((unit) => unit.receipts.get(startId));
       expect(left?.fingerprint ?? '').not.toMatch(/^kwf1\./);
+    });
+    /**
+     * Registers a passkey, signs in with it (as an anonymous caller, or while a session of another
+     * person is presented), erases the passkey's person and looks through the whole store.
+     */
+    async function signInThenErase(presented: 'nothing' | 'another persons session') {
+      const { auth, walk, erase, register } = await boot();
+      const device = softAuthenticator('P-256');
+      await register(device);
+      const credentialId = Buffer.from(device.credentialId).toString('base64url');
+      const handle = device.userHandle ?? '';
+      if (presented !== 'nothing') await enrol(auth, grace);
+      const other = presented === 'nothing' ? undefined : await signIn(auth, grace);
+      const headers = other === undefined ? {} : asBearer(other.sessionToken);
+      const commandId = crypto.randomUUID();
+      const { ceremonyId, options } = await startSignInCeremony(auth);
+      const done = await auth.request(
+        'auth.signInWithPasskey',
+        { ceremonyId, credential: device.assert(options, { origin: 'https://acme.example' }) },
+        { headers, commandId },
+      );
+      const answer = passkeyAnswer(done);
+      expect(answer.sessionToken).toMatch(/^pss_/);
+      const before = await auth.inUnit((unit) => unit.receipts.get(commandId));
+      expect(before?.fingerprint).toMatch(/^kwf1\.[0-9a-f]{64}$/);
+      await erase();
+      const { text } = await walk.contents();
+      expect(text.length).toBeGreaterThan(0);
+      // The texts a later log would show, and the raw bytes inside any blob: the id the
+      // authenticator sent as `id` and `rawId`, and the user handle it sent back.
+      const markers = [
+        ...base64urlForms(credentialId, handle),
+        Buffer.from(device.credentialId).toString('latin1'),
+      ];
+      expect(findPlaintext(text, markers)).toEqual([]);
+      // The probe sees each form of them in a blob, so an empty answer is no blind spot.
+      const blob = JSON.stringify({
+        kept: Buffer.from([1, ...device.credentialId, 4]).toString('base64url'),
+      });
+      expect(findPlaintext(blob, markers)).not.toEqual([]);
+      const left = await auth.inUnit((unit) => unit.receipts.get(commandId));
+      expect(left?.fingerprint ?? '').not.toMatch(/^kwf1\./);
+      return left;
+    }
+
+    test('a passkey sign-in leaves no credential id or user handle after the erasure, and its receipt loses its keyed fingerprint', {
+      timeout,
+    }, async () => {
+      await signInThenErase('nothing');
+    });
+
+    test("the receipt of a sign-in made while another person's session was presented is kept, with its keyed fingerprint replaced and no credential id or user handle left", {
+      timeout,
+    }, async () => {
+      // The receipt belongs to the presented session of the other person, so the erasure keeps it.
+      expect(await signInThenErase('another persons session')).toBeDefined();
     });
   },
 );

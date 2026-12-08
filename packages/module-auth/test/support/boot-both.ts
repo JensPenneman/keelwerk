@@ -38,6 +38,7 @@ export interface BootedBoth {
     input: unknown,
     carrier?: {
       readonly headers?: Readonly<Record<string, string>>;
+      readonly address?: string;
       readonly commandId?: string;
     },
   ): ReturnType<TestRuntime<typeof bothApp>['invoker']['invoke']>;
@@ -107,7 +108,7 @@ export async function bootBoth(
           connection: {
             id: 'c1',
             listener: 'http',
-            remote: { address: nextAddress(), port: 40000 },
+            remote: { address: carrier.address ?? nextAddress(), port: 40000 },
             local: { address: '127.0.0.1', port: 8080 },
           },
         },

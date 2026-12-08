@@ -53,16 +53,6 @@ const tamperings: readonly Tampering[] = [
     overrides: () => ({ credentialId: new Uint8Array(1024).fill(1) }),
   },
   {
-    name: 'padding on clientDataJSON',
-    check: 'encoding',
-    overrides: () => ({ padding: { member: 'clientDataJSON', form: 'padded' } }),
-  },
-  {
-    name: 'padding on rawId',
-    check: 'encoding',
-    overrides: () => ({ padding: { member: 'rawId', form: 'padded' } }),
-  },
-  {
     name: 'a second text form of rawId',
     check: 'encoding',
     overrides: () => ({ padding: { member: 'rawId', form: 'spare' } }),
@@ -159,6 +149,22 @@ describe.each(['memory', 'pglite'] as const)('passkey tampering on %s', (kind: S
     expect(refused.map((line) => line.fields?.check)).toEqual([tampering.check]);
     expect(await passkeys()).toBe(before);
   });
+
+  test.each(['clientDataJSON', 'rawId'] as const)(
+    'refuses padding on %s as core.validation and writes nothing',
+    { timeout },
+    async (member) => {
+      const before = await passkeys();
+      lines.length = 0;
+      const device = softAuthenticator('P-256');
+      const done = await registerPasskey(auth, headers, device, {
+        padding: { member, form: 'padded' },
+      });
+      expect(codeOf(done)).toBe('core.validation');
+      expect(lines.filter((line) => line.message === 'passkey registration refused')).toEqual([]);
+      expect(await passkeys()).toBe(before);
+    },
+  );
 
   test('accepts packed self attestation', { timeout }, async () => {
     const before = await passkeys();

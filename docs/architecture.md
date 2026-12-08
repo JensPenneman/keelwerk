@@ -13546,8 +13546,42 @@ reads roles trusts every fill the application composed.
   pass: the same bound as the cap of 25 above. A subject left with two handles can still register,
   because a ceremony that carries either handle finishes. The finish,
   `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's answer only: registration
-  stores no name for the passkey.
+  stores no name for the passkey. Its input limits are fixed: `id` and `rawId` at most 1,366
+  characters, `type` and `authenticatorAttachment` 32, `clientExtensionResults` a plain object of at
+  most 4,096 characters of canonical JSON (a value that cannot be canonicalised, such as an infinite
+  number or a lone surrogate, is refused too), and in `response` `clientDataJSON` at most 4,096,
+  `attestationObject` 16,384, `transports` a list of texts of at most 32 characters each, and the
+  ignored copies `publicKey` at most 1,024, `publicKeyAlgorithm` an integer and `authenticatorData`
+  at most 16,384. Its input forms are fixed too: `id`, `rawId` and the encoded members of `response`
+  (`clientDataJSON`, `attestationObject`, `publicKey`, `authenticatorData`) are base64url text
+  (letters, digits, `-` and `_`, no padding), and `type`, `authenticatorAttachment` and each item of
+  `transports` are printable ASCII; anything larger, any other member and any other form is refused
+  with `core.validation`, before the proof is looked at, so the ceremony is not burnt.
   Attestation `none` and packed self attestation only.
+  A person who registered a passkey with a resident key signs in with it through two public actions,
+  added 2026-12-08. `auth.startPasskeySignIn` takes no input and names no account: it reads only the
+  relying party, writes a ceremony of kind `signIn` (no subject, no user handle) and answers
+  `ceremonyId` and the options (`challenge`, `timeout`, `rpId`, `userVerification: 'required'`, no
+  `allowCredentials`), the same for every caller. `auth.signInWithPasskey` takes `ceremonyId` and
+  the browser's answer (the same members and limits as the registration finish for `id`, `rawId`,
+  `type`, `authenticatorAttachment`, `clientExtensionResults` and `clientDataJSON`;
+  `authenticatorData` at most 2,048, `signature` 1,024 and `userHandle` 88; the same forms,
+  base64url text for `id`, `rawId`, `clientDataJSON`, `authenticatorData`, `signature` and
+  `userHandle`, printable ASCII for `type` and `authenticatorAttachment`; any other member or form
+  is refused with `core.validation`) and checks WebAuthn Level 3 section 7.2: the ceremony, the live
+  passkey with the credential id (none, whatever the reason, is `auth.unknown_credential` of kind
+  `unauthenticated`, without details, so a browser can forget the passkey through
+  `signalUnknownCredential`), the user handle (present and equal to the stored one), the client
+  data, the authenticator data (user presence and verification always required; attested data
+  refused, a choice of this module), the signature and the counter, which must grow unless both the
+  new and the stored one are 0. The session is opened as a password login opens it, and a session
+  the caller presented is revoked in the same unit. A refused sign-in burns its ceremony. The list,
+  `auth.listPasskeys`, answers the signed-in person's live passkeys oldest first without any key,
+  credential id or user handle; `label` is absent until a release stores one. The orphan entry of
+  the two-handle race above: when two starts drew two handles and the later finish is refused, the
+  authenticator already holds a discoverable credential under the second handle that the server
+  never stored; a sign-in with it answers `auth.unknown_credential`, which the app passes to
+  `signalUnknownCredential` so the device forgets it.
 - **App passwords and API keys** are `api-keys.key` rows with scopes and allowed transports (rules
   over credential scopes, gap G13); they are not `auth` credentials, because they authenticate
   programs and protocol clients (IMAP, SMTP submission), not people at a login page.
@@ -13736,13 +13770,19 @@ limits hold across processes and no plain address is stored. The per-identifier 
 `onDeclaredError` charge, taken after an attempt fails with a declared error such as
 `auth.invalid_credentials`. Failures are counted in metrics and in the decision log.
 
-A passkey ceremony start also pays one token of the per-tenant bucket `ceremony-starts` (the setting
-`ceremonyStartsPerMinute`, default 60), so the ceremony rows, which nothing purges until `purgeRows`
-exists, cannot grow faster than that: the default is low on purpose and an application with many
-users raises it knowingly. A refused passkey finish is charged to the per-ceremony failure bucket
-`ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error, so the next
-finish with that id is refused at `admit` with `core.rate_limited`; the charge is taken after the
-answer in its own unit, so the burn is best effort.
+A passkey ceremony start (`auth.startPasskeyRegistration` or `auth.startPasskeySignIn`) also pays
+one token of the per-tenant bucket `ceremony-starts` (the setting `ceremonyStartsPerMinute`, default
+60), so the ceremony rows, which nothing purges until `purgeRows` exists, cannot grow faster than
+that: the default is low on purpose and an application with many users raises it knowingly. Accepted
+cost: a few addresses (six at the default, each IPv6 /64 counting as one, since each address has 10
+calls a minute) can use the bucket up and hold off every new passkey ceremony of the tenant, sign-in
+starts included, while they keep going; sessions already open are not touched. An application whose
+people sign in only with passkeys keeps a second way in or raises the setting. The bucket goes when
+ceremonies stop being lasting rows. A refused passkey finish or sign-in
+(`auth.finishPasskeyRegistration`, `auth.signInWithPasskey`) is charged to the per-ceremony failure
+bucket `ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error, so the
+next finish or sign-in with that id is refused at `admit` with `core.rate_limited`; the charge is
+taken after the answer in its own unit, so the burn is best effort.
 
 As built in M1 (added 2026-11-05, register entries 387 and 428): an exhausted per-identifier bucket
 refuses the next attempt at `admit` with `rate_limited` and `retryAfter`, before the password is
@@ -13751,8 +13791,8 @@ checked; IPv6 addresses are bucketed by their /64 prefix; bucket keys are module
 
 #### 17.2.7 Login flows
 
-- **Browser.** `auth.login` (password) or the passkey ceremony (`auth.passkey.options`, then
-  `auth.passkey.verify`) returns the token; for a browser request the `http.cookie` hint sets
+- **Browser.** `auth.login` (password) or the passkey ceremony (`auth.startPasskeySignIn`, then
+  `auth.signInWithPasskey`) returns the token; for a browser request the `http.cookie` hint sets
   `__Host-keelwerk_session` and leaves the token out of the body, while every other client gets the
   token in the body (section 16.4.10); `auth.logout` clears the cookie. Under path-based
   tenant resolution, a browser client keeps the token in memory and sends it as a bearer token.
@@ -13772,8 +13812,11 @@ checked; IPv6 addresses are bucketed by their /64 prefix; bucket keys are module
 export const publicActions = defineRule(authBase, [signUp, login, requestPasswordReset, resetPassword], { effect: 'allow', public: true })
 // modules/auth/src/policies/issue-reset-link/operator.ts: auth.issueResetLink.operator
 export const operator = defineRule(authBase, issueResetLink, { effect: 'allow', principal: 'operator' })
-// modules/auth/src/policies/passkey/ceremony.ts: the passkey ceremony's actions
-export const ceremony = defineRule(authBase, passkey, { effect: 'allow', actions: ['options', 'verify'], public: true })
+// modules/auth/src/policies/passkey-sign-in.ts (M1 form: start-passkey-sign-in/open.ts and sign-in-with-passkey/open.ts): the passkey sign-in's two actions are open to anyone
+export const passkeySignIn = defineRule(authBase, [startPasskeySignIn, signInWithPasskey], { effect: 'allow', public: true })
+// modules/auth/src/policies/list-passkeys/signed-in.ts and session-only.ts: the list is for a person signed in with a session (each rule is in its own file; the names here differ only so that this block declares each name once)
+export const listSignedIn = defineRule(authBase, listPasskeys, { effect: 'allow', principal: 'user' })
+export const listSessionOnly = defineRule(authBase, listPasskeys, { effect: 'deny', principal: 'user', when: (ctx) => !signedInBySession(ctx.principal), reason: sessionOnlyReason })
 // modules/auth/src/policies/signed-in.ts: auth.signed-in
 export const signedIn = defineRule(authBase, [logout, reauthenticate], { effect: 'allow', principal: 'user' })
 // modules/auth/src/policies/credential/self.ts, self-revoke.ts and already-revoked.ts

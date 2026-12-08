@@ -108,6 +108,8 @@ const publicByDesign: Readonly<Record<string, string>> = {
   'auth.signUp': 'public: it creates a new person and changes no one existing',
   'auth.requestPasswordReset': 'public: it only mails a link to the address that owns the account',
   'auth.resetPassword': 'public: it is authorized by the one-time link, not by a session',
+  'auth.startPasskeySignIn': 'public: it proves a passkey and asks for no session',
+  'auth.signInWithPasskey': 'public: it proves a passkey and asks for no session',
 };
 
 describe('every command of the module that admits a user', () => {
@@ -133,7 +135,8 @@ describe('every command of the module that admits a user', () => {
       (Array.isArray(rule.principal) ? rule.principal : [rule.principal]).includes('user');
     const commands = [...actions.values()].filter(
       (action) =>
-        action.kind === 'command' && (action.module === 'auth' || action.contributedBy === 'auth'),
+        (action.kind === 'command' || action.ref === 'auth.listPasskeys') &&
+        (action.module === 'auth' || action.contributedBy === 'auth'),
     );
     expect(commands.length).toBeGreaterThan(8);
     const sessionOnly = (action: (typeof commands)[number]) =>

@@ -57,8 +57,9 @@ const creationOptions = shape({
  * never kept in the receipt. All passkeys of a subject share one user handle, so an authenticator
  * that holds one replaces it instead of adding another; the handle is never the subject. A start
  * reuses the handle of a live passkey, or else of the subject's open registration ceremony, and the
- * finish refuses a ceremony whose handle differs from a live passkey's. Two starts that read at the
- * same moment, before either wrote, can still draw two handles, and only the first finish passes.
+ * finish refuses a ceremony whose handle none of the live passkeys carries. Two starts that read at
+ * the same moment, before either wrote, can still draw two handles; a later finish passes only with a
+ * handle a live passkey carries, and two finishes at the same moment can both pass.
  *
  * The decision record keeps the answer of `ctx.random` in plain and the chain hash protects it from
  * erasure, so a handle that was only that answer could be read back after the subject is erased. A

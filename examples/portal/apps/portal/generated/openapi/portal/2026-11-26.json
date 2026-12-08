@@ -5610,12 +5610,22 @@
           "credential": {
             "additionalProperties": false,
             "properties": {
+              "authenticatorAttachment": {
+                "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
+                "type": "string"
+              },
+              "clientExtensionResults": {
+                "type": "object"
+              },
               "id": {
                 "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "type": "string"
               },
               "rawId": {
                 "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
                 "type": "string"
               },
               "response": {
@@ -5623,15 +5633,33 @@
                 "properties": {
                   "attestationObject": {
                     "maxLength": 16384,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "authenticatorData": {
+                    "maxLength": 16384,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
                   },
                   "clientDataJSON": {
                     "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9_-]*$",
                     "type": "string"
+                  },
+                  "publicKey": {
+                    "maxLength": 1024,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "publicKeyAlgorithm": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
                   },
                   "transports": {
                     "items": {
                       "maxLength": 32,
+                      "pattern": "^[\\x20-\\x7E]*$",
                       "type": "string"
                     },
                     "type": "array"
@@ -5645,6 +5673,7 @@
               },
               "type": {
                 "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
                 "type": "string"
               }
             },
@@ -5753,6 +5782,76 @@
         "required": [
           "token",
           "expiresAt"
+        ],
+        "type": "object"
+      },
+      "AuthListPasskeysOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "passkeys": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "aaguid": {
+                  "type": "string"
+                },
+                "addedBy": {
+                  "enum": [
+                    "session",
+                    "link"
+                  ],
+                  "type": "string"
+                },
+                "backedUp": {
+                  "type": "boolean"
+                },
+                "backupEligible": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "credentialId": {
+                  "pattern": "^cred_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                  "type": "string"
+                },
+                "deviceType": {
+                  "enum": [
+                    "singleDevice",
+                    "multiDevice"
+                  ],
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "lastUsedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "rpId": {
+                  "type": "string"
+                },
+                "transports": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "credentialId",
+                "deviceType",
+                "createdAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "passkeys"
         ],
         "type": "object"
       },
@@ -9617,6 +9716,117 @@
         ],
         "type": "object"
       },
+      "AuthSignInWithPasskeyInput": {
+        "additionalProperties": false,
+        "properties": {
+          "ceremonyId": {
+            "pattern": "^cer_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "credential": {
+            "additionalProperties": false,
+            "properties": {
+              "authenticatorAttachment": {
+                "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
+                "type": "string"
+              },
+              "clientExtensionResults": {
+                "type": "object"
+              },
+              "id": {
+                "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              "rawId": {
+                "maxLength": 1366,
+                "pattern": "^[A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              "response": {
+                "additionalProperties": false,
+                "properties": {
+                  "authenticatorData": {
+                    "maxLength": 2048,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "clientDataJSON": {
+                    "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "signature": {
+                    "maxLength": 1024,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  },
+                  "userHandle": {
+                    "maxLength": 88,
+                    "pattern": "^[A-Za-z0-9_-]*$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "clientDataJSON",
+                  "authenticatorData",
+                  "signature"
+                ],
+                "type": "object"
+              },
+              "type": {
+                "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "rawId",
+              "type",
+              "response"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "credential"
+        ],
+        "type": "object"
+      },
+      "AuthSignInWithPasskeyOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "credentialId": {
+            "pattern": "^cred_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "pattern": "^sess_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "sessionToken": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionToken",
+          "sessionId",
+          "expiresAt",
+          "subject",
+          "credentialId"
+        ],
+        "type": "object"
+      },
       "AuthSignUpInput": {
         "additionalProperties": false,
         "properties": {
@@ -9817,6 +10027,49 @@
         ],
         "type": "object"
       },
+      "AuthStartPasskeySignInOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "ceremonyId": {
+            "pattern": "^cer_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "options": {
+            "additionalProperties": false,
+            "properties": {
+              "challenge": {
+                "type": "string"
+              },
+              "rpId": {
+                "type": "string"
+              },
+              "timeout": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              "userVerification": {
+                "enum": [
+                  "required"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "challenge",
+              "timeout",
+              "rpId",
+              "userVerification"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "options"
+        ],
+        "type": "object"
+      },
       "AuthTooManyRecordsProblem": {
         "allOf": [
           {
@@ -9830,6 +10083,31 @@
               },
               "kind": {
                 "const": "conflict"
+              },
+              "retryable": {
+                "const": false
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "AuthUnknownCredentialProblem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "description": "This passkey is not known here.",
+            "properties": {
+              "code": {
+                "const": "auth.unknown_credential"
+              },
+              "kind": {
+                "const": "unauthenticated"
               },
               "retryable": {
                 "const": false
@@ -26521,7 +26799,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-9j9XpaSVnRxx3etwjD71g6WdPTkpbO3IYbAaQ7ckTB4"
+    "version": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -29228,6 +29506,63 @@
         "x-keelwerk-scope": "tenant"
       }
     },
+    "/auth/list-passkeys": {
+      "get": {
+        "operationId": "authListPasskeys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthListPasskeysOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.listPasskeys",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "tenant"
+      }
+    },
     "/auth/login": {
       "post": {
         "operationId": "authLogin",
@@ -31133,6 +31468,190 @@
         "x-keelwerk-scope": "tenant"
       }
     },
+    "/auth/sign-in-with-passkey": {
+      "post": {
+        "operationId": "authSignInWithPasskey",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthSignInWithPasskeyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSignInWithPasskeyOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "Set-Cookie": {
+                "description": "Sets or clears the `__Host-keelwerk_session` cookie (browser requests only).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.unknown_credential": "#/components/schemas/AuthUnknownCredentialProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthUnknownCredentialProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.unknown_credential"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Unauthenticated",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.ceremony_invalid": "#/components/schemas/AuthCeremonyInvalidProblem",
+                      "auth.passkey_refused": "#/components/schemas/AuthPasskeyRefusedProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthCeremonyInvalidProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthPasskeyRefusedProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.ceremony_invalid",
+                              "auth.passkey_refused"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Validation failed or unsupported",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {},
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.signInWithPasskey",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "tenant"
+      }
+    },
     "/auth/sign-up": {
       "post": {
         "operationId": "authSignUp",
@@ -31451,6 +31970,122 @@
           "auth"
         ],
         "x-keelwerk-action": "auth.startPasskeyRegistration",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "tenant"
+      }
+    },
+    "/auth/start-passkey-sign-in": {
+      "post": {
+        "operationId": "authStartPasskeySignIn",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthStartPasskeySignInOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.passkeys_not_configured": "#/components/schemas/AuthPasskeysNotConfiguredProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthPasskeysNotConfiguredProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.passkeys_not_configured"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {},
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "x-keelwerk-action": "auth.startPasskeySignIn",
         "x-keelwerk-execution": "sync",
         "x-keelwerk-scope": "tenant"
       }
@@ -40419,6 +41054,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-9j9XpaSVnRxx3etwjD71g6WdPTkpbO3IYbAaQ7ckTB4"
+    "surface": "sha256-KZVcumTs_8mbP_Q5EwS39__cSwfBQRVnlLFEKyYwOsc"
   }
 }

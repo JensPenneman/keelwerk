@@ -1,38 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { Checked, PasskeyCheck } from '../src/lib/checked.ts';
 import { readAuthData } from '../src/lib/read-auth-data.ts';
 import { type CborValue, readCbor } from '../src/lib/read-cbor.ts';
 import { readClientData } from '../src/lib/read-client-data.ts';
 import { readCoseKey } from '../src/lib/read-cose-key.ts';
 import { verifyRegistration } from '../src/lib/verify-registration.ts';
 import { hostileCbor, hostileClientData } from './support/hostile-inputs.ts';
-import { seededRandom } from './support/seeded-random.ts';
+import { checkAnswered, variants } from './support/malformed-inputs.ts';
 import { type SoftAlgorithm, softAuthenticator } from './support/soft-authenticator.ts';
 import { frozenP256Packed } from './support/soft-keys.ts';
 import { webauthnVectors } from './support/webauthn-l3-vectors.ts';
 
-const checks: readonly string[] = [
-  'clientData',
-  'clientData.type',
-  'challenge',
-  'origin',
-  'crossOrigin',
-  'topOrigin',
-  'authData',
-  'rpIdHash',
-  'flags.up',
-  'flags.uv',
-  'flags.bs',
-  'flags.at',
-  'credentialId',
-  'cose',
-  'algorithm',
-  'attestation',
-  'duplicate',
-  'cbor',
-  'encoding',
-  'tooMany',
-] satisfies readonly PasskeyCheck[];
 const base64Url = (value: Uint8Array): string => Buffer.from(value).toString('base64url');
 interface Source {
   readonly name: string;
@@ -126,36 +103,6 @@ function sources(): readonly Source[] {
   return found;
 }
 
-/** Every truncation, and the seeded mutations: a bit flipped, a byte changed, inserted or deleted, a large length written. */
-function variants(
-  source: Uint8Array,
-  seed: number,
-): { readonly truncated: Uint8Array[]; readonly mutated: Uint8Array[] } {
-  const random = seededRandom(seed);
-  const below = (limit: number): number => Math.floor(random() * limit);
-  const truncated = Array.from({ length: source.length }, (_, length) => source.slice(0, length));
-  const mutated = Array.from({ length: 1000 }, () => {
-    const copy = Array.from(source);
-    const at = below(copy.length);
-    const kind = below(5);
-    if (kind === 0) copy[at] = (copy[at] ?? 0) ^ (1 << below(8));
-    else if (kind === 1) copy[at] = below(256);
-    else if (kind === 2) copy.splice(at, 0, below(256));
-    else if (kind === 3) copy.splice(at, 1);
-    else
-      copy.splice(at, 4, 0x1b, ...[255, 255, 255, 255, 255, 255, 255, 255].slice(0, 1 + below(8)));
-    return Uint8Array.from(copy);
-  });
-  return { truncated, mutated };
-}
-
-function answered(run: () => Checked<unknown>): string {
-  const result = run();
-  if (result.ok) return 'ok';
-  expect(checks).toContain(result.check);
-  return result.check;
-}
-
 describe('the passkey parsers on malformed input (seed 284)', () => {
   const all = sources();
 
@@ -164,14 +111,14 @@ describe('the passkey parsers on malformed input (seed 284)', () => {
       const { truncated, mutated } = variants(source.attestation, 284);
       for (const cut of truncated)
         expect(
-          answered(() => readCbor(cut, 0)),
+          checkAnswered(() => readCbor(cut, 0)),
           source.name,
         ).toBe('cbor');
-      for (const changed of mutated) answered(() => readCbor(changed, 0));
+      for (const changed of mutated) checkAnswered(() => readCbor(changed, 0));
     }
     for (const [name, hostile] of Object.entries(hostileCbor))
       expect(
-        answered(() => readCbor(hostile, 0)),
+        checkAnswered(() => readCbor(hostile, 0)),
         name,
       ).toBe('cbor');
   });
@@ -181,16 +128,16 @@ describe('the passkey parsers on malformed input (seed 284)', () => {
       const { truncated, mutated } = variants(source.authData, 284);
       for (const cut of truncated)
         expect(
-          answered(() => readAuthData(cut)),
+          checkAnswered(() => readAuthData(cut)),
           source.name,
         ).not.toBe('ok');
-      for (const changed of mutated) answered(() => readAuthData(changed));
-      expect(answered(() => readAuthData(Uint8Array.from([...source.authData, 0])))).toBe(
+      for (const changed of mutated) checkAnswered(() => readAuthData(changed));
+      expect(checkAnswered(() => readAuthData(Uint8Array.from([...source.authData, 0])))).toBe(
         'authData',
       );
       for (const [name, hostile] of Object.entries(hostileCbor)) {
         expect(
-          answered(() =>
+          checkAnswered(() =>
             readAuthData(
               Uint8Array.from([
                 ...source.authData.slice(0, 55 + (source.authData[54] ?? 0)), // the head and the credential id, then a hostile key
@@ -213,14 +160,14 @@ describe('the passkey parsers on malformed input (seed 284)', () => {
       const { truncated, mutated } = variants(source.coseKey, 284);
       for (const cut of truncated)
         expect(
-          answered(() => readKey(cut)),
+          checkAnswered(() => readKey(cut)),
           source.name,
         ).not.toBe('ok');
-      for (const changed of mutated) answered(() => readKey(changed));
+      for (const changed of mutated) checkAnswered(() => readKey(changed));
     }
     for (const [name, hostile] of Object.entries(hostileCbor))
       expect(
-        answered(() => readKey(hostile)),
+        checkAnswered(() => readKey(hostile)),
         name,
       ).not.toBe('ok');
   });
@@ -236,12 +183,12 @@ describe('the passkey parsers on malformed input (seed 284)', () => {
       const { truncated, mutated } = variants(source.clientData, 284);
       for (const cut of truncated)
         expect(
-          answered(() => readClientData(cut, expected)),
+          checkAnswered(() => readClientData(cut, expected)),
           source.name,
         ).not.toBe('ok');
-      for (const changed of mutated) answered(() => readClientData(changed, expected));
+      for (const changed of mutated) checkAnswered(() => readClientData(changed, expected));
       for (const hostile of hostileClientData)
-        expect(answered(() => readClientData(hostile, expected))).not.toBe('ok');
+        expect(checkAnswered(() => readClientData(hostile, expected))).not.toBe('ok');
     }
   });
 
@@ -264,31 +211,33 @@ describe('the passkey parsers on malformed input (seed 284)', () => {
       );
     for (const source of all) {
       if (source.name.includes(' ')) {
-        expect(answered(() => run(source, source.attestation, source.clientData))).toBe('ok');
+        expect(checkAnswered(() => run(source, source.attestation, source.clientData))).toBe('ok');
       }
       const attestations = variants(source.attestation, 284);
       const clients = variants(source.clientData, 285);
       for (const cut of attestations.truncated)
         expect(
-          answered(() => run(source, cut, source.clientData)),
+          checkAnswered(() => run(source, cut, source.clientData)),
           source.name,
         ).not.toBe('ok');
       for (const cut of clients.truncated)
         expect(
-          answered(() => run(source, source.attestation, cut)),
+          checkAnswered(() => run(source, source.attestation, cut)),
           source.name,
         ).not.toBe('ok');
       for (const changed of attestations.mutated)
-        answered(() => run(source, changed, source.clientData));
+        checkAnswered(() => run(source, changed, source.clientData));
       for (const changed of clients.mutated)
-        answered(() => run(source, source.attestation, changed));
+        checkAnswered(() => run(source, source.attestation, changed));
       expect(
-        answered(() => run(source, Uint8Array.from([...source.attestation, 0]), source.clientData)),
+        checkAnswered(() =>
+          run(source, Uint8Array.from([...source.attestation, 0]), source.clientData),
+        ),
       ).toBe('cbor');
       for (const hostile of Object.values(hostileCbor))
-        expect(answered(() => run(source, hostile, source.clientData))).toBe('cbor');
+        expect(checkAnswered(() => run(source, hostile, source.clientData))).toBe('cbor');
       for (const hostile of hostileClientData)
-        expect(answered(() => run(source, source.attestation, hostile))).not.toBe('ok');
+        expect(checkAnswered(() => run(source, source.attestation, hostile))).not.toBe('ok');
     }
   });
 });
