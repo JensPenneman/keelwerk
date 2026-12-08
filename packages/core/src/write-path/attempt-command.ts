@@ -64,14 +64,19 @@ export interface AttemptInput {
   /** What `prepare` produced: its record joins the decision record, its flags `meta.flags`. */
   readonly preparedRun?: PreparedRun;
   /**
-   * An `invoke` runs the command nested: how deep, the command that invoked it, and whether the
-   * unit it runs in declares no storage limit (decided by the command the unit was opened for).
+   * An `invoke` runs the command nested: how deep, the command that invoked it, whether the unit
+   * it runs in declares no storage limit, and whether the command the unit was opened for runs
+   * serializable (both decided by that command).
    */
   readonly nested?: {
     readonly depth: number;
     readonly causationId: string;
     readonly unitExempt: boolean;
-    /** Whether the unit it runs in was opened serializable (decided by the command the unit was opened for). */
+    /**
+     * Whether the command the unit was opened for runs at serializable by its declaration
+     * (`unitIsolationOf`: declared serializable, or a generated set with `ifInState`). A real run
+     * opens its unit at that level; the explain dry run predicts with it and does not open at it.
+     */
     readonly unitSerializable: boolean;
   };
 }
