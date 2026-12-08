@@ -5,7 +5,11 @@ import { toAccounts } from '../contribution.ts';
 
 const pageSize = 100;
 
-/** The sign-in methods of a profile: its live credentials, read with auth's own authority (5.5). */
+/**
+ * The sign-in methods of a profile: its live credentials, read with auth's own authority (5.5). The
+ * label is the kind alone: a passkey's chosen name is hidden and personal, and `accounts.identities`
+ * answers any signed-in person for any profile, so the name is never read here.
+ */
 export const identityProvidersFill = defineFill(
   within(authBase, toAccounts),
   'identityProviders',
@@ -20,7 +24,7 @@ export const identityProvidersFill = defineFill(
         });
         return rows.map((row) => ({
           kind: row.kind,
-          label: row.name ?? (row.kind === 'password' ? 'Password' : 'Passkey'),
+          label: row.kind === 'password' ? 'Password' : 'Passkey',
           createdAt: row.createdAt,
         }));
       },

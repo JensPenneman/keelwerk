@@ -1,5 +1,5 @@
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { asBearer, enrol, signIn } from './support/auth-calls.ts';
+import { asBearer, enrol, signIn, subjectOf } from './support/auth-calls.ts';
 import { bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { issueLink, linkAnswer, registerByLink } from './support/link-calls.ts';
 import { configurePasskeys, freshHandleNonce, registeredPasskey } from './support/passkey-calls.ts';
@@ -10,7 +10,7 @@ describe.each(['memory', 'pglite'] as const)(
   (kind: StorageKind) => {
     const timeout = kind === 'pglite' ? 60_000 : 10_000;
 
-    test('the removal and both finishes open serializable units, and a login and a rename open none', {
+    test('the link issue, the removal and both finishes open serializable units, and a login and a rename open none', {
       timeout,
     }, async () => {
       const auth = await bootAuth(kind);
@@ -35,7 +35,9 @@ describe.each(['memory', 'pglite'] as const)(
       await enrol(auth);
       const password = await levels(() => signIn(auth).then(() => ({ ok: true })));
       expect(password).toEqual([]);
-      const headers = asBearer((await signIn(auth)).sessionToken);
+      const session = await signIn(auth);
+      const headers = asBearer(session.sessionToken);
+      const subject = await subjectOf(auth, session);
 
       // The session finish.
       const started = await auth.request(
@@ -58,6 +60,14 @@ describe.each(['memory', 'pglite'] as const)(
         ),
       );
       expect(finished).toEqual(['serializable']);
+
+      // The link issue, for a drawn subject and for one that holds a passkey already.
+      const drawn = await levels(() => issueLink(auth).then(() => ({ ok: true })));
+      expect(drawn).toEqual(['serializable']);
+      const named = await levels(() =>
+        issueLink(auth, { subject, allowExisting: true }).then(() => ({ ok: true })),
+      );
+      expect(named).toEqual(['serializable']);
 
       // The link finish.
       const { token } = await issueLink(auth);

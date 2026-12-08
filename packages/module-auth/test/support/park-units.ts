@@ -1,7 +1,7 @@
-import type { DataAdapter, EntityDescriptor, KeyedUpdate, Unit } from '@keelwerk/core';
+import type { DataAdapter, EntityDescriptor, KeyedUpdate, StorageRow, Unit } from '@keelwerk/core';
 import { execInContainer, type startPostgres } from '@keelwerk/testing/postgres';
 
-/** A unit held right after it rewrote a row of one entity: its row lock stays until `release`. */
+/** A unit held right after it rewrote or inserted a row of one entity: its row lock stays until `release`. */
 interface Parked {
   /** Settles once a unit rewrote a row of the entity and is held. */
   readonly arrived: Promise<void>;
@@ -13,31 +13,40 @@ export interface ParkedUnits {
   /** The entity of every row rewrite started since `forget`, in order. */
   readonly rewrites: string[];
   forget(): void;
-  /** Holds the next unit that rewrites a row of `entity`, after the rewrite and before its commit. */
-  parkOn(entity: string): Parked;
+  /**
+   * Holds the next unit that rewrites a row of `entity` (or, with `'insert'`, inserts one), after
+   * the write and before its commit.
+   */
+  parkOn(entity: string, after?: 'update' | 'insert'): Parked;
 }
 
 /** Wraps the adapter's units, in place, so that a test can hold one of them with its row lock taken. */
 export function parkUnits(adapter: DataAdapter): ParkedUnits {
   const rewrites: string[] = [];
-  let park: { entity: string; arrive(): void; gate: Promise<void> } | undefined;
+  let park:
+    | { entity: string; after: 'update' | 'insert'; arrive(): void; gate: Promise<void> }
+    | undefined;
   const wrap = (unit: Unit): Unit => {
     const rows = new Proxy(unit.rows, {
       get(store, property) {
         const value: unknown = Reflect.get(store, property, store);
-        if (property !== 'update' || typeof value !== 'function') {
+        if ((property !== 'update' && property !== 'insert') || typeof value !== 'function') {
           return typeof value === 'function' ? value.bind(store) : value;
         }
-        return async (entity: EntityDescriptor, updates: readonly KeyedUpdate[]) => {
+        return async (
+          entity: EntityDescriptor,
+          written: readonly KeyedUpdate[] | readonly StorageRow[],
+        ) => {
           // Counted when the rewrite starts, so an attempt that waits for a lock and then fails still counts.
-          rewrites.push(entity.ref);
-          await (value as (e: EntityDescriptor, u: readonly KeyedUpdate[]) => Promise<void>).call(
-            store,
-            entity,
-            updates,
-          );
+          if (property === 'update') rewrites.push(entity.ref);
+          await (
+            value as (
+              e: EntityDescriptor,
+              w: readonly KeyedUpdate[] | readonly StorageRow[],
+            ) => Promise<void>
+          ).call(store, entity, written);
           const held = park;
-          if (held !== undefined && held.entity === entity.ref) {
+          if (held !== undefined && held.entity === entity.ref && held.after === property) {
             park = undefined;
             held.arrive();
             await held.gate;
@@ -66,7 +75,7 @@ export function parkUnits(adapter: DataAdapter): ParkedUnits {
     forget: () => {
       rewrites.length = 0;
     },
-    parkOn: (entity) => {
+    parkOn: (entity, after = 'update') => {
       let arrive = (): void => undefined;
       let release = (): void => undefined;
       const arrived = new Promise<void>((resolve) => {
@@ -75,7 +84,7 @@ export function parkUnits(adapter: DataAdapter): ParkedUnits {
       const gate = new Promise<void>((resolve) => {
         release = resolve;
       });
-      park = { entity, arrive, gate };
+      park = { entity, after, arrive, gate };
       return { arrived, release };
     },
   };

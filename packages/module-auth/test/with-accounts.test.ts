@@ -2,9 +2,11 @@ import { defineApp, type Id } from '@keelwerk/core';
 import { accounts } from '@keelwerk/module-accounts';
 import { startTestRuntime, testOperator } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { ada, asBearer, codeOf, grace, signIn, whoami } from './support/auth-calls.ts';
+import { ada, asBearer, codeOf, grace, signIn, subjectOf, whoami } from './support/auth-calls.ts';
 import { bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { type BootedBoth, bootBoth } from './support/boot-both.ts';
+import { configurePasskeys, registeredPasskey } from './support/passkey-calls.ts';
+import { softAuthenticator } from './support/soft-authenticator.ts';
 
 const operator = testOperator();
 
@@ -174,6 +176,34 @@ describe.each(['memory', 'pglite'] as const)('auth with accounts on %s', (kind: 
       ok: true,
       value: { providers: [{ id: 'auth.credentials', label: 'Sign-in methods' }] },
     });
+  });
+
+  test('accounts.identities never answers the name a person gave a passkey, not even to another person', {
+    timeout,
+  }, async () => {
+    const both = await boot();
+    await configurePasskeys(both);
+    await signUp(both, ada);
+    await signUp(both, grace);
+    const adaSession = await signIn(both, ada);
+    const adaHeaders = asBearer(adaSession.sessionToken);
+    const passkey = await registeredPasskey(both, adaHeaders, softAuthenticator('P-256'));
+    const renamed = await both.request(
+      'auth.credential.rename',
+      { id: passkey, label: 'Ada private name' },
+      { headers: adaHeaders },
+    );
+    expect(renamed.ok).toBe(true);
+    const adaProfile = await subjectOf(both, adaSession);
+    const graceSession = await signIn(both, grace);
+    const answer = await both.request(
+      'accounts.identities',
+      { profileId: adaProfile },
+      { headers: asBearer(graceSession.sessionToken) },
+    );
+    const text = JSON.stringify(answer);
+    expect(text).toContain('Passkey');
+    expect(text).not.toContain('Ada private name');
   });
 
   test('a changed profile address becomes the login identifier', { timeout }, async () => {

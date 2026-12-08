@@ -1,3 +1,4 @@
+import { testOperator } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { asBearer, codeOf, enrol, signIn, subjectOf } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth, type StorageKind } from './support/boot-auth.ts';
@@ -76,6 +77,35 @@ describe.each(['memory', 'pglite'] as const)('removing a passkey on %s', (kind: 
     expect(await sealedRows(auth, 'auth.credential')).toEqual(before.rows);
     expect(await live(auth)).toHaveLength(1);
     expect(await whoamiCode(auth, last.sessionToken)).toBeUndefined();
+  });
+
+  test('counts a passkey of the old relying party as no way in once the tenant has moved', {
+    timeout,
+  }, async () => {
+    const auth = await boot();
+    const { token, subject } = await issueLink(auth);
+    linkAnswer((await registerByLink(auth, token, softAuthenticator('Ed25519'))).outcome);
+    const moved = await auth.client(testOperator(), 'acme').attempt('auth.setRelyingParty', {
+      rpId: 'login.acme.example',
+      name: 'The acme tenant',
+      origins: ['https://login.acme.example'],
+    });
+    expect(moved.ok).toBe(true);
+    const again = await issueLink(auth, { subject, allowExisting: true });
+    const opened = linkAnswer(
+      (
+        await registerByLink(auth, again.token, softAuthenticator('P-256'), {
+          origin: 'https://login.acme.example',
+        })
+      ).outcome,
+    );
+    const before = await live(auth);
+    expect(before).toHaveLength(2);
+    expect(codeOf(await revoke(auth, opened.credentialId, opened.sessionToken))).toBe(
+      'auth.last_credential',
+    );
+    expect(await live(auth)).toEqual(before);
+    expect(await whoamiCode(auth, opened.sessionToken)).toBeUndefined();
   });
 
   test('a password-only subject revokes its password as before, with no recent sign-in', {

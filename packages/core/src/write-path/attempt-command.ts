@@ -45,6 +45,7 @@ import { sealCommandOutput } from './seal-command-output.ts';
 import { sealDecisionParts } from './seal-decision-parts.ts';
 import { sealDrafts } from './seal-drafts.ts';
 import { stateSealKeyOf } from './state-seal-key-of.ts';
+import { unitIsolationOf } from './unit-isolation-of.ts';
 import { writeStateRows } from './write-state-rows.ts';
 
 /** What one attempt of a command runs with. */
@@ -70,6 +71,8 @@ export interface AttemptInput {
     readonly depth: number;
     readonly causationId: string;
     readonly unitExempt: boolean;
+    /** Whether the unit it runs in was opened serializable (decided by the command the unit was opened for). */
+    readonly unitSerializable: boolean;
   };
 }
 
@@ -88,6 +91,8 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
   const now = clock.now();
   // Decided once, for the command the unit was opened for, and handed on to what runs in it.
   const unitExempt = input.nested?.unitExempt ?? isUnitExemptFromTail(action);
+  const unitSerializable =
+    input.nested?.unitSerializable ?? unitIsolationOf(action, run.input) === 'serializable';
 
   const job = input.nested === undefined ? run.job : undefined;
   // A nested command is caused by the command that invoked it; a continuation job by its effect.
@@ -254,6 +259,12 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
       ? {}
       : { cause: { eventId: opened.event.id, actor: opened.event.actor } }),
     runNested: async (nestedUnit, nestedRun, nested) => {
+      // A nested command runs in this unit at this unit's level: a stricter declaration cannot be kept.
+      if (nestedRun.action.isolation === 'serializable' && !unitSerializable) {
+        throw errors.internal(
+          `"${nestedRun.action.ref}" declares isolation serializable but is invoked inside a unit that is not serializable`,
+        );
+      }
       const { fingerprintKey } = nestedRun;
       if (fingerprintKey === undefined)
         throw errors.internal('the nested run has no fingerprint key');
@@ -264,7 +275,7 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
           ...nestedFingerprint({ ...nestedRun, fingerprintKey }),
           clock,
           prepared: undefined,
-          nested: { ...nested, unitExempt },
+          nested: { ...nested, unitExempt, unitSerializable },
         },
         nestedUnit,
       );

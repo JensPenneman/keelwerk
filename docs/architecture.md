@@ -6737,6 +6737,12 @@ always admitted.
   memory adapter and PGlite run one unit of a scope at a time, so a test of such a race there
   proves nothing and a PostgreSQL test holds one unit open (`parkUnits`) while the other runs.
   A command without the declaration opens its unit with no isolation option, as before.
+  The declaration takes effect only where the command opens its unit: a command run by an `invoke`
+  runs in a savepoint of the invoking command's unit, at that unit's level, so one that declares
+  `serializable` is refused with `core.internal`, writing nothing, when the unit it would run in is
+  not serializable (the unit of a command that declares it, or of a generated `set` with
+  `ifInState`, is); a command that may be invoked and needs the level is invoked only from commands
+  that declare it too.
 - Nested units are savepoints: a command requested with an `invoke` effect runs after the decision
   that requested it, in a savepoint of the same unit, and its failure fails the unit (the decision
   saw no result to catch; section 7.9.5). `unit.nested(fn, { as?, readOnly? })` opens the
@@ -13758,7 +13764,8 @@ or of the credential and ends.
   verifier, as a reset token). Without `subject` it draws a fresh opaque subject as `auth.signUp`
   does, for a person the app records before it hands the link out; a subject that holds a live
   passkey needs `allowExisting` (else `auth.passkey_exists`); a new link retires the subject's older
-  ones, and it writes one `info` line `passkey link issued` with the subject and expiry, never the
+  ones, and the issue's unit is serializable, so two issues for one subject at once leave one live
+  link; it writes one `info` line `passkey link issued` with the subject and expiry, never the
   token. With the link a person without a session registers a passkey and is signed in:
   `auth.checkPasskeyLink {token}` answers the subject and the expiry; `auth.startLinkRegistration
   {token, handleNonce}` is the session start without the recent sign-in (handle, nonce and options
@@ -13773,7 +13780,8 @@ or of the credential and ends.
 - **Removing a passkey** (added 2026-12-08). `auth.credential.revoke` on a passkey needs a session
   authenticated within `reauthenticateWithinMinutes` (`auth.reauthentication_required`) and never
   removes the last way to sign in: another live password or passkey of the subject must remain
-  (`auth.last_credential`, kind `conflict`). The command declares `isolation: 'serializable'` and
+  (`auth.last_credential`, kind `conflict`); a passkey counts only while its `rpId` is the tenant's
+  current one, as one bound to an earlier `rpId` can never sign in again. The command declares `isolation: 'serializable'` and
   loads the subject's credentials in its decision, so on PostgreSQL two removals of the last two
   passkeys cannot both commit: the second to commit is repeated and answers `auth.last_credential`.
   Removing a passkey ends every session opened with it, the caller's own included. A password is

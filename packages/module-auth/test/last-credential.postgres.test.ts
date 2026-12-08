@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { postgresAdapter } from '@keelwerk/adapter-postgres';
 import { startPostgres } from '@keelwerk/testing/postgres';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { asBearer, codeOf } from './support/auth-calls.ts';
+import { asBearer, codeOf, enrol, signIn, subjectOf } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth } from './support/boot-auth.ts';
 import { issueLink, linkAnswer, registerByLink } from './support/link-calls.ts';
 import { type ParkedUnits, parkUnits } from './support/park-units.ts';
@@ -18,7 +18,7 @@ const livePasskeys = async (auth: BootedAuth) =>
 // rewrote a row, the other runs to its answer, and the held one is released: the gate decides the
 // outcome, never a clock. Both commands declare `isolation: 'serializable'`, so the one that commits
 // second fails with a serialization failure, is repeated by the write path, and sees what the first did.
-describe('overlapping removals and finishes on PostgreSQL', () => {
+describe('overlapping removals, finishes and issues on PostgreSQL', () => {
   let postgres: Awaited<ReturnType<typeof startPostgres>>;
   let auth: BootedAuth;
   let units: ParkedUnits;
@@ -144,5 +144,28 @@ describe('overlapping removals and finishes on PostgreSQL', () => {
       'auth.too_many_records',
     ]);
     expect((await livePasskeys(auth)).filter((row) => row.subject === subject)).toHaveLength(25);
+  });
+
+  test('two issues of a link for one subject: one link stays live', {
+    timeout: 60_000,
+  }, async () => {
+    // A subject that already holds a row, so no unit has to create the subject's key first.
+    const person = { identifier: 'race@example.org', password: 'a long enough password 7' };
+    await enrol(auth, person);
+    const subject = await subjectOf(auth, await signIn(auth, person));
+    const issue = () => issueLink(auth, { subject });
+    const liveLinks = async () =>
+      (await sealedRows(auth, 'auth.passkeyLink')).filter(
+        (row) => row.subject === subject && row.usedAt === undefined,
+      );
+    // The first issue is held after it inserted its link: the second reads no link either.
+    const parked = units.parkOn('auth.passkeyLink', 'insert');
+    const held = issue();
+    await parked.arrived;
+    const other = await issue();
+    parked.release();
+    const first = await held;
+    expect([first.subject, other.subject]).toEqual([subject, subject]);
+    expect(await liveLinks()).toHaveLength(1);
   });
 });

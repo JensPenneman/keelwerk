@@ -9,13 +9,7 @@ import { refuseGeneratedWrite } from './refuse-generated-write.ts';
 import { retryUnit } from './retry-unit.ts';
 import type { RunCommandInput } from './run-command-input.ts';
 import { runPrepare } from './run-prepare.ts';
-
-/** A generated `set` that names a state: two of them must not both commit on the same token (section 6.7). A command that declares its `isolation` opens its unit at that level instead. */
-function carriesState(kind: string | undefined, input: unknown): boolean {
-  if (kind !== 'set' || typeof input !== 'object' || input === null) return false;
-  const state: unknown = Reflect.get(input, 'ifInState');
-  return state !== undefined && state !== null;
-}
+import { unitIsolationOf } from './unit-isolation-of.ts';
 
 /**
  * Runs a command below the pipeline (section 7.9.4, phases 2 to 7): `prepare` once outside any
@@ -69,8 +63,7 @@ export async function runCommand(given: RunCommandInput): Promise<CommandResult>
     fingerprint: digests.fingerprint,
     legacyFingerprint: digests.legacyFingerprint,
   });
-  const isolation =
-    action.isolation ?? (carriesState(action.generated, input.input) ? 'serializable' : undefined);
+  const isolation = unitIsolationOf(action, input.input);
   return retryUnit(
     () =>
       input.adapter.unit(
