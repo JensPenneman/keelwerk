@@ -98,4 +98,8 @@ describe('the transport a job is gated under', () => {
   test("a receipt a job's own run wrote says 'job', which is null here too", async () => {
     expect(await transportOf(receiptOver('job'))).toBeNull();
   });
+
+  test("a receipt that keeps 'runtime' (a hook or a control command ran it under null) is null", async () => {
+    expect(await transportOf(receiptOver('runtime'))).toBeNull();
+  });
 });

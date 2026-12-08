@@ -1,15 +1,17 @@
+import { receiptGateTransport } from '../invoker/receipt-gate-transport.ts';
 import type { Unit } from '../storage/unit.ts';
 import type { RedecideInput } from './redecide-input.ts';
 
 /**
  * The transport a re-decide runs the command's loads and checks under: the one the gate judged
  * the original call under. That is the transport of the accepting call, which the command's
- * receipt keeps (a job reads the same value, `worker/prepare-action-job.ts`); never the
+ * receipt keeps (a job reads it through the same helper, `receiptGateTransport`); never the
  * `transport` the decision record holds, which a job reads as its own `'job'`. `input.transport`
  * overrides the receipt (for a receipt that has expired); a receipt that is gone, or that belongs
  * to another action, gives `null`: unknown, where every deny that lists transports applies.
  * A receipt that keeps `'job'` (a worker's run wrote it) or `'runtime'` (a tenant hook or a control
- * command wrote it) gives `null` too: no carrier gates under either, so the gate used `null`.
+ * command wrote it) gives `null` too, through `receiptGateTransport` (no mapping of its own here):
+ * no carrier gates under either, so the gate used `null`.
  * The receipt and the gate still disagree in three cases, where a re-decide can run looser than
  * the original or report a difference that is not real: a control create that carries
  * `who.request` (it ran under `null`, its receipt keeps that request's transport); a command
@@ -26,6 +28,5 @@ export async function recordedTransportOf(
   if (input.transport !== undefined) return input.transport;
   const receipt = await unit.receipts.get(input.commandId);
   if (receipt === undefined || receipt.action !== action) return null;
-  const { transport } = receipt.request;
-  return transport === 'job' || transport === 'runtime' ? null : transport;
+  return receiptGateTransport(receipt.request.transport);
 }

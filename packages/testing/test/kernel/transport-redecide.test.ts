@@ -39,9 +39,9 @@ describe('a re-decide runs under the transport the original call was judged unde
     expect(given.reproduced).toBe(true);
   });
 
-  test("a receipt that keeps 'runtime' is re-decided under null, as a hook or control command ran", async () => {
-    // No carrier gates under 'runtime': a receipt that says it was written by the runtime itself, so
-    // the default is null (every deny bound to X applies); a given 'runtime' re-decides the call as it ran.
+  test("a receipt that keeps 'runtime' is re-decided under null unless 'runtime' is given", async () => {
+    // A hook or a control command writes 'runtime' and runs under null, so null is the default.
+    // This call was gated under a 'runtime' carrier, so only a given 'runtime' reproduces it.
     const { runtime, input } = await reservedOver('runtime', denyOver('x'));
     await expect(expectReproduces(runtime, { commandId, input })).rejects.toThrow(
       /re-deciding library.book.reserve/,

@@ -1,4 +1,5 @@
 import { secretMembersAsRefs } from '../effects/secret-members-as-refs.ts';
+import { receiptGateTransport } from '../invoker/receipt-gate-transport.ts';
 import type { StoredJob } from '../storage/stored-job.ts';
 import { openPersonalMembers } from '../write-path/open-personal-members.ts';
 import { openSecretMembers } from '../write-path/open-secret-members.ts';
@@ -45,9 +46,10 @@ export interface PreparedJob {
    * The transport the gate judges the job under: the one its accepted receipt records, so the check
    * at execution is the one made at acceptance; null for a job with no receipt of its own (an
    * `enqueue` effect), where every transport-scoped deny rule applies and an allow rule limited to
-   * a transport does not. A receipt that a job's own run wrote keeps `'job'`, and a job that takes
-   * such a receipt over (an `enqueue` effect that reuses the command id) is judged under null too:
-   * a job never picks its rules under `'job'`.
+   * a transport does not. A receipt keeps `'job'` when a job's own run wrote it and `'runtime'` when
+   * a tenant hook or a control command did; `receiptGateTransport` reads both as null, the value
+   * those calls ran under, so a job that takes such a receipt over (an `enqueue` effect that reuses
+   * the command id) is judged under null too: a job never picks its rules under either name.
    */
   readonly transport: string | null;
 }
@@ -100,10 +102,7 @@ export async function prepareActionJob(
                   ),
                 ),
               ),
-        transport:
-          receipt === undefined || receipt.request.transport === 'job'
-            ? null
-            : receipt.request.transport,
+        transport: receipt === undefined ? null : receiptGateTransport(receipt.request.transport),
       };
     },
     { readOnly: true },
