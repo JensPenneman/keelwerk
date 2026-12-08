@@ -53,6 +53,13 @@ export interface RedecideInput {
   readonly feedHorizon?: string;
   /** What the record does not hold of the request: its address, and the user agent of a record without a `request` member (section 7.9.6, S-126). */
   readonly request?: Pick<RequestInfo, 'userAgent' | 'connection'>;
+  /**
+   * The transport the gate judged the original call under; it selects the rules bound to
+   * transports in the target load, the item check, the loads and `ctx.ability` of the re-decide.
+   * Absent: the transport the command's receipt kept, or `null` (unknown: every deny that lists
+   * transports applies) when the receipt is gone. Give it when the receipt has expired.
+   */
+  readonly transport?: string | null;
   readonly log: Logger;
   readonly trace: Span;
   /** Default: a principal with the identity of the recorded actor only. */

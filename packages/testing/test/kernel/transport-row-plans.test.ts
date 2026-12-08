@@ -105,7 +105,7 @@ describe('the transport of a call reaches the row plans of the call', () => {
       true,
     );
     const book = await unwrapped<{ id: string }>(
-      call('library.book.create', { title: 'Dune', isbn: '1', addedBy: 'bea' }, bea, 'z'),
+      call('library.book.create', { title: 'Dune', isbn: '1', addedBy: 'bea' }, bea, 'y'),
     );
     const receipt = await call('library.book.reserve', { id: book.id }, bea, 'y', accepted);
     expect(receipt).toMatchObject({ ok: true, receipt: { status: 'accepted' } });

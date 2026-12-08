@@ -40,6 +40,7 @@ import { deferredEffectDifferences } from './deferred-effect-differences.ts';
 import { principalOfActor } from './principal-of-actor.ts';
 import { recordedInputOf } from './recorded-input-of.ts';
 import { recordedRequestOf } from './recorded-request-of.ts';
+import { recordedTransportOf } from './recorded-transport-of.ts';
 import type { RedecideInput } from './redecide-input.ts';
 import type { RedecideResult } from './redecide-result.ts';
 import { replayAnswerers } from './replay-answerers.ts';
@@ -116,7 +117,7 @@ async function replayIn(
     trace: input.trace,
     rules: input.rules,
     flags: recordedFlagSnapshot(registry, first.flags),
-    transport: null, // not recorded: every deny that lists transports applies
+    transport: await recordedTransportOf(unit, input, action.ref),
     apiVersion: input.apiVersion,
     build,
     behaviours: input.behaviours,
@@ -318,8 +319,6 @@ export async function redecide(input: RedecideInput): Promise<RedecideResult> {
     input.namespace,
     input.scope,
     (unit) => replayIn(unit, input, secrets),
-    {
-      readOnly: true,
-    },
+    { readOnly: true },
   );
 }

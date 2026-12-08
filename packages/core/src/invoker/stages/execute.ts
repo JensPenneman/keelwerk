@@ -51,7 +51,6 @@ export interface Executed extends CommandResult {
  */
 export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Executed> {
   const { action, invocation, session, details } = input;
-  const transport = gateTransportOf(invocation.carrier);
   const target = targetOf(action, details);
   if (action.kind === 'command') {
     const commands = env.options.commands;
@@ -106,6 +105,7 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
       message: 'Live updates are not available in this release.',
     });
   }
+  const transport = gateTransportOf(invocation.carrier);
   const { registry, configShapes } = env.appOf(details.resolved.app);
   const { options } = env;
   const { capabilities } = target.handle;

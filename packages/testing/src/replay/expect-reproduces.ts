@@ -51,6 +51,7 @@ export async function expectReproduces(
       ? {}
       : { principal: principalOf(options.principal, address) }),
     ...(options.request === undefined ? {} : { request: options.request }),
+    ...(options.transport === undefined ? {} : { transport: options.transport }),
   }).finally(() => compute.close());
   expect(result.differences, `re-deciding ${result.part} (${options.commandId})`).toEqual([]);
   return result;

@@ -109,6 +109,23 @@ function literalsOf(where: RegExp, except: readonly string[] = []) {
   });
 }
 
+/** The code of a literal or call: comments removed, and what is nested in a brace pair below the first dropped. */
+function topLevelOf(text: string): string {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  let depth = 0;
+  let kept = '';
+  for (const char of code) {
+    if (char === '}') depth -= 1;
+    if (depth <= 1) kept += char;
+    if (char === '{') depth += 1;
+  }
+  return kept;
+}
+
+/** A member `transport: ...` or the shorthand `transport`, not a word in a value, a comment or a nested literal. */
+const namesTransport = /(?:^|[{,])\s*transport\s*[:,}]/;
+const namesTransportOrSpread = /(?:^|[{,])\s*(?:transport\s*[:,}]|\.\.\.(?:base|run|input)\b)/;
+
 describe('the optional members that reach rule selection', () => {
   test('every literal of a state token context names the transport', () => {
     // `sealKey` or the spread of the sealing is the mark of a context; the sealing itself is a part of one.
@@ -124,8 +141,8 @@ describe('the optional members that reach rule selection', () => {
       'invoker/stages/execute.ts',
     ]);
     for (const { file, literal } of contexts) {
-      expect(literal, `${file} builds a token context without a transport`).toMatch(
-        /\btransport\b/,
+      expect(topLevelOf(literal), `${file} builds a token context without a transport`).toMatch(
+        namesTransport,
       );
     }
   });
@@ -141,8 +158,8 @@ describe('the optional members that reach rule selection', () => {
       'write-path/run-command.ts',
     ]);
     for (const { file, literal } of runs) {
-      expect(literal, `${file} builds a command run without a transport`).toMatch(
-        /\btransport\b|\.\.\.(base|run|input)\b/,
+      expect(topLevelOf(literal), `${file} builds a command run without a transport`).toMatch(
+        namesTransportOrSpread,
       );
     }
   });
@@ -150,9 +167,10 @@ describe('the optional members that reach rule selection', () => {
   test('every call of a read runner names the transport', () => {
     for (const file of sources) {
       for (const call of callsIn(readFileSync(file, 'utf8'), ['runRead', 'runGeneratedRead'])) {
-        expect(call, `${relative(sourceDirectory, file)} runs a read without a transport`).toMatch(
-          /\btransport\b/,
-        );
+        expect(
+          topLevelOf(call),
+          `${relative(sourceDirectory, file)} runs a read without a transport`,
+        ).toMatch(namesTransport);
       }
     }
   });
