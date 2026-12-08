@@ -50,6 +50,18 @@ describe('a command that declares serializable and runs by an invoke (14.3.6)', 
     }
   });
 
+  test('runs in the serializable unit of a caller that declares it when a plain command sits between (depth 2)', async () => {
+    const { runtime, call, lines } = await boot();
+    try {
+      const done = await call('ledger.deepCaller');
+      expect(done.outcome.ok).toBe(true);
+      expect(done.levels).toEqual(['serializable']);
+      expect(await lines()).toBe(1);
+    } finally {
+      await runtime.stop();
+    }
+  });
+
   test('is refused with an internal error, and writes nothing, in the unit of a caller that does not', async () => {
     const { runtime, call, lines } = await boot();
     try {

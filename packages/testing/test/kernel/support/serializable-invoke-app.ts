@@ -50,8 +50,26 @@ const strictCaller = defineCommand(ledgerBase, {
   decide: () => ({ events: [], effects: [invoke(guarded, {})], result: { done: true } }),
 });
 
+/** Declares nothing and invokes the guarded command: it sits between a strict caller and the guarded one. */
+const relay = defineCommand(ledgerBase, {
+  input: shape({}),
+  output: shape({ done: field.boolean() }),
+  principal: 'user',
+  execution: 'sync',
+  decide: () => ({ events: [], effects: [invoke(guarded, {})], result: { done: true } }),
+});
+/** Declares serializable and invokes the relay, so the guarded command runs at depth 2. */
+const deepCaller = defineCommand(ledgerBase, {
+  input: shape({}),
+  output: shape({ done: field.boolean() }),
+  principal: 'user',
+  execution: 'sync',
+  isolation: 'serializable',
+  decide: () => ({ events: [], effects: [invoke(relay, {})], result: { done: true } }),
+});
+
 const ledger = defineModule(ledgerBase, {
-  actions: { guarded, plainCaller, strictCaller },
+  actions: { guarded, plainCaller, strictCaller, relay, deepCaller },
   policies: {
     guarded: { open: defineRule(ledgerBase, guarded, { effect: 'allow', principal: 'user' }) },
     plainCaller: {
@@ -59,6 +77,10 @@ const ledger = defineModule(ledgerBase, {
     },
     strictCaller: {
       open: defineRule(ledgerBase, strictCaller, { effect: 'allow', principal: 'user' }),
+    },
+    relay: { open: defineRule(ledgerBase, relay, { effect: 'allow', principal: 'user' }) },
+    deepCaller: {
+      open: defineRule(ledgerBase, deepCaller, { effect: 'allow', principal: 'user' }),
     },
   },
 });

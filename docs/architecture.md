@@ -13781,11 +13781,11 @@ or of the credential and ends.
   authenticated within `reauthenticateWithinMinutes` (`auth.reauthentication_required`) and never
   removes the last way to sign in: another live password or passkey of the subject must remain
   (`auth.last_credential`, kind `conflict`); a passkey counts only while its `rpId` is the tenant's
-  current one, as one bound to an earlier `rpId` can never sign in again. The command declares `isolation: 'serializable'` and
-  loads the subject's credentials in its decision, so on PostgreSQL two removals of the last two
-  passkeys cannot both commit: the second to commit is repeated and answers `auth.last_credential`.
-  Removing a passkey ends every session opened with it, the caller's own included. A password is
-  revoked as before, with no recent sign-in and no guard.
+  current one, as one bound to an earlier `rpId` can never sign in again. The command declares
+  `isolation: 'serializable'` and loads the subject's credentials in its decision, so on PostgreSQL
+  two removals of the last two passkeys cannot both commit: the second to commit is repeated and
+  answers `auth.last_credential`. Removing a passkey ends every session opened with it, the caller's
+  own included. A password is revoked as before, with no recent sign-in and no guard.
 - Operators help users through `core.tenant.enter` and these actions, never by reading verifiers.
 
 As built in M1 (added 2026-11-05, register entries 439 and 440): `accounts.profile.changePassword`
