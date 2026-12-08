@@ -35,6 +35,14 @@ export function freshHandleNonce(): string {
   return randomBytes(32).toString('base64url');
 }
 
+/** Every form a base64url value could be found in: its text, its hex and its raw bytes as latin1. */
+export function base64urlForms(...values: readonly string[]): string[] {
+  return values.flatMap((text) => {
+    const bytes = Buffer.from(text, 'base64url');
+    return [text, bytes.toString('hex'), bytes.toString('latin1')];
+  });
+}
+
 /** Starts a registration as the holder of `headers`, then finishes it with `device` (overrides apply to the finish only). */
 export async function registerPasskey(
   app: Requester,

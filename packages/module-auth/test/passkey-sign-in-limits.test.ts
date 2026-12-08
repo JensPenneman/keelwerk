@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { codeOf } from './support/auth-calls.ts';
 import type { StorageKind } from './support/boot-auth.ts';
-import { bootPasskeys, passkeySignIn, registerPasskey } from './support/passkey-calls.ts';
+import {
+  bootPasskeys,
+  passkeySignIn,
+  registeredPasskey,
+  registerPasskey,
+  signInState,
+  startSignInCeremony,
+} from './support/passkey-calls.ts';
 import { softAuthenticator } from './support/soft-authenticator.ts';
 
 describe.each(['memory', 'pglite'] as const)(
@@ -56,6 +63,32 @@ describe.each(['memory', 'pglite'] as const)(
         expect((await start(auth, address)).ok, address).toBe(true);
       }
       expect(codeOf(await start(auth, '192.0.2.4'))).toBe('core.rate_limited');
+    });
+
+    test('a refused sign-in burns its ceremony under every spelling of the id', {
+      timeout,
+    }, async () => {
+      const { auth, headers } = await bootPasskeys(kind);
+      const device = softAuthenticator('Ed25519');
+      const credentialId = await registeredPasskey(auth, headers, device);
+      const { ceremonyId, options } = await startSignInCeremony(auth);
+      expect(ceremonyId).toMatch(/[a-f]/);
+      const before = await signInState(auth, credentialId, ceremonyId);
+      const origin = 'https://acme.example';
+      const refused = await auth.request('auth.signInWithPasskey', {
+        ceremonyId,
+        credential: device.assert(options, { origin, flipSignature: true }),
+      });
+      expect(codeOf(refused)).toBe('auth.passkey_refused');
+      const honest = await auth.request('auth.signInWithPasskey', {
+        ceremonyId: ceremonyId.toUpperCase(),
+        credential: device.assert(options, { origin }),
+      });
+      expect(codeOf(honest)).toBe('core.rate_limited');
+      expect(await signInState(auth, credentialId, ceremonyId)).toEqual({
+        ...before,
+        usedAt: undefined,
+      });
     });
 
     test('the seventh sign-in of one passkey in a minute is limited, and passes a minute later', {

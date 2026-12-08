@@ -1,4 +1,4 @@
-import type { StandardResult, StandardSchemaV1 } from '@keelwerk/core';
+import { canonicalizeJson, type StandardResult, type StandardSchemaV1 } from '@keelwerk/core';
 
 const mostChars = 4096;
 
@@ -9,7 +9,7 @@ function validate(value: unknown): StandardResult<Results> {
     return { issues: [{ message: 'expected an object' }] };
   }
   try {
-    if (JSON.stringify(value).length > mostChars) {
+    if (canonicalizeJson(value).length > mostChars) {
       return { issues: [{ message: `is longer than ${mostChars} characters` }] };
     }
   } catch {
@@ -28,9 +28,10 @@ const standard = {
 
 /**
  * The `clientExtensionResults` member of a browser's WebAuthn answer: a plain object of at most
- * 4096 characters of JSON, whatever it holds. The browser always sends it; no extension is acted on
- * (a passkey is judged by its signature, never by an extension), so the member is checked for size
- * and then ignored.
+ * 4096 characters of canonical JSON, whatever it holds. A value the command fingerprint cannot
+ * canonicalise (an infinite number, a lone surrogate) is a validation issue here, never an internal
+ * error later. The browser always sends it; no extension is acted on (a passkey is judged by its
+ * signature, never by an extension), so the member is checked for size and then ignored.
  */
 export const clientExtensionResults: StandardSchemaV1<Results, Results> = {
   '~standard': standard,

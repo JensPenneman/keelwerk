@@ -13546,14 +13546,23 @@ reads roles trusts every fill the application composed.
   pass: the same bound as the cap of 25 above. A subject left with two handles can still register,
   because a ceremony that carries either handle finishes. The finish,
   `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's answer only: registration
-  stores no name for the passkey.
+  stores no name for the passkey. Its input limits are fixed: `id` and `rawId` at most 1,366
+  characters, `type` and `authenticatorAttachment` 32, `clientExtensionResults` a plain object of at
+  most 4,096 characters of canonical JSON (a value that cannot be canonicalised, such as an infinite
+  number or a lone surrogate, is refused too), and in `response` `clientDataJSON` at most 4,096,
+  `attestationObject` 16,384, `transports` a list of texts of at most 32 characters each, and the
+  ignored copies `publicKey` at most 1,024, `publicKeyAlgorithm` an integer and `authenticatorData`
+  at most 16,384; anything larger and any other member is refused with `core.validation`.
   Attestation `none` and packed self attestation only.
   A person who registered a passkey with a resident key signs in with it through two public
   actions, added 2026-12-08. `auth.startPasskeySignIn` takes no input and names no account: it
   reads only the relying party, writes a ceremony of kind `signIn` (no subject, no user handle) and
   answers `ceremonyId` and the options (`challenge`, `timeout`, `rpId`, `userVerification:
   'required'`, no `allowCredentials`), the same for every caller. `auth.signInWithPasskey` takes
-  `ceremonyId` and the browser's answer and checks WebAuthn Level 3 section 7.2: the ceremony, the
+  `ceremonyId` and the browser's answer (the same members and limits as the registration finish
+  for `id`, `rawId`, `type`, `authenticatorAttachment`, `clientExtensionResults` and
+  `clientDataJSON`; `authenticatorData` at most 2,048, `signature` 1,024 and `userHandle` 88; any
+  other member is refused with `core.validation`) and checks WebAuthn Level 3 section 7.2: the ceremony, the
   live passkey with the credential id (none, whatever the reason, is `auth.unknown_credential` of
   kind `unauthenticated`, without details, so a browser can forget the passkey through
   `signalUnknownCredential`), the user handle (present and equal to the stored one), the client
@@ -13759,7 +13768,11 @@ A passkey ceremony start (`auth.startPasskeyRegistration` or `auth.startPasskeyS
 one token of the per-tenant bucket `ceremony-starts` (the setting `ceremonyStartsPerMinute`,
 default 60), so the ceremony rows, which nothing purges until `purgeRows` exists, cannot grow
 faster than that: the default is low on purpose and an application with many users raises it
-knowingly. A refused passkey finish or sign-in (`auth.finishPasskeyRegistration`,
+knowingly. Accepted cost: a few addresses (six at the default, each IPv6 /64 counting as one, since
+each address has 10 calls a minute) can use the bucket up and hold off every new passkey ceremony
+of the tenant, sign-in starts included, while they keep going; sessions already open are not
+touched. An application whose people sign in only with passkeys keeps a second way in or raises the
+setting. The bucket goes when ceremonies stop being lasting rows. A refused passkey finish or sign-in (`auth.finishPasskeyRegistration`,
 `auth.signInWithPasskey`) is charged to the per-ceremony failure bucket `ceremony:<ceremonyId>`
 (capacity 1, refilled in 300 seconds) on any declared error, so the next finish or sign-in with
 that id is refused at `admit` with `core.rate_limited`; the charge is taken after the answer in its

@@ -2,22 +2,21 @@ import { erasure } from '@keelwerk/events';
 import { findPlaintext } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { livePasskeys } from '../src/lib/live-passkeys.ts';
-import { asBearer, enrol, signIn, subjectOf } from './support/auth-calls.ts';
+import { asBearer, enrol, grace, signIn, subjectOf } from './support/auth-calls.ts';
 import { authErasingApp, bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { encodeCbor } from './support/encode-cbor.ts';
-import { configurePasskeys, freshHandleNonce, sealedRows } from './support/passkey-calls.ts';
+import {
+  base64urlForms,
+  configurePasskeys,
+  freshHandleNonce,
+  passkeyAnswer,
+  sealedRows,
+  startSignInCeremony,
+} from './support/passkey-calls.ts';
 import { type SoftAuthenticator, softAuthenticator } from './support/soft-authenticator.ts';
 import { walkStore } from './support/store-walk.ts';
 
 type Row = Readonly<Record<string, unknown>>;
-
-/** Every form a user handle and its nonce could be found in: base64url text, hex, and the raw bytes as latin1. */
-function handleForms(handle: string, handleNonce: string): string[] {
-  return [handle, handleNonce].flatMap((text) => {
-    const bytes = Buffer.from(text, 'base64url');
-    return [text, bytes.toString('hex'), bytes.toString('latin1')];
-  });
-}
 
 /** Runs `livePasskeys` over rows that are already loaded: the filter it applies, without a decision. */
 function liveAmong(rows: readonly Row[], subject: string): readonly unknown[] {
@@ -139,7 +138,7 @@ describe.each(['memory', 'pglite'] as const)(
         publicKey,
         Buffer.from(device.credentialId).toString('latin1'),
         Buffer.from(encodeCbor(device.coseKey)).toString('latin1'),
-        ...handleForms(handle, handleNonce),
+        ...base64urlForms(handle, handleNonce),
       ];
       expect(findPlaintext(text, markers)).toEqual([]);
       // The probe sees raw bytes that a stored base64url blob (a kept attestationObject) carries.
@@ -163,7 +162,7 @@ describe.each(['memory', 'pglite'] as const)(
       const { startId, handleNonce } = await register(device);
       const handle = device.userHandle ?? '';
       expect(handle).toHaveLength(43);
-      const markers = handleForms(handle, handleNonce);
+      const markers = base64urlForms(handle, handleNonce);
       const before = await auth.inUnit((unit) => unit.receipts.get(startId));
       expect(before?.fingerprint).toMatch(/^kwf1\.[0-9a-f]{64}$/);
       await erase();
@@ -179,6 +178,62 @@ describe.each(['memory', 'pglite'] as const)(
       // fingerprint, keyed under the tenant's fingerprint key, to the erased marker.
       const left = await auth.inUnit((unit) => unit.receipts.get(startId));
       expect(left?.fingerprint ?? '').not.toMatch(/^kwf1\./);
+    });
+    /**
+     * Registers a passkey, signs in with it (as an anonymous caller, or while a session of another
+     * person is presented), erases the passkey's person and looks through the whole store.
+     */
+    async function signInThenErase(presented: 'nothing' | 'another persons session') {
+      const { auth, walk, erase, register } = await boot();
+      const device = softAuthenticator('P-256');
+      await register(device);
+      const credentialId = Buffer.from(device.credentialId).toString('base64url');
+      const handle = device.userHandle ?? '';
+      if (presented !== 'nothing') await enrol(auth, grace);
+      const other = presented === 'nothing' ? undefined : await signIn(auth, grace);
+      const headers = other === undefined ? {} : asBearer(other.sessionToken);
+      const commandId = crypto.randomUUID();
+      const { ceremonyId, options } = await startSignInCeremony(auth);
+      const done = await auth.request(
+        'auth.signInWithPasskey',
+        { ceremonyId, credential: device.assert(options, { origin: 'https://acme.example' }) },
+        { headers, commandId },
+      );
+      const answer = passkeyAnswer(done);
+      expect(answer.sessionToken).toMatch(/^pss_/);
+      const before = await auth.inUnit((unit) => unit.receipts.get(commandId));
+      expect(before?.fingerprint).toMatch(/^kwf1\.[0-9a-f]{64}$/);
+      await erase();
+      const { text } = await walk.contents();
+      expect(text.length).toBeGreaterThan(0);
+      // The texts a later log would show, and the raw bytes inside any blob: the id the
+      // authenticator sent as `id` and `rawId`, and the user handle it sent back.
+      const markers = [
+        ...base64urlForms(credentialId, handle),
+        Buffer.from(device.credentialId).toString('latin1'),
+      ];
+      expect(findPlaintext(text, markers)).toEqual([]);
+      // The probe sees each form of them in a blob, so an empty answer is no blind spot.
+      const blob = JSON.stringify({
+        kept: Buffer.from([1, ...device.credentialId, 4]).toString('base64url'),
+      });
+      expect(findPlaintext(blob, markers)).not.toEqual([]);
+      const left = await auth.inUnit((unit) => unit.receipts.get(commandId));
+      expect(left?.fingerprint ?? '').not.toMatch(/^kwf1\./);
+      return left;
+    }
+
+    test('a passkey sign-in leaves no credential id or user handle after the erasure, and its receipt loses its keyed fingerprint', {
+      timeout,
+    }, async () => {
+      await signInThenErase('nothing');
+    });
+
+    test("the receipt of a sign-in made while another person's session was presented is kept, with its keyed fingerprint replaced and no credential id or user handle left", {
+      timeout,
+    }, async () => {
+      // The receipt belongs to the presented session of the other person, so the erasure keeps it.
+      expect(await signInThenErase('another persons session')).toBeDefined();
     });
   },
 );

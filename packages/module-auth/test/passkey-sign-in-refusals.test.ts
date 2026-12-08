@@ -1,4 +1,4 @@
-import { type LoggedLine, recordingLogger } from '@keelwerk/testing';
+import { findPlaintext, type LoggedLine, recordingLogger } from '@keelwerk/testing';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { PasskeyCheck } from '../src/lib/checked.ts';
 import { asBearer, codeOf, enrol, signIn } from './support/auth-calls.ts';
@@ -6,6 +6,7 @@ import { type BootedAuth, bootAuth, type StorageKind } from './support/boot-auth
 import { encodeCbor } from './support/encode-cbor.ts';
 import {
   attemptPasskeySignIn,
+  base64urlForms,
   configurePasskeys,
   registerPasskey,
   signInState,
@@ -123,20 +124,21 @@ describe.each(['memory', 'pglite'] as const)(
       const refused = lines.filter((line) => line.message === 'passkey sign-in refused');
       expect(refused).toHaveLength(1);
       expect(refused[0]?.fields).toMatchObject({ ceremonyId, check: 'origin' });
-      const text = JSON.stringify(lines);
-      for (const secret of [
-        options.challenge,
+      // Every form of each value: base64url text, hex and the raw bytes as latin1, and the origin as written.
+      const secrets = [
+        ...base64urlForms(
+          options.challenge,
+          credential.rawId,
+          credential.response.userHandle ?? '',
+          credential.response.signature,
+          credential.response.authenticatorData,
+          credential.response.clientDataJSON,
+          Buffer.from(encodeCbor(device.coseKey)).toString('base64url'),
+        ),
         'evil.example',
-        credential.rawId,
-        credential.response.userHandle ?? '',
-        credential.response.signature,
-        credential.response.authenticatorData,
-        credential.response.clientDataJSON,
-        Buffer.from(encodeCbor(device.coseKey)).toString('base64url'),
-      ]) {
-        expect(secret).not.toBe('');
-        expect(text).not.toContain(secret);
-      }
+      ];
+      expect(secrets.every((secret) => secret !== '')).toBe(true);
+      expect(findPlaintext(JSON.stringify(lines), secrets)).toEqual([]);
     });
 
     test('an unknown credential logs the check unknownCredential', { timeout }, async () => {
