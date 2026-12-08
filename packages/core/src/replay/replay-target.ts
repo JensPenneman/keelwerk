@@ -38,6 +38,7 @@ export async function replayTarget(
     input: run.input,
     reads,
     flags: run.flags,
+    transport: run.transport ?? null,
   });
   return { entry, row };
 }

@@ -9,6 +9,7 @@ import type { Scope } from '../../storage/scope.ts';
 import { stateTokenEncoder } from '../../tokens/state-token-encoder.ts';
 import { stateTokenSealing } from '../../tokens/state-token-sealing.ts';
 import type { CommandResult } from '../command-runner.ts';
+import { gateTransportOf } from '../gate-transport-of.ts';
 import type { Invocation } from '../invocation.ts';
 import type { InvocationSession } from '../invocation-session.ts';
 import type { InvokerEnv } from '../invoker-env.ts';
@@ -104,6 +105,7 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
       message: 'Live updates are not available in this release.',
     });
   }
+  const transport = gateTransportOf(invocation.carrier);
   const { registry, configShapes } = env.appOf(details.resolved.app);
   const { options } = env;
   const { capabilities } = target.handle;
@@ -127,6 +129,7 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
           epoch,
           ...(options.epochOf === undefined ? {} : { epochOf: options.epochOf }),
           flags: input.flags,
+          transport,
         });
       }
       const sealing = await stateTokenSealing(options.keys, target.scope);
@@ -148,6 +151,7 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
         trace: input.span,
         rules,
         flags: input.flags,
+        transport,
         queryState: stateTokenEncoder({
           registry,
           rules,
@@ -156,6 +160,7 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
           epochOf: options.epochOf,
           ...sealing,
           flags: input.flags,
+          transport,
         }),
         namespaceOf: (scope) => (scope.level === 'backend' ? backendNamespace : target.namespace),
         ...(capabilities === undefined

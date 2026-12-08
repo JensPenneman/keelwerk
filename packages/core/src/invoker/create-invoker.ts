@@ -13,6 +13,7 @@ import type { Span } from '../observability/span.ts';
 import { reactionJobAction } from '../reactions/reaction-job-action.ts';
 import type { ActionEntry } from '../registry/action-entry.ts';
 import type { InvokerStage } from './decision-hook.ts';
+import { gateTransportOf } from './gate-transport-of.ts';
 import type { Invocation } from './invocation.ts';
 import type { Invoker } from './invoker.ts';
 import type { InvokerEnv } from './invoker-env.ts';
@@ -22,6 +23,7 @@ import type { LiveFrame } from './live-frame.ts';
 import { mapUnknownError } from './map-unknown-error.ts';
 import { openSession } from './open-session.ts';
 import type { Outcome } from './outcome.ts';
+import { reportDecision } from './report-decision.ts';
 import { routeSubscribe } from './route-subscribe.ts';
 import { sessionOf } from './session-of.ts';
 import { admit } from './stages/admit.ts';
@@ -122,12 +124,13 @@ async function run(
   state.stage = 'translate';
   const input = await translate(translation, 'input', action, validated);
   state.stage = 'authorize';
+  const transport = gateTransportOf(inv.carrier);
   const matched = authorize({
     registry,
     rules,
     action,
     session,
-    transport: inv.carrier.job === undefined ? inv.carrier.transport : inv.carrier.job.transport,
+    transport,
     value: input,
     flags,
   });
@@ -162,6 +165,7 @@ async function run(
       principal: session.principal,
       scope: answered.scope,
       flags,
+      transport,
       outputOf: (one) => env.entityOutputOf(registry, one),
       relations: relationsAfter(registry, action, details),
       environment: env.options.environment,
@@ -237,21 +241,15 @@ export function createInvoker(options: InvokerOptions): Invoker {
         action: state.action?.ref ?? inv.action,
         outcome,
       }) as Outcome<O>;
-      if (options.onDecision !== undefined) {
-        try {
-          options.onDecision({
-            kind: 'invoke',
-            requestId: inv.requestId,
-            action: state.action?.ref ?? inv.action,
-            transport: inv.carrier.transport,
-            stage: completed.ok ? 'complete' : state.stage,
-            rules: state.rules ?? (completed.ok ? [] : (completed.error.rules ?? [])),
-            ...(completed.ok ? {} : { error: completed.error }),
-          });
-        } catch (error) {
-          state.log.warn('the decision hook failed', { error: String(error) });
-        }
-      }
+      reportDecision(options.onDecision, state.log, {
+        kind: 'invoke',
+        requestId: inv.requestId,
+        action: state.action?.ref ?? inv.action,
+        transport: inv.carrier.transport,
+        stage: completed.ok ? 'complete' : state.stage,
+        rules: state.rules ?? (completed.ok ? [] : (completed.error.rules ?? [])),
+        ...(completed.ok ? {} : { error: completed.error }),
+      });
       // The log, the span and the decision hook keep the head's action reference and error code; the caller sees the version's.
       return (
         !completed.ok && state.translation !== undefined

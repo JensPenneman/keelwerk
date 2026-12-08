@@ -31,6 +31,7 @@ export function readSession(input: GeneratedReadInput): ReadSession {
     rules: input.rules,
     action: input.action,
     context: principalContextOf(registry, input.principal, input.scope, input.tokens.flags),
+    transport: input.transport,
   });
   const answerer: RelationAnswerer = async (ref, node, ids) => {
     const related = registry.entities.get(ref);

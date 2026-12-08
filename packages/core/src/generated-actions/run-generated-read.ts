@@ -32,6 +32,8 @@ export interface RunGeneratedReadInput {
   readonly epochOf?: (scope: Scope) => number;
   /** The invocation's flag snapshot; absent: declared defaults. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. Absent: `null`. */
+  readonly transport?: string | null;
   readonly signal?: AbortSignal;
 }
 
@@ -53,6 +55,7 @@ export async function runGeneratedRead(input: RunGeneratedReadInput): Promise<un
     });
   }
   const rules = input.rules ?? effectiveRules(registry);
+  const transport = input.transport ?? null;
   input.signal?.throwIfAborted();
   const sealKey = await stateTokenKey(input.keys, input.scope);
   input.signal?.throwIfAborted();
@@ -78,7 +81,9 @@ export async function runGeneratedRead(input: RunGeneratedReadInput): Promise<un
           epochOf: input.epochOf,
           sealKey,
           flags: input.flags,
+          transport,
         },
+        transport,
         scope: unit.scope,
         input: input.input,
         head,

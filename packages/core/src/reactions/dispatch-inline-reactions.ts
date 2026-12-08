@@ -130,6 +130,7 @@ export async function dispatchInlineReactions(
         scope: run.scope,
         written: wrote,
         flags: run.flags,
+        transport: run.transport ?? null,
       });
       performed.push({
         scene: {

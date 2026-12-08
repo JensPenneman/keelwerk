@@ -40,6 +40,7 @@ import { deferredEffectDifferences } from './deferred-effect-differences.ts';
 import { principalOfActor } from './principal-of-actor.ts';
 import { recordedInputOf } from './recorded-input-of.ts';
 import { recordedRequestOf } from './recorded-request-of.ts';
+import { recordedTransportOf } from './recorded-transport-of.ts';
 import type { RedecideInput } from './redecide-input.ts';
 import type { RedecideResult } from './redecide-result.ts';
 import { replayAnswerers } from './replay-answerers.ts';
@@ -75,7 +76,6 @@ async function replayIn(
   const given = await recordedInputOf(unit, record, commandId, input.input);
   const source = { ...input, input: given, action, fingerprintKey: secrets.fingerprintKey };
   await checkRecordedInput(unit, source, events, record.inputDigest);
-  const authority = action.contributedBy ?? action.module;
   const principal = input.principal ?? principalOfActor(first.actor, input.scope);
   const recordedRequest = await recordedRequestOf(
     unit,
@@ -117,6 +117,7 @@ async function replayIn(
     trace: input.trace,
     rules: input.rules,
     flags: recordedFlagSnapshot(registry, first.flags),
+    transport: await recordedTransportOf(unit, input, action.ref),
     apiVersion: input.apiVersion,
     build,
     behaviours: input.behaviours,
@@ -231,7 +232,7 @@ async function replayIn(
       registry,
       behaviours: input.behaviours,
       drafts: decided.drafts,
-      authority,
+      authority: action.contributedBy ?? action.module,
       now: clock.now(),
       meta: () => meta,
       reads,
@@ -318,8 +319,6 @@ export async function redecide(input: RedecideInput): Promise<RedecideResult> {
     input.namespace,
     input.scope,
     (unit) => replayIn(unit, input, secrets),
-    {
-      readOnly: true,
-    },
+    { readOnly: true },
   );
 }

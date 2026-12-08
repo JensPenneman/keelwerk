@@ -23,6 +23,7 @@ export async function answerAsk(
   context: AnswerContext,
   deps: AnswerDeps,
   rules: readonly NormalizedRule[],
+  transport: string | null,
 ): Promise<unknown> {
   const action = context.registry.actions.get(request.ref);
   if (action === undefined)
@@ -51,6 +52,7 @@ export async function answerAsk(
       context.flagSnapshot,
     ),
     rules,
+    transport,
   });
   if (!ability.can(request.ref, request.input)) {
     throw forbiddenError({ rules: [], action: request.ref });

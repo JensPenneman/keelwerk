@@ -50,6 +50,7 @@ export async function runInvokeEffect(
     scope: run.scope,
     input,
     flags: run.flags,
+    transport: run.transport ?? null,
     caller: scene.module,
   });
   if (effect.as !== undefined) {

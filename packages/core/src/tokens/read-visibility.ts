@@ -68,7 +68,7 @@ export function readVisibility(
       context.rules,
       readAction(entry, name),
       principalContext,
-      null,
+      context.transport ?? null,
       undefined,
     )) {
       if (found.has(rule.id)) continue;

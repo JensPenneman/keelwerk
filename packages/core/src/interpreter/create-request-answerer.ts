@@ -21,6 +21,8 @@ import type { RequestAuthorities } from './request-authorities.ts';
 export interface AnswererOptions {
   /** The normalised rules, after the policy overrides, for the caller's view and the gate of `ask`. */
   readonly rules: readonly NormalizedRule[];
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
+  readonly transport: string | null;
   /** The invoked action: its plan serves `ctx.target`. */
   readonly action?: ActionEntry;
   readonly inScope: ScopeRunner;
@@ -41,7 +43,7 @@ export interface AnswererOptions {
 export function createRequestAnswerer(options: AnswererOptions): RequestAnswerer {
   const deps: AnswerDeps = {
     ...(options.action === undefined ? {} : { action: options.action }),
-    views: createCallerViews(options.rules, options.action),
+    views: createCallerViews(options.rules, options.action, options.transport),
     inScope: options.inScope,
     contexts: options.contexts,
     authorities: options.authorities,
@@ -53,7 +55,7 @@ export function createRequestAnswerer(options: AnswererOptions): RequestAnswerer
   const answerer: RequestAnswerer = {
     load: (request, context) => answerLoad(request, context, deps),
     maybe: answerMaybe,
-    ask: (request, context) => answerAsk(request, context, deps, options.rules),
+    ask: (request, context) => answerAsk(request, context, deps, options.rules, options.transport),
     all: (request, context) => batchAllMembers(request, context, deps),
     flag: answerFlag,
     id: answerId,

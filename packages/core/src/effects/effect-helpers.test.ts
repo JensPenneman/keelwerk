@@ -82,6 +82,7 @@ describe('module service principals', () => {
       principal,
       scope: tenant,
       input: {},
+      transport: null,
       caller,
     });
 

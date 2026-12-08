@@ -42,6 +42,7 @@ function inputOf(over: Partial<ShapeInput> & Pick<ShapeInput, 'action' | 'output
     rules: [normalizeRule(own)],
     principal: user('ada'),
     scope: { level: 'tenant', backendId: 'b1', tenantId: 't1' },
+    transport: null,
     environment: 'test',
     onDropped: () => undefined,
     ...over,

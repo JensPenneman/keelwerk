@@ -59,6 +59,7 @@ export function createLiveKernel(
   session: InvocationSession,
   details: SessionDetails,
   entity: string,
+  transport: string | null,
   span?: Pick<Span, 'setAttribute'>,
   authority?: LiveKernelAuthority,
 ): LiveKernel {
@@ -108,6 +109,7 @@ export function createLiveKernel(
       otherDetails,
       scope,
       epoch,
+      transport,
       log,
       span,
     });
@@ -116,6 +118,7 @@ export function createLiveKernel(
       rules,
       action,
       context: principalContextOf(registry, other.principal, scope, flags),
+      transport,
     });
     const { plan } = caller;
     const idsCondition: Condition | undefined =
@@ -133,6 +136,7 @@ export function createLiveKernel(
       principal: other.principal,
       rules,
       tokens,
+      transport,
       scope,
       input,
       head: 0n,

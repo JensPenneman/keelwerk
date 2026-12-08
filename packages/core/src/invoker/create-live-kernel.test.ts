@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { user } from '../../test/invoker/invoker-kit.ts';
 import {
+  deniedRegistry,
   entity,
   operator,
   registry,
@@ -11,6 +12,7 @@ import {
 import { readFilter } from '../generated-actions/read-filter.ts';
 import { liveKernelOf } from '../live/live-kernel-of.ts';
 import type { Principal } from '../principals/principal.ts';
+import type { Registry } from '../registry/registry.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
 import { issueStateToken } from '../tokens/issue-state-token.ts';
 import { stateTokenKey } from '../tokens/state-token-key.ts';
@@ -42,6 +44,18 @@ describe('the live kernel and its views', () => {
     expect(ada).toMatch(/^[0-9a-f]{64}$/);
     expect(await keyOf(user('bob'))).not.toBe(ada);
     expect(await keyOf(operator())).not.toBe(ada);
+  });
+
+  test("a view of a subscriber over Y keeps the owner's plan when a deny is bound to X", async () => {
+    const keyOf = async (served: Registry, transport: string | null): Promise<string> => {
+      const { open, kernelOf } = setup({}, served);
+      const session = open(user('ada'));
+      return (await kernelOf(session, entity, transport).view(session, {})).planKey;
+    };
+    const base = await keyOf(registry, 'y');
+    expect(await keyOf(deniedRegistry, 'y')).toBe(base);
+    expect(await keyOf(deniedRegistry, null)).not.toBe(base);
+    expect(await keyOf(deniedRegistry, 'x')).not.toBe(base);
   });
 
   test('a filter with a relation quantifier is unsupported', async () => {

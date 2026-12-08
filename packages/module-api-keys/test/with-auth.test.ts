@@ -15,6 +15,23 @@ const authKeysApp = defineApp({
   policies: { add: [selfErase] },
 });
 
+// A deny for every user on the REST mount: the general invoke endpoint is judged under `http`.
+const noUserOverRest = {
+  id: 'app.noUserOverRest',
+  module: 'app',
+  effect: 'deny',
+  principal: 'user',
+  subject: { transports: ['rest'] },
+  actions: ['*'],
+  reason: 'Not over the REST mount.',
+  disabled: false,
+} as const;
+const restDeniedApp = defineApp({
+  id: 'auth-keys-rest-denied',
+  modules: [auth, apiKeys, library, rest] as const,
+  policies: { add: [selfErase, noUserOverRest] },
+});
+
 const ada = { identifier: 'ada@example.org', password: 'correct horse battery staple' };
 const grace = { identifier: 'grace@example.org', password: 'hopper-cobol-1959-navy' };
 const notAccepted = 'The API key was not accepted.';
@@ -24,10 +41,10 @@ describe.each(['memory', 'pglite'] as const)(
   (kind: KeysStorage) => {
     const timeout = kind === 'pglite' ? 60_000 : 10_000;
 
-    async function boot() {
+    async function boot(app: typeof authKeysApp | typeof restDeniedApp = authKeysApp) {
       const worker = erasure({ pollMs: 3_600_000 });
       const started = await startTransportRuntime({
-        app: authKeysApp,
+        app,
         host: httpHost({ listen: { port: 0 }, trustedProxies: ['127.0.0.1'] }),
         adapter: kind,
         tenants: ['acme'],
@@ -105,6 +122,30 @@ describe.each(['memory', 'pglite'] as const)(
       expect(refused.status).toBe(401);
       expect(refused.text).toContain(notAccepted);
       expect((await app.invoke('library.book.query', {}, graceKey.key)).status).toBe(200);
+    });
+
+    test('with a deny bound to REST the owner lists, gets and revokes their keys over invoke', {
+      timeout,
+    }, async () => {
+      const app = await boot(restDeniedApp);
+      const adaSession = await app.signIn(ada);
+      const graceSession = await app.signIn(grace);
+      const adaKey = await app.makeKey(adaSession, ['read']);
+      expect(await app.keyIds(adaSession)).toEqual([adaKey.id]);
+      expect(await app.keyIds(graceSession)).toEqual([]);
+      const own = await app.invoke('api-keys.key.get', { ids: [adaKey.id] }, adaSession);
+      expect(own.status).toBe(200);
+      expect((own.value as { list: { id: string }[] }).list.map((row) => row.id)).toEqual([
+        adaKey.id,
+      ]);
+      const theirs = await app.invoke('api-keys.key.get', { ids: [adaKey.id] }, graceSession);
+      expect((theirs.value as { notFound: string[] }).notFound).toEqual([adaKey.id]);
+      const stolen = await app.invoke('api-keys.key.revoke', { id: adaKey.id }, graceSession);
+      expect(stolen.status).toBe(404);
+      expect((await app.invoke('api-keys.key.revoke', { id: adaKey.id }, adaSession)).status).toBe(
+        200,
+      );
+      expect(await app.get('/api/library/books', adaSession)).toBe(403);
     });
 
     test('the key resolves at the host and reads, and a key creates no key', {

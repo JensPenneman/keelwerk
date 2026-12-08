@@ -5,6 +5,7 @@ import { errors } from '../errors/errors.ts';
 import { buildSnapshot } from '../flags/build-snapshot.ts';
 import { flagClientIdOf } from '../flags/flag-client-id-of.ts';
 import { principalContextOf } from '../interpreter/principal-context-of.ts';
+import { gateTransportOf } from '../invoker/gate-transport-of.ts';
 import type { Invocation } from '../invoker/invocation.ts';
 import type { InvocationSession } from '../invoker/invocation-session.ts';
 import type { Invoker } from '../invoker/invoker.ts';
@@ -118,6 +119,7 @@ export function answerExplain(inner: Invoker, env: ExplainEnvironment): Invoker 
       requestId: inv.requestId,
     });
     const rules = rulesOf(registry);
+    const transport = gateTransportOf(inv.carrier);
     // The snapshot a real call builds before admit, so a closed kill switch or gate refuses here too.
     const flags = dry
       ? await buildSnapshot({
@@ -169,7 +171,7 @@ export function answerExplain(inner: Invoker, env: ExplainEnvironment): Invoker 
       rules,
       action,
       context: principalContextOf(registry, principal, scope),
-      transport: inv.carrier.transport,
+      transport,
       input: value,
     });
     if (!dry) return { mode: 'decision', ...explanation };
@@ -183,7 +185,7 @@ export function answerExplain(inner: Invoker, env: ExplainEnvironment): Invoker 
       rules,
       action,
       session: { ...session, principal, scope },
-      transport: inv.carrier.transport,
+      transport,
       value: dryInput,
       flags,
     });
@@ -201,6 +203,7 @@ export function answerExplain(inner: Invoker, env: ExplainEnvironment): Invoker 
             input: dryInput,
             principal,
             flags,
+            transport,
             request: { transport: inv.carrier.transport, requestId: inv.requestId },
             clock: options.clock,
             keys: options.keys,

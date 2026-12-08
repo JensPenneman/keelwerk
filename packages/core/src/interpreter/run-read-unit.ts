@@ -65,6 +65,7 @@ export async function runReadUnit(
         trace: input.trace,
         action,
         flags: input.flags,
+        transport: input.transport,
       });
       const inScope: ScopeRunner =
         input.concurrentUnits === true
@@ -75,6 +76,7 @@ export async function runReadUnit(
           : (from, scope, fn) => from.nested(fn, { as: scope, readOnly: true });
       const answerer = createRequestAnswerer({
         rules,
+        transport: input.transport,
         action,
         inScope,
         contexts,

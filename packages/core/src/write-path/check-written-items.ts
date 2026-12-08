@@ -45,6 +45,8 @@ export interface CheckWrittenItemsInput {
   readonly written: readonly WrittenRow[];
   /** The invocation's flag snapshot; absent: declared defaults. */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
+  readonly transport: string | null;
 }
 
 /**
@@ -70,6 +72,7 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
       action: action.generated === 'set' ? itemAction(action, operationOfWritten(item)) : action,
       entity: entry.descriptor,
       context,
+      transport: input.transport,
     });
   const names = Object.keys(entry.descriptor.fields);
   for (const item of own) {

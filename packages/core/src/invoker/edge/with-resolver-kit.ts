@@ -78,8 +78,15 @@ export function withResolverKit<T>(
           config: input.config,
           log: options.log,
           trace: input.span,
+          transport: null,
         });
-        const answerer = createRequestAnswerer({ rules, inScope, contexts, authorities });
+        const answerer = createRequestAnswerer({
+          rules,
+          transport: null,
+          inScope,
+          contexts,
+          authorities,
+        });
         return { contexts, answerer };
       };
       const kitOf = (principal: Principal) => {

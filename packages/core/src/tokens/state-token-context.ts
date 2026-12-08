@@ -27,4 +27,6 @@ export interface StateTokenContext {
   readonly epochOf?: ((scope: Scope) => number) | undefined;
   /** The invocation's flag snapshot: the flags the read rules read are part of the token's check (20.6). */
   readonly flags?: FlagSnapshot | undefined;
+  /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. Absent: `null`. */
+  readonly transport?: string | null;
 }

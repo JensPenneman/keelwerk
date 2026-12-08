@@ -12,4 +12,6 @@ export interface ExpectReproducesOptions {
   readonly principal?: TestPrincipal | Principal;
   /** What the record does not hold of the request: the address, and the user agent only for a record without a `request` member. */
   readonly request?: Pick<RequestInfo, 'userAgent' | 'connection'>;
+  /** The transport the original call was judged under; default: the one the command's receipt kept (`null` when the receipt has expired). */
+  readonly transport?: string | null;
 }
