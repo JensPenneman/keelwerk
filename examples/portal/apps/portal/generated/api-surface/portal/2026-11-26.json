@@ -3237,6 +3237,132 @@
       "since": "2026-11-26"
     },
     {
+      "auth": "policy",
+      "changedIn": [],
+      "errors": [],
+      "execution": "sync",
+      "hints": {},
+      "idempotent": true,
+      "input": {
+        "access": "read-write",
+        "kind": "void",
+        "optional": false
+      },
+      "inputHash": "sha256-zej-bMEJmGGq_mKCuqNPNDJAucdkfnebQhqSUKsBmg8",
+      "instance": false,
+      "kind": "query",
+      "module": "auth",
+      "mount": "module",
+      "name": "listPasskeys",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "passkeys": {
+            "access": "read-write",
+            "item": {
+              "access": "read-write",
+              "fields": {
+                "aaguid": {
+                  "access": "read-write",
+                  "kind": "string",
+                  "optional": true,
+                  "tag": 4
+                },
+                "addedBy": {
+                  "access": "read-write",
+                  "kind": "enum",
+                  "optional": true,
+                  "tag": 9,
+                  "values": [
+                    "session",
+                    "link"
+                  ]
+                },
+                "backedUp": {
+                  "access": "read-write",
+                  "kind": "boolean",
+                  "optional": true,
+                  "tag": 6
+                },
+                "backupEligible": {
+                  "access": "read-write",
+                  "kind": "boolean",
+                  "optional": true,
+                  "tag": 5
+                },
+                "createdAt": {
+                  "access": "read-write",
+                  "kind": "instant",
+                  "optional": false,
+                  "tag": 10
+                },
+                "credentialId": {
+                  "access": "read-write",
+                  "kind": "ref",
+                  "optional": false,
+                  "prefix": "cred",
+                  "tag": 1,
+                  "target": "auth.credential"
+                },
+                "deviceType": {
+                  "access": "read-write",
+                  "kind": "enum",
+                  "optional": false,
+                  "tag": 7,
+                  "values": [
+                    "singleDevice",
+                    "multiDevice"
+                  ]
+                },
+                "label": {
+                  "access": "read-write",
+                  "kind": "string",
+                  "optional": true,
+                  "tag": 2
+                },
+                "lastUsedAt": {
+                  "access": "read-write",
+                  "kind": "instant",
+                  "optional": true,
+                  "tag": 11
+                },
+                "rpId": {
+                  "access": "read-write",
+                  "kind": "string",
+                  "optional": true,
+                  "tag": 3
+                },
+                "transports": {
+                  "access": "read-write",
+                  "item": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "optional": false
+                  },
+                  "kind": "list",
+                  "optional": true,
+                  "tag": 8
+                }
+              },
+              "kind": "shape",
+              "optional": false
+            },
+            "kind": "list",
+            "optional": false,
+            "tag": 1
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-DrFT2VbsRXrXQxcmXsACSHFq5c7W47oAcZJuB-ZIPSo",
+      "ref": "auth.listPasskeys",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
       "auth": "public",
       "changedIn": [],
       "errors": [
@@ -5018,6 +5144,164 @@
       "auth": "public",
       "changedIn": [],
       "errors": [
+        "auth.ceremony_invalid",
+        "auth.passkey_refused",
+        "auth.unknown_credential"
+      ],
+      "execution": "sync",
+      "hints": {
+        "http": {
+          "cookie": {
+            "omitFromBody": [
+              "sessionToken"
+            ],
+            "set": {
+              "expiresFrom": "expiresAt",
+              "from": "sessionToken",
+              "name": "__Host-keelwerk_session"
+            }
+          }
+        }
+      },
+      "idempotent": false,
+      "input": {
+        "access": "read-write",
+        "fields": {
+          "ceremonyId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cer",
+            "tag": 1,
+            "target": "auth.ceremony"
+          },
+          "credential": {
+            "access": "read-write",
+            "fields": {
+              "id": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 1366,
+                "optional": false,
+                "tag": 1
+              },
+              "rawId": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 1366,
+                "optional": false,
+                "tag": 2
+              },
+              "response": {
+                "access": "read-write",
+                "fields": {
+                  "authenticatorData": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 2048,
+                    "optional": false,
+                    "tag": 2
+                  },
+                  "clientDataJSON": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 4096,
+                    "optional": false,
+                    "tag": 1
+                  },
+                  "signature": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 1024,
+                    "optional": false,
+                    "tag": 3
+                  },
+                  "userHandle": {
+                    "access": "read-write",
+                    "kind": "string",
+                    "maxLength": 88,
+                    "optional": true,
+                    "tag": 4
+                  }
+                },
+                "kind": "shape",
+                "optional": false,
+                "tag": 4
+              },
+              "type": {
+                "access": "read-write",
+                "kind": "string",
+                "maxLength": 32,
+                "optional": false,
+                "tag": 3
+              }
+            },
+            "kind": "shape",
+            "optional": false,
+            "tag": 2
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "inputHash": "sha256-AIr9hvacRMqQbEOU_dV3Rk14W8HX-216BANR0vUePgc",
+      "instance": false,
+      "kind": "command",
+      "module": "auth",
+      "mount": "module",
+      "name": "signInWithPasskey",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "credentialId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cred",
+            "tag": 5,
+            "target": "auth.credential"
+          },
+          "expiresAt": {
+            "access": "read-write",
+            "kind": "instant",
+            "optional": false,
+            "tag": 3
+          },
+          "sessionId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "sess",
+            "tag": 2,
+            "target": "auth.session"
+          },
+          "sessionToken": {
+            "access": "read-write",
+            "kind": "string",
+            "optional": false,
+            "tag": 1
+          },
+          "subject": {
+            "access": "read-write",
+            "kind": "subject",
+            "optional": false,
+            "tag": 4
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-YFNknHTQBGBEEoq-6cBQt9qFzii5rsKhPbt3NDmh880",
+      "ref": "auth.signInWithPasskey",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
+      "auth": "public",
+      "changedIn": [],
+      "errors": [
         "accounts.email_taken",
         "auth.identifier_taken",
         "auth.too_many_records"
@@ -5296,6 +5580,84 @@
       },
       "outputHash": "sha256-42tSBWYIY4hyN4iaVTXVxrHXYpD8xQFMBUAgvY3ZrH4",
       "ref": "auth.startPasskeyRegistration",
+      "resumable": false,
+      "scope": "tenant",
+      "since": "2026-11-26"
+    },
+    {
+      "auth": "public",
+      "changedIn": [],
+      "errors": [
+        "auth.passkeys_not_configured"
+      ],
+      "execution": "sync",
+      "hints": {},
+      "idempotent": false,
+      "input": {
+        "access": "read-write",
+        "kind": "void",
+        "optional": false
+      },
+      "inputHash": "sha256-zej-bMEJmGGq_mKCuqNPNDJAucdkfnebQhqSUKsBmg8",
+      "instance": false,
+      "kind": "command",
+      "module": "auth",
+      "mount": "module",
+      "name": "startPasskeySignIn",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "fields": {
+          "ceremonyId": {
+            "access": "read-write",
+            "kind": "ref",
+            "optional": false,
+            "prefix": "cer",
+            "tag": 1,
+            "target": "auth.ceremony"
+          },
+          "options": {
+            "access": "read-write",
+            "fields": {
+              "challenge": {
+                "access": "read-write",
+                "kind": "string",
+                "optional": false,
+                "tag": 1
+              },
+              "rpId": {
+                "access": "read-write",
+                "kind": "string",
+                "optional": false,
+                "tag": 3
+              },
+              "timeout": {
+                "access": "read-write",
+                "kind": "integer",
+                "optional": false,
+                "tag": 2,
+                "wide": false
+              },
+              "userVerification": {
+                "access": "read-write",
+                "kind": "enum",
+                "optional": false,
+                "tag": 4,
+                "values": [
+                  "required"
+                ]
+              }
+            },
+            "kind": "shape",
+            "optional": false,
+            "tag": 2
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "outputHash": "sha256-smDhGWn5Vve942aa4K6RHLrwApdMfIXhi_i9-FKw2zw",
+      "ref": "auth.startPasskeySignIn",
       "resumable": false,
       "scope": "tenant",
       "since": "2026-11-26"
@@ -18311,6 +18673,12 @@
       "retryable": false
     },
     {
+      "code": "auth.unknown_credential",
+      "kind": "unauthenticated",
+      "message": "This passkey is not known here.",
+      "retryable": false
+    },
+    {
       "code": "core.api_version_invalid",
       "kind": "validation",
       "message": "The API version is not a date of the form YYYY-MM-DD.",
@@ -19033,7 +19401,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-9j9XpaSVnRxx3etwjD71g6WdPTkpbO3IYbAaQ7ckTB4",
+  "hash": "sha256-AdR1lzrykxBhyC1kdAnMlBgjulJPq22cwQDecchkG10",
   "modules": [
     {
       "id": "accounts",

@@ -5,6 +5,7 @@ import { deliverPasswordReset } from './actions/deliver-password-reset.ts';
 import { extendSession } from './actions/extend-session.ts';
 import { finishPasskeyRegistration } from './actions/finish-passkey-registration.ts';
 import { issueResetLink } from './actions/issue-reset-link.ts';
+import { listPasskeys } from './actions/list-passkeys.ts';
 import { login } from './actions/login.ts';
 import { logout } from './actions/logout.ts';
 import { reauthenticate } from './actions/reauthenticate.ts';
@@ -14,8 +15,10 @@ import { revokeSessions } from './actions/revoke-sessions.ts';
 import { revokeSubject } from './actions/revoke-subject.ts';
 import { revoke as sessionRevoke } from './actions/session/revoke.ts';
 import { setRelyingParty } from './actions/set-relying-party.ts';
+import { signInWithPasskey } from './actions/sign-in-with-passkey.ts';
 import { signUp } from './actions/sign-up.ts';
 import { startPasskeyRegistration } from './actions/start-passkey-registration.ts';
+import { startPasskeySignIn } from './actions/start-passkey-sign-in.ts';
 import { whoami } from './actions/whoami.ts';
 import { authBase } from './base.ts';
 import { linkPasskeyProfile } from './conditional/when-accounts/reactions/link-passkey-profile.ts';
@@ -46,6 +49,8 @@ import { signedIn as extendSessionSignedIn } from './policies/extend-session/sig
 import { sessionOnly as finishPasskeyRegistrationSessionOnly } from './policies/finish-passkey-registration/session-only.ts';
 import { signedIn as finishPasskeyRegistrationSignedIn } from './policies/finish-passkey-registration/signed-in.ts';
 import { operator as issueResetLinkOperator } from './policies/issue-reset-link/operator.ts';
+import { sessionOnly as listPasskeysSessionOnly } from './policies/list-passkeys/session-only.ts';
+import { signedIn as listPasskeysSignedIn } from './policies/list-passkeys/signed-in.ts';
 import { open as loginOpen } from './policies/login/open.ts';
 import { sessionOnly as logoutSessionOnly } from './policies/logout/session-only.ts';
 import { signedIn as logoutSignedIn } from './policies/logout/signed-in.ts';
@@ -56,9 +61,11 @@ import { open as resetPasswordOpen } from './policies/reset-password/open.ts';
 import { selfSessions } from './policies/session/self-sessions.ts';
 import { sessionOnly as sessionSessionOnly } from './policies/session/session-only.ts';
 import { operator as setRelyingPartyOperator } from './policies/set-relying-party/operator.ts';
+import { open as signInWithPasskeyOpen } from './policies/sign-in-with-passkey/open.ts';
 import { open as signUpOpen } from './policies/sign-up/open.ts';
 import { sessionOnly as startPasskeyRegistrationSessionOnly } from './policies/start-passkey-registration/session-only.ts';
 import { signedIn as startPasskeyRegistrationSignedIn } from './policies/start-passkey-registration/signed-in.ts';
+import { open as startPasskeySignInOpen } from './policies/start-passkey-sign-in/open.ts';
 import { signedIn as whoamiSignedIn } from './policies/whoami/signed-in.ts';
 import { hashPassword } from './services/hash-password.ts';
 import { verifyPassword } from './services/verify-password.ts';
@@ -69,6 +76,7 @@ const authDef = defineModule(authBase, {
     extendSession,
     finishPasskeyRegistration,
     issueResetLink,
+    listPasskeys,
     login,
     logout,
     reauthenticate,
@@ -77,8 +85,10 @@ const authDef = defineModule(authBase, {
     revokeSessions,
     revokeSubject,
     setRelyingParty,
+    signInWithPasskey,
     signUp,
     startPasskeyRegistration,
+    startPasskeySignIn,
     whoami,
   },
   entityActions: { credential: { revoke: credentialRevoke }, session: { revoke: sessionRevoke } },
@@ -95,6 +105,7 @@ const authDef = defineModule(authBase, {
       signedIn: finishPasskeyRegistrationSignedIn,
     },
     issueResetLink: { operator: issueResetLinkOperator },
+    listPasskeys: { sessionOnly: listPasskeysSessionOnly, signedIn: listPasskeysSignedIn },
     login: { open: loginOpen },
     logout: { sessionOnly: logoutSessionOnly, signedIn: logoutSignedIn },
     reauthenticate: { sessionOnly: reauthenticateSessionOnly, signedIn: reauthenticateSignedIn },
@@ -102,11 +113,13 @@ const authDef = defineModule(authBase, {
     resetPassword: { open: resetPasswordOpen },
     session: { selfSessions, sessionOnly: sessionSessionOnly },
     setRelyingParty: { operator: setRelyingPartyOperator },
+    signInWithPasskey: { open: signInWithPasskeyOpen },
     signUp: { open: signUpOpen },
     startPasskeyRegistration: {
       sessionOnly: startPasskeyRegistrationSessionOnly,
       signedIn: startPasskeyRegistrationSignedIn,
     },
+    startPasskeySignIn: { open: startPasskeySignInOpen },
     whoami: { signedIn: whoamiSignedIn },
   },
   services: { hashPassword, verifyPassword },

@@ -1,17 +1,11 @@
-import type { Unit } from '@keelwerk/core';
 import { erasure } from '@keelwerk/events';
 import { findPlaintext } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { livePasskeys } from '../src/lib/live-passkeys.ts';
 import { asBearer, enrol, signIn, subjectOf } from './support/auth-calls.ts';
-import {
-  authErasingApp,
-  type BootedAuth,
-  bootAuth,
-  type StorageKind,
-} from './support/boot-auth.ts';
+import { authErasingApp, bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { encodeCbor } from './support/encode-cbor.ts';
-import { configurePasskeys, freshHandleNonce } from './support/passkey-calls.ts';
+import { configurePasskeys, freshHandleNonce, sealedRows } from './support/passkey-calls.ts';
 import { type SoftAuthenticator, softAuthenticator } from './support/soft-authenticator.ts';
 import { walkStore } from './support/store-walk.ts';
 
@@ -23,23 +17,6 @@ function handleForms(handle: string, handleNonce: string): string[] {
     const bytes = Buffer.from(text, 'base64url');
     return [text, bytes.toString('hex'), bytes.toString('latin1')];
   });
-}
-
-/** The rows of an entity with sealed values opened (an erased subject's read as absent); with `includeErased`, also the erased tombstones that no load of the module sees. */
-function rowsOf(auth: BootedAuth, entity: string, includeErased = false): Promise<readonly Row[]> {
-  const descriptor = auth.runtime.app.registry.entities.get(entity)?.descriptor;
-  if (descriptor === undefined) throw new Error(`no ${entity}`);
-  return auth.inUnit(
-    async (unit: Unit) =>
-      (
-        await unit.rows.find(descriptor, {
-          select: Object.keys(descriptor.fields),
-          includeErased,
-          includeArchived: includeErased,
-        })
-      ).rows,
-    { sealed: true },
-  );
 }
 
 /** Runs `livePasskeys` over rows that are already loaded: the filter it applies, without a decision. */
@@ -126,13 +103,15 @@ describe.each(['memory', 'pglite'] as const)(
       const handle = device.userHandle ?? '';
       expect(handle).toHaveLength(43);
 
-      const rows = (await rowsOf(auth, 'auth.credential')).filter((row) => row.kind === 'passkey');
+      const rows = (await sealedRows(auth, 'auth.credential')).filter(
+        (row) => row.kind === 'passkey',
+      );
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({ passkeyId: credentialId, publicKey, userHandle: handle });
       expect(liveAmong(rows, subject)).toHaveLength(1);
-      expect(await rowsOf(auth, 'auth.ceremony')).toMatchObject([{ userHandle: handle }]);
+      expect(await sealedRows(auth, 'auth.ceremony')).toMatchObject([{ userHandle: handle }]);
 
-      // The finish's receipt and decision digests are keyed under the subject, before the erasure.
+      // The finish's decision digests are keyed under the subject (kwd1) and its receipt holds a keyed fingerprint (kwf1).
       expect(finishDigests.length).toBeGreaterThan(0);
       const receipt = await auth.inUnit((unit) => unit.receipts.get(finishId));
       expect(receipt?.fingerprint).toMatch(/^kwf1\.[0-9a-f]{64}$/);
@@ -140,15 +119,15 @@ describe.each(['memory', 'pglite'] as const)(
       await erase();
 
       // An erased row is a tombstone that no load of the module sees; the kernel's own read shows what it holds.
-      expect(await rowsOf(auth, 'auth.credential')).toEqual([]);
-      const after = (await rowsOf(auth, 'auth.credential', true)).filter(
+      expect(await sealedRows(auth, 'auth.credential')).toEqual([]);
+      const after = (await sealedRows(auth, 'auth.credential', { includeErased: true })).filter(
         (row) => row.id === credentialRowId,
       );
       expect(after).toHaveLength(1);
       for (const member of ['passkeyId', 'publicKey', 'userHandle']) {
         expect(after[0]?.[member] ?? undefined, member).toBeUndefined();
       }
-      const ceremonies = await rowsOf(auth, 'auth.ceremony', true);
+      const ceremonies = await sealedRows(auth, 'auth.ceremony', { includeErased: true });
       expect(ceremonies).toHaveLength(1);
       expect(ceremonies[0]?.userHandle ?? undefined).toBeUndefined();
       expect(liveAmong(after, subject)).toEqual([]);
@@ -196,8 +175,8 @@ describe.each(['memory', 'pglite'] as const)(
         kept: Buffer.from([1, ...Buffer.from(handle, 'base64url'), 4]).toString('base64url'),
       });
       expect(findPlaintext(blob, markers)).toHaveLength(1);
-      // The start ran for a signed-in user, so its receipt's fingerprint is keyed under that subject's
-      // data key: the erasure destroys the key and replaces the fingerprint with the erased marker.
+      // The start wrote the ceremony, a row the subject owns, so the erasure sets its receipt's
+      // fingerprint, keyed under the tenant's fingerprint key, to the erased marker.
       const left = await auth.inUnit((unit) => unit.receipts.get(startId));
       expect(left?.fingerprint ?? '').not.toMatch(/^kwf1\./);
     });

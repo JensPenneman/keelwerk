@@ -13,8 +13,8 @@ import { verifyRegistration } from '../lib/verify-registration.ts';
  * check on the answer. A refused answer writes nothing and logs the name of the failed check; the
  * ceremony is burnt by the failure bucket of the admission rule. On success the credential and the
  * used ceremony are written in one unit, both at the versions read, so two finishes of one ceremony
- * cannot both commit. A ceremony whose user handle differs from a live passkey's is refused as
- * invalid. Registration stores no name for the passkey.
+ * cannot both commit. A ceremony whose user handle none of the subject's live passkeys carries is
+ * refused as invalid. Registration stores no name for the passkey.
  */
 const finishPasskeyRegistrationDef = defineCommand(authBase, {
   input: shape({

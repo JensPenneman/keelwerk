@@ -28,7 +28,11 @@ export type PasskeyCheck =
   | 'duplicate'
   | 'cbor'
   | 'encoding'
-  | 'tooMany';
+  | 'tooMany'
+  | 'userHandle'
+  | 'flags.be'
+  | 'signature'
+  | 'counter';
 
 /** What every passkey parser and check answers: a value or the name of the failed check; never a throw. */
 export type Checked<T> = { readonly ok: true; readonly value: T } | Refused;
