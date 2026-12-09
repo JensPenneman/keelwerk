@@ -25,6 +25,23 @@ import { trpcConformanceApp, trpcConformanceVersions } from './trpc-conformance-
 
 type Respond = (inv: Invocation<unknown>) => Outcome<unknown> | Promise<Outcome<unknown>>;
 
+/** What the adapter registered through `host.route`. */
+interface TrpcRegistered {
+  readonly prefix: string;
+  readonly handler: HttpHandler;
+  readonly streams: ((request: Request, path: string) => boolean) | undefined;
+}
+
+/** What the adapter registered through `host.upgrade`. */
+interface TrpcUpgraded {
+  readonly path: string;
+  readonly protocols: readonly string[];
+  readonly handler: WebSocketHandler;
+}
+
+/** What `JSON.parse` answers: the tests read the parsed answer by path. */
+type TrpcParsed = ReturnType<typeof JSON.parse>;
+
 export const trpcRequestId = '01929b5e-7c3a-7f00-9a51-2f0a0c1b4d11';
 
 /** An invocation session at an API version, anonymous unless `over` says otherwise. */
@@ -82,20 +99,6 @@ export type TrpcSubscribe = (
   inv: Invocation<unknown>,
   resume: { readonly after: StateToken } | undefined,
 ) => AsyncIterable<LiveFrame<unknown>>;
-
-/** What the adapter registered through `host.route`. */
-export interface TrpcRegistered {
-  readonly prefix: string;
-  readonly handler: HttpHandler;
-  readonly streams: ((request: Request, path: string) => boolean) | undefined;
-}
-
-/** What the adapter registered through `host.upgrade`. */
-export interface TrpcUpgraded {
-  readonly path: string;
-  readonly protocols: readonly string[];
-  readonly handler: WebSocketHandler;
-}
 
 export interface TrpcMounted {
   readonly handler: HttpHandler;
@@ -225,9 +228,6 @@ export async function sendTrpc(
 export function envelope(value: unknown): unknown {
   return keelwerkSuperjson().serialize(value as never);
 }
-
-/** What `JSON.parse` answers: the tests read the parsed answer by path. */
-export type TrpcParsed = ReturnType<typeof JSON.parse>;
 
 export interface TrpcAnswer {
   readonly status: number;
