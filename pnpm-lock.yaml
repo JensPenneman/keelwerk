@@ -812,8 +812,8 @@ importers:
         specifier: workspace:*
         version: link:../transport-http
       '@scalar/openapi-parser':
-        specifier: 0.29.33
-        version: 0.29.33
+        specifier: 0.29.34
+        version: 0.29.34
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(vite@8.3.5(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
@@ -1779,24 +1779,24 @@ packages:
     peerDependencies:
       hono: ^4.12.5
 
-  '@scalar/json-magic@0.24.2':
-    resolution: {integrity: sha512-sWCfXoO8CFoK6N1mSWys7rPb51f/tL92hiYdrG6zZlw2PoQU7ROPdj5Z2cNffl3BL0NCBhwZQyVJlnn9oNy7NA==}
+  '@scalar/json-magic@0.24.3':
+    resolution: {integrity: sha512-HLfXa/4YQkiXRU55GCKsklI3upDAezWLWNMCayHhmYDnS/CZpnCQ0VjeIuT+TaMQePchtlL7mgMyY4T4Pr9+9w==}
     engines: {node: '>=22.19.0'}
 
   '@scalar/json-schema-validator@0.1.30':
     resolution: {integrity: sha512-UTI2zJPHTLXumh8QZguflpOomwNl1nLnCw8cyxkHakYG7I6ms9/+qUV74m0f1veqmUtVmEx+fji/TuPRIDb6/A==}
     engines: {node: '>=22'}
 
-  '@scalar/openapi-parser@0.29.33':
-    resolution: {integrity: sha512-uGRZUu13vtq8tZEe2DfrjOQnkscYUUEfSbND9ZWfZlMYrPD7RpdNEpgDwTYLrU/QUK5xSy94JopSQOTwkBBWnw==}
+  '@scalar/openapi-parser@0.29.34':
+    resolution: {integrity: sha512-PsLhX6V0BP4A3bF7ajH5BLXKhEFqSpweIRvpAIdoxfjCf6IcpiAkq6m5FDZh6spo11splUDOaSKL3V/oE3c5HQ==}
     engines: {node: '>=22'}
 
   '@scalar/openapi-types@0.9.10':
     resolution: {integrity: sha512-rQVlvSLXvP3ljCY7BqKeJ07EjqtzJyaj1OTMVRVRBftmNmxupmmx1xNTnuLnaJIfGnrNEFLW7kyJofzH43wUPg==}
     engines: {node: '>=22'}
 
-  '@scalar/openapi-upgrader@0.5.6':
-    resolution: {integrity: sha512-mLKp3z5kqnHZfmJy774CEwuLrjVc2lIpLKqibz253Z/oZCSCccZZ1HtCDWqhScagP9F32LXV4O2tJV1Ie88Y7w==}
+  '@scalar/openapi-upgrader@0.5.7':
+    resolution: {integrity: sha512-g0gDlQQU2LbUOUkeVSsJH8QGXoeW+pn05AXVR768bHCZ1r+4+bmBTyXhCgFCeOq8b5LkJakClssQ0/hY72tzPg==}
     engines: {node: '>=22'}
 
   '@scalar/openapi-validator@0.1.31':
@@ -4049,7 +4049,7 @@ snapshots:
       '@scalar/client-side-rendering': 0.4.29
       hono: 4.13.24
 
-  '@scalar/json-magic@0.24.2':
+  '@scalar/json-magic@0.24.3':
     dependencies:
       '@scalar/helpers': 0.21.2
       pathe: 2.0.3
@@ -4065,19 +4065,19 @@ snapshots:
       ajv-formats: 3.0.1
       yaml: 2.9.1
 
-  '@scalar/openapi-parser@0.29.33':
+  '@scalar/openapi-parser@0.29.34':
     dependencies:
       '@scalar/helpers': 0.21.2
-      '@scalar/json-magic': 0.24.2
+      '@scalar/json-magic': 0.24.3
       '@scalar/openapi-types': 0.9.10
-      '@scalar/openapi-upgrader': 0.5.6
+      '@scalar/openapi-upgrader': 0.5.7
       '@scalar/openapi-validator': 0.1.31
       '@scalar/types': 0.35.0
       yaml: 2.9.1
 
   '@scalar/openapi-types@0.9.10': {}
 
-  '@scalar/openapi-upgrader@0.5.6':
+  '@scalar/openapi-upgrader@0.5.7':
     dependencies:
       '@scalar/helpers': 0.21.2
       '@scalar/openapi-types': 0.9.10

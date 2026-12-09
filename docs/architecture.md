@@ -11374,7 +11374,7 @@ deployment-level `httpHost` extension point (mode `single`) and provides `contra
 which every HTTP transport module requires (section 5.6). It is the only package that listens on
 HTTP, and it serves the invocation protocol (section 16.8) for every app of the catalogue, so the
 CLI reaches every backend whether or not its app selects any ecosystem transport. It uses Hono
-4.13.19 for routing, `@hono/node-server` 2.1.11 for the Node server and `ws` 8.23.1 for WebSocket
+4.13.24 for routing, `@hono/node-server` 2.1.11 for the Node server and `ws` 8.23.1 for WebSocket
 upgrades. The contract it offers transports is web-standard
 (`Request`, `Response`), so Hono stays an implementation detail of the host and of the transports
 that choose to use it internally.
@@ -18983,7 +18983,8 @@ against the workspace's exact pins. Licences not re-checked.
 The entries of A.1, A.2, A.8 and A.9 are the records of the days they were checked; this block holds
 what the workspace pins after the dependency update of 2026-11-18 (below 1.0.0 every dependency is
 an exact pin at its newest release that pnpm's one-day install hold admits). Checked against the npm
-registry on 2026-11-18; the rows moved by the updates of 2026-11-23 and 2026-12-09 on those days. Licences not re-checked.
+registry on 2026-11-18; the rows moved by the updates of 2026-11-23 and 2026-12-09 on those days.
+Licences not re-checked.
 
 | Package | Version | Published | Use here |
 |---|---|---|---|
@@ -18999,7 +19000,7 @@ registry on 2026-11-18; the rows moved by the updates of 2026-11-23 and 2026-12-
 | `knip` | 6.53.0 | 2026-12-06 | unused files, exports and dependencies (section 23.12) |
 | `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.1.2 | 2026-12-02 | tracing and metrics (section 11) |
 | `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.302.0 | 2026-12-02 | the OTLP exporters |
-| `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.30 / 0.29.33 | 2026-12-04 | the API reference page and the document check of section 16.5 |
+| `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.30 / 0.29.34 | 2026-12-04 / 2026-12-08 | the API reference page and the document check of section 16.5 |
 | `hono` / `@hono/node-server` / `ws` | 4.13.24 / 2.1.11 / 8.23.1 | 2026-12-08 / 2026-11-20 / 2026-11-27 | the HTTP host |
 | `kysely` / `@electric-sql/pglite` | 0.29.9 / 0.6.2 | 2026-11-12 / 2026-12-07 | the SQL family substrate and the embedded database |
 | `eventsource` | 5.1.7 | 2026-12-01 | the server-sent events client of the tests |
