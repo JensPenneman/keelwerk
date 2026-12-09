@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.5](https://github.com/JensPenneman/keelwerk/compare/v0.3.4...v0.3.5) (2026-12-09)
+
+
+### Features
+
+* **module-auth:** stateless passkey sign-in start and a guarded rpId ([5375688](https://github.com/JensPenneman/keelwerk/commit/537568895d54ac861457a2306c4c85a2a3cd7f30))
+
+### Upgrade notes
+
+* **Migration:** module-auth's migration 0005 only adds the nullable sealed column `challenge_key` on `auth.relyingParty`. Boot applies it; there is no contract step and no operator step: a relying party without a key gets one at its first passkey sign-in start.
+* **Sign-in refusals:** `auth.signInWithPasskey` now answers `auth.ceremony_invalid` (it was `auth.passkey_refused`) for another ceremony's or another tenant's challenge (check `challenge`) and for unreadable or malformed client data (check `clientData`). A client that maps the old code for those cases to its own message sees the new one.
+* **Relying party:** `auth.setRelyingParty` takes the new input `abandonPasskeys`. Moving the rpId under a live passkey is refused with `auth.relying_party_in_use` (409, nothing written) unless `abandonPasskeys` is true, which lets those passkeys stop working. Its surface class is now `dangerous`; a caller that gates on the surface class sees a new one.
+* **Challenge key:** every `auth.setRelyingParty` call draws a new challenge key and ends every open passkey sign-in of the tenant, also when nothing else changes. Run it only when the relying party changes, not on each deploy.
+* **Sign-ins across the upgrade:** passkey sign-ins started on 0.3.4 answer `auth.ceremony_invalid` after the upgrade, and while 0.3.4 and 0.3.5 serve side by side each refuses the other's open sign-ins for up to five minutes. The person starts the sign-in again; no session is opened wrongly and no data changes.
+
 ## [0.3.4](https://github.com/JensPenneman/keelwerk/compare/v0.3.3...v0.3.4) (2026-12-08)
 
 
