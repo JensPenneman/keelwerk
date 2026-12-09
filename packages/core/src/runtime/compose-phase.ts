@@ -29,12 +29,12 @@ export interface Composed {
 
 /**
  * `compose` for a process (section 3.3): the apps of the catalogue this process serves, already
- * composed by `defineApp`, which is pure and has done the module checks; the runtime repeats the
- * two that depend on the deployment: an app that did not compose is refused, and every
- * deployment-level contract the apps require must be provided (`missingInfrastructure`), and an
- * app that mounts an asynchronous reaction needs an event worker that runs `asyncReactions`
- * (`asyncReactionsUnavailable`); an extension point below the fillers it needs is refused
- * (`emptyExtensionPoints`), judged on the fills of the registry this process serves. No I/O.
+ * composed by `defineApp`, which is pure and has done the module checks. The runtime refuses an app
+ * that did not compose, re-judges the extension points on the fills of the registry this process
+ * serves (`emptyExtensionPoints`), and then runs the checks that depend on the deployment: an app
+ * that mounts an asynchronous reaction needs an event worker that runs `asyncReactions`
+ * (`asyncReactionsUnavailable`), and every deployment-level contract the apps require must be
+ * provided (`missingInfrastructure`). No I/O.
  */
 export function composePhase(deployment: DeploymentDefinition, options: RuntimeOptions): Composed {
   const catalogue = deployment.apps.map((entry) => {
