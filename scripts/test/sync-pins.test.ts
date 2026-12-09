@@ -140,18 +140,18 @@ test('the two container images follow their Dockerfiles, not the root manifest',
     'postgresImage packages/testing/src/postgres/postgres-image.ts',
   ]);
   const root = copiedRepository();
-  writeFileSync(join(root, 'pins/node.Dockerfile'), '# moved\nFROM node:26.14.0-trixie\n');
-  writeFileSync(join(root, 'pins/postgres.Dockerfile'), 'FROM postgres:18.8-alpine');
+  writeFileSync(join(root, 'pins/node.Dockerfile'), '# moved\nFROM node:99.0.0-trixie\n');
+  writeFileSync(join(root, 'pins/postgres.Dockerfile'), 'FROM postgres:99.0-alpine');
   expect(syncPins(root, false, rows).map((drift) => [drift.source, drift.expected])).toEqual([
-    ['nodeImage', 'node:26.14.0-trixie'],
-    ['nodeImage', 'node:26.14.0-trixie'],
-    ['postgresImage', 'postgres:18.8-alpine'],
+    ['nodeImage', 'node:99.0.0-trixie'],
+    ['nodeImage', 'node:99.0.0-trixie'],
+    ['postgresImage', 'postgres:99.0-alpine'],
   ]);
   syncPins(root, true);
   const text = (file: string): string => readFileSync(join(root, file), 'utf8');
-  expect(text('examples/portal/.launchway/compose.yaml')).toContain('image: node:26.14.0-trixie\n');
+  expect(text('examples/portal/.launchway/compose.yaml')).toContain('image: node:99.0.0-trixie\n');
   expect(text('packages/testing/src/postgres/postgres-image.ts')).toContain(
-    "postgresImage = 'postgres:18.8-alpine';",
+    "postgresImage = 'postgres:99.0-alpine';",
   );
   expect(syncPins(root, false)).toEqual([]);
 });

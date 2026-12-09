@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { testLimits } from '../../scripts/test-limits.ts';
 
@@ -15,7 +14,7 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, 'test/**/*.postgres.test.ts'],
     typecheck: {
       enabled: true,
-      checker: fileURLToPath(new URL('../../node_modules/.bin/tsc', import.meta.url)),
+      checker: '../../node_modules/.bin/tsc',
       include: ['src/**/*.test-d.ts', 'test/**/*.test-d.ts'],
       tsconfig: 'tsconfig.test.json',
     },

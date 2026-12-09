@@ -43,10 +43,10 @@
   "devDependencies": {
     "@keelwerk/cli": "workspace:*",
     "@keelwerk/testing": "workspace:*",
-    "@orpc/client": "1.16.6",
+    "@orpc/client": "1.17.3",
     "@trpc/client": "11.31.3",
     "@types/pg": "8.23.1",
-    "eventsource": "5.1.5",
+    "eventsource": "5.1.7",
     "graphql-ws": "6.4.3",
     "pg": "8.23.1",
     "vitest": "5.1.2"

@@ -11,6 +11,12 @@
 // The check `unknownExecutionOverrides` skips the action-tree walk when an app sets no execution
 // override (WP-78); the two benches with `execution: { 'm01.touch': 'async' }` keep that walk, and so
 // the core action tree, measured.
+// Baselines moved on 2026-12-09 by WP-291 for attest 0.59, which now prints the result type of
+// each bench and so counts the instantiations that reading it forces: on unchanged code 255 more
+// over 3 modules and 4,752 more over 25 modules (attest 0.58.1: 5,443, 27,076, 10,549, 47,648;
+// 0.59: 5,698, 31,828, 10,804, 52,400). Each baseline grew by that count and no more, so the
+// growth since the earlier baselines (+11.3 % for the override over 3 modules) still counts
+// against the gate.
 // biome-ignore-all lint/style/noExcessiveLinesPerFile: twenty-five explicit module literals, the point of the benchmark
 import { bench } from '@ark/attest';
 import {
@@ -526,7 +532,7 @@ const m25 = defineModule(m25Base, {
 // attest needs each `bench` call as a statement of its own.
 bench('defineApp over 3 modules', () =>
   defineApp({ id: 'bench-3', modules: [m01, m02, m03] as const }),
-).types([5135, 'instantiations']);
+).types([5390, 'instantiations']);
 bench('defineApp over 25 modules', () =>
   defineApp({
     id: 'bench-25',
@@ -558,14 +564,14 @@ bench('defineApp over 25 modules', () =>
       m25,
     ] as const,
   }),
-).types([26768, 'instantiations']);
+).types([31520, 'instantiations']);
 bench('defineApp over 3 modules with an execution override', () =>
   defineApp({
     id: 'bench-3-override',
     modules: [m01, m02, m03] as const,
     execution: { 'm01.touch': 'async' },
   }),
-).types([9480, 'instantiations']);
+).types([9735, 'instantiations']);
 bench('defineApp over 25 modules with an execution override', () =>
   defineApp({
     id: 'bench-25-override',
@@ -598,4 +604,4 @@ bench('defineApp over 25 modules with an execution override', () =>
     ] as const,
     execution: { 'm01.touch': 'async' },
   }),
-).types([46183, 'instantiations']);
+).types([50935, 'instantiations']);
