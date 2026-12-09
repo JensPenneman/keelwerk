@@ -1,6 +1,6 @@
 # Composition-types spike (M0): the type model of the DSL, proved before any core code exists
 
-Scope: architecture section 4.7 (the fourteen composition cases and the named checks), section 26.2 items 1 to 4 and 8 to 11, decisions 3b, 31a and 32b, and acceptance against `docs/api-sketch.ts`. The package `@keelwerk/spike-composition-types` holds the type model and a minimal runtime of every DSL function the sketch imports, compiled with `isolatedDeclarations` on, four fixture modules (accounts, teams, auth, hooks) written one part per file, a manifest generator (`scripts/generate-fixture-manifests.ts`), 49 type tests, sketch stand-ins with acceptance assertions, and synthetic workspaces in the pnpm layout with a measurement script (`scripts/measure.ts`).
+Scope: architecture section 4.7 (the fourteen composition cases and the named checks), section 26.2 items 1 to 4 and 8 to 11, decisions 3b, 31a and 32b, and acceptance against `docs/internal/api-sketch.ts`. The package `@keelwerk/spike-composition-types` holds the type model and a minimal runtime of every DSL function the sketch imports, compiled with `isolatedDeclarations` on, four fixture modules (accounts, teams, auth, hooks) written one part per file, a manifest generator (`scripts/generate-fixture-manifests.ts`), 49 type tests, sketch stand-ins with acceptance assertions, and synthetic workspaces in the pnpm layout with a measurement script (`scripts/measure.ts`).
 
 ## Verdicts
 
@@ -8,7 +8,7 @@ Scope: architecture section 4.7 (the fourteen composition cases and the named ch
 - Decision 3b holds: entities, bases and parts compile with no module value and no app in scope; the generated manifest has the same type as the one-file module (`toEqualTypeOf` on the whole module).
 - Decision 31a: keep the property form of `Check`. It names the check and the literal; the rest-parameter form only says "Expected 2 arguments, but got 1."
 - Decision 32b: keep the `Maybe` accessor for optional modules. It composes with `yield*` and `ctx.all` and costs the same as `| undefined` (+514 against +609 instantiations over a 219,196 baseline at 30 call sites), but its error message prints the whole loads type; it needs a short named type.
-- `docs/api-sketch.ts` compiles against the spike except for two branded-id errors (lines 362 and 475), both listed under the specification findings.
+- `docs/internal/api-sketch.ts` compiles against the spike except for two branded-id errors (lines 362 and 475), both listed under the specification findings.
 - The pnpm-layout build (`tsc -b`, per-package `node_modules` symlinks, project references) is clean at 3, 12, 25 and 40 modules with no TS7056, TS2742, TS4023 or TS2883.
 - Type-check budgets: see the measurements and the proposed CI budgets below.
 
@@ -66,5 +66,5 @@ Synthetic module: two entities of four fields, two entity actions, one module ac
 ## Rerun
 
 - `pnpm --filter @keelwerk/spike-composition-types manifests` regenerates the fixture manifests.
-- `pnpm --filter @keelwerk/spike-composition-types sketch` type-checks `docs/api-sketch.ts` against the spike.
+- `pnpm --filter @keelwerk/spike-composition-types sketch` type-checks `docs/internal/api-sketch.ts` against the spike.
 - `pnpm --filter @keelwerk/spike-composition-types measure <out-dir>` builds the synthetic workspaces and measures them.

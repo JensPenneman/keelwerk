@@ -18,5 +18,5 @@
       "@keelwerk/client": ["./sketch/client.ts"]
     }
   },
-  "files": ["../../docs/api-sketch.ts", "sketch/acceptance.ts"]
+  "files": ["../../docs/internal/api-sketch.ts", "sketch/acceptance.ts"]
 }

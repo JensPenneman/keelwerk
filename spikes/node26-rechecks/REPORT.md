@@ -20,7 +20,7 @@ Suite: `pnpm vitest run --project spike-node26-rechecks`, eight test files, each
 
 Blocking: none. Type stripping behaves under pnpm links exactly as 13.4 states.
 
-Text for the specification (line numbers of docs/architecture.md as of 2026-11-04):
+Text for the specification (line numbers of docs/internal/architecture.md as of 2026-11-04):
 
 - 13.2 and 13.4: "Checked again on Node 26.13.0 on 2026-11-04: a linked workspace package runs from its `.ts` source
   through `--conditions=@keelwerk/source`; the same package copied into `node_modules` fails with

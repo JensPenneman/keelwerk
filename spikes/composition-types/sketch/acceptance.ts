@@ -4,7 +4,7 @@ import type {
   Portal,
   PortalCredential,
   PortalProfile,
-} from '../../../docs/api-sketch.ts';
+} from '../../../docs/internal/api-sketch.ts';
 import type { ActionRef, AppActionTree } from '../src/app-action-tree.ts';
 import type { Readable } from '../src/app-entities.ts';
 import type { Id, SubjectId } from '../src/id.ts';

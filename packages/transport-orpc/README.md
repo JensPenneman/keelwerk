@@ -169,7 +169,7 @@ the session. Both documents describe the same schemas (`toJsonSchema` of the sur
 conformance app say (format `keelwerk.orpc-comparison/1`): the document of `@keelwerk/transport-rest`
 against oRPC's own, as counts and name lists for problem details, pagination, execution modes and
 receipts and version headers. `comparison.test.ts` checks it like any generated file and checks that
-section 16.7.7 of `docs/architecture.md` in the repository holds the same table. The following
+section 16.7.7 of `docs/internal/architecture.md` in the repository holds the same table. The following
 command writes the file; the case on 16.7.7 fails when the table there no longer matches and prints
 the rows to change:
 

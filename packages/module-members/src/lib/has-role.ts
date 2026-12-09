@@ -5,7 +5,7 @@ import { membershipKind } from './membership-kind.ts';
 /**
  * True when a membership of this module gives the principal one of `roles`. It reads the
  * principal's `memberships`, never `roles`: roles are a convenience another enricher or a test
- * principal may fill (docs/architecture.md, 8.5).
+ * principal may fill (docs/internal/architecture.md, 8.5).
  */
 export function hasRole<const Pk extends PrincipalKind>(
   ctx: PrincipalContext<Pk>,

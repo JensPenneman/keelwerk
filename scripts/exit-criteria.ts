@@ -1,4 +1,4 @@
-// Prints the M1 exit criteria of docs/roadmap.md with the CI job and step that proves each. The
+// Prints the M1 exit criteria of docs/internal/roadmap.md with the CI job and step that proves each. The
 // mapping is scripts/exit-criteria.json; every job and step it names must exist in
 // .github/workflows/ci.yml, so a renamed step cannot leave a criterion unproven. Exits 1 on a
 // criterion without proof or a proof that names a missing job or step.
