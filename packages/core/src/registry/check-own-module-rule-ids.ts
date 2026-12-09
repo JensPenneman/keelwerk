@@ -5,8 +5,8 @@ import type { RuleEntry } from './rule-entry.ts';
 
 /**
  * `reservedRuleIds`: a declared rule whose id starts with `core.ownModule.`, the prefix of the
- * kernel's default rules, is refused at compose instead of at the first request
- * (`effectiveRules` throws on it).
+ * kernel's default rules, is refused at compose instead of at the first decision that reads the
+ * rules (`effectiveRules` throws on it).
  */
 export function checkOwnModuleRuleIds(
   rules: ReadonlyMap<string, RuleEntry>,

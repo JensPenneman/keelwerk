@@ -28,7 +28,8 @@ export interface BoundFills {
  * points of their target, a module's own `extensionPoints` mount fills its own points. A fill for a
  * point nobody declares is `unknownExtensionPoints`; a `single` point with several fillers is
  * `singleExtensionPointFillers`; `ordered` points sort by declared `order`, then module order.
- * Empty slots (`min`, or a `single` point without a filler and without `min: 0`) are warnings: the kernel refuses them at boot.
+ * Empty slots (fewer fillers than `min`, or none for a `single` point without a default and
+ * without `min`) are warnings here: the kernel refuses them at boot (`checkExtensionCardinality`).
  */
 export function bindExtensionFills(
   ordered: readonly RuntimeModule[],
