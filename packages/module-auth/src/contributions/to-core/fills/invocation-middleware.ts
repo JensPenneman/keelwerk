@@ -30,12 +30,6 @@ const limited = [
   'auth.startLinkRegistration',
   'auth.finishLinkRegistration',
 ] as const;
-/** The actions that write a ceremony: each start pays one token of the tenant's `ceremony-starts` bucket, so the rows cannot grow faster than that. */
-const ceremonyStarts = [
-  'auth.startPasskeyRegistration',
-  'auth.startPasskeySignIn',
-  'auth.startLinkRegistration',
-] as const;
 const secondsPerMinute = 60;
 const ceremonyBurnSeconds = 300;
 
@@ -125,8 +119,10 @@ function failureCharge(
 /**
  * The rate-limit rule of 17.2.6 (S-36): per remote address a bucket charged at `admit`, per
  * identifier a bucket charged only when the attempt fails with a declared error. The kernel keys
- * both by an HMAC, so no plain address or identifier is stored. A passkey ceremony start also pays
- * one token of the tenant's `ceremony-starts` bucket, and a refused passkey or link finish or sign-in burns its ceremony.
+ * both by an HMAC, so no plain address or identifier is stored. A passkey registration start of a
+ * signed-in user also pays one token of the tenant's `ceremony-starts` bucket; every other start
+ * pays the address bucket only (a sign-in start writes no row, an anonymous registration start is
+ * refused, a link start needs a valid link). A refused passkey or link finish or sign-in burns its ceremony.
  */
 export const invocationMiddlewareFill = defineFill(
   within(authBase, toCore),
@@ -148,7 +144,7 @@ export const invocationMiddlewareFill = defineFill(
         },
       ];
       const onDeclaredError: BucketCharge[] = failure === undefined ? [] : [failure];
-      if ((ceremonyStarts as readonly string[]).includes(input.action)) {
+      if (input.action === 'auth.startPasskeyRegistration' && input.principal.kind === 'user') {
         admit.push({
           bucket: 'ceremony-starts',
           capacity: limits.ceremonyStartsPerMinute,

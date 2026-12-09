@@ -1,7 +1,6 @@
 import { timingSafeEqual } from '@keelwerk/core/crypto';
 import type { Checked } from './checked.ts';
-
-const maxBytes = 3072;
+import { parseClientData } from './parse-client-data.ts';
 
 function member(data: object, name: string): unknown {
   return Object.hasOwn(data, name) ? Reflect.get(data, name) : undefined;
@@ -23,16 +22,8 @@ export interface ExpectedClientData {
  * `clientData.type`, `challenge`, `origin`, `crossOrigin` or `topOrigin`.
  */
 export function readClientData(bytes: Uint8Array, expected: ExpectedClientData): Checked<null> {
-  if (bytes.length > maxBytes) return { ok: false, check: 'clientData' };
-  let data: unknown;
-  try {
-    data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  } catch {
-    return { ok: false, check: 'clientData' };
-  }
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-    return { ok: false, check: 'clientData' };
-  }
+  const data = parseClientData(bytes);
+  if (data === undefined) return { ok: false, check: 'clientData' };
   const type = member(data, 'type');
   if (type !== expected.type) return { ok: false, check: 'clientData.type' };
   const challenge = member(data, 'challenge');

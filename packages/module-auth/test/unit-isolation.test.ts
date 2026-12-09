@@ -1,8 +1,14 @@
+import { testOperator } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { asBearer, enrol, signIn, subjectOf } from './support/auth-calls.ts';
 import { bootAuth, type StorageKind } from './support/boot-auth.ts';
 import { issueLink, linkAnswer, registerByLink } from './support/link-calls.ts';
-import { configurePasskeys, freshHandleNonce, registeredPasskey } from './support/passkey-calls.ts';
+import {
+  configurePasskeys,
+  freshHandleNonce,
+  registeredPasskey,
+  startSignInCeremony,
+} from './support/passkey-calls.ts';
 import { softAuthenticator } from './support/soft-authenticator.ts';
 
 describe.each(['memory', 'pglite'] as const)(
@@ -10,7 +16,7 @@ describe.each(['memory', 'pglite'] as const)(
   (kind: StorageKind) => {
     const timeout = kind === 'pglite' ? 60_000 : 10_000;
 
-    test('the link issue, the removal and both finishes open serializable units, and a login and a rename open none', {
+    test('the link issue, the removal, the relying party move and the three finishes open serializable units, and a login, a sign-in start and a rename open none', {
       timeout,
     }, async () => {
       const auth = await bootAuth(kind);
@@ -77,6 +83,28 @@ describe.each(['memory', 'pglite'] as const)(
         return done.outcome;
       });
       expect(viaLink).toContain('serializable');
+
+      // The sign-in start opens none, the sign-in finish and the relying party move a serializable one.
+      const device = softAuthenticator('Ed25519');
+      await registeredPasskey(auth, headers, device);
+      const startLevels = await levels(() => startSignInCeremony(auth).then(() => ({ ok: true })));
+      expect(startLevels).toEqual([]);
+      const ceremony = await startSignInCeremony(auth);
+      const signedIn = await levels(() =>
+        auth.request('auth.signInWithPasskey', {
+          ceremonyId: ceremony.ceremonyId,
+          credential: device.assert(ceremony.options, { origin: 'https://acme.example' }),
+        }),
+      );
+      expect(signedIn).toEqual(['serializable']);
+      const moved = await levels(() =>
+        auth.client(testOperator(), 'acme').attempt('auth.setRelyingParty', {
+          rpId: 'acme.example',
+          name: 'Renamed',
+          origins: ['https://acme.example'],
+        }),
+      );
+      expect(moved).toEqual(['serializable']);
 
       // A rename opens no unit with an isolation; the removal opens a serializable one.
       const credentialId = await registeredPasskey(auth, headers, softAuthenticator('P-256'));

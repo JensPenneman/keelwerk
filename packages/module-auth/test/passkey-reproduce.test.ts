@@ -150,19 +150,6 @@ describe.each([
       });
     });
 
-    test('a passkey sign-in start', { timeout }, async () => {
-      const { both } = await boot();
-      const commandId = crypto.randomUUID();
-      const started = await both.request('auth.startPasskeySignIn', {}, { commandId });
-      expect(started.ok).toBe(true);
-      const result = await expectReproduces(both.runtime, {
-        commandId,
-        input: {},
-        principal: anonymousOf(both.runtime),
-      });
-      expect(result.reproduced).toBe(true);
-    });
-
     test('a passkey sign-in', { timeout }, async () => {
       const { both, headers } = await boot();
       const device = softAuthenticator('P-256');

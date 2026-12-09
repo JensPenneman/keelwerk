@@ -89,6 +89,7 @@ describe.each(['memory', 'pglite'] as const)('removing a passkey on %s', (kind: 
       rpId: 'login.acme.example',
       name: 'The acme tenant',
       origins: ['https://login.acme.example'],
+      abandonPasskeys: true,
     });
     expect(moved.ok).toBe(true);
     const again = await issueLink(auth, { subject, allowExisting: true });

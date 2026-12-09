@@ -13465,7 +13465,7 @@ reads roles trusts every fill the application composed.
 | `auth.session` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier` (`field.verifier()`), `authenticatedAt` (the last full authentication), `lastSeenAt`, `idleExpiresAt`, `absoluteExpiresAt`, `revokedAt`, `rotatedFrom`, client metadata (user agent and address, personal) |
 | `auth.resetToken` | state, `dataSubject: 'subject'` | `subject`, `credentialId`, `publicId` (unique), `tokenVerifier`, `expiresAt`, `usedAt` (section 17.2.5) |
 | `auth.ceremony` | state, `dataSubject: 'subject'` | `kind` (`register` or `signIn`), `subject` (indexed), `challenge`, `rpId`, `userHandle` (hidden personal), `expiresAt`, `usedAt` (section 17.2.2) |
-| `auth.relyingParty` | chain, no personal fields | `slot` (`tenant`, unique), `rpId`, `name`, `origins` (section 17.2.2) |
+| `auth.relyingParty` | chain, no personal fields | `slot` (`tenant`, unique), `rpId`, `name`, `origins`, `challengeKey` (secret, optional, never answered; section 17.2.2) |
 
 - **Sign-up.** `auth.signUp` (public, rate-limited; `identifier`, `password`, optional
   `displayName`) creates a password credential under a fresh opaque subject and records the sign-up
@@ -13582,22 +13582,35 @@ reads roles trusts every fill the application composed.
   Attestation `none` and packed self attestation only.
   A person who registered a passkey with a resident key signs in with it through two public actions,
   added 2026-12-08. `auth.startPasskeySignIn` takes no input and names no account: it reads only the
-  relying party, writes a ceremony of kind `signIn` (no subject, no user handle) and answers
-  `ceremonyId` and the options (`challenge`, `timeout`, `rpId`, `userVerification: 'required'`, no
-  `allowCredentials`), the same for every caller. `auth.signInWithPasskey` takes `ceremonyId` and
+  relying party, writes no row and answers `ceremonyId` and the options (`challenge`, `timeout`,
+  `rpId`, `userVerification: 'required'`, no `allowCredentials`), the same for every caller. The
+  challenge is 32 bytes (43 base64url characters): six bytes of expiry (now plus five minutes, in
+  epoch milliseconds) and the first 26 bytes of an HMAC-SHA-256 under the tenant's `challengeKey`
+  over a fixed purpose label, the ceremony id, the `rpId` and the expiry. The key is a secret field
+  of `auth.relyingParty` that `auth.setRelyingParty` draws anew on every call (so the sign-ins that
+  were open end) and that a start draws once for a row made before the key existed; it is read only
+  by a reveal and is in no row, event, record, receipt or log line in plain. `auth.signInWithPasskey` takes `ceremonyId` and
   the browser's answer (the same members and limits as the registration finish for `id`, `rawId`,
   `type`, `authenticatorAttachment`, `clientExtensionResults` and `clientDataJSON`;
   `authenticatorData` at most 2,048, `signature` 1,024 and `userHandle` 88; the same forms,
   base64url text for `id`, `rawId`, `clientDataJSON`, `authenticatorData`, `signature` and
   `userHandle`, printable ASCII for `type` and `authenticatorAttachment`; any other member or form
-  is refused with `core.validation`) and checks WebAuthn Level 3 section 7.2: the ceremony, the live
-  passkey with the credential id (none, whatever the reason, is `auth.unknown_credential` of kind
+  is refused with `core.validation`) and checks WebAuthn Level 3 section 7.2: the ceremony (the
+  challenge in the client data must be this tenant's MAC for this ceremony id and `rpId` and must
+  not be expired, and no ceremony row of the id may exist, else `auth.ceremony_invalid`, one answer
+  for a forged, moved, expired, used or unreadable ceremony), the live passkey with the credential id (none, whatever the reason, is `auth.unknown_credential` of kind
   `unauthenticated`, without details, so a browser can forget the passkey through
   `signalUnknownCredential`), the user handle (present and equal to the stored one), the client
   data, the authenticator data (user presence and verification always required; attested data
   refused, a choice of this module), the signature and the counter, which must grow unless both the
   new and the stored one are 0. The session is opened as a password login opens it, and a session
-  the caller presented is revoked in the same unit. A refused sign-in burns its ceremony. The list,
+  the caller presented is revoked in the same unit. The used ceremony is written as a row created
+  under the ceremony id, and the finish declares `isolation: 'serializable'`, so two finishes of one
+  ceremony end with one session and one `auth.ceremony_invalid`. A refused sign-in burns its
+  ceremony. `auth.setRelyingParty` refuses to change the `rpId` while a live passkey is bound to
+  the current one (`auth.relying_party_in_use`, kind `conflict`, nothing written) unless the
+  operator passes `abandonPasskeys: true`, which writes the change and a warn line
+  `relying party moved with passkeys`; it declares `isolation: 'serializable'` too. The list,
   `auth.listPasskeys`, answers the signed-in person's live passkeys oldest first without any key,
   credential id or user handle; `label` is the name a rename set, absent until one did. The orphan entry of
   the two-handle race above: when two starts drew two handles and the later finish is refused, the
@@ -13820,16 +13833,16 @@ limits hold across processes and no plain address is stored. The per-identifier 
 `onDeclaredError` charge, taken after an attempt fails with a declared error such as
 `auth.invalid_credentials`. Failures are counted in metrics and in the decision log.
 
-A passkey ceremony start (`auth.startPasskeyRegistration`, `auth.startLinkRegistration` or
-`auth.startPasskeySignIn`) also pays
-one token of the per-tenant bucket `ceremony-starts` (the setting `ceremonyStartsPerMinute`, default
-60), so the ceremony rows, which nothing purges until `purgeRows` exists, cannot grow faster than
-that: the default is low on purpose and an application with many users raises it knowingly. Accepted
-cost: a few addresses (six at the default, each IPv6 /64 counting as one, since each address has 10
-calls a minute) can use the bucket up and hold off every new passkey ceremony of the tenant, sign-in
-starts included, while they keep going; sessions already open are not touched. An application whose
-people sign in only with passkeys keeps a second way in or raises the setting. The bucket goes when
-ceremonies stop being lasting rows. A refused passkey finish or sign-in
+A passkey registration start of a signed-in user (`auth.startPasskeyRegistration` with a session
+principal) also pays one token of the per-tenant bucket `ceremony-starts` (the setting
+`ceremonyStartsPerMinute`, default 60), so the ceremony rows of signed-in registrations, which
+nothing purges until `purgeRows` exists, cannot grow faster than that. The sign-in start writes no
+row and the link start needs a valid operator link, so both pay the address bucket only, and an
+anonymous registration start is refused before it writes anything: no anonymous caller can use the
+tenant bucket up or hold off the sign-in or the link recovery of others. Accepted cost: a signed-in
+user (an insider, bounded by the address limit) can empty the bucket for the registration starts of
+the tenant; sign-in is not touched. Ceremony rows grow only with signed-in registrations, valid
+link starts and successful sign-ins until `purgeRows` exists. A refused passkey finish or sign-in
 (`auth.finishPasskeyRegistration`, `auth.signInWithPasskey`) is charged to the per-ceremony failure
 bucket `ceremony:<ceremonyId>` (capacity 1, refilled in 300 seconds) on any declared error (the link
 finish `auth.finishLinkRegistration` too), so the
