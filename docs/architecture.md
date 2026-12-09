@@ -13547,42 +13547,41 @@ reads roles trusts every fill the application composed.
   by the operator; a registration or link challenge lives in a ceremony row of five minutes, used
   once; a sign-in challenge lives in no row and carries its own expiry and MAC (below); neither is
   kept in process memory, so any process can finish a ceremony. A ceremony of kind `register` is
-  owned by its
-  subject (data subject `subject`, indexed) and keeps the user handle as a hidden personal field.
-  The start, `auth.startPasskeyRegistration`, takes one input, `handleNonce`: exactly 32 bytes as
-  unpadded base64url, drawn fresh from a cryptographic random source for every start and kept
-  nowhere; any other form is refused with `core.validation`. The decision record keeps the answer of
-  `ctx.random` in plain and the chain hash protects it from erasure, so a user handle that was only
-  that answer could be read back after the subject is erased. A new handle is therefore the SHA-256
-  of the 32 bytes of `ctx.random(32)` followed by the 32 decoded bytes of `handleNonce`; a constant
-  or reused nonce lets the recorded random part give the handle back. The nonce is a plain input
-  member, covered by the input digest alone (the start declares no trace of its input). A handle
-  reused from a live passkey of the subject, or else from the subject's open ceremony of kind
-  `register` (unused, unexpired), ignores the nonce and draws nothing, and the finish refuses with
-  `auth.ceremony_invalid` a ceremony whose handle none of the live passkeys carries, so the
-  passkeys of a subject share one handle. Two starts that read at the same moment, before either
-  wrote, can still draw two handles; the finishes are serializable (above), so a later finish passes
-  only with a handle a live passkey carries. Rows written by release 0.3.3 may carry two handles, and
-  a subject left with two handles can still register, because a ceremony that carries either handle
-  finishes. The finish, `auth.finishPasskeyRegistration`, takes `ceremonyId` and the browser's
-  answer only: registration stores no name for the passkey. `auth.credential.rename` names it
-  (added 2026-12-08): its input `label` is trimmed and must hold one to 60 characters without a
-  control character or a lone surrogate (else `core.validation`), and the text is written to the
-  hidden personal field `name`, sealed under the subject's key and erased with the subject; the
-  field `label` stays as released and is never written. Only the signed-in owner of a live
-  credential renames it, and a rename needs no recent sign-in. Its input limits are fixed: `id` and `rawId` at most 1,366
-  characters, `type` and `authenticatorAttachment` 32, `clientExtensionResults` a plain object of at
-  most 4,096 characters of canonical JSON (a value that cannot be canonicalised, such as an infinite
-  number or a lone surrogate, is refused too), and in `response` `clientDataJSON` at most 4,096,
-  `attestationObject` 16,384, `transports` a list of texts of at most 32 characters each, and the
-  ignored copies `publicKey` at most 1,024, `publicKeyAlgorithm` an integer and `authenticatorData`
-  at most 16,384. Its input forms are fixed too: `id`, `rawId` and the encoded members of `response`
-  (`clientDataJSON`, `attestationObject`, `publicKey`, `authenticatorData`) are base64url text
-  (letters, digits, `-` and `_`, no padding), and `type`, `authenticatorAttachment` and each item of
-  `transports` are printable ASCII; anything larger, any other member and any other form is refused
-  with `core.validation`, before the proof is looked at, so the ceremony is not burnt.
-  Attestation `none` and packed self attestation only.
-  A person who registered a passkey with a resident key signs in with it through two public actions,
+  owned by its subject (data subject `subject`, indexed) and keeps the user handle as a hidden
+  personal field. The start, `auth.startPasskeyRegistration`, takes one input, `handleNonce`:
+  exactly 32 bytes as unpadded base64url, drawn fresh from a cryptographic random source for every
+  start and kept nowhere; any other form is refused with `core.validation`. The decision record
+  keeps the answer of `ctx.random` in plain and the chain hash protects it from erasure, so a user
+  handle that was only that answer could be read back after the subject is erased. A new handle is
+  therefore the SHA-256 of the 32 bytes of `ctx.random(32)` followed by the 32 decoded bytes of
+  `handleNonce`; a constant or reused nonce lets the recorded random part give the handle back. The
+  nonce is a plain input member, covered by the input digest alone (the start declares no trace of
+  its input). A handle reused from a live passkey of the subject, or else from the subject's open
+  ceremony of kind `register` (unused, unexpired), ignores the nonce and draws nothing, and the
+  finish refuses with `auth.ceremony_invalid` a ceremony whose handle none of the live passkeys
+  carries, so the passkeys of a subject share one handle. Two starts that read at the same moment,
+  before either wrote, can still draw two handles; the finishes are serializable (above), so a later
+  finish passes only with a handle a live passkey carries. Rows written by release 0.3.3 may carry
+  two handles, and a subject left with two handles can still register, because a ceremony that
+  carries either handle finishes. The finish, `auth.finishPasskeyRegistration`, takes `ceremonyId`
+  and the browser's answer only: registration stores no name for the passkey.
+  `auth.credential.rename` names it (added 2026-12-08): its input `label` is trimmed and must hold
+  one to 60 characters without a control character or a lone surrogate (else `core.validation`), and
+  the text is written to the hidden personal field `name`, sealed under the subject's key and erased
+  with the subject; the field `label` stays as released and is never written. Only the signed-in
+  owner of a live credential renames it, and a rename needs no recent sign-in. Its input limits are
+  fixed: `id` and `rawId` at most 1,366 characters, `type` and `authenticatorAttachment` 32,
+  `clientExtensionResults` a plain object of at most 4,096 characters of canonical JSON (a value
+  that cannot be canonicalised, such as an infinite number or a lone surrogate, is refused too), and
+  in `response` `clientDataJSON` at most 4,096, `attestationObject` 16,384, `transports` a list of
+  texts of at most 32 characters each, and the ignored copies `publicKey` at most 1,024,
+  `publicKeyAlgorithm` an integer and `authenticatorData` at most 16,384. Its input forms are fixed
+  too: `id`, `rawId` and the encoded members of `response` (`clientDataJSON`, `attestationObject`,
+  `publicKey`, `authenticatorData`) are base64url text (letters, digits, `-` and `_`, no padding),
+  and `type`, `authenticatorAttachment` and each item of `transports` are printable ASCII; anything
+  larger, any other member and any other form is refused with `core.validation`, before the proof is
+  looked at, so the ceremony is not burnt. Attestation `none` and packed self attestation only. A
+  person who registered a passkey with a resident key signs in with it through two public actions,
   added 2026-12-08. `auth.startPasskeySignIn` takes no input and names no account: it reads only the
   relying party, writes no row and answers `ceremonyId` and the options (`challenge`, `timeout`,
   `rpId`, `userVerification: 'required'`, no `allowCredentials`), the same for every caller. The
@@ -13592,35 +13591,37 @@ reads roles trusts every fill the application composed.
   of `auth.relyingParty` that `auth.setRelyingParty` draws anew on every call (so the sign-ins that
   were open end) and that a start draws once for a row made before the key existed; it is read only
   by a reveal and is in no row, event, record, receipt or log line in plain.
-  `auth.signInWithPasskey` takes `ceremonyId` and
-  the browser's answer (the same members and limits as the registration finish for `id`, `rawId`,
-  `type`, `authenticatorAttachment`, `clientExtensionResults` and `clientDataJSON`;
-  `authenticatorData` at most 2,048, `signature` 1,024 and `userHandle` 88; the same forms,
-  base64url text for `id`, `rawId`, `clientDataJSON`, `authenticatorData`, `signature` and
-  `userHandle`, printable ASCII for `type` and `authenticatorAttachment`; any other member or form
-  is refused with `core.validation`) and checks WebAuthn Level 3 section 7.2: the ceremony (the
-  challenge in the client data must be this tenant's MAC for this ceremony id and `rpId` and must
-  not be expired, and no ceremony row of the id may exist, else `auth.ceremony_invalid`, one answer
-  for a forged, moved, expired, used or unreadable ceremony), the live passkey with the credential
-  id (none, whatever the reason, is `auth.unknown_credential` of kind
-  `unauthenticated`, without details, so a browser can forget the passkey through
-  `signalUnknownCredential`), the user handle (present and equal to the stored one), the client
-  data, the authenticator data (user presence and verification always required; attested data
-  refused, a choice of this module), the signature and the counter, which must grow unless both the
-  new and the stored one are 0. The session is opened as a password login opens it, and a session
-  the caller presented is revoked in the same unit. The used ceremony is written as a row created
-  under the ceremony id, and the finish declares `isolation: 'serializable'`, so two finishes of one
-  ceremony end with one session and one `auth.ceremony_invalid`. A refused sign-in burns its
-  ceremony. `auth.setRelyingParty` refuses to change the `rpId` while a live passkey is bound to
-  the current one (`auth.relying_party_in_use`, kind `conflict`, nothing written) unless the
-  operator passes `abandonPasskeys: true`, which writes the change and a warn line
+  `auth.signInWithPasskey` takes `ceremonyId` and the browser's answer (the same members and limits
+  as the registration finish for `id`, `rawId`, `type`, `authenticatorAttachment`,
+  `clientExtensionResults` and `clientDataJSON`; `authenticatorData` at most 2,048, `signature`
+  1,024 and `userHandle` 88; the same forms, base64url text for `id`, `rawId`, `clientDataJSON`,
+  `authenticatorData`, `signature` and `userHandle`, printable ASCII for `type` and
+  `authenticatorAttachment`; any other member or form is refused with `core.validation`) and checks
+  WebAuthn Level 3 section 7.2: the ceremony (the challenge in the client data must be this tenant's
+  MAC for this ceremony id and `rpId` and must not be expired, and no ceremony row of the id may
+  exist, else `auth.ceremony_invalid`, one answer for a forged, moved, expired, used or unreadable
+  ceremony), the live passkey with the credential id (none, whatever the reason, is
+  `auth.unknown_credential` of kind `unauthenticated`, without details, so a browser can forget the
+  passkey through `signalUnknownCredential`), the user handle (present and equal to the stored one),
+  the client data, the authenticator data (user presence and verification always required; attested
+  data refused, a choice of this module), the signature and the counter, which must grow unless both
+  the new and the stored one are 0. The session is opened as a password login opens it, and a
+  session the caller presented is revoked in the same unit. The used ceremony is written as a row
+  created under the ceremony id, and the finish declares `isolation: 'serializable'`, so two
+  finishes of one ceremony end with one session and one `auth.ceremony_invalid`. The used sign-in
+  row is the only replay guard of a sign-in (a passkey that always reports signCount 0 has no
+  counter check), so it is kept at least until its `expiresAt` lies five minutes in the past and is
+  never removed because it is used. A refused sign-in burns its ceremony. `auth.setRelyingParty`
+  refuses to change the `rpId` while a live passkey is bound to the current one
+  (`auth.relying_party_in_use`, kind `conflict`, nothing written) unless the operator passes
+  `abandonPasskeys: true`, which writes the change and a warn line
   `relying party moved with passkeys`; it declares `isolation: 'serializable'` too. The list,
   `auth.listPasskeys`, answers the signed-in person's live passkeys oldest first without any key,
-  credential id or user handle; `label` is the name a rename set, absent until one did. The orphan entry of
-  the two-handle race above: when two starts drew two handles and the later finish is refused, the
-  authenticator already holds a discoverable credential under the second handle that the server
-  never stored; a sign-in with it answers `auth.unknown_credential`, which the app passes to
-  `signalUnknownCredential` so the device forgets it.
+  credential id or user handle; `label` is the name a rename set, absent until one did. The orphan
+  entry of the two-handle race above: when two starts drew two handles and the later finish is
+  refused, the authenticator already holds a discoverable credential under the second handle that
+  the server never stored; a sign-in with it answers `auth.unknown_credential`, which the app passes
+  to `signalUnknownCredential` so the device forgets it.
 - **App passwords and API keys** are `api-keys.key` rows with scopes and allowed transports (rules
   over credential scopes, gap G13); they are not `auth` credentials, because they authenticate
   programs and protocol clients (IMAP, SMTP submission), not people at a login page.
