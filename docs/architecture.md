@@ -13544,8 +13544,10 @@ reads roles trusts every fill the application composed.
   finishes at the same moment could each pass).
   The public key is in the hidden personal field `publicKey`, not in `verifier`, because a pure check
   cannot open a sealed verifier. The relying party (host name and origins) is one row per tenant set
-  by the operator; the challenge lives in a ceremony row of five minutes, used once, never in process
-  memory, so any process can finish a ceremony. A ceremony of kind `register` is owned by its
+  by the operator; a registration or link challenge lives in a ceremony row of five minutes, used
+  once; a sign-in challenge lives in no row and carries its own expiry and MAC (below); neither is
+  kept in process memory, so any process can finish a ceremony. A ceremony of kind `register` is
+  owned by its
   subject (data subject `subject`, indexed) and keeps the user handle as a hidden personal field.
   The start, `auth.startPasskeyRegistration`, takes one input, `handleNonce`: exactly 32 bytes as
   unpadded base64url, drawn fresh from a cryptographic random source for every start and kept
@@ -13589,7 +13591,8 @@ reads roles trusts every fill the application composed.
   over a fixed purpose label, the ceremony id, the `rpId` and the expiry. The key is a secret field
   of `auth.relyingParty` that `auth.setRelyingParty` draws anew on every call (so the sign-ins that
   were open end) and that a start draws once for a row made before the key existed; it is read only
-  by a reveal and is in no row, event, record, receipt or log line in plain. `auth.signInWithPasskey` takes `ceremonyId` and
+  by a reveal and is in no row, event, record, receipt or log line in plain.
+  `auth.signInWithPasskey` takes `ceremonyId` and
   the browser's answer (the same members and limits as the registration finish for `id`, `rawId`,
   `type`, `authenticatorAttachment`, `clientExtensionResults` and `clientDataJSON`;
   `authenticatorData` at most 2,048, `signature` 1,024 and `userHandle` 88; the same forms,
@@ -13598,7 +13601,8 @@ reads roles trusts every fill the application composed.
   is refused with `core.validation`) and checks WebAuthn Level 3 section 7.2: the ceremony (the
   challenge in the client data must be this tenant's MAC for this ceremony id and `rpId` and must
   not be expired, and no ceremony row of the id may exist, else `auth.ceremony_invalid`, one answer
-  for a forged, moved, expired, used or unreadable ceremony), the live passkey with the credential id (none, whatever the reason, is `auth.unknown_credential` of kind
+  for a forged, moved, expired, used or unreadable ceremony), the live passkey with the credential
+  id (none, whatever the reason, is `auth.unknown_credential` of kind
   `unauthenticated`, without details, so a browser can forget the passkey through
   `signalUnknownCredential`), the user handle (present and equal to the stored one), the client
   data, the authenticator data (user presence and verification always required; attested data
