@@ -39,32 +39,32 @@ which keeps a minimal example app for its own CI.
 
 ## Documents
 
-- [Brief](docs/brief.md): the requirements, the source of truth. It is appended, never rewritten.
-- [Architecture](docs/architecture.md): the specification. Sections 1 to 13 cover the kernel, the
+- Brief (`docs/internal/brief.md`): the requirements, the source of truth. It is appended, never rewritten.
+- Architecture (`docs/internal/architecture.md`): the specification. Sections 1 to 13 cover the kernel, the
   configuration model, actions (with the pure handlers and the effect interpreter of section 7.9),
   authorization, execution and the toolchain; sections 14 to 16 the
   data layer, events and sync, live updates, transports and the CLI; section 17 the accounts and
   authentication modules and both platforms; sections 18 to 20 versioning, rollouts and feature
   flags; section 21 nodes, capacity and autoscaling; section 23 the project layout; section 26 the
   decisions, the parked mail questions and the technical questions still open.
-- [Decision register](docs/decisions.md): every question, numbered, with the answer Jens gave, its
+- Decision register (`docs/internal/decisions.md`): every question, numbered, with the answer Jens gave, its
   date and where it applies.
-- [Architecture decision records](docs/adr/): why each significant choice was made, starting with
-  [ADR 0001](docs/adr/0001-record-architecture-decisions.md).
-- [API sketch](docs/api-sketch.ts): the DSL as an application author would write it, with every
+- Architecture decision records (`docs/internal/adr/`): why each significant choice was made, starting with
+  ADR 0001 (`docs/internal/adr/0001-record-architecture-decisions.md`).
+- API sketch (`docs/internal/api-sketch.ts`): the DSL as an application author would write it, with every
   handler pure.
-- [Research](docs/research/): the prior-art surveys behind the decisions:
-  [module systems](docs/research/module-systems.md),
-  [authorization](docs/research/authorization.md),
-  [data layer](docs/research/data-layer.md),
-  [events and sync](docs/research/events-and-sync.md),
-  [interfaces and developer experience](docs/research/interfaces-and-devx.md),
-  [versioning, rollouts and flags](docs/research/versioning-rollouts-flags.md),
-  [project layout](docs/research/project-layout.md),
-  [jobs, nodes and autoscaling](docs/research/jobs-nodes-autoscaling.md),
-  [encrypted queries](docs/research/encrypted-queries.md),
-  [pure handlers](docs/research/pure-handlers.md).
-- [Roadmap](docs/roadmap.md): milestones from the repository toolchain (M0) to Trail's rebuild (M3)
+- Research (`docs/internal/research/`): the prior-art surveys behind the decisions:
+  module systems (`docs/internal/research/module-systems.md`),
+  authorization (`docs/internal/research/authorization.md`),
+  data layer (`docs/internal/research/data-layer.md`),
+  events and sync (`docs/internal/research/events-and-sync.md`),
+  interfaces and developer experience (`docs/internal/research/interfaces-and-devx.md`),
+  versioning, rollouts and flags (`docs/internal/research/versioning-rollouts-flags.md`),
+  project layout (`docs/internal/research/project-layout.md`),
+  jobs, nodes and autoscaling (`docs/internal/research/jobs-nodes-autoscaling.md`),
+  encrypted queries (`docs/internal/research/encrypted-queries.md`),
+  pure handlers (`docs/internal/research/pure-handlers.md`).
+- Roadmap (`docs/internal/roadmap.md`): milestones from the repository toolchain (M0) to Trail's rebuild (M3)
   and Launchway's (M4), with the mail server's milestones parked, the beta policy and exit
   criteria.
 
@@ -74,7 +74,7 @@ Functional Source License, Version 1.1, ALv2 Future License (FSL-1.1-ALv2): see
 [LICENSE.md](LICENSE.md). You may use, copy, modify and redistribute keelwerk for any purpose
 except offering it as a competing product; each version becomes Apache-2.0 two years after its
 release. Licensor: Jens Penneman. Decided on 2026-10-27 (decision 20 in
-[docs/decisions.md](docs/decisions.md)); a Belgian IP lawyer reviews the text before publication.
+`docs/internal/decisions.md`); a Belgian IP lawyer reviews the text before publication.
 
 The code and the design documents are public from the moment Jens chooses; the licence applies
 from the first commit, and the platforms and later modules carry the same licence. Outside

@@ -1,4 +1,4 @@
-// The gate of the M2 exit criteria of docs/roadmap.md. The mapping is scripts/exit-criteria-m2.json:
+// The gate of the M2 exit criteria of docs/internal/roadmap.md. The mapping is scripts/exit-criteria-m2.json:
 // each criterion names the test files that prove it. A file counts as evidence only when it exists,
 // runs at least one test, and every test in it passed: a test that is skipped or marked to-do fails
 // the gate, as does a file that did not run at all. The one exception is a file whose shared suite

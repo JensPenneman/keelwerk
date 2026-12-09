@@ -1,8 +1,8 @@
 # Contributing to keelwerk
 
-keelwerk is pre-1.0 and in beta. The specification is [docs/architecture.md](docs/architecture.md);
-the decisions are in [docs/decisions.md](docs/decisions.md) and the
-[architecture decision records](docs/adr/), the milestones in [docs/roadmap.md](docs/roadmap.md).
+keelwerk is pre-1.0 and in beta. The specification is [docs/internal/architecture.md](docs/internal/architecture.md);
+the decisions are in [docs/internal/decisions.md](docs/internal/decisions.md) and the
+[architecture decision records](docs/internal/adr/), the milestones in [docs/internal/roadmap.md](docs/internal/roadmap.md).
 
 ## Outside contributions
 
