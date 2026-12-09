@@ -31,5 +31,5 @@ allowBuilds:
 # (glob and minimatch reach the write-path spike's testcontainers chain through archiver). Drop an
 # entry once every parent requires the fixed release itself.
 overrides:
-  "glob@>=9.0.0 <14.0.2": 14.0.6
-  "minimatch@<11.0.1": 11.0.9
+  "glob@>=9.0.0 <14.0.2": 14.0.9
+  "minimatch@<11.0.10": 11.0.12
