@@ -7111,6 +7111,10 @@
       "AuthRelyingPartyCreate": {
         "additionalProperties": false,
         "properties": {
+          "challengeKey": {
+            "type": "string",
+            "writeOnly": true
+          },
           "name": {
             "maxLength": 64,
             "minLength": 1,
@@ -7730,9 +7734,38 @@
         },
         "type": "object"
       },
+      "AuthRelyingPartyInUseProblem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "description": "Passkeys are bound to the current relying party id.",
+            "properties": {
+              "code": {
+                "const": "auth.relying_party_in_use"
+              },
+              "kind": {
+                "const": "conflict"
+              },
+              "retryable": {
+                "const": false
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "AuthRelyingPartyPatch": {
         "additionalProperties": false,
         "properties": {
+          "challengeKey": {
+            "type": "string",
+            "writeOnly": true
+          },
           "name": {
             "maxLength": 64,
             "minLength": 1,
@@ -10720,6 +10753,9 @@
       "AuthSetRelyingPartyInput": {
         "additionalProperties": false,
         "properties": {
+          "abandonPasskeys": {
+            "type": "boolean"
+          },
           "name": {
             "maxLength": 64,
             "minLength": 1,
@@ -28010,7 +28046,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-ibXWSVNyZu5w14-O7wGD18Rc3swInnva3PTGSJittbg"
+    "version": "sha256-wG6cD8bEhjIRQEbJpl54hpk6FiF2yJUupJikuGw7cNw"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -33334,6 +33370,53 @@
           },
           "403": {
             "$ref": "#/components/responses/problem403"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "auth.relying_party_in_use": "#/components/schemas/AuthRelyingPartyInUseProblem"
+                    },
+                    "propertyName": "code"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthRelyingPartyInUseProblem"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Problem"
+                        }
+                      ],
+                      "not": {
+                        "properties": {
+                          "code": {
+                            "enum": [
+                              "auth.relying_party_in_use"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Conflict",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
           },
           "413": {
             "$ref": "#/components/responses/problem413"
@@ -43173,6 +43256,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-ibXWSVNyZu5w14-O7wGD18Rc3swInnva3PTGSJittbg"
+    "surface": "sha256-wG6cD8bEhjIRQEbJpl54hpk6FiF2yJUupJikuGw7cNw"
   }
 }

@@ -5,8 +5,13 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { asBearer, codeOf, enrol, signIn, subjectOf } from './support/auth-calls.ts';
 import { type BootedAuth, bootAuth } from './support/boot-auth.ts';
 import { issueLink, linkAnswer, registerByLink } from './support/link-calls.ts';
-import { type ParkedUnits, parkUnits } from './support/park-units.ts';
-import { configurePasskeys, freshHandleNonce, sealedRows } from './support/passkey-calls.ts';
+import { type ParkedUnits, parkUnits, watchBlocked } from './support/park-units.ts';
+import {
+  configurePasskeys,
+  freshHandleNonce,
+  sealedRows,
+  startSignInCeremony,
+} from './support/passkey-calls.ts';
 import { softAuthenticator } from './support/soft-authenticator.ts';
 
 const livePasskeys = async (auth: BootedAuth) =>
@@ -167,5 +172,44 @@ describe('overlapping removals, finishes and issues on PostgreSQL', () => {
     const first = await held;
     expect([first.subject, other.subject]).toEqual([subject, subject]);
     expect(await liveLinks()).toHaveLength(1);
+  });
+
+  test('two finishes of one sign-in ceremony: one session, the other auth.ceremony_invalid', {
+    timeout: 60_000,
+  }, async () => {
+    const device = softAuthenticator('Ed25519');
+    const { token } = await issueLink(auth);
+    const opened = linkAnswer((await registerByLink(auth, token, device)).outcome);
+    const { ceremonyId, options } = await startSignInCeremony(auth);
+    const input = {
+      ceremonyId,
+      credential: device.assert(options, { origin: 'https://acme.example' }),
+    };
+    const sessionsOf = async () =>
+      (await sealedRows(auth, 'auth.session')).filter(
+        (row) => row.credentialId === opened.credentialId,
+      ).length;
+    const before = await sessionsOf();
+    const finish = () => auth.request('auth.signInWithPasskey', input);
+    // The first finish is held after it inserted the ceremony row; the second waits on that row.
+    const parked = units.parkOn('auth.ceremony', 'insert');
+    const held = finish();
+    await parked.arrived;
+    const watch = watchBlocked(postgres);
+    const other = finish();
+    await watch.blocked;
+    watch.stop();
+    parked.release();
+    const outcomes = await Promise.all([held, other]);
+    expect(outcomes.filter((outcome) => outcome.ok)).toHaveLength(1);
+    expect(outcomes.map(codeOf).filter((code) => code !== undefined)).toEqual([
+      'auth.ceremony_invalid',
+    ]);
+    expect(await sessionsOf()).toBe(before + 1);
+    expect(
+      (await sealedRows(auth, 'auth.ceremony')).filter(
+        (row) => row.kind === 'signIn' && row.id === ceremonyId,
+      ),
+    ).toHaveLength(1);
   });
 });

@@ -839,6 +839,24 @@
       "events": {},
       "evolveHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "fields": {
+        "challengeKey": {
+          "codec": null,
+          "column": "challenge_key",
+          "constraints": {},
+          "hidden": false,
+          "indexed": false,
+          "inner": null,
+          "kind": "secret",
+          "maskable": false,
+          "merge": "lww",
+          "optional": true,
+          "personal": false,
+          "ref": null,
+          "sealed": true,
+          "stateOnly": false,
+          "tag": 5,
+          "unique": false
+        },
         "name": {
           "codec": null,
           "column": "name",
@@ -2097,6 +2115,14 @@
           "kind": "list",
           "name": "origins",
           "nullable": false
+        },
+        {
+          "constraints": {},
+          "default": null,
+          "field": "challengeKey",
+          "kind": "secret",
+          "name": "challenge_key",
+          "nullable": true
         }
       ],
       "foreignKeys": [],
@@ -2489,5 +2515,5 @@
     }
   ],
   "track": "auth",
-  "version": 4
+  "version": 5
 }

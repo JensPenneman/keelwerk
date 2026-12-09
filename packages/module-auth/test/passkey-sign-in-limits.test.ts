@@ -3,9 +3,11 @@ import { codeOf } from './support/auth-calls.ts';
 import type { StorageKind } from './support/boot-auth.ts';
 import {
   bootPasskeys,
+  freshHandleNonce,
   passkeySignIn,
   registeredPasskey,
   registerPasskey,
+  rowById,
   signInState,
   startSignInCeremony,
 } from './support/passkey-calls.ts';
@@ -57,12 +59,21 @@ describe.each(['memory', 'pglite'] as const)(
       expect((await start(auth, '2001:db8:1:3::1')).ok).toBe(true);
     });
 
-    test('the starts of a tenant are limited together, from any address', { timeout }, async () => {
-      const { auth } = await bootPasskeys(kind, { ceremonyStartsPerMinute: 3 });
+    test('the registration starts of signed-in people are limited together per tenant, from any address', {
+      timeout,
+    }, async () => {
+      const { auth, headers } = await bootPasskeys(kind, { ceremonyStartsPerMinute: 3 });
+      const register = (address: string) =>
+        auth.request(
+          'auth.startPasskeyRegistration',
+          { handleNonce: freshHandleNonce() },
+          { headers, address },
+        );
       for (const address of ['192.0.2.1', '192.0.2.2', '192.0.2.3']) {
-        expect((await start(auth, address)).ok, address).toBe(true);
+        expect((await register(address)).ok, address).toBe(true);
       }
-      expect(codeOf(await start(auth, '192.0.2.4'))).toBe('core.rate_limited');
+      expect(codeOf(await register('192.0.2.4'))).toBe('core.rate_limited');
+      expect((await start(auth, '192.0.2.5')).ok).toBe(true);
     });
 
     test('a refused sign-in burns its ceremony under every spelling of the id', {
@@ -85,10 +96,8 @@ describe.each(['memory', 'pglite'] as const)(
         credential: device.assert(options, { origin }),
       });
       expect(codeOf(honest)).toBe('core.rate_limited');
-      expect(await signInState(auth, credentialId, ceremonyId)).toEqual({
-        ...before,
-        usedAt: undefined,
-      });
+      expect(await signInState(auth, credentialId, ceremonyId)).toEqual(before);
+      expect(await rowById(auth, 'auth.ceremony', ceremonyId)).toBeUndefined();
     });
 
     test('the seventh sign-in of one passkey in a minute is limited, and passes a minute later', {

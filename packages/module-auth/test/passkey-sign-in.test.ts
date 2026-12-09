@@ -114,7 +114,7 @@ describe.each(['memory', 'pglite'] as const)('passkey sign-in on %s', (kind: Sto
     expect(hintsOf('auth.signInWithPasskey')?.cli).toBeUndefined();
   });
 
-  test('the start gives the same options to every caller, and a replay writes no second ceremony', {
+  test('the start gives the same options to every caller, writes no ceremony, and a replay answers again', {
     timeout,
   }, async () => {
     const { auth, headers } = await bootPasskeys(kind);
@@ -137,7 +137,7 @@ describe.each(['memory', 'pglite'] as const)('passkey sign-in on %s', (kind: Sto
     const first = await startSignInCeremony(auth, { commandId });
     const again = await startSignInCeremony(auth, { commandId });
     expect(again).toEqual(first);
-    expect((await sealedRows(auth, 'auth.ceremony')).length).toBe(before + 1);
+    expect((await sealedRows(auth, 'auth.ceremony')).length).toBe(before);
   });
 
   test('a start without a relying party is refused', { timeout }, async () => {

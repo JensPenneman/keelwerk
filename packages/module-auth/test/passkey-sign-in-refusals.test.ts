@@ -25,11 +25,6 @@ const other = Buffer.from(new Uint8Array(32).fill(9)).toString('base64url');
 const refusals: readonly Refusal[] = [
   { name: 'a wrong origin', check: 'origin', overrides: { origin: 'https://evil.example' } },
   {
-    name: 'the challenge of another ceremony',
-    check: 'challenge',
-    overrides: { challenge: other },
-  },
-  {
     name: 'type webauthn.create',
     check: 'clientData.type',
     overrides: { type: 'webauthn.create' },

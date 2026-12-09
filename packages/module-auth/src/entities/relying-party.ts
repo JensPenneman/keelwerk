@@ -7,6 +7,7 @@ const relyingPartyDef = defineEntity({
     rpId: field.string({ minLength: 1, maxLength: 253 }),
     name: field.string({ minLength: 1, maxLength: 64 }),
     origins: field.list(field.string({ maxLength: 300 })),
+    challengeKey: field.secret().optional(),
   },
   generated: {
     get: false,

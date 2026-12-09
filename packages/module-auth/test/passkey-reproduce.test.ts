@@ -1,5 +1,5 @@
 import type { Principal, UserPrincipal } from '@keelwerk/core';
-import { expectReproduces } from '@keelwerk/testing';
+import { expectReproduces, testOperator } from '@keelwerk/testing';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { asBearer, enrol, type Session, signIn, subjectOf } from './support/auth-calls.ts';
 import { bootAuth, type StorageKind } from './support/boot-auth.ts';
@@ -150,15 +150,24 @@ describe.each([
       });
     });
 
-    test('a passkey sign-in start', { timeout }, async () => {
+    test('a relying party change', { timeout }, async () => {
       const { both } = await boot();
       const commandId = crypto.randomUUID();
-      const started = await both.request('auth.startPasskeySignIn', {}, { commandId });
-      expect(started.ok).toBe(true);
+      const input = {
+        rpId: 'acme.example',
+        name: 'The acme tenant, renamed',
+        origins: ['https://acme.example', 'https://app.acme.example'],
+      };
+      // The same rpId, so the guard lets it pass; the command draws a new challenge key and writes one update.
+      const operator = testOperator();
+      const changed = await both
+        .client(operator, 'acme')
+        .attempt('auth.setRelyingParty', input, { commandId });
+      expect(changed.ok).toBe(true);
       const result = await expectReproduces(both.runtime, {
         commandId,
-        input: {},
-        principal: anonymousOf(both.runtime),
+        input,
+        principal: operator,
       });
       expect(result.reproduced).toBe(true);
     });
