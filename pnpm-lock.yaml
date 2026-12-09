@@ -312,8 +312,8 @@ importers:
         specifier: 5.1.7
         version: 5.1.7
       graphql-ws:
-        specifier: 6.4.3
-        version: 6.4.3(graphql@17.1.0)(ws@8.23.1)
+        specifier: 6.5.0
+        version: 6.5.0(graphql@17.1.0)(ws@8.23.1)
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -712,8 +712,8 @@ importers:
         specifier: 17.1.0
         version: 17.1.0
       graphql-ws:
-        specifier: 6.4.3
-        version: 6.4.3(graphql@17.1.0)(ws@8.23.1)
+        specifier: 6.5.0
+        version: 6.5.0(graphql@17.1.0)(ws@8.23.1)
       graphql-yoga:
         specifier: 6.1.1
         version: 6.1.1(graphql@17.1.0)(pino@10.4.0)
@@ -2458,8 +2458,8 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  graphql-ws@6.4.3:
-    resolution: {integrity: sha512-wdnv6+iQF0U3rPeaoCALqyFHLE7zansTAqBnsrbwyzgj/Iu0kaglAsA8k3nGDHu9AmeGOQI3uH6C+ojz3DO9AA==}
+  graphql-ws@6.5.0:
+    resolution: {integrity: sha512-VfRzD/1Nq2cw36V/N/ZTDh8htDCiz68fNTqCCEFeC98yox2BoCUePL4LjtXHSh/MwHeKyg9enm5N7V4zfZ4FQg==}
     engines: {node: '>=20'}
     peerDependencies:
       '@fastify/websocket': ^10 || ^11
@@ -4669,7 +4669,7 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  graphql-ws@6.4.3(graphql@17.1.0)(ws@8.23.1):
+  graphql-ws@6.5.0(graphql@17.1.0)(ws@8.23.1):
     dependencies:
       graphql: 17.1.0
     optionalDependencies:
