@@ -122,6 +122,9 @@
       "path": "packages/type-budgets/tsconfig.test.json"
     },
     {
+      "path": "packages/docs-site"
+    },
+    {
       "path": "examples/portal/apps/portal"
     },
     {

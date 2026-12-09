@@ -58,6 +58,10 @@ jobs:
       - name: Typecheck and build (step 3)
         run: pnpm tsc -b
 
+      - name: Documentation site (step 2)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm docs:check
+
       - name: Generated files are current (step 5)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm keelwerk generate --check

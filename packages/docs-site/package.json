@@ -1,0 +1,36 @@
+{
+  "name": "@keelwerk/docs-site",
+  "version": "0.0.0",
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JensPenneman/keelwerk.git",
+    "directory": "packages/docs-site"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "rspress build",
+    "dev": "rspress dev",
+    "check": "node src/bin/check-docs.ts && rspress build && node src/bin/check-docs.ts --built",
+    "roadmap": "node src/bin/write-roadmap.ts"
+  },
+  "devDependencies": {
+    "@rspress/core": "2.1.6",
+    "@types/jsdom": "30.0.0",
+    "@types/mdast": "4.0.4",
+    "@types/react": "19.3.3",
+    "ajv": "8.20.0",
+    "github-slugger": "2.0.0",
+    "jsdom": "31.0.1",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm": "3.1.0",
+    "mdast-util-to-string": "4.0.0",
+    "mermaid": "12.4.1",
+    "micromark-extension-gfm": "3.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rspress-plugin-mermaid": "2.0.0",
+    "vitest": "5.1.2"
+  }
+}

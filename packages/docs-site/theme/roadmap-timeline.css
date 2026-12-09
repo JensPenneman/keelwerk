@@ -1,0 +1,97 @@
+.kw-timeline {
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+}
+.kw-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.kw-filter {
+  border: 1px solid var(--rp-c-divider, #ddd);
+  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.kw-filter legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+.kw-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr 14rem;
+  gap: 0.75rem;
+  align-items: start;
+  border-top: 1px solid var(--rp-c-divider, #ddd);
+  padding: 0.5rem 0;
+}
+.kw-head {
+  border-top: 0;
+  font-weight: 600;
+}
+.kw-label {
+  border-left: 4px solid #555;
+  padding-left: 0.5rem;
+  font-weight: 600;
+}
+.kw-track {
+  position: relative;
+  min-height: 2rem;
+  padding-bottom: 1.7rem;
+  overflow: hidden;
+}
+.kw-release {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #888;
+  font-size: 0.7rem;
+  font-style: normal;
+  color: #666;
+  padding-left: 2px;
+  pointer-events: none;
+}
+.kw-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #cc0000;
+}
+.kw-entry {
+  position: absolute;
+  white-space: nowrap;
+  color: #fff;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  line-height: 1.4rem;
+  text-decoration: none;
+}
+.kw-point {
+  transform: translateX(-50%);
+}
+.kw-bar {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kw-due {
+  color: inherit;
+  background: transparent;
+  border: 2px solid #555;
+  transform: translateX(-100%);
+}
+.kw-undated {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kw-undated li {
+  margin: 0 0 0.25rem;
+}
+.kw-undated span {
+  color: #666;
+}
