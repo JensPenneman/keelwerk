@@ -1,56 +1,27 @@
 import type { Entity } from '../dsl/define-entity.ts';
-import type { FieldDef, OwnRef } from '../fields/field-def.ts';
+import type { FieldDef } from '../fields/field-def.ts';
 import type { NoFlags, WithFlag } from '../fields/field-flags.ts';
 import type { Shape } from '../fields/shape.ts';
 import type { FlagTargeting } from '../flags/flag-targeting.ts';
 import type { Empty } from '../types/empty.ts';
-
-type Text = FieldDef<string, NoFlags, null, 'string'>;
-type OptionalText = FieldDef<string, WithFlag<NoFlags, 'optional', true>, null, 'string'>;
-type UniqueText = FieldDef<
-  string,
-  WithFlag<WithFlag<WithFlag<NoFlags, 'unique', true>, 'merge', 'exclusive'>, 'personal', false>,
-  null,
-  'string'
->;
-type Count = FieldDef<number, NoFlags, null, 'integer'>;
-type OptionalCount = FieldDef<number, WithFlag<NoFlags, 'optional', true>, null, 'integer'>;
-type OptionalDocument = FieldDef<
-  Record<string, unknown>,
-  WithFlag<NoFlags, 'optional', true>,
-  null,
-  'json'
->;
-type HiddenOptionalDocument = FieldDef<
-  Record<string, unknown>,
-  WithFlag<WithFlag<NoFlags, 'optional', true>, 'hidden', true>,
-  null,
-  'json'
->;
-type HiddenOptionalText = FieldDef<
-  string,
-  WithFlag<WithFlag<NoFlags, 'optional', true>, 'hidden', true>,
-  null,
-  'string'
->;
-type DefaultedCount = FieldDef<number, WithFlag<NoFlags, 'defaulted', true>, null, 'integer'>;
-type Moment = FieldDef<Temporal.Instant, NoFlags, null, 'instant'>;
-type OptionalMoment = FieldDef<
-  Temporal.Instant,
-  WithFlag<NoFlags, 'optional', true>,
-  null,
-  'instant'
->;
-type OwnId<E extends string> = FieldDef<never, NoFlags, OwnRef<E>, 'ref'>;
-type OptionalOwnId<E extends string> = FieldDef<
-  never,
-  WithFlag<NoFlags, 'optional', true>,
-  OwnRef<E>,
-  'ref'
->;
-type Status = FieldDef<'active' | 'suspended', WithFlag<NoFlags, 'defaulted', true>, null, 'enum'>;
-type NoSet = { readonly set: false };
-type NoCreate = { readonly create: false };
+import type {
+  Count,
+  DefaultedCount,
+  HiddenOptionalDocument,
+  HiddenOptionalText,
+  Moment,
+  NoCreate,
+  NoSet,
+  OptionalCount,
+  OptionalDocument,
+  OptionalMoment,
+  OptionalOwnId,
+  OptionalText,
+  OwnId,
+  Status,
+  Text,
+  UniqueText,
+} from './core-field-aliases-type.ts';
 
 /** The entities of the implicit core module: one hand-written type per core entity, written out because the core compiles with isolatedDeclarations (decision 104). */
 export type CoreBaseEntities = {
