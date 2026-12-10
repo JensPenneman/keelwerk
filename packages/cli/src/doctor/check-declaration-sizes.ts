@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { LayoutWorkspace } from '../layout/layout-workspace.ts';
-import type { DeclarationBudget } from './declaration-budget.ts';
+import { type DeclarationBudget, limitsOf } from './declaration-budget.ts';
 import type { DoctorFinding } from './doctor-finding.ts';
 import { findingOf } from './finding-of.ts';
 import { measureDeclarations } from './measure-declarations.ts';
@@ -32,24 +32,25 @@ export async function checkDeclarationSizes(
     if (budget.exempt.some((prefix) => module.dir.startsWith(prefix))) continue;
     const size = await measureDeclarations(workspace.root, module.dir);
     if (size === undefined) continue;
-    if (size.manifestBytes > budget.manifestBytes) {
+    const limits = limitsOf(budget, module.dir);
+    if (size.manifestBytes > limits.manifestBytes) {
       found.push(
         findingOf(
           'declaration-sizes',
           'error',
           module.dir,
-          `module.generated.d.ts is ${size.manifestBytes} bytes, the budget is ${budget.manifestBytes}`,
+          `module.generated.d.ts is ${size.manifestBytes} bytes, the budget is ${limits.manifestBytes}`,
           'split the module, or name the types its manifest copies',
         ),
       );
     }
-    if (size.totalBytes > budget.packageBytes) {
+    if (size.totalBytes > limits.packageBytes) {
       found.push(
         findingOf(
           'declaration-sizes',
           'error',
           module.dir,
-          `the declarations are ${size.totalBytes} bytes, the budget is ${budget.packageBytes}`,
+          `the declarations are ${size.totalBytes} bytes, the budget is ${limits.packageBytes}`,
           'name the types the declarations copy (section 4.1), or split the module',
         ),
       );
