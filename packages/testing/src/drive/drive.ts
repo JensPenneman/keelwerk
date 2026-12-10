@@ -137,9 +137,13 @@ export function drive(
         return step.value;
       },
     };
-    const decided = await driveDecision(input);
+    const outcome = await driveDecision(input).then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error }),
+    );
     expect(queue.length, 'requests were expected and never made').toBe(0);
-    return decided;
+    if ('error' in outcome) throw outcome.error;
+    return outcome.value;
   };
   const run: DriveRun = {
     expect(matcher) {

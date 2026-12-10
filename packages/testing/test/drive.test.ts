@@ -79,6 +79,22 @@ describe('drive: a handler run with its answers as data', () => {
     ).rejects.toThrow(/never made/);
   });
 
+  test('a handler that fails while expected requests were never made reports the queue, not only the failure', async () => {
+    const run = drive(libraryApp, 'library.addBook', { input });
+    run.expect(library.book.exists({ isbn: input.isbn })).answer(true);
+    run.expect(newId(book)).answer(bookId);
+    await expect(run.throws('library.isbn_taken')).rejects.toThrow(/never made/);
+  });
+
+  test('throws still returns the error code of the failing handler when the queue is empty', async () => {
+    const run = drive(libraryApp, 'library.addBook', { input });
+    run.expect(library.book.exists({ isbn: input.isbn })).answer(true);
+    await run.throws('library.isbn_taken');
+    const other = drive(libraryApp, 'library.addBook', { input });
+    other.expect(library.book.exists({ isbn: input.isbn })).answer(true);
+    await expect(other.throws('library.other_code')).rejects.toThrow(/isbn_taken/);
+  });
+
   test('other drafts than the expected ones fail the drive', async () => {
     const run = drive(libraryApp, 'library.addBook', { input });
     run.expect(library.book.exists({ isbn: input.isbn })).answer(false);

@@ -18,6 +18,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { library, loans } from '../../src/fixtures/index.ts';
 import { startTestRuntime } from '../../src/harness/start-test-runtime.ts';
 import { testCarrier } from '../../src/harness/test-carrier.ts';
+import { testOperator } from '../../src/harness/test-operator.ts';
 import { bea, callerOf, denyOver, started, unwrapped, withRule } from './support/transport-kit.ts';
 
 afterAll(async () => {
@@ -34,7 +35,11 @@ const lendOver = (call: ReturnType<typeof callerOf>, transport: string) =>
 
 /** An app with the deny bound to X, started and stopped with the file. */
 async function liveRuntime(app: Parameters<typeof startTestRuntime>[0]) {
-  const runtime = await startTestRuntime(app, { tenants: ['acme'], operators: true });
+  const runtime = await startTestRuntime(app, {
+    tenants: ['acme'],
+    operators: true,
+    workers: true,
+  });
   started.push(runtime);
   return runtime;
 }
@@ -46,6 +51,7 @@ async function subscribedOverY(
   input: unknown,
   write: () => Promise<unknown>,
   writtenAfterHead = false,
+  framesAfterHead = 1,
 ) {
   const abort = new AbortController();
   const iterator = runtime.invoker
@@ -68,8 +74,11 @@ async function subscribedOverY(
     }
     if (writtenAfterHead) {
       await write();
-      const step = await iterator.next();
-      if (step.done !== true) frames.push(step.value);
+      for (let seen = 0; seen < framesAfterHead; seen += 1) {
+        const step = await iterator.next();
+        if (step.done === true) break;
+        frames.push(step.value);
+      }
     }
   } finally {
     abort.abort();
@@ -84,14 +93,39 @@ describe('the live views of a call are issued and checked under its transport', 
       ...denyOver('x'),
     });
 
-  const loansOverY = async (writtenAfterHead: boolean, action: string, input: unknown) => {
+  const loansOverY = async (
+    writtenAfterHead: boolean,
+    action: string,
+    input: unknown,
+    close = false,
+  ) => {
     const runtime = await liveRuntime(liveLoans());
+    const call = callerOf(runtime);
     return subscribedOverY(
       runtime,
       action,
       input,
-      () => lendOver(callerOf(runtime), 'y'),
+      async () => {
+        await lendOver(call, 'y');
+        if (!close) return;
+        await unwrapped(
+          runtime.invoker.invoke({
+            action: 'loans.closeAll',
+            input: { borrower: bea.subject },
+            carrier: {
+              ...testCarrier(runtime.tenants.acme, testOperator('olive')),
+              transport: 'y',
+            },
+            requestId: crypto.randomUUID(),
+            commandId: crypto.randomUUID(),
+            prefer: 'async',
+            signal: new AbortController().signal,
+          }),
+        );
+        await runtime.drainJobs();
+      },
       writtenAfterHead,
+      close ? 2 : 1,
     );
   };
 
@@ -102,6 +136,13 @@ describe('the live views of a call are issued and checked under its transport', 
   test('a custom subscription over Y delivers the own loan lent after its head, with a deny bound to X', async () => {
     const text = await loansOverY(true, 'loans.loanEvents', {});
     expect(text).toContain('"kind":"created"');
+  });
+
+  test('a custom subscription reports a loan closed only after it was lent, as exactly two frames', async () => {
+    const text = await loansOverY(true, 'loans.loanEvents', {}, true);
+    expect(text.indexOf('"kind":"created"')).toBeGreaterThan(-1);
+    expect(text.indexOf('"kind":"closed"')).toBeGreaterThan(text.indexOf('"kind":"created"'));
+    expect(text.match(/"kind":"/g)).toHaveLength(2);
   });
 
   const note = defineEntity({

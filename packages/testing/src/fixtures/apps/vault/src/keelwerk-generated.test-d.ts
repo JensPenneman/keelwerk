@@ -7,8 +7,8 @@ describe('the generated file of the vault fixture app (section 13.7)', () => {
     expectTypeOf<App>().toEqualTypeOf<Vault>();
     expectTypeOf<'vault.store' | 'vault.replace' | 'vault.retire'>().toExtend<ActionRef>();
     expectTypeOf<RowOf<'vault.credential'>>().toExtend<object>();
-    expectTypeOf<keyof Entities>().toExtend<string>();
-    expectTypeOf<keyof Actions>().toExtend<string>();
+    expectTypeOf<keyof Entities>().toEqualTypeOf<'core' | 'vault'>();
+    expectTypeOf<keyof Actions>().toEqualTypeOf<'app' | 'core' | 'vault'>();
     expectTypeOf<Client>().toHaveProperty('invoke');
   });
 });

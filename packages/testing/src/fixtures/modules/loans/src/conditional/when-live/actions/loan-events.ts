@@ -12,8 +12,10 @@ export const loanEvents = defineSubscription(within(loansBase, whenLive), {
         after: resume,
       }),
       (change) =>
-        change.type === 'removed'
-          ? undefined
-          : { loanId: change.id, kind: change.type === 'created' ? 'created' : 'closed' },
+        change.type === 'created'
+          ? { loanId: change.id, kind: 'created' }
+          : change.type === 'changed' && change.row.state === 'closed'
+            ? { loanId: change.id, kind: 'closed' }
+            : undefined,
     ),
 });
