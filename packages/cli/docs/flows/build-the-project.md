@@ -53,10 +53,10 @@ flowchart TD
 
 ## Endings
 
-| End | Result   | When               | The caller receives                                                                | Proved by                                                                                                                   |
-| --- | -------- | ------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| E1  | `failed` | A step fails.      | Exit 1 and the note "build failed at <step title>"; the steps after it do not run. | [build.test.ts](../../test/build.test.ts): "stops at the first step that fails and exits 1"                                 |
-| E2  | `ok`     | Every step passes. | Exit 0 and the line "build passed; dist holds the emitted JavaScript".             | [build.test.ts](../../test/build.test.ts): "skips the surface diff when the base is not a commit, and --base names another" |
+| End | Result   | When               | The caller receives                                                                  | Proved by                                                                                                                   |
+| --- | -------- | ------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| E1  | `failed` | A step fails.      | Exit 1 and the note "build failed at `<step title>`"; the steps after it do not run. | [build.test.ts](../../test/build.test.ts): "stops at the first step that fails and exits 1"                                 |
+| E2  | `ok`     | Every step passes. | Exit 0 and the line "build passed; dist holds the emitted JavaScript".               | [build.test.ts](../../test/build.test.ts): "skips the surface diff when the base is not a commit, and --base names another" |
 
 <!-- src: packages/cli/src/commands/build/build.ts:1-70, packages/cli/src/commands/build/build-steps.ts:1-31, packages/cli/src/commands/build/run-build-step.ts:1-19, packages/cli/test/build.test.ts:1-117 -->
 

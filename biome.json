@@ -14,7 +14,8 @@
       "!**/pnpm-lock.yaml",
       "!CHANGELOG.md",
       "!docs",
-      "!packages/biome-config/plugins/fixtures"
+      "!packages/biome-config/plugins/fixtures",
+      "!packages/docs-site/test/fixtures/**/*.md"
     ]
   },
   "plugins": [
@@ -37,6 +38,17 @@
       "includes": ["spikes/**"],
       "linter": {
         "enabled": false
+      }
+    },
+    {
+      "includes": ["packages/docs-site/theme/index.tsx"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noReExportAll": "off",
+            "noBarrelFile": "off"
+          }
+        }
       }
     }
   ]

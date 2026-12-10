@@ -43,6 +43,7 @@ function fixture(files: Readonly<Record<string, string>>, manifest: object = {})
   const sources = {
     'pins/node.Dockerfile': 'FROM node:26.13.1-trixie\n',
     'pins/postgres.Dockerfile': 'FROM postgres:18.7-alpine\n',
+    'pins/docs-server.Dockerfile': 'FROM nginxinc/nginx-unprivileged:1.30.0-alpine\n',
   };
   for (const [file, text] of Object.entries({ ...sources, ...files })) {
     mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -129,23 +130,31 @@ test('a pins member other than npm is refused', () => {
   expect(() => syncPins(root, false, [vitestRow('a.ts')])).toThrow(/pins\.nodeImage/);
 });
 
-const imageRows = (): PinCopy[] =>
-  pinCopies.filter((row) => row.source === 'nodeImage' || row.source === 'postgresImage');
+const imageSources = ['nodeImage', 'postgresImage', 'docsServerImage'];
+const imageRows = (): PinCopy[] => pinCopies.filter((row) => imageSources.includes(row.source));
 
-test('the two container images follow their Dockerfiles, not the root manifest', () => {
+test('the container images follow their Dockerfiles, not the root manifest', () => {
   const rows = imageRows();
   expect(rows.map((row) => `${row.source} ${row.file}`)).toEqual([
     'nodeImage packages/cli/src/init/templates/compose-yaml.ts',
     'nodeImage examples/portal/.launchway/compose.yaml',
     'postgresImage packages/testing/src/postgres/postgres-image.ts',
+    'nodeImage packages/docs-site/Dockerfile',
+    'docsServerImage packages/docs-site/Dockerfile',
   ]);
   const root = copiedRepository();
   writeFileSync(join(root, 'pins/node.Dockerfile'), '# moved\nFROM node:99.0.0-trixie\n');
   writeFileSync(join(root, 'pins/postgres.Dockerfile'), 'FROM postgres:99.0-alpine');
+  writeFileSync(
+    join(root, 'pins/docs-server.Dockerfile'),
+    'FROM nginxinc/nginx-unprivileged:99.0.0-alpine',
+  );
   expect(syncPins(root, false, rows).map((drift) => [drift.source, drift.expected])).toEqual([
     ['nodeImage', 'node:99.0.0-trixie'],
     ['nodeImage', 'node:99.0.0-trixie'],
     ['postgresImage', 'postgres:99.0-alpine'],
+    ['nodeImage', 'node:99.0.0-trixie'],
+    ['docsServerImage', 'nginxinc/nginx-unprivileged:99.0.0-alpine'],
   ]);
   syncPins(root, true);
   const text = (file: string): string => readFileSync(join(root, file), 'utf8');
@@ -153,6 +162,9 @@ test('the two container images follow their Dockerfiles, not the root manifest',
   expect(text('packages/testing/src/postgres/postgres-image.ts')).toContain(
     "postgresImage = 'postgres:99.0-alpine';",
   );
+  const dockerfile = text('packages/docs-site/Dockerfile');
+  expect(dockerfile).toContain('FROM node:99.0.0-trixie AS build\n');
+  expect(dockerfile).toContain('FROM nginxinc/nginx-unprivileged:99.0.0-alpine AS serve\n');
   expect(syncPins(root, false)).toEqual([]);
 });
 
@@ -179,7 +191,7 @@ test('Dependabot watches the directory of the source Dockerfiles and leaves thei
   expect(entry).toMatch(
     /dependency-name: "\*"\n\s+update-types: \["version-update:semver-major"\]/,
   );
-  for (const file of ['node', 'postgres']) {
+  for (const file of ['node', 'postgres', 'docs-server']) {
     const dockerfile = readFileSync(join(repositoryRoot, 'pins', `${file}.Dockerfile`), 'utf8');
     expect(dockerfile.match(/^FROM /gm)).toHaveLength(1);
   }
@@ -260,6 +272,7 @@ function copiedRepository(): string {
     'package.json',
     'pins/node.Dockerfile',
     'pins/postgres.Dockerfile',
+    'pins/docs-server.Dockerfile',
     ...new Set(pinCopies.map((copy) => copy.file)),
   ];
   for (const file of files) {

@@ -14,6 +14,7 @@ const allowedByDirectory: readonly (readonly [string, readonly string[]])[] = [
   ['testing', ['core', 'data', 'client']],
   ['module-*', ['core', 'module-*']],
   ['type-budgets', ['core', 'module-*']],
+  ['docs-site', []],
   ['biome-config', []],
 ];
 

@@ -1,0 +1,206 @@
+{
+  "$schema": "./roadmap.schema.json",
+  "milestones": [
+    {
+      "id": "m0",
+      "title": "M0 Repository toolchain and spikes",
+      "status": "built",
+      "release": "0.1.0",
+      "page": "README.md#m0",
+      "source": "docs/internal/roadmap.md:69"
+    },
+    {
+      "id": "m1",
+      "title": "M1 Thin vertical slice",
+      "status": "built",
+      "release": "0.1.0",
+      "page": "README.md#m1",
+      "source": "docs/internal/roadmap.md:282"
+    },
+    {
+      "id": "m2",
+      "title": "M2 Execution and live updates",
+      "status": "in-progress",
+      "window": {
+        "to": "2026-12-26",
+        "text": "by 26 December 2026"
+      },
+      "page": "README.md#m2",
+      "source": "docs/internal/roadmap.md:321"
+    },
+    {
+      "id": "m3",
+      "title": "M3 Trail on keelwerk",
+      "status": "in-progress",
+      "window": {
+        "to": "2026-12-26",
+        "text": "by 26 December 2026"
+      },
+      "page": "README.md#m3",
+      "source": "docs/internal/roadmap.md:403"
+    },
+    {
+      "id": "m4",
+      "title": "M4 The deployment platform",
+      "status": "planned",
+      "window": {
+        "from": "2027-01",
+        "text": "from late January 2027"
+      },
+      "page": "README.md#m4",
+      "source": "docs/internal/roadmap.md:460"
+    },
+    {
+      "id": "speed",
+      "title": "Speed and the request inspector",
+      "status": "planned",
+      "window": {
+        "text": "after the pause, beside M4"
+      },
+      "page": "README.md#speed-and-the-request-inspector",
+      "source": "ruling 2026-12-09"
+    },
+    {
+      "id": "m5",
+      "title": "M5 Data breadth",
+      "status": "planned",
+      "page": "README.md#m5",
+      "source": "docs/internal/roadmap.md:654"
+    },
+    {
+      "id": "m6",
+      "title": "M6 Offline sync",
+      "status": "planned",
+      "page": "README.md#m6",
+      "source": "docs/internal/roadmap.md:655"
+    },
+    {
+      "id": "m7",
+      "title": "M7 Collaborative fields",
+      "status": "planned",
+      "page": "README.md#m7",
+      "source": "docs/internal/roadmap.md:656"
+    },
+    {
+      "id": "last-round",
+      "title": "The last round",
+      "status": "planned",
+      "window": {
+        "from": "2027-01",
+        "text": "from late January 2027"
+      },
+      "page": "README.md#last-round",
+      "source": "ruling 2026-12-09"
+    }
+  ],
+  "items": [
+    {
+      "id": "biome-config",
+      "title": "@keelwerk/biome-config",
+      "status": "built",
+      "category": "clients-and-tooling",
+      "release": "0.1.0",
+      "page": "../../packages/biome-config/README.md",
+      "source": "CHANGELOG.md:473"
+    },
+    {
+      "id": "core",
+      "title": "@keelwerk/core",
+      "status": "built",
+      "category": "kernel",
+      "release": "0.1.0",
+      "page": "../../packages/core/README.md",
+      "source": "CHANGELOG.md:558"
+    },
+    {
+      "id": "events",
+      "title": "@keelwerk/events",
+      "status": "built",
+      "category": "runtime-services",
+      "release": "0.2.0",
+      "page": "../../packages/events/README.md",
+      "source": "CHANGELOG.md:454"
+    },
+    {
+      "id": "live",
+      "title": "@keelwerk/live",
+      "status": "built",
+      "category": "runtime-services",
+      "release": "0.2.0",
+      "page": "../../packages/live/README.md",
+      "source": "CHANGELOG.md:436"
+    },
+    {
+      "id": "module-accounts",
+      "title": "@keelwerk/module-accounts",
+      "status": "built",
+      "category": "modules",
+      "release": "0.1.0",
+      "page": "../../packages/module-accounts/README.md",
+      "source": "CHANGELOG.md:468"
+    },
+    {
+      "id": "module-api-keys",
+      "title": "@keelwerk/module-api-keys",
+      "status": "built",
+      "category": "modules",
+      "release": "0.2.0",
+      "page": "../../packages/module-api-keys/README.md",
+      "source": "CHANGELOG.md:437"
+    },
+    {
+      "id": "module-audit",
+      "title": "@keelwerk/module-audit",
+      "status": "built",
+      "category": "modules",
+      "release": "0.3.0",
+      "page": "../../packages/module-audit/README.md",
+      "source": "CHANGELOG.md:236"
+    },
+    {
+      "id": "module-auth",
+      "title": "@keelwerk/module-auth",
+      "status": "built",
+      "category": "modules",
+      "release": "0.1.0",
+      "page": "../../packages/module-auth/README.md",
+      "source": "CHANGELOG.md:472"
+    },
+    {
+      "id": "module-members",
+      "title": "@keelwerk/module-members",
+      "status": "built",
+      "category": "modules",
+      "release": "0.3.0",
+      "page": "../../packages/module-members/README.md",
+      "source": "CHANGELOG.md:237"
+    },
+    {
+      "id": "transport-graphql",
+      "title": "@keelwerk/transport-graphql",
+      "status": "built",
+      "category": "transports",
+      "release": "0.2.0",
+      "page": "../../packages/transport-graphql/README.md",
+      "source": "CHANGELOG.md:442"
+    },
+    {
+      "id": "transport-orpc",
+      "title": "@keelwerk/transport-orpc",
+      "status": "built",
+      "category": "transports",
+      "release": "0.3.0",
+      "page": "../../packages/transport-orpc/README.md",
+      "source": "CHANGELOG.md:294"
+    },
+    {
+      "id": "transport-trpc",
+      "title": "@keelwerk/transport-trpc",
+      "status": "built",
+      "category": "transports",
+      "release": "0.3.0",
+      "page": "../../packages/transport-trpc/README.md",
+      "source": "CHANGELOG.md:243"
+    }
+  ]
+}

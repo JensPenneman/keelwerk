@@ -3,6 +3,7 @@ import type { PinCopy } from './pin-copy.ts';
 const rootPackageJson = 'packages/cli/src/init/templates/root-package-json.ts';
 const composeYaml = 'packages/cli/src/init/templates/compose-yaml.ts';
 const portalCompose = 'examples/portal/.launchway/compose.yaml';
+const docsDockerfile = 'packages/docs-site/Dockerfile';
 const knipSchema = /unpkg\.com\/knip@([^/]+)\/schema\.json/dg;
 const pnpmInstall = /npm install -g pnpm@(\S+) /dg;
 const nodeImage = /image: (node:\S+)/dg;
@@ -58,4 +59,12 @@ export const pinCopies: readonly PinCopy[] = [
     pattern: /postgresImage = '([^']+)'/dg,
     count: 1,
   },
+  { file: docsDockerfile, source: 'nodeImage', pattern: /^FROM (node:\S+) AS build$/dgm, count: 1 },
+  {
+    file: docsDockerfile,
+    source: 'docsServerImage',
+    pattern: /^FROM (\S+) AS serve$/dgm,
+    count: 1,
+  },
+  { file: docsDockerfile, source: 'pnpm', pattern: pnpmInstall, count: 1 },
 ];

@@ -59,7 +59,7 @@ flowchart TD
 
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
-| E1 | `core.internal` | The command is an entity command and its entity is not in the registry. | 500: "<action ref> is an entity command without an entity." | `packages/core/src/replay/replay-target.ts:25-29` |
+| E1 | `core.internal` | The command is an entity command and its entity is not in the registry. | 500: "`<action ref>` is an entity command without an entity." | `packages/core/src/replay/replay-target.ts:25-29` |
 | E2 | `passed through` | The target load or the prepare handler throws. | The error of the load or the handler, unchanged. | `packages/core/src/replay/replay-target.ts:30-42`; `packages/core/src/replay/replay-prepare.ts:80` |
 | E3 | `continues` | The action declares no prepare. | No HTTP answer. Decide goes on with no prepared value; a record that ran a prepare adds the difference "the recorded decision ran prepare; this build has none". | `packages/core/src/replay/drive-decision.ts:132-137`; `packages/core/src/replay/replay-declared-prepare.ts:28` |
 | E4 | `core.unsupported` | The action declares a prepare and the record holds no prepare record. | 422 with details `replay: unsupported`: "the record holds no prepare record (written before prepare was recorded)". | `packages/core/src/replay/replay-declared-prepare.ts:30-34` |

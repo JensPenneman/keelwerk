@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+.git
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+**/.keelwerk
+**/.attest
+**/.vitest
+**/.turbo
+**/coverage
+**/*.log
+packages/cli/test/.scratch

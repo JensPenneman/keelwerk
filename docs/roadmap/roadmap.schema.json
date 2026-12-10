@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roadmap.schema.json",
+  "title": "keelwerk roadmap data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["milestones", "items"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "milestones": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$" },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "from": { "$ref": "#/$defs/date" },
+        "to": { "$ref": "#/$defs/date" },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "status", "page", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["built", "in-progress", "planned"] },
+        "release": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "window": { "$ref": "#/$defs/window" },
+        "page": { "type": "string", "minLength": 1 },
+        "pullRequest": { "type": "integer", "minimum": 1 },
+        "source": { "type": "string", "pattern": "^([^:\\s]+:\\d+|ruling \\d{4}-\\d{2}-\\d{2})$" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "status", "category", "page", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["built", "in-progress", "planned"] },
+        "category": {
+          "enum": [
+            "kernel",
+            "storage",
+            "runtime-services",
+            "transports",
+            "modules",
+            "clients-and-tooling"
+          ]
+        },
+        "release": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "window": { "$ref": "#/$defs/window" },
+        "page": { "type": "string", "minLength": 1 },
+        "pullRequest": { "type": "integer", "minimum": 1 },
+        "source": { "type": "string", "pattern": "^([^:\\s]+:\\d+|ruling \\d{4}-\\d{2}-\\d{2})$" }
+      }
+    }
+  }
+}

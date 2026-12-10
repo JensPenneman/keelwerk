@@ -10,6 +10,7 @@ interface RootManifest {
 
 const nodeDockerfile = 'pins/node.Dockerfile';
 const postgresDockerfile = 'pins/postgres.Dockerfile';
+const docsServerDockerfile = 'pins/docs-server.Dockerfile';
 
 function text(value: unknown, member: string): string {
   if (typeof value !== 'string' || value === '') {
@@ -32,12 +33,13 @@ function image(root: string, file: string): string {
 }
 
 /**
- * Reads `<root>/package.json` and the two source Dockerfiles (`pins/node.Dockerfile` and
- * `pins/postgres.Dockerfile`, each with one `FROM <image>` line that Dependabot moves) into the
- * pin sources. Throws an Error naming the member (`devDependencies.vitest`, `pins.npm`,
- * `packageManager`, ...) when it is missing or not a string, when the `pins` member holds anything
- * but `npm`, when `packageManager` is not `pnpm@<semver>` with an optional `+<hash>`, and naming
- * the file when a Dockerfile does not hold exactly one FROM line.
+ * Reads `<root>/package.json` and the three source Dockerfiles (`pins/node.Dockerfile`,
+ * `pins/postgres.Dockerfile` and `pins/docs-server.Dockerfile`, each with one `FROM <image>` line
+ * that Dependabot moves) into the pin sources. Throws an Error naming the member
+ * (`devDependencies.vitest`, `pins.npm`, `packageManager`, ...) when it is missing or not a string,
+ * when the `pins` member holds anything but `npm`, when `packageManager` is not `pnpm@<semver>`
+ * with an optional `+<hash>`, and naming the file when a Dockerfile does not hold exactly one FROM
+ * line.
  */
 export function readPinSources(root: string): PinSources {
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as RootManifest;
@@ -60,6 +62,7 @@ export function readPinSources(root: string): PinSources {
   }
   return {
     biome: dev('@biomejs/biome'),
+    docsServerImage: image(root, docsServerDockerfile),
     knip: dev('knip'),
     nodeImage: image(root, nodeDockerfile),
     npm: pin('npm'),

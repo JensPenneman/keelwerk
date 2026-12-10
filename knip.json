@@ -24,6 +24,12 @@
         "@keelwerk/module-members"
       ]
     },
+    "packages/docs-site": {
+      "entry": ["src/bin/*.ts", "test/**/*.test.ts", "test/support/build-site.ts"],
+      "project": ["src/**/*.ts", "theme/**/*.{ts,tsx}", "test/**/*.ts", "*.config.ts"],
+      "ignoreDependencies": ["virtual-roadmap"],
+      "ignoreExportsUsedInFile": { "interface": true, "type": true }
+    },
     "packages/type-budgets": {
       "entry": ["src/**/*.test-d.ts"],
       "project": ["src/**/*.ts"],
