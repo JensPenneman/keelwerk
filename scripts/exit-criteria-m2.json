@@ -42,13 +42,13 @@
         },
         {
           "file": "packages/data/test/pglite-conformance.test.ts",
-          "count": 13,
-          "why": "cases that the capabilities of this adapter switch off; no queue scenario is skipped"
+          "count": 17,
+          "why": "cases that the capabilities of this adapter switch off, and the four pause-store cases that run on the control root in pglite-queue-pauses; no queue scenario is skipped"
         },
         {
           "file": "packages/adapter-postgres/test/conformance.postgres.test.ts",
-          "count": 29,
-          "why": "cases of the other lock and notify configuration; no queue scenario is skipped"
+          "count": 37,
+          "why": "cases of the other lock and notify configuration, and the four pause-store cases per configuration that run on the control root in queue-pauses.postgres; no queue scenario is skipped"
         }
       ]
     },
