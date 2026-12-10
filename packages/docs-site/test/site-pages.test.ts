@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest';
-import { excludedMarkdown } from '../src/pages/excluded-markdown.ts';
 import { routeOf } from '../src/pages/route-of.ts';
 import { sitePages } from '../src/pages/site-pages.ts';
 import { tempRoot } from './support/temp-root.ts';
@@ -29,14 +28,6 @@ test('the site pages are the README, the docs sections, the package pages and th
     ['docs/guides/g.md', 'guides', 'g'],
     ['packages/core/README.md', 'packages', 'core'],
     ['packages/core/docs/flows/f.md', 'flows', 'A flow'],
-  ]);
-  expect(excludedMarkdown(root)).toEqual([
-    'CONTRIBUTING.md',
-    'README.md',
-    'docs/internal/x.md',
-    'docs/other/y.md',
-    'packages/core/LICENSE.md',
-    'packages/core/docs/notes.md',
   ]);
 });
 

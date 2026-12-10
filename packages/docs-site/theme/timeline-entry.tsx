@@ -1,12 +1,12 @@
 import type { JSX } from 'react';
-import type { JoinedEntry } from '../src/roadmap/joined-roadmap.ts';
+import type { DrawnEntry } from '../src/roadmap/drawn-roadmap.ts';
 import { dayNumber } from './timeline-day-number.ts';
 import { timelinePosition } from './timeline-position.ts';
 import type { TimelineScale } from './timeline-scale.ts';
 
 /** One entry on a track: a point at its release date, a bar for a window with two dates, a due point for one end date. */
 export function TimelineEntry(props: {
-  readonly entry: JoinedEntry;
+  readonly entry: DrawnEntry;
   readonly scale: TimelineScale;
   readonly colour: string;
   readonly row: number;

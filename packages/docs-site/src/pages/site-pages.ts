@@ -1,17 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { docsSections } from './docs-sections.ts';
 import { pageTitle } from './page-title.ts';
 import { routeOf } from './route-of.ts';
 import type { SitePage, SiteSection } from './site-page.ts';
 import { walkMarkdown } from './walk-markdown.ts';
-
-const docsSections: readonly SiteSection[] = [
-  'concepts',
-  'flows',
-  'reference',
-  'guides',
-  'roadmap',
-];
 
 interface Placement {
   readonly section: SiteSection;

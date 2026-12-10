@@ -8,6 +8,7 @@ import { gfm } from 'micromark-extension-gfm';
 const clickLine = /^\s*click\s+\S+\s+(?:href\s+)?"([^"]+)"/;
 const fileMeta = /(?:^|\s)file=/;
 const htmlComment = /^<!--[\s\S]*-->$/;
+const htmlImage = /<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
 function lineOf(node: Nodes): number {
   return node.position?.start.line ?? 0;
@@ -25,17 +26,34 @@ function isEmpty(siblings: readonly Nodes[], index: number, depth: number): bool
 
 /** What the checks need to know about one Markdown file. */
 export interface MarkdownOutline {
-  /** Every heading with its GitHub anchor; `empty`: nothing but HTML comments up to the next heading of the same or a lower level, or the end. */
+  /**
+   * Every heading with its GitHub anchor; `empty`: nothing but HTML comments up to the next heading
+   * of the same or a lower level, or the end.
+   */
   readonly headings: readonly {
     readonly slug: string;
     readonly depth: number;
     readonly line: number;
     readonly empty: boolean;
   }[];
-  /** Links, images, definitions and the click targets of Mermaid blocks (one entry per click line). */
+  /**
+   * Links, images, definitions and the click targets of Mermaid blocks (one entry per click line).
+   */
   readonly links: readonly { readonly target: string; readonly line: number }[];
+  /**
+   * Every image: `inline` for `![alt](target)` and for the `src` of an HTML `<img>`, `reference`
+   * for `![alt][label]` (its target is the one the definition names, not repeated here).
+   */
+  readonly images: readonly {
+    readonly kind: 'inline' | 'reference';
+    readonly target: string;
+    readonly line: number;
+  }[];
   readonly mermaid: readonly { readonly code: string; readonly line: number }[];
-  /** Code blocks whose fence holds `file=`: Rspress fills such a block with the text of the named file. */
+  /**
+   * Code blocks whose fence holds `file=`: Rspress fills such a block with the text of the named
+   * file.
+   */
   readonly fileFences: readonly { readonly line: number }[];
   /** Text and HTML nodes outside code, comments included. */
   readonly text: readonly { readonly value: string; readonly line: number }[];
@@ -50,6 +68,7 @@ export function markdownOutline(source: string): MarkdownOutline {
   const slugger = new GithubSlugger();
   const headings: { slug: string; depth: number; line: number; empty: boolean }[] = [];
   const links: { target: string; line: number }[] = [];
+  const images: { kind: 'inline' | 'reference'; target: string; line: number }[] = [];
   const mermaid: { code: string; line: number }[] = [];
   const fileFences: { line: number }[] = [];
   const text: { value: string; line: number }[] = [];
@@ -63,8 +82,14 @@ export function markdownOutline(source: string): MarkdownOutline {
           empty: isEmpty(siblings, index, node.depth),
         });
         break;
-      case 'link':
       case 'image':
+        images.push({ kind: 'inline', target: node.url, line: lineOf(node) });
+        links.push({ target: node.url, line: lineOf(node) });
+        break;
+      case 'imageReference':
+        images.push({ kind: 'reference', target: '', line: lineOf(node) });
+        break;
+      case 'link':
       case 'definition':
         links.push({ target: node.url, line: lineOf(node) });
         break;
@@ -85,6 +110,11 @@ export function markdownOutline(source: string): MarkdownOutline {
         break;
       case 'text':
       case 'html':
+        if (node.type === 'html') {
+          for (const match of node.value.matchAll(htmlImage)) {
+            images.push({ kind: 'inline', target: match[1] ?? match[2] ?? '', line: lineOf(node) });
+          }
+        }
         text.push({ value: node.value, line: lineOf(node) });
         break;
       default:
@@ -100,5 +130,5 @@ export function markdownOutline(source: string): MarkdownOutline {
   tree.children.forEach((child, position) => {
     visit(child, tree.children, position);
   });
-  return { headings, links, mermaid, fileFences, text };
+  return { headings, links, images, mermaid, fileFences, text };
 }

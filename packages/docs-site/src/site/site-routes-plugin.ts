@@ -1,10 +1,18 @@
 import { join } from 'node:path';
 import type { RspressPlugin } from '@rspress/core';
+import type { SitePage } from '../pages/site-page.ts';
 
-/** Adds the README of the repository root as the home page: Rspress maps paths only, and `README.md` would be `/README`. */
-export function siteRoutesPlugin(root: string): RspressPlugin {
+/**
+ * Adds every site page to the site by name. The scan of the document directory is switched off
+ * (`route.exclude` matches every file), because a glob cannot name the complement of the pages exactly:
+ * every name that merely starts with a section word would slip through, and Rspress's own
+ * exclusion of `_`-prefixed files would drop a page. Adding the pages also maps the README of the
+ * root to `/`, where a scan would route it as `/README`.
+ */
+export function siteRoutesPlugin(root: string, pages: readonly SitePage[]): RspressPlugin {
   return {
     name: 'keelwerk-site-routes',
-    addPages: () => [{ routePath: '/', filepath: join(root, 'README.md') }],
+    addPages: () =>
+      pages.map((page) => ({ routePath: page.route, filepath: join(root, page.path) })),
   };
 }

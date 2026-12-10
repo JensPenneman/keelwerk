@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { UserConfig } from '@rspress/core';
 import rspressPluginMermaid from 'rspress-plugin-mermaid';
-import { excludedMarkdown } from '../pages/excluded-markdown.ts';
 import { siteNavigation } from '../pages/site-navigation.ts';
 import { sitePages } from '../pages/site-pages.ts';
 import { remarkSiteLinks } from './remark-site-links.ts';
@@ -22,7 +21,7 @@ function repositoryUrl(): string {
 
 /**
  * The whole site configuration, used by `rspress.config.ts` and by the test that builds a page: the
- * repository is the document root, only the site pages are scanned, links and diagrams follow the
+ * repository is the document root, only the site pages are added, links and diagrams follow the
  * rules of the checks, and nothing about the host is baked in.
  */
 export function siteConfig(root: string, outDir: string): UserConfig {
@@ -35,14 +34,14 @@ export function siteConfig(root: string, outDir: string): UserConfig {
     llms: false,
     themeDir: join(packageDirectory, 'theme'),
     globalStyles: join(packageDirectory, 'theme', 'roadmap-timeline.css'),
-    route: { extensions: ['.md', '.mdx'], exclude: ['**/dist/**', ...excludedMarkdown(root)] },
+    route: { extensions: ['.md', '.mdx'], exclude: ['**/*'] },
     markdown: {
       link: { checkDeadLinks: false, checkAnchors: true },
       remarkPlugins: [[remarkSiteLinks, { root, pages, repositoryUrl: repositoryUrl() }]],
     },
     plugins: [
       rspressPluginMermaid({ mermaidConfig: { securityLevel: 'antiscript' } }),
-      siteRoutesPlugin(root),
+      siteRoutesPlugin(root, pages),
       roadmapPlugin(root),
     ],
     themeConfig: { nav: [...nav], sidebar },

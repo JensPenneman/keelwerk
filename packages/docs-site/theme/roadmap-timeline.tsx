@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import { roadmap } from 'virtual-roadmap';
-import type { JoinedEntry } from '../src/roadmap/joined-roadmap.ts';
+import type { DrawnEntry } from '../src/roadmap/drawn-roadmap.ts';
 import { dayNumber } from './timeline-day-number.ts';
 import { TimelineEntry } from './timeline-entry.tsx';
 import { TimelineFilter } from './timeline-filter.tsx';
@@ -25,7 +25,7 @@ function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
 }
 
 /** The days the track spans: the earliest and the latest whole date of the data, with a week of margin. */
-function scaleOf(entries: readonly JoinedEntry[]): TimelineScale {
+function scaleOf(entries: readonly DrawnEntry[]): TimelineScale {
   const days = [
     ...roadmap.releases.map((release) => dayNumber(release.date)),
     ...entries.flatMap((entry) => [
@@ -57,7 +57,7 @@ export function RoadmapTimeline(): JSX.Element {
   }, []);
   const scale = scaleOf([...roadmap.milestones, ...roadmap.items]);
   const todayDay = dayNumber(today);
-  const visible = (entry: JoinedEntry): boolean => shownStatuses.has(entry.status);
+  const visible = (entry: DrawnEntry): boolean => shownStatuses.has(entry.status);
   const releaseLines = roadmap.releases.map((release) => {
     const day = dayNumber(release.date);
     return day === undefined ? undefined : (

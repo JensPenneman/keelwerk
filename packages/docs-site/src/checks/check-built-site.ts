@@ -5,7 +5,18 @@ import type { DocsProblem } from '../docs-problem.ts';
 import type { SitePage } from '../pages/site-page.ts';
 
 const roadmapPage = 'docs/roadmap/README.md';
-const searchIndex = /^search_index\.[\w-]+\.[0-9a-f]+\.json$/;
+const searchIndex = /^static\/search_index\.[\w-]+\.[0-9a-f]+\.json$/;
+/**
+ * The folders and names of the builder's own output; nothing else under `static/` is published.
+ * The builder matches picture extensions in any letter case and keeps that case in the name.
+ */
+const builderFiles: readonly RegExp[] = [
+  searchIndex,
+  /^static\/js\/(?:async\/)?[\w.-]+\.js(?:\.LICENSE\.txt)?$/,
+  /^static\/css\/(?:async\/)?[\w.-]+\.css$/,
+  /^static\/image\/[\w.-]+\.(?:png|jpe?g|gif|webp|avif)$/i,
+  /^static\/svg\/[\w.-]+\.svg$/i,
+];
 
 function filesUnder(directory: string): readonly string[] {
   if (!existsSync(directory)) {
@@ -24,10 +35,27 @@ function builtFileOf(route: string): string {
   return route.endsWith('/') ? `${route.slice(1)}index.html` : `${route.slice(1)}.html`;
 }
 
+/** What a file that is not published is, for the message. */
+function kindOf(file: string): string {
+  if (/\.mdx?$/.test(file)) {
+    return 'Markdown file';
+  }
+  if (/(?:^|\/)llms[^/]*\.txt$/.test(file)) {
+    return 'llms file';
+  }
+  if (file.endsWith('.map')) {
+    return 'source map';
+  }
+  return 'file of this kind';
+}
+
 /**
- * What the build must have produced in `outDir`: one HTML file per page route, nothing of
- * `docs/internal`, exactly one search index that holds the roadmap page's title, and on the roadmap
- * page a lane for every category and both filters of the timeline.
+ * What the build must have produced in `outDir`: one HTML file per page route, exactly one search
+ * index that holds the roadmap page's title, and on the roadmap page a lane for every category and
+ * both filters of the timeline. Every file must be on an allow list (the page routes' HTML,
+ * `index.html`, `404.html`, `sitemap.xml` and the builder's scripts, styles, pictures and search
+ * index under `static/`): anything else, such as a Markdown copy, an `llms` file, a source map or a
+ * file of a `public` directory, is reported by name.
  */
 export function checkBuiltSite(outDir: string, pages: readonly SitePage[]): readonly DocsProblem[] {
   const problems: DocsProblem[] = [];
@@ -48,12 +76,18 @@ export function checkBuiltSite(outDir: string, pages: readonly SitePage[]): read
       problem(`${built} is missing (the page ${page.path})`);
     }
   }
-  for (const file of files.filter((name) => name.includes('docs/internal'))) {
-    problem(`${file} is built, but nothing under docs/internal belongs to the site`);
+  const allowed = new Set([
+    'index.html',
+    '404.html',
+    'sitemap.xml',
+    ...pages.map((page) => builtFileOf(page.route)),
+  ]);
+  for (const file of files) {
+    if (!allowed.has(file) && !builderFiles.some((pattern) => pattern.test(file))) {
+      problem(`${file} is built, but the site publishes no ${kindOf(file)}`);
+    }
   }
-  const indexes = files.filter(
-    (name) => name.startsWith('static/') && searchIndex.test(name.slice('static/'.length)),
-  );
+  const indexes = files.filter((name) => searchIndex.test(name));
   const title = pages.find((page) => page.path === roadmapPage)?.title;
   if (indexes.length !== 1) {
     problem(
