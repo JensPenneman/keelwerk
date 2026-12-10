@@ -164,6 +164,10 @@ export function createPokesSource(
       const begin = (at: Position): void => {
         const now = view;
         if (now === undefined) return;
+        if (ended()) {
+          observe?.(session, 'ended');
+          return;
+        }
         floor = at;
         let sentAtJoin = false;
         try {
