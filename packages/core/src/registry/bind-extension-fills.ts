@@ -1,4 +1,5 @@
 import type { AppliedPart } from './applied-part.ts';
+import { checkExtensionCardinality } from './check-extension-cardinality.ts';
 import { compositionError } from './composition-error.ts';
 import type { CompositionProblem } from './composition-problem.ts';
 import type { ExtensionFillEntry } from './extension-fill-entry.ts';
@@ -27,7 +28,8 @@ export interface BoundFills {
  * points of their target, a module's own `extensionPoints` mount fills its own points. A fill for a
  * point nobody declares is `unknownExtensionPoints`; a `single` point with several fillers is
  * `singleExtensionPointFillers`; `ordered` points sort by declared `order`, then module order.
- * Empty slots (`min`, or a `single` point without a filler and without `min: 0`) are warnings: the kernel refuses them at boot.
+ * Empty slots (fewer fillers than `min`, or none for a `single` point without a default and
+ * without `min`) are warnings here: the kernel refuses them at boot (`checkExtensionCardinality`).
  */
 export function bindExtensionFills(
   ordered: readonly RuntimeModule[],
@@ -89,16 +91,7 @@ export function bindExtensionFills(
         ),
       );
     }
-    const needed = point.min ?? (point.mode === 'single' && !point.hasDefault ? 1 : 0);
-    if (slot.length < needed) {
-      problems.push({
-        code: 'emptyExtensionPoints',
-        severity: 'warning',
-        message: `'${ref}' has ${slot.length} of the ${needed} fillers it needs.`,
-        module: point.module,
-        ref,
-      });
-    }
   }
+  problems.push(...checkExtensionCardinality(points, fills, 'warning'));
   return { fills, problems };
 }

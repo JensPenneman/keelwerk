@@ -1,4 +1,5 @@
 import { checkAsyncTransientReactions } from './check-async-transient-reactions.ts';
+import { checkContractProviders } from './check-contract-providers.ts';
 import { checkCredentialShapes } from './check-credential-shapes.ts';
 import { checkDataSubjectIndexes } from './check-data-subject-indexes.ts';
 import { checkDeploymentGroups } from './check-deployment-groups.ts';
@@ -9,6 +10,7 @@ import { checkExecutorQueues } from './check-executor-queues.ts';
 import { checkJsonFlagDefaults } from './check-json-flag-defaults.ts';
 import { checkKillSwitchDeclarations } from './check-kill-switch-declarations.ts';
 import { checkObservesAll } from './check-observes-all.ts';
+import { checkOwnModuleRuleIds } from './check-own-module-rule-ids.ts';
 import { checkPendingEffectsWhere } from './check-pending-effects-where.ts';
 import { checkPersonalInputOutsideTenant } from './check-personal-input-outside-tenant.ts';
 import { checkPersonalOutsideTenant } from './check-personal-outside-tenant.ts';
@@ -57,4 +59,6 @@ export const m2ComposeChecks: readonly ((
   checkSettleWhere,
   checkAsyncTransientReactions,
   checkCredentialShapes,
+  checkContractProviders,
+  (_app, registry) => checkOwnModuleRuleIds(registry.rules),
 ];

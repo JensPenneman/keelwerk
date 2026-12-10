@@ -2,6 +2,7 @@ import { anchorCadenceMs } from '../anchors/anchor-cadence-ms.ts';
 import { compositionRefusal } from '../dsl/composition-refusal.ts';
 import { errors } from '../errors/errors.ts';
 import { checkAsyncReactions } from '../registry/check-async-reactions.ts';
+import { checkExtensionCardinality } from '../registry/check-extension-cardinality.ts';
 import { runtimeModule } from '../registry/runtime-module.ts';
 import type { DeployedApp } from './deployed-app.ts';
 import type { DeploymentDefinition } from './deployment-definition.ts';
@@ -28,11 +29,12 @@ export interface Composed {
 
 /**
  * `compose` for a process (section 3.3): the apps of the catalogue this process serves, already
- * composed by `defineApp`, which is pure and has done the module checks; the runtime repeats the
- * two that depend on the deployment: an app that did not compose is refused, and every
- * deployment-level contract the apps require must be provided (`missingInfrastructure`), and an
- * app that mounts an asynchronous reaction needs an event worker that runs `asyncReactions`
- * (`asyncReactionsUnavailable`). No I/O.
+ * composed by `defineApp`, which is pure and has done the module checks. The runtime refuses an app
+ * that did not compose, re-judges the extension points on the fills of the registry this process
+ * serves (`emptyExtensionPoints`), and then runs the checks that depend on the deployment: an app
+ * that mounts an asynchronous reaction needs an event worker that runs `asyncReactions`
+ * (`asyncReactionsUnavailable`), and every deployment-level contract the apps require must be
+ * provided (`missingInfrastructure`). No I/O.
  */
 export function composePhase(deployment: DeploymentDefinition, options: RuntimeOptions): Composed {
   const catalogue = deployment.apps.map((entry) => {
@@ -58,6 +60,12 @@ export function composePhase(deployment: DeploymentDefinition, options: RuntimeO
     const failed = app.registry.problems.filter((problem) => problem.severity === 'error');
     const [first] = failed;
     if (first !== undefined) throw compositionRefusal(first);
+    const [empty] = checkExtensionCardinality(
+      app.registry.extensionPoints,
+      app.registry.fills,
+      'error',
+    );
+    if (empty !== undefined) throw compositionRefusal(empty);
   }
   const infrastructure = runtimeInfrastructure(deployment.infrastructure);
   // An asynchronous reaction needs the dispatcher: some event worker of the deployment must run it (S-154).
