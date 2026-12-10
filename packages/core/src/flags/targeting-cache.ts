@@ -1,11 +1,11 @@
 import type { FlagResolution } from '../contexts/flag-resolution.ts';
-import type { ControlFlags } from '../control/control-flags.ts';
 import { errors } from '../errors/errors.ts';
 import type { Clock } from '../kernel/clock.ts';
 import type { Logger } from '../observability/logger.ts';
 import { checkFlagValues } from './check-flag-values.ts';
 import { compileFlagRow } from './compile-flag-row.ts';
 import type { CompiledFlagRow } from './compiled-flag-row.ts';
+import type { ControlFlags } from './control-flags.ts';
 import { defaultFlagResolution } from './default-flag-resolution.ts';
 import { evaluateTargeting } from './evaluate-targeting.ts';
 import type { FlagContext } from './flag-context.ts';

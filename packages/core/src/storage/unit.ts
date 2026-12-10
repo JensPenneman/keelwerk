@@ -1,4 +1,3 @@
-import type { ControlLeaseStore } from '../control/control-lease-store.ts';
 import type { ControlLedger } from '../control/control-ledger.ts';
 import type { NamespaceIdentities } from '../control/namespace-identities.ts';
 import type { QueuePauses } from '../control/queue-pauses.ts';
@@ -7,6 +6,7 @@ import type { EventStore } from '../events/event-store.ts';
 import type { ApiUsageStore } from './api-usage-store.ts';
 import type { BucketStore } from './bucket-store.ts';
 import type { ConsumerStore } from './consumer-store.ts';
+import type { ControlLeaseStore } from './control-lease-store.ts';
 import type { CounterStore } from './counter-store.ts';
 import type { JobStore } from './job-store.ts';
 import type { NamespaceRef } from './namespace-ref.ts';

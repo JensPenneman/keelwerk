@@ -1,4 +1,3 @@
-import type { StreamDeclaration } from '../dsl/define-stream.ts';
 import type { ExtensionPoint } from '../dsl/extension-point.ts';
 import type { QuotaDimension } from '../dsl/quota.ts';
 import type { AdmissionRule } from '../edge/admission-rule.ts';
@@ -10,6 +9,7 @@ import type { FieldDef, OwnRef } from '../fields/field-def.ts';
 import type { NoFlags, WithFlag } from '../fields/field-flags.ts';
 import type { LiveCarrier } from '../live/live-carrier.ts';
 import type { LiveHub } from '../live/live-hub.ts';
+import type { StreamDeclaration } from '../model/stream-declaration.ts';
 import type { TransportAdapter } from '../transport/transport-adapter.ts';
 import type { CoreBaseEntities } from './core-base-entities-type.ts';
 

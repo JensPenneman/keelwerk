@@ -1,9 +1,9 @@
 import type { AnyField } from '../fields/field-def.ts';
 import { jsonShapeFields } from '../fields/json-shape-fields.ts';
+import { withheldMember } from '../fields/withheld-member.ts';
 import { holdsCredential } from '../keys/holds-credential.ts';
 import { holdsPersonal } from '../registry/holds-personal.ts';
 import type { FieldDescriptor } from '../storage/field-descriptor.ts';
-import { withheldMember } from './withheld-member.ts';
 
 type MaskField = AnyField | FieldDescriptor;
 type MaskFields = Readonly<Record<string, MaskField>>;

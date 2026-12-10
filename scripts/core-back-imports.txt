@@ -4,10 +4,7 @@ type anchors/start-anchoring.ts -> runtime/migrate-phase.ts
 type api-versions/count-api-usage.ts -> admission/run-admission.ts
 type api-versions/count-api-usage.ts -> invoker/invoker-env.ts
 type api-versions/deprecations-of.ts -> invoker/invocation-session.ts
-type api-versions/flush-usage.ts -> runtime/runtime-service.ts
-type api-versions/flush-usage.ts -> runtime/start-phase-input.ts
 type api-versions/repin-retired-pins.ts -> control/control-store.ts
-type api-versions/repin-retired-pins.ts -> control/run-control-command.ts
 type clock/compare-hlc.ts -> events/hlc.ts
 type clock/hybrid-clock.ts -> events/hlc.ts
 type compute/create-compute-pool.ts -> kernel/compute-pool.ts
@@ -20,7 +17,6 @@ type contexts/live-queries.ts -> dsl/define-effect.ts
 type contexts/live-queries.ts -> effects/pending-effect.ts
 type contexts/live-queries.ts -> effects/plain-effect-input-of.ts
 type contexts/source-context.ts -> invoker/request-info.ts
-type contexts/writes-of.ts -> dsl/define-stream.ts
 type control/load-module-migrations.ts -> runtime/schema-planner.ts
 type control/provision-namespaces.ts -> runtime/schema-planner.ts
 type control/reenqueue-unsettled-effects.ts -> runtime/connected.ts
@@ -56,9 +52,7 @@ type fields/plain-shape-value.ts -> model/prettify.ts
 type fields/shape-value.ts -> model/prettify.ts
 type flags/check-kill-switches.ts -> admission/run-admission.ts
 type flags/check-kill-switches.ts -> invoker/invoker-env.ts
-type flags/compile-flag-row.ts -> control/control-flags.ts
 type flags/flag-client-id-of.ts -> invoker/carrier.ts
-type flags/targeting-cache.ts -> control/control-flags.ts
 type http/apply-cookie-hint.ts -> invoker/invocation-session.ts
 type http/audience-of.ts -> invoker/invocation-session.ts
 type http/encode-frame.ts -> invoker/live-frame.ts
@@ -98,7 +92,6 @@ type model/any-module-base.ts -> dsl/define-condition.ts
 type model/any-module-base.ts -> dsl/define-contract.ts
 type model/any-module-base.ts -> dsl/define-contribution.ts
 type model/any-module-base.ts -> dsl/define-entity.ts
-type model/any-module-base.ts -> dsl/define-stream.ts
 type model/any-module-base.ts -> dsl/extension-point.ts
 type model/any-module-base.ts -> dsl/quota.ts
 type model/any-module.ts -> dsl/define-contract.ts
@@ -129,7 +122,6 @@ type quotas/admission-slot.ts -> invoker/invoker-env.ts
 type quotas/admit-prepare.ts -> write-path/run-command-input.ts
 type quotas/charge-storage.ts -> write-path/written-row.ts
 type quotas/checked-quota-value.ts -> runtime/deployment-definition.ts
-type quotas/concurrency-leases.ts -> control/control-lease-store.ts
 type quotas/connection-slot.ts -> invoker/invocation-session.ts
 type quotas/create-process-allowance.ts -> invoker/scope-target.ts
 type quotas/create-quota-cache.ts -> control/control-quotas.ts
@@ -166,7 +158,6 @@ type storage/retention-run-store.ts -> control/retention-run.ts
 type storage/schema-operations.ts -> jobs/job-group.ts
 type storage/stored-job-spec.ts -> jobs/job-spec.ts
 type storage/subject-key-store.ts -> events/stream-ref.ts
-type storage/unit.ts -> control/control-lease-store.ts
 type storage/unit.ts -> control/control-ledger.ts
 type storage/unit.ts -> control/namespace-identities.ts
 type storage/unit.ts -> control/queue-pauses.ts
@@ -198,7 +189,6 @@ type write-path/tracked-request.ts -> invoker/request-info.ts
 value anchors/newest-anchors.ts -> runtime/read-sinks.ts
 value anchors/start-anchoring.ts -> runtime/anchor-scopes.ts
 value api-versions/check-version-input.ts -> invoker/stages/issues-of.ts
-value api-versions/flush-usage.ts -> live/live-timers-of.ts
 value api-versions/repin-retired-pins.ts -> control/find-control-rows.ts
 value api-versions/repin-retired-pins.ts -> control/run-control-command.ts
 value authorization/scope-refusal.ts -> invoker/stages/accepted-scope-levels.ts

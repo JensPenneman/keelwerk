@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { FlagTargetingRow } from '../control/control-flags.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
+import type { FlagTargetingRow } from '../flags/control-flags.ts';
 import type { CommandRun } from '../invoker/command-runner.ts';
 import type { Registry } from '../registry/registry.ts';
 import type { Connected } from './connected.ts';

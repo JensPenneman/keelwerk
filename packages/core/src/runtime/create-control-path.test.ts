@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { FlagTargetingRow } from '../control/control-flags.ts';
 import { errors } from '../errors/errors.ts';
+import type { FlagTargetingRow } from '../flags/control-flags.ts';
 import type { Registry } from '../registry/registry.ts';
 import type { Connected } from './connected.ts';
 import { createControlPath } from './create-control-path.ts';

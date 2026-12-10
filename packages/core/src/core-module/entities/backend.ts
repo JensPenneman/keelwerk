@@ -1,7 +1,7 @@
 import { defineEntity } from '../../dsl/define-entity.ts';
+import { configSchema } from '../../fields/config-schema.ts';
 import { field } from '../../fields/field.ts';
 import type { CoreBase } from '../core-base-type.ts';
-import { configSchema } from '../shapes/config-schema.ts';
 
 /** The `core.backend` entity (S-26). */
 export const backend: CoreBase['entities']['backend'] = defineEntity({

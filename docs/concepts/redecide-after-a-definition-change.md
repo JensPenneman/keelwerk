@@ -94,7 +94,7 @@ An error is thrown before the run starts. Once the run starts, every keelwerk er
 
 - `feedHorizon`: an input option, default `P7D`; a decision older than the horizon cannot answer its state reads, so the result sets `refused` to `core.replay_outside_horizon`.
 
-<!-- src: packages/core/src/replay/default-feed-horizon.ts:2, packages/core/src/replay/redecide.ts:91-96, packages/core/src/errors/core-error-codes.ts:139-142 -->
+<!-- src: packages/core/src/core-module/default-feed-horizon.ts:2, packages/core/src/replay/redecide.ts:91-96, packages/core/src/errors/core-error-codes.ts:139-142 -->
 
 ## Where to go next
 

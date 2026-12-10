@@ -1,6 +1,6 @@
+import type { ControlLeaseStore } from '../storage/control-lease-store.ts';
 import type { DataAdapter } from '../storage/data-adapter.ts';
 import type { NamespaceRef } from '../storage/namespace-ref.ts';
-import type { ControlLeaseStore } from './control-lease-store.ts';
 import { leasesOf } from './leases-of.ts';
 
 /**

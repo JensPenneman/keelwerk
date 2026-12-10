@@ -1,7 +1,7 @@
-import type { ControlLease } from '../../src/control/control-lease.ts';
-import type { ControlLeaseStore } from '../../src/control/control-lease-store.ts';
 import type { ConcurrencyLeases } from '../../src/quotas/concurrency-leases.ts';
 import { createConcurrencyLeases } from '../../src/quotas/concurrency-leases.ts';
+import type { ControlLease } from '../../src/storage/control-lease.ts';
+import type { ControlLeaseStore } from '../../src/storage/control-lease-store.ts';
 
 type ConcurrencyKind = Parameters<ConcurrencyLeases['take']>[0]['kind'];
 

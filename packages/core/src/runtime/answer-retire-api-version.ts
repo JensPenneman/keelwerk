@@ -1,9 +1,9 @@
 import { repinRetiredPins } from '../api-versions/repin-retired-pins.ts';
 import { retireVersion } from '../api-versions/retire-version.ts';
 import type { ControlStore } from '../control/control-store.ts';
-import type { ControlProvenance } from '../control/run-control-command.ts';
 import type { ApiVersionRetirement } from '../core-module/api-version-retirement.ts';
 import { errors } from '../errors/errors.ts';
+import type { ControlProvenance } from '../principals/control-provenance.ts';
 import type { ServedApp } from './served-app.ts';
 
 /**

@@ -1,4 +1,5 @@
 import { hybridClock } from '../clock/hybrid-clock.ts';
+import { defaultFeedHorizon } from '../core-module/default-feed-horizon.ts';
 import { durationMs } from '../effects/duration-ms.ts';
 import { plannedEffectIds } from '../effects/planned-effect-ids.ts';
 import { personalSealerOf } from '../encryption/personal-sealer-of.ts';
@@ -35,7 +36,6 @@ import { comparableOfWritten } from './comparable-of-written.ts';
 import { compareEvents } from './compare-events.ts';
 import { decisionEvents } from './decision-events.ts';
 import { decisionRecordDifferences } from './decision-record-differences.ts';
-import { defaultFeedHorizon } from './default-feed-horizon.ts';
 import { deferredEffectDifferences } from './deferred-effect-differences.ts';
 import { principalOfActor } from './principal-of-actor.ts';
 import { recordedInputOf } from './recorded-input-of.ts';

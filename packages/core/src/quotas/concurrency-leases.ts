@@ -1,7 +1,7 @@
-import type { ControlLeaseStore } from '../control/control-lease-store.ts';
 import { presumedGoneAfterMs } from '../control/presumed-gone-after-ms.ts';
 import { coreErrorCodes } from '../errors/core-error-codes.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
+import type { ControlLeaseStore } from '../storage/control-lease-store.ts';
 
 const kinds: readonly ConcurrencyKind[] = ['subscriptions', 'connections', 'invocations'];
 const sweepLimit = 1_000;

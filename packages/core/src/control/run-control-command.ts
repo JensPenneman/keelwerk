@@ -4,8 +4,8 @@ import type { DecideContext } from '../contexts/decide-context.ts';
 import { coreApiVersions } from '../core-module/core-api-versions.ts';
 import type { CoreBase } from '../core-module/core-base-type.ts';
 import { shape } from '../fields/shape.ts';
+import type { ControlProvenance } from '../principals/control-provenance.ts';
 import { frozenPrincipal } from '../principals/frozen-principal.ts';
-import type { Principal } from '../principals/principal.ts';
 import type { SystemPrincipal } from '../principals/system-principal.ts';
 import type { Decision } from '../protocol/decision.ts';
 import type { Gen } from '../protocol/gen.ts';
@@ -27,16 +27,6 @@ const system: SystemPrincipal = frozenPrincipal({
 
 /** What a control command decides: drafts for the core's entities, in the control store's deployment scope. */
 export type ControlDecide = (ctx: DecideContext<CoreBase>) => Decision | Gen<Decision>;
-
-/** Who a control command is run for: the events name this actor and the request and command that caused them. */
-export interface ControlProvenance {
-  /** The principal of the events (default: the runtime's system principal). */
-  readonly actor: Principal;
-  /** The correlation id of the events (default: a fresh id). */
-  readonly requestId: string;
-  /** The id of the command that caused this one, as the events' causation id (default: none). */
-  readonly causationId?: string;
-}
 
 /**
  * Runs a decision of the core module in the control store as the kernel: the same write path a

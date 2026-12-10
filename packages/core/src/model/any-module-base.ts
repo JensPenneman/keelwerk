@@ -2,12 +2,12 @@ import type { AnyConditionDecl } from '../dsl/define-condition.ts';
 import type { AnyContract } from '../dsl/define-contract.ts';
 import type { AnyContributionDecl } from '../dsl/define-contribution.ts';
 import type { AnyEntity } from '../dsl/define-entity.ts';
-import type { AnyStreamDeclaration } from '../dsl/define-stream.ts';
 import type { ExtensionMode, ExtensionPoint } from '../dsl/extension-point.ts';
 import type { QuotaDimension } from '../dsl/quota.ts';
 import type { Shape } from '../fields/shape.ts';
 import type { Dependency } from './any-module.ts';
 import type { GeneratorTemplate } from './generator-template.ts';
+import type { AnyStreamDeclaration } from './stream-declaration.ts';
 
 /** The module base: everything a handler's types depend on (section 4.1). */
 export interface AnyModuleBase {

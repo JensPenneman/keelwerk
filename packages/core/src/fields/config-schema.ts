@@ -1,4 +1,4 @@
-import type { StandardSchemaV1 } from '../../fields/standard-schema-v1.ts';
+import type { StandardSchemaV1 } from './standard-schema-v1.ts';
 
 const standard = {
   version: 1 as const,

@@ -1,6 +1,6 @@
-import { flushUsage } from '../api-versions/flush-usage.ts';
 import { createScheduleTicker } from '../schedules/schedule-ticker.ts';
 import { createWorker } from '../worker/create-worker.ts';
+import { flushUsage } from './flush-usage.ts';
 import { keepLeases } from './keep-leases.ts';
 import { recordMarks } from './record-marks.ts';
 import type { RuntimeService } from './runtime-service.ts';

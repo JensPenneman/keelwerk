@@ -1,4 +1,4 @@
-import type { ControlFlags, FlagTargetingRow } from '../src/control/control-flags.ts';
+import type { ControlFlags, FlagTargetingRow } from '../src/flags/control-flags.ts';
 import type { FlagContext } from '../src/flags/flag-context.ts';
 import type { FlagSpec } from '../src/flags/flag-spec.ts';
 import type { FlagTargeting } from '../src/flags/flag-targeting.ts';

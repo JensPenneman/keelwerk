@@ -1,4 +1,3 @@
-import type { StreamDeclaration } from '../dsl/define-stream.ts';
 import type { Shape } from '../fields/shape.ts';
 import type { FieldValue, ShapeValue } from '../fields/shape-value.ts';
 import type { Id } from '../ids/id.ts';
@@ -16,6 +15,7 @@ import type { OwnFields, OwnRow } from '../model/own-row.ts';
 import type { PatchOf } from '../model/patch-of.ts';
 import type { ModuleById, PresentIds, PresentModules } from '../model/present-modules.ts';
 import type { Prettify } from '../model/prettify.ts';
+import type { StreamDeclaration } from '../model/stream-declaration.ts';
 import type { StreamsOf } from '../model/streams-of.ts';
 import type { EventDraft } from '../protocol/event-draft.ts';
 import type { UpdateDraft } from '../protocol/update-draft.ts';

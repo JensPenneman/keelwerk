@@ -1,10 +1,10 @@
 import type { Condition } from '../conditions/condition.ts';
 import type { ControlStore } from '../control/control-store.ts';
 import { findControlRows } from '../control/find-control-rows.ts';
-import type { ControlProvenance } from '../control/run-control-command.ts';
 import { runControlCommand } from '../control/run-control-command.ts';
 import type { ApiVersions } from '../dsl/define-api-versions.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
+import type { ControlProvenance } from '../principals/control-provenance.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
 import { acceptsVersion } from './accepts-version.ts';
 import { retiredPinTarget } from './retired-pin-target.ts';

@@ -1,7 +1,7 @@
 import { errors } from '../errors/errors.ts';
 import { liveTimersOf } from '../live/live-timers-of.ts';
-import type { RuntimeService } from '../runtime/runtime-service.ts';
-import type { StartPhaseInput } from '../runtime/start-phase-input.ts';
+import type { RuntimeService } from './runtime-service.ts';
+import type { StartPhaseInput } from './start-phase-input.ts';
 
 const everyMs = 60_000;
 

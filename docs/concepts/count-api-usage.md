@@ -4,7 +4,7 @@
 
 Every admitted call is counted per API version in a buffer; a service writes the buffered counts to the control store each minute.
 
-<!-- src: packages/core/src/api-versions/count-api-usage.ts:6-31, packages/core/src/control/create-control-api-usage.ts:19-60, packages/core/src/api-versions/flush-usage.ts:8-56 -->
+<!-- src: packages/core/src/api-versions/count-api-usage.ts:6-31, packages/core/src/control/create-control-api-usage.ts:19-60, packages/core/src/runtime/flush-usage.ts:8-56 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Life of an action call](life-of-an-action-call.md), [Admit and check an action call](admit-and-check-an-action-call.md).
 
@@ -57,9 +57,9 @@ flowchart TD
 | E1 | `continues` | Usage is not kept, the call is a dry run, or a job carries it. | Nothing is counted; the call goes on to the next admission check. | [count-api-usage.test.ts](../../packages/core/src/api-versions/count-api-usage.test.ts): "records nothing for a dry run, a job carrier or an invoker without apiUsage" |
 | E2 | `ok` | A flush finds the buffer empty. | The flush answers 0 rows and writes nothing. | [count-api-usage.test.ts](../../packages/core/src/api-versions/count-api-usage.test.ts): "records nothing for a dry run, a job carrier or an invoker without apiUsage" |
 | E3 | `ok` | The store takes every chunk. | The flush answers the number of rows written; the buffer is empty. | [count-api-usage.test.ts](../../packages/core/src/api-versions/count-api-usage.test.ts): "records the version total, and the head ref of a deprecated action" |
-| E4 | `passed through` | The store refuses a chunk. | The store's error is raised again; the service logs a warning with its code and the next flush retries the counts. | [flush-usage.test.ts](../../packages/core/src/api-versions/flush-usage.test.ts): "a failed flush keeps its counts for the next one and is logged with its code" |
+| E4 | `passed through` | The store refuses a chunk. | The store's error is raised again; the service logs a warning with its code and the next flush retries the counts. | [flush-usage.test.ts](../../packages/core/src/runtime/flush-usage.test.ts): "a failed flush keeps its counts for the next one and is logged with its code" |
 
-<!-- src: packages/core/src/api-versions/count-api-usage.ts:7-11, packages/core/src/control/create-control-api-usage.ts:39-54, packages/core/src/api-versions/flush-usage.ts:19-26, packages/core/src/api-versions/count-api-usage.test.ts:116, packages/core/src/api-versions/count-api-usage.test.ts:94, packages/core/src/api-versions/flush-usage.test.ts:84 -->
+<!-- src: packages/core/src/api-versions/count-api-usage.ts:7-11, packages/core/src/control/create-control-api-usage.ts:39-54, packages/core/src/runtime/flush-usage.ts:19-26, packages/core/src/api-versions/count-api-usage.test.ts:116, packages/core/src/api-versions/count-api-usage.test.ts:94, packages/core/src/runtime/flush-usage.test.ts:84 -->
 
 ## Steps
 
@@ -73,14 +73,14 @@ flowchart TD
 - **S8** A failed write rethrows after the restore of S9.
 - **S9** The drained counts merge back into the buffer, so no count is lost.
 
-<!-- src: packages/core/src/api-versions/count-api-usage.ts:7-30, packages/core/src/control/control-api-usage.ts:4-20, packages/core/src/control/create-control-api-usage.ts:11-54, packages/core/src/api-versions/usage-buffer.ts:5-51, packages/core/src/api-versions/deprecated-from.ts:3-12, packages/core/src/api-versions/flush-usage.ts:6-55 -->
+<!-- src: packages/core/src/api-versions/count-api-usage.ts:7-30, packages/core/src/control/control-api-usage.ts:4-20, packages/core/src/control/create-control-api-usage.ts:11-54, packages/core/src/api-versions/usage-buffer.ts:5-51, packages/core/src/api-versions/deprecated-from.ts:3-12, packages/core/src/runtime/flush-usage.ts:6-55 -->
 
 ## Settings and limits
 
 - The flush runs every `60000` ms of the runtime clock.
 - At most `1000` rows per write to the store.
 
-<!-- src: packages/core/src/api-versions/flush-usage.ts:6, packages/core/src/control/create-control-api-usage.ts:11 -->
+<!-- src: packages/core/src/runtime/flush-usage.ts:6, packages/core/src/control/create-control-api-usage.ts:11 -->
 
 ## Where to go next
 

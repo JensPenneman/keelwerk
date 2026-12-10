@@ -1,9 +1,9 @@
+import type { ControlFlags, FlagTargetingRow } from '../flags/control-flags.ts';
 import { targetingReadTimeoutMs } from '../flags/targeting-read-timeout-ms.ts';
 import type { Registry } from '../registry/registry.ts';
 import type { DataAdapter } from '../storage/data-adapter.ts';
 import type { NamespaceRef } from '../storage/namespace-ref.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
-import type { ControlFlags, FlagTargetingRow } from './control-flags.ts';
 
 const pageSize = 500;
 

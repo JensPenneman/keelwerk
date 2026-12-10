@@ -1,12 +1,12 @@
 import { expectTypeOf, test } from 'vitest';
 import type { Condition } from '../conditions/condition.ts';
 import type { ConditionOp } from '../conditions/condition-op.ts';
-import type { ControlLeaseStore } from '../control/control-lease-store.ts';
 import type { ControlLedger } from '../control/control-ledger.ts';
 import type { NamespaceIdentities } from '../control/namespace-identities.ts';
 import type { QueuePauses } from '../control/queue-pauses.ts';
 import type { ScopeMarks } from '../control/scope-marks.ts';
 import type { ApiUsageStore } from './api-usage-store.ts';
+import type { ControlLeaseStore } from './control-lease-store.ts';
 import type { CounterStore } from './counter-store.ts';
 import type { EntityDescriptor } from './entity-descriptor.ts';
 import type { JobOutcome } from './job-outcome.ts';

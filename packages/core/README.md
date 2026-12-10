@@ -591,7 +591,7 @@ You pass these values in the options object, the second argument of `startRuntim
 | Operator token lifetime                      | `1` minute to `30` days; `12` hours by default                                                                                                                                                                                  | `core.operatorToken.issue`           |
 | Quota defaults per tenant                    | rows `10000000`, event bytes `10GiB`, requests `6000/1m`, per principal `1200/1m`, commands `3000/1m`, queries `6000/1m`, subscribes `600/1m`, concurrent invocations `100`, live subscriptions `1000`, live connections `1000` | the ten quota dimensions of the core |
 
-<!-- src: packages/core/src/reactions/max-reaction-depth.ts:2, packages/core/src/reactions/fold-process-state.ts:18, packages/core/src/api-versions/flush-usage.ts:6, packages/core/src/runtime/answer-api-usage.ts:5, packages/core/src/control/heartbeat-every-ms.ts:2, packages/core/src/quotas/create-process-allowance.ts:6, packages/core/src/core-module/actions/operator-token/issue.ts:7-8, packages/core/src/core-module/core-quotas.ts:5-16 -->
+<!-- src: packages/core/src/reactions/max-reaction-depth.ts:2, packages/core/src/reactions/fold-process-state.ts:18, packages/core/src/runtime/flush-usage.ts:6, packages/core/src/runtime/answer-api-usage.ts:5, packages/core/src/control/heartbeat-every-ms.ts:2, packages/core/src/quotas/create-process-allowance.ts:6, packages/core/src/core-module/actions/operator-token/issue.ts:7-8, packages/core/src/core-module/core-quotas.ts:5-16 -->
 
 ## Related packages
 

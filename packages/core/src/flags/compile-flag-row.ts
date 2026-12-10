@@ -1,8 +1,8 @@
 import { normalizeWireFilter } from '../conditions/normalize-wire-filter.ts';
-import type { FlagTargetingRow } from '../control/control-flags.ts';
 import { errors } from '../errors/errors.ts';
 import { checkDeploymentRules } from './check-deployment-rules.ts';
 import type { CompiledFlagRow } from './compiled-flag-row.ts';
+import type { FlagTargetingRow } from './control-flags.ts';
 import { flagTargetingSchema } from './flag-targeting-schema.ts';
 
 /** Re-checks a stored row with `flagTargetingSchema` (a deployment-wide row lists no principals) and normalises each `when`; throws `validation` on a bad row. */

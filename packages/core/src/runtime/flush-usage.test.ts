@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import type { LiveTimers } from '../live/live-timers.ts';
-import type { RuntimeServiceContext } from '../runtime/runtime-service-context.ts';
-import type { StartPhaseInput } from '../runtime/start-phase-input.ts';
 import { flushUsage } from './flush-usage.ts';
+import type { RuntimeServiceContext } from './runtime-service-context.ts';
+import type { StartPhaseInput } from './start-phase-input.ts';
 
 /** A clock and timers that move only when the case says so. */
 function world() {

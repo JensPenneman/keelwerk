@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { flushUsage } from '../api-versions/flush-usage.ts';
 import { createWorker } from '../worker/create-worker.ts';
+import { flushUsage } from './flush-usage.ts';
 import { keepLeases } from './keep-leases.ts';
 import { kernelServices } from './kernel-services.ts';
 import { recordMarks } from './record-marks.ts';

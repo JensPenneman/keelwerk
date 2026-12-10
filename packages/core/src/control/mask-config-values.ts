@@ -1,4 +1,4 @@
-import { withheldMember } from '../write-path/withheld-member.ts';
+import { withheldMember } from '../fields/withheld-member.ts';
 
 function isPlainObject(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

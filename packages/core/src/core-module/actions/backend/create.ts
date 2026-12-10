@@ -1,10 +1,10 @@
 import { defineCommand } from '../../../dsl/define-command.ts';
+import { configSchema } from '../../../fields/config-schema.ts';
 import { field } from '../../../fields/field.ts';
 import { shape } from '../../../fields/shape.ts';
 import { coreBase } from '../../base.ts';
 import type { CoreLiteral } from '../../core-type.ts';
 import { backend } from '../../entities/backend.ts';
-import { configSchema } from '../../shapes/config-schema.ts';
 
 /**
  * The `core.backend.create` command (S-109): an operator's explicit, deployment-scope creation of
