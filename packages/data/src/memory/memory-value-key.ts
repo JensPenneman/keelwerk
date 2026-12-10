@@ -20,7 +20,7 @@ export function memoryValueKey(value: unknown, decimal = false): string {
     case 'string':
       return decimal ? decimalKey(value) : `s:${value}`;
     case 'number':
-      return Number.isInteger(value) ? `i:${value}` : `f:${value}`;
+      return Number.isInteger(value) ? `i:${BigInt(value)}` : `f:${value}`;
     case 'bigint':
       return `i:${value}`;
     case 'boolean':

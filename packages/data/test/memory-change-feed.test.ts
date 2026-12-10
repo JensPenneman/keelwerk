@@ -1,9 +1,17 @@
+import type { StorageScope } from '@keelwerk/core';
 import { expect, test } from 'vitest';
 import { id } from './support/id.ts';
 import { openMemory } from './support/memory-fixture.ts';
 import { newEvent } from './support/new-event.ts';
 import { tenantScope } from './support/tenant-scope.ts';
 import { tenantTwo } from './support/tenant-two.ts';
+
+// No committed unit of this file writes this scope: only the units that must wake nobody do.
+const tenantThree: StorageScope = {
+  level: 'tenant',
+  backendId: '00000000-0000-4000-8000-0000000000b1',
+  tenantId: '00000000-0000-4000-8000-0000000000a3',
+};
 
 const append =
   (n: number): Parameters<ReturnType<typeof openMemory>['run']>[1] =>
@@ -38,17 +46,20 @@ test('wake-ups of one burst are merged, a rolled-back unit and a read-only unit 
   const stop = new AbortController();
   const wakes = memory.adapter.feed.wake([memory.namespace], stop.signal)[Symbol.asyncIterator]();
   await memory
-    .run(tenantScope, async (unit) => {
+    .run(tenantThree, async (unit) => {
       await append(1)(unit);
       throw new Error('boom');
     })
     .catch(() => undefined);
-  await memory.read(tenantScope, async () => undefined);
+  await memory.read(tenantThree, async () => undefined);
   await memory.run(tenantScope, append(2));
   await memory.run(tenantTwo, append(3));
   await memory.run(tenantScope, append(4));
   const batch = await wakes.next();
-  expect(batch.value?.scopeIds.length).toBe(2);
+  expect([...(batch.value?.scopeIds ?? [])].sort()).toEqual([
+    '00000000-0000-4000-8000-0000000000a1',
+    '00000000-0000-4000-8000-0000000000a2',
+  ]);
   stop.abort();
   expect((await wakes.next()).done).toBe(true);
 });

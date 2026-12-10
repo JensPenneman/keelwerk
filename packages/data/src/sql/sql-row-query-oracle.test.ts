@@ -218,11 +218,13 @@ describe('row queries', () => {
 
   test('a field mask still returns the system fields', async () => {
     const page = await run({ select: ['title'], page: { first: 1 } });
-    expect(Object.keys(page.rows[0] ?? {}).sort()).toEqual(
-      ['createdAt', 'id', 'title', 'updatedAt', 'version'].filter(
-        (key) => key in (page.rows[0] ?? {}),
-      ),
-    );
+    expect(Object.keys(page.rows[0] ?? {}).sort()).toEqual([
+      'createdAt',
+      'id',
+      'title',
+      'updatedAt',
+      'version',
+    ]);
     expect(page.rows[0]).not.toHaveProperty('count');
   });
 });

@@ -21,24 +21,26 @@ function gate(): { promise: Promise<void>; open: () => void } {
   return { promise, open };
 }
 
-const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 5));
-
 test('read-write units of a namespace run one at a time in the order they asked', async () => {
   const memory = openMemory();
   const first = gate();
+  const started = gate();
   const order: string[] = [];
   const a = memory.run(tenantScope, async (unit) => {
     order.push('a start');
+    started.open();
     await first.promise;
     await unit.rows.insert(note, [noteRow(1, { title: 'a' })]);
     order.push('a end');
   });
-  await tick();
+  await started.promise;
   const b = memory.run(tenantTwo, async (unit) => {
     order.push('b start');
     expect((await unit.rows.find(note, {})).rows).toEqual([]);
   });
-  await tick();
+  // The lock is a promise chain and the memory adapter sets no timer, so one setImmediate
+  // drains every microtask: b would have started by now if it did not wait for a.
+  await new Promise<void>((resolve) => setImmediate(resolve));
   expect(order).toEqual(['a start']);
   first.open();
   await Promise.all([a, b]);

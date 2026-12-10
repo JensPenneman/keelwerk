@@ -10,7 +10,9 @@ async function exists(url: URL): Promise<boolean> {
   try {
     await readdir(url);
     return true;
-  } catch {
+  } catch (error) {
+    const code = (error as { readonly code?: string }).code;
+    if (code !== 'ENOENT' && code !== 'ENOTDIR') throw error;
     return false;
   }
 }

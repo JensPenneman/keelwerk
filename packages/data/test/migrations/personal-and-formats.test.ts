@@ -1,6 +1,7 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 import type { TrackSnapshot } from '@keelwerk/core';
 import { describe, expect, test } from 'vitest';
 import {
@@ -188,4 +189,28 @@ describe('stored formats', () => {
       /expected people 0002-other/,
     );
   });
+
+  test('a missing directory and a path under a plain file both have no tracks', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'keelwerk-migrations-'));
+    await writeFile(join(root, 'plain'), '');
+    expect(await loadMigrations('people', new URL(`file://${root}/missing/`))).toEqual([]);
+    expect(await loadMigrations('people', new URL(`file://${root}/plain/under/`))).toEqual([]);
+  });
+
+  test.skipIf(process.getuid?.() === 0)(
+    'an unreadable directory is an error, not an empty module (skipped as root)',
+    async () => {
+      const root = await mkdtemp(join(tmpdir(), 'keelwerk-migrations-'));
+      const locked = join(root, 'locked');
+      await mkdir(locked);
+      await chmod(locked, 0o000);
+      try {
+        await expect(loadMigrations('people', new URL(`file://${locked}/`))).rejects.toMatchObject({
+          code: 'EACCES',
+        });
+      } finally {
+        await chmod(locked, 0o755);
+      }
+    },
+  );
 });
