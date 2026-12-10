@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile --filter @keelwerk/docs-site --ignore-scripts
 # V8's out-of-memory abort, which the runner reports as exit code 134, so the stage fails loudly.
 RUN pnpm docs:build
 
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine AS serve
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine AS serve
 COPY packages/docs-site/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repository/packages/docs-site/dist /usr/share/nginx/html
 EXPOSE 8080
