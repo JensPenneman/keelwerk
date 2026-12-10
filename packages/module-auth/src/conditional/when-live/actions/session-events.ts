@@ -15,6 +15,10 @@ export const sessionEvents = defineSubscription(within(authBase, whenLive), {
       (change) =>
         change.type === 'removed'
           ? undefined
-          : { sessionId: change.id, kind: change.type === 'created' ? 'created' : 'revoked' },
+          : change.type === 'created'
+            ? { sessionId: change.id, kind: 'created' }
+            : change.row?.revokedAt !== undefined
+              ? { sessionId: change.id, kind: 'revoked' }
+              : undefined,
     ),
 });
