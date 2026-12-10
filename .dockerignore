@@ -2,3 +2,6 @@
 **/dist
 .git
 **/*.tsbuildinfo
+.env
+.env.*
+!.env.example

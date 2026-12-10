@@ -47,3 +47,13 @@ test('a section that holds only a comment is empty', () => {
     '3: the section is empty',
   ]);
 });
+
+test('a code fence that names a file is reported; other fence metadata is not', () => {
+  expect(
+    problemsOf(
+      '# Home\n\nText.\n\n```ini file="/.env"\n```\n\n```ts title="a.ts" profile=x\nconst a = 1;\n```\n',
+    ),
+  ).toEqual([
+    '5: a code fence does not name a file (file=): Rspress would copy that file into the page',
+  ]);
+});

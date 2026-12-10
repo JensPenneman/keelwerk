@@ -9,7 +9,8 @@ const clickLine = /^(\s*click\s+\S+\s+(?:href\s+)?")([^"]+)(")/;
 /**
  * A remark plugin for the site: it rewrites the relative links that Rspress left as written and the
  * click targets of Mermaid blocks. The README of the root becomes `/`, a site page its route (with its
- * anchor), any other file of the repository its view on GitHub.
+ * anchor), any other file of the repository its view on GitHub; an image (and a definition that only
+ * images use) points at the raw file instead, because a view on GitHub is an HTML page, not the bytes.
  */
 export function remarkSiteLinks(options: {
   readonly root: string;
@@ -26,7 +27,22 @@ export function remarkSiteLinks(options: {
   }
   return (tree, file) => {
     const base = dirname(relative(root, file.path));
-    const rewrite = (target: string): string => {
+    const linked = new Set<string>();
+    const imaged = new Set<string>();
+    const collect = (node: Nodes): void => {
+      if (node.type === 'linkReference') {
+        linked.add(node.identifier);
+      } else if (node.type === 'imageReference') {
+        imaged.add(node.identifier);
+      }
+      if ('children' in node) {
+        for (const child of node.children as readonly Nodes[]) {
+          collect(child);
+        }
+      }
+    };
+    collect(tree);
+    const rewrite = (target: string, kind: 'raw' | 'blob' = 'blob'): string => {
       if (scheme.test(target) || target === '') {
         return target;
       }
@@ -39,11 +55,18 @@ export function remarkSiteLinks(options: {
       }
       const route = routes.get(path);
       return route === undefined
-        ? `${options.repositoryUrl}/blob/main/${path}${hash}`
+        ? `${options.repositoryUrl}/${kind}/main/${path}${hash}`
         : `${route}${hash}`;
     };
     const visit = (node: Nodes): void => {
-      if (node.type === 'link' || node.type === 'definition' || node.type === 'image') {
+      if (node.type === 'image') {
+        node.url = rewrite(node.url, 'raw');
+      } else if (node.type === 'definition') {
+        node.url = rewrite(
+          node.url,
+          imaged.has(node.identifier) && !linked.has(node.identifier) ? 'raw' : 'blob',
+        );
+      } else if (node.type === 'link') {
         node.url = rewrite(node.url);
       } else if (node.type === 'code' && node.lang === 'mermaid') {
         node.value = node.value

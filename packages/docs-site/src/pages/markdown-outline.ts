@@ -6,6 +6,7 @@ import { toString as nodeText } from 'mdast-util-to-string';
 import { gfm } from 'micromark-extension-gfm';
 
 const clickLine = /^\s*click\s+\S+\s+(?:href\s+)?"([^"]+)"/;
+const fileMeta = /(?:^|\s)file=/;
 const htmlComment = /^<!--[\s\S]*-->$/;
 
 function lineOf(node: Nodes): number {
@@ -34,6 +35,8 @@ export interface MarkdownOutline {
   /** Links, images, definitions and the click targets of Mermaid blocks (one entry per click line). */
   readonly links: readonly { readonly target: string; readonly line: number }[];
   readonly mermaid: readonly { readonly code: string; readonly line: number }[];
+  /** Code blocks whose fence holds `file=`: Rspress fills such a block with the text of the named file. */
+  readonly fileFences: readonly { readonly line: number }[];
   /** Text and HTML nodes outside code, comments included. */
   readonly text: readonly { readonly value: string; readonly line: number }[];
 }
@@ -48,6 +51,7 @@ export function markdownOutline(source: string): MarkdownOutline {
   const headings: { slug: string; depth: number; line: number; empty: boolean }[] = [];
   const links: { target: string; line: number }[] = [];
   const mermaid: { code: string; line: number }[] = [];
+  const fileFences: { line: number }[] = [];
   const text: { value: string; line: number }[] = [];
   const visit = (node: Nodes, siblings: readonly Nodes[], index: number): void => {
     switch (node.type) {
@@ -65,6 +69,9 @@ export function markdownOutline(source: string): MarkdownOutline {
         links.push({ target: node.url, line: lineOf(node) });
         break;
       case 'code':
+        if (fileMeta.test(node.meta ?? '')) {
+          fileFences.push({ line: lineOf(node) });
+        }
         if (node.lang === 'mermaid') {
           const line = lineOf(node);
           mermaid.push({ code: node.value, line });
@@ -93,5 +100,5 @@ export function markdownOutline(source: string): MarkdownOutline {
   tree.children.forEach((child, position) => {
     visit(child, tree.children, position);
   });
-  return { headings, links, mermaid, text };
+  return { headings, links, mermaid, fileFences, text };
 }

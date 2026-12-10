@@ -1,4 +1,7 @@
-/** The values every hand-written copy follows, read from the root package.json and the two source Dockerfiles. */
+/**
+ * The values every hand-written copy follows, read from the root package.json and the three source
+ * Dockerfiles.
+ */
 export interface PinSources {
   readonly biome: string; // devDependencies['@biomejs/biome']
   readonly docsServerImage: string; // the FROM line of pins/docs-server.Dockerfile, a full image reference

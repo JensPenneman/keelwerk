@@ -4,7 +4,7 @@ import type { DocsProblem } from '../docs-problem.ts';
 import { markdownOutline } from '../pages/markdown-outline.ts';
 import type { SitePage } from '../pages/site-page.ts';
 
-/** No TODO anywhere on a page (comments included), no "coming soon" in prose, no section without content. */
+/** No TODO anywhere on a page (comments included), no "coming soon" in prose, no section without content, no code fence that pulls in a file. */
 export function checkContent(root: string, pages: readonly SitePage[]): readonly DocsProblem[] {
   const problems: DocsProblem[] = [];
   for (const page of pages) {
@@ -16,6 +16,14 @@ export function checkContent(root: string, pages: readonly SitePage[]): readonly
       if (!value.startsWith('<!--') && /coming soon/i.test(value)) {
         problems.push({ file: page.path, line, message: 'a page does not say "coming soon"' });
       }
+    }
+    for (const { line } of outline.fileFences) {
+      problems.push({
+        file: page.path,
+        line,
+        message:
+          'a code fence does not name a file (file=): Rspress would copy that file into the page',
+      });
     }
     for (const heading of outline.headings) {
       if (heading.empty) {
