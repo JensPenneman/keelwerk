@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import type { DocsProblem } from '../docs-problem.ts';
 import { markdownOutline } from '../pages/markdown-outline.ts';
 import type { SitePage } from '../pages/site-page.ts';
+import { loadOffset } from './load-offset.ts';
 
 /** The diagram types GitHub has drawn for years; a page that uses another type would be a code block there. */
 const allowedTypes: readonly string[] = [
@@ -16,37 +17,65 @@ const allowedTypes: readonly string[] = [
   'gantt',
 ];
 
-/** A whole click statement and nothing after it: Mermaid accepts `;` between statements, so a prefix test would hide a second one. */
+/**
+ * A whole click statement and nothing after it: Mermaid accepts `;` between statements, so a prefix
+ * test would hide a second one.
+ */
 const clickStatement =
   /^\s*click\s+\S+\s+(?:href\s+)?"[^"]*"(?:\s+"[^"]*")?(?:\s+_(?:self|blank|parent|top))?\s*$/;
 const initDirective = /%%\{\s*init/i;
-/** HTML elements the browser would load something for; the HTML parser also turns `<image>` into `<img>`. */
-const loadingTag =
-  /<\s*(?:img|image|picture|source|video|audio|iframe|object|embed|input|svg|link|style)\b/i;
+/**
+ * Shape data (`A@{ img: "...", h: 9 }`, also in the key form `? img`): Mermaid draws its `img` shape
+ * as an image the browser loads while the diagram draws, unsanitized. The data can span lines and
+ * hold a `}` inside a string, so no part of it is allowed.
+ */
+const shapeData = /@\{/;
+
+const urlMessage =
+  'a diagram names no URL, no backslash, no url(, no tag that loads a file and no tag with an attribute: the browser would load it from elsewhere';
 
 /**
- * Why a line of a diagram is refused, or `undefined`. The site draws diagrams in the visitor's
- * browser with HTML labels allowed, so a URL, a backslash (the HTML parser reads `\\host` as a
- * host), `url(`, a tag that loads something or an init directive (its `themeCSS` can `@import` a URL)
- * would make the visitor's browser fetch from another origin. A click statement is a navigation: the
- * site rewrites its target and it loads nothing.
+ * Where a diagram is refused and why. The site draws diagrams in the visitor's browser with HTML
+ * labels allowed, so an init directive (its `themeCSS` can `@import` a URL), shape data or anything
+ * `loadOffset` names would make the visitor's browser fetch from another origin. A click statement
+ * is a navigation: the site rewrites its target (the first quoted string) and that loads nothing, so
+ * only that string is set aside; its tooltip is drawn as HTML and is checked like any other text. A
+ * quoted label can span lines, so the whole block is checked as one text as well as line by line;
+ * each reason is reported at the line where its match starts.
  */
-function externalReference(line: string): string | undefined {
-  if (clickStatement.test(line)) {
-    return undefined;
+function externalReferences(
+  code: string,
+): readonly { readonly offset: number; readonly message: string }[] {
+  const lines = code
+    .split('\n')
+    .map((line) => (clickStatement.test(line) ? line.replace(/"[^"]*"/, '""') : line));
+  const found: { offset: number; message: string }[] = [];
+  const text = lines.join('\n');
+  const lineOf = (index: number): number => text.slice(0, index).split('\n').length - 1;
+  const reported = (offset: number): boolean => found.some((entry) => entry.offset === offset);
+  for (const [offset, text] of lines.entries()) {
+    if (initDirective.test(text)) {
+      found.push({
+        offset,
+        message: 'a %%{init directive is not allowed: its theme CSS can load another origin',
+      });
+    } else if (loadOffset(text) !== undefined) {
+      found.push({ offset, message: urlMessage });
+    }
   }
-  if (initDirective.test(line)) {
-    return 'a %%{init directive is not allowed: its theme CSS can load another origin';
+  const blockOffset = loadOffset(text);
+  if (blockOffset !== undefined && !reported(lineOf(blockOffset))) {
+    found.push({ offset: lineOf(blockOffset), message: urlMessage });
   }
-  if (
-    line.includes('//') ||
-    line.includes('\\') ||
-    /url\s*\(/i.test(line) ||
-    loadingTag.test(line)
-  ) {
-    return 'a diagram names no URL, no backslash, no url( and no tag that loads a file: the browser would load it from elsewhere';
+  const shapeAt = text.search(shapeData);
+  if (shapeAt >= 0 && !reported(lineOf(shapeAt))) {
+    found.push({
+      offset: lineOf(shapeAt),
+      message:
+        'a diagram has no shape data (@{ ... }): an img shape would load the picture while it draws',
+    });
   }
-  return undefined;
+  return found.sort((a, b) => a.offset - b.offset);
 }
 
 function firstKeyword(code: string): string {
@@ -86,12 +115,8 @@ export async function checkMermaid(
       });
       continue;
     }
-    const lines = code.split('\n');
-    for (const [offset, codeLine] of lines.entries()) {
-      const reason = externalReference(codeLine);
-      if (reason !== undefined) {
-        problems.push({ file: page.path, line: line + 1 + offset, message: reason });
-      }
+    for (const { offset, message } of externalReferences(code)) {
+      problems.push({ file: page.path, line: line + 1 + offset, message });
     }
     try {
       await mermaid.parse(code);

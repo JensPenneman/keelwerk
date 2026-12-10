@@ -1,20 +1,45 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { JSDOM } from 'jsdom';
 import type { DocsProblem } from '../docs-problem.ts';
 import { markdownOutline } from '../pages/markdown-outline.ts';
 import type { SitePage } from '../pages/site-page.ts';
+import { loadOffset } from './load-offset.ts';
 
 const urlScheme = /^[a-z][a-z\d+.-]*:/i;
 const pictureFile = /\.(?:png|jpe?g|gif|svg|webp|avif)$/i;
+const commentNodes = 128;
+
+/**
+ * What the visitor's browser makes of the HTML after its parser has dropped the comments. The HTML
+ * parser closes a comment at `-->` and `--!>` and reads `<!-->` and `<!--->` as complete empty
+ * comments, so no regular expression finds the same comments: the text is parsed and the comment
+ * nodes are cut out of the tree.
+ */
+function withoutComments(html: string): string {
+  const fragment = JSDOM.fragment(html);
+  const holder = fragment.ownerDocument.createElement('div');
+  holder.append(fragment);
+  const walker = holder.ownerDocument.createTreeWalker(holder, commentNodes);
+  const comments: Node[] = [];
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    comments.push(node);
+  }
+  for (const comment of comments) {
+    comment.parentNode?.removeChild(comment);
+  }
+  return holder.innerHTML;
+}
 
 /**
  * No TODO anywhere on a page (comments included), no "coming soon" in prose, no section without
- * content, no code fence that pulls in a file, no image the site would not bundle as a picture.
- * Rspress bundles every relative inline image (and HTML `<img src>`) as a module: a picture file
- * becomes a file of the site, any other target would be bundled as code or fail, a path with a
- * leading `/` is looked up in a `public` directory the site does not have, a URL is left alone (the
- * visitor's browser would load it from another origin), and a reference-style image is not bundled
- * at all.
+ * content, no code fence that pulls in a file, no image the site would not bundle as a picture and
+ * no raw HTML that would load a file. Rspress bundles only inline Markdown images (`![alt](path)`):
+ * a picture file becomes a file of the site, any other target would be bundled as code or fail, a
+ * path with a leading `/` is looked up in a `public` directory the site does not have, a target
+ * with a URL scheme is no file of this repository, and a reference-style image is not bundled at
+ * all. Raw HTML in a page is rendered as real elements and bundles nothing, so it is refused when
+ * it would load a file (an `<img>` included); the comments the HTML parser sees are not shown and are left alone.
  */
 export function checkContent(root: string, pages: readonly SitePage[]): readonly DocsProblem[] {
   const problems: DocsProblem[] = [];
@@ -48,8 +73,7 @@ export function checkContent(root: string, pages: readonly SitePage[]): readonly
         problems.push({
           file: page.path,
           line,
-          message:
-            'an image names a file of this repository, not a URL: a visitor would load it from another origin',
+          message: 'an image names a file of this repository, not a URL',
         });
       } else if (path.startsWith('/')) {
         problems.push({
@@ -62,6 +86,16 @@ export function checkContent(root: string, pages: readonly SitePage[]): readonly
           file: page.path,
           line,
           message: 'an image names no picture file (.png, .jpg, .jpeg, .gif, .svg, .webp, .avif)',
+        });
+      }
+    }
+    for (const { value, line } of outline.html) {
+      if (loadOffset(withoutComments(value)) !== undefined) {
+        problems.push({
+          file: page.path,
+          line,
+          message:
+            'write an image as ![alt](path) and no HTML that loads a file: the site bundles no HTML image',
         });
       }
     }

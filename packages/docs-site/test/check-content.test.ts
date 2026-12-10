@@ -72,8 +72,6 @@ test('a reference image and an image that is no picture file are reported; inlin
         '',
         '![remote](https://example.com/a.png) ![data](data:image/png;base64,AAAA)',
         '',
-        '<img src="./g.png" alt="g"> <img src="./h.js">',
-        '',
         '[pic]: ./p.png',
       ].join('\n'),
     ),
@@ -84,8 +82,64 @@ test('a reference image and an image that is no picture file are reported; inlin
     '5: an image names no picture file (.png, .jpg, .jpeg, .gif, .svg, .webp, .avif)',
     '5: an image names no picture file (.png, .jpg, .jpeg, .gif, .svg, .webp, .avif)',
     '7: an image path does not start with /: the site has no public directory',
-    '9: an image names a file of this repository, not a URL: a visitor would load it from another origin',
-    '9: an image names a file of this repository, not a URL: a visitor would load it from another origin',
-    '11: an image names no picture file (.png, .jpg, .jpeg, .gif, .svg, .webp, .avif)',
+    '9: an image names a file of this repository, not a URL',
+    '9: an image names a file of this repository, not a URL',
+  ]);
+});
+
+const htmlMessage =
+  'write an image as ![alt](path) and no HTML that loads a file: the site bundles no HTML image';
+
+test('raw HTML that would load a file is reported, in any place; a comment, a code span and a bare tag are not', () => {
+  expect(
+    problemsOf(
+      [
+        '# Home',
+        '',
+        '<img src="./g.png" alt="g"> <img src="./h.js">',
+        '',
+        '<img srcset="https://evil.example/p.png 1x" alt="">',
+        '',
+        '<image src="https://evil.example/q.png">',
+        '',
+        '<video poster="https://evil.example/r.png"></video>',
+        '',
+        '<table background=http:evil.example/p.png>',
+        '<tr><td>x</td></tr>',
+        '</table>',
+        '',
+        '## Head <img src="https://evil.example/p.png">',
+        '',
+        '| a |',
+        '| - |',
+        '| <img src="https://evil.example/s.png"> |',
+        '',
+        '<!-- <img src=x> -->',
+        '',
+        '<!-- one --><img src=https://evil.example/t.png><!-- two -->',
+        '',
+        '',
+        '<!--> <img src="https://evil.example/a.png"> -->',
+        '',
+        '<!---> <img src="https://evil.example/b.png"> -->',
+        '',
+        '<!-- x --!> <img src="https://evil.example/c.png"> <!-- y -->',
+        '',
+        'A `<public id>` code span, a <br> and <b>bold</b> text.',
+      ].join('\n'),
+    ),
+  ).toEqual([
+    `3: ${htmlMessage}`,
+    `3: ${htmlMessage}`,
+    `5: ${htmlMessage}`,
+    `7: ${htmlMessage}`,
+    `9: ${htmlMessage}`,
+    `11: ${htmlMessage}`,
+    `15: ${htmlMessage}`,
+    `19: ${htmlMessage}`,
+    `23: ${htmlMessage}`,
+    `26: ${htmlMessage}`,
+    `28: ${htmlMessage}`,
+    `30: ${htmlMessage}`,
   ]);
 });

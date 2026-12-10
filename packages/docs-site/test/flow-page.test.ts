@@ -142,7 +142,8 @@ test('the flow template page builds: comments are not shown and click links beco
   expect(texts.some((text) => text.includes('../../../../docs/concepts'))).toBe(false);
   const html = readFileSync(built.find((file) => file.endsWith('create-a-key.html')) ?? '', 'utf8');
   expect(html).toContain('href="/docs/concepts/life-of-an-action-call"');
-  // An inline relative image is bundled by the site: a site path or a data URL, never the repository.
+  // An inline relative image is bundled by the site: a site path or a data URL, never the
+  // repository.
   const home = readFileSync(join(out, 'index.html'), 'utf8');
   const sources = [...home.matchAll(/<img[^>]*\ssrc="([^"]*)"/g)].map((match) => match[1] ?? '');
   expect(sources).toHaveLength(1);

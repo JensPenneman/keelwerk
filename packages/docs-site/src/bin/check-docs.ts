@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { checkBuiltSite } from '../checks/check-built-site.ts';
 import { checkCategories } from '../checks/check-categories.ts';
 import { checkContent } from '../checks/check-content.ts';
+import { checkContentSecurityPolicy } from '../checks/check-content-security-policy.ts';
 import { checkGanttCurrency } from '../checks/check-gantt-currency.ts';
 import { checkLinks } from '../checks/check-links.ts';
 import { checkMermaid } from '../checks/check-mermaid.ts';
@@ -16,7 +17,14 @@ async function main(args: readonly string[]): Promise<number> {
   const pages = sitePages(root);
   const problems: DocsProblem[] = [];
   if (args.includes('--built')) {
-    problems.push(...checkBuiltSite(fileURLToPath(new URL('../../dist', import.meta.url)), pages));
+    const outDir = fileURLToPath(new URL('../../dist', import.meta.url));
+    problems.push(
+      ...checkBuiltSite(outDir, pages),
+      ...checkContentSecurityPolicy(
+        outDir,
+        fileURLToPath(new URL('../../nginx.conf', import.meta.url)),
+      ),
+    );
   } else {
     const { roadmap, problems: roadmapProblems } = readRoadmap(root);
     problems.push(

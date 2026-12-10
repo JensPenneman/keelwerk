@@ -8,7 +8,6 @@ import { gfm } from 'micromark-extension-gfm';
 const clickLine = /^\s*click\s+\S+\s+(?:href\s+)?"([^"]+)"/;
 const fileMeta = /(?:^|\s)file=/;
 const htmlComment = /^<!--[\s\S]*-->$/;
-const htmlImage = /<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
 function lineOf(node: Nodes): number {
   return node.position?.start.line ?? 0;
@@ -41,8 +40,8 @@ export interface MarkdownOutline {
    */
   readonly links: readonly { readonly target: string; readonly line: number }[];
   /**
-   * Every image: `inline` for `![alt](target)` and for the `src` of an HTML `<img>`, `reference`
-   * for `![alt][label]` (its target is the one the definition names, not repeated here).
+   * Every Markdown image: `inline` for `![alt](target)`, `reference` for `![alt][label]` (its
+   * target is the one the definition names, not repeated here). HTML is listed in `html`.
    */
   readonly images: readonly {
     readonly kind: 'inline' | 'reference';
@@ -57,6 +56,8 @@ export interface MarkdownOutline {
   readonly fileFences: readonly { readonly line: number }[];
   /** Text and HTML nodes outside code, comments included. */
   readonly text: readonly { readonly value: string; readonly line: number }[];
+  /** The raw HTML nodes (block or inline, in headings and table cells too), comments included. */
+  readonly html: readonly { readonly value: string; readonly line: number }[];
 }
 
 /** Reads a Markdown file once: headings, links (code never yields one), Mermaid blocks and text. */
@@ -72,6 +73,7 @@ export function markdownOutline(source: string): MarkdownOutline {
   const mermaid: { code: string; line: number }[] = [];
   const fileFences: { line: number }[] = [];
   const text: { value: string; line: number }[] = [];
+  const html: { value: string; line: number }[] = [];
   const visit = (node: Nodes, siblings: readonly Nodes[], index: number): void => {
     switch (node.type) {
       case 'heading':
@@ -111,9 +113,7 @@ export function markdownOutline(source: string): MarkdownOutline {
       case 'text':
       case 'html':
         if (node.type === 'html') {
-          for (const match of node.value.matchAll(htmlImage)) {
-            images.push({ kind: 'inline', target: match[1] ?? match[2] ?? '', line: lineOf(node) });
-          }
+          html.push({ value: node.value, line: lineOf(node) });
         }
         text.push({ value: node.value, line: lineOf(node) });
         break;
@@ -130,5 +130,5 @@ export function markdownOutline(source: string): MarkdownOutline {
   tree.children.forEach((child, position) => {
     visit(child, tree.children, position);
   });
-  return { headings, links, images, mermaid, fileFences, text };
+  return { headings, links, images, mermaid, fileFences, text, html };
 }
