@@ -1,26 +1,6 @@
-// Benchmarks of the composition types of `@keelwerk/core` (architecture 13.11, S-18): the type
-// instantiations of `defineApp` over 3 and over 25 modules, each module requiring its two
-// predecessors. attest runs them on this package's own TypeScript 6.0.3; a count more than 15 %
-// above the recorded one fails (`pnpm bench:types`). The modules are small on purpose: the
-// instantiations of the real-sized synthetic modules are budgeted by `pnpm budgets`.
-// Baselines lowered on 2026-11-10 by WP-68 (spikes/fold-growth/REPORT.md): the app checks
-// `conflictingFields` and `danglingReferences` walked every own field of the core module in every
-// app. Two commits that added twelve core entity fields each carry 1,684 of the 2,408
-// instantiations by which the 3-module case grew (12,467 to 14,875); the checks now walk only the
-// fields other modules add to an entity.
-// The check `unknownExecutionOverrides` skips the action-tree walk when an app sets no execution
-// override (WP-78); the two benches with `execution: { 'm01.touch': 'async' }` keep that walk, and so
-// the core action tree, measured.
-// Baselines moved on 2026-12-09 by WP-291 for attest 0.59, which now prints the result type of
-// each bench and so counts the instantiations that reading it forces: on unchanged code 255 more
-// over 3 modules and 4,752 more over 25 modules (attest 0.58.1: 5,443, 27,076, 10,549, 47,648;
-// 0.59: 5,698, 31,828, 10,804, 52,400). Each baseline grew by that count and no more, so the
-// growth since the earlier baselines (+11.3 % for the override over 3 modules) still counts
-// against the gate.
+// The 25 modules of the compose-app budget lines (scripts/type-budgets/budgets.json): each requires its two predecessors; the lines subtract this program. It is not a test.
 // biome-ignore-all lint/style/noExcessiveLinesPerFile: twenty-five explicit module literals, the point of the benchmark
-import { bench } from '@ark/attest';
 import {
-  defineApp,
   defineCommand,
   defineEntity,
   defineModule,
@@ -529,79 +509,30 @@ const m25 = defineModule(m25Base, {
   },
 });
 
-// attest needs each `bench` call as a statement of its own.
-bench('defineApp over 3 modules', () =>
-  defineApp({ id: 'bench-3', modules: [m01, m02, m03] as const }),
-).types([5390, 'instantiations']);
-bench('defineApp over 25 modules', () =>
-  defineApp({
-    id: 'bench-25',
-    modules: [
-      m01,
-      m02,
-      m03,
-      m04,
-      m05,
-      m06,
-      m07,
-      m08,
-      m09,
-      m10,
-      m11,
-      m12,
-      m13,
-      m14,
-      m15,
-      m16,
-      m17,
-      m18,
-      m19,
-      m20,
-      m21,
-      m22,
-      m23,
-      m24,
-      m25,
-    ] as const,
-  }),
-).types([31520, 'instantiations']);
-bench('defineApp over 3 modules with an execution override', () =>
-  defineApp({
-    id: 'bench-3-override',
-    modules: [m01, m02, m03] as const,
-    execution: { 'm01.touch': 'async' },
-  }),
-).types([9735, 'instantiations']);
-bench('defineApp over 25 modules with an execution override', () =>
-  defineApp({
-    id: 'bench-25-override',
-    modules: [
-      m01,
-      m02,
-      m03,
-      m04,
-      m05,
-      m06,
-      m07,
-      m08,
-      m09,
-      m10,
-      m11,
-      m12,
-      m13,
-      m14,
-      m15,
-      m16,
-      m17,
-      m18,
-      m19,
-      m20,
-      m21,
-      m22,
-      m23,
-      m24,
-      m25,
-    ] as const,
-    execution: { 'm01.touch': 'async' },
-  }),
-).types([50935, 'instantiations']);
+export const composeModules = {
+  m01,
+  m02,
+  m03,
+  m04,
+  m05,
+  m06,
+  m07,
+  m08,
+  m09,
+  m10,
+  m11,
+  m12,
+  m13,
+  m14,
+  m15,
+  m16,
+  m17,
+  m18,
+  m19,
+  m20,
+  m21,
+  m22,
+  m23,
+  m24,
+  m25,
+};
