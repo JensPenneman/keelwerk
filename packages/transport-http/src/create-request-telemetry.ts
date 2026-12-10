@@ -1,8 +1,23 @@
 import type { Meter, Telemetry } from '@keelwerk/core';
+import { type Context, context, trace } from '@opentelemetry/api';
 import type { RequestTelemetry } from './request-telemetry.ts';
 
 /** The OpenTelemetry span kind `SERVER`, which the API package names as an enum. */
 const serverSpanKind = 1;
+
+/** The active context, with the span of an incoming `traceparent` (already validated) as its remote parent. */
+function remoteParent(traceparent: string | undefined): Context {
+  const parts = traceparent?.split('-');
+  if (parts === undefined) {
+    return context.active();
+  }
+  return trace.setSpanContext(context.active(), {
+    traceId: parts[1] ?? '',
+    spanId: parts[2] ?? '',
+    traceFlags: Number.parseInt(parts[3] ?? '0', 16),
+    isRemote: true,
+  });
+}
 
 /** Builds the span and metrics recorder of one host. */
 export function createRequestTelemetry(
@@ -20,16 +35,22 @@ export function createRequestTelemetry(
     begin(request, state) {
       const url = new URL(request.url);
       const started = performance.now();
-      const span = telemetry.tracer.startSpan(`${request.method} ${state.route}`, {
-        kind: serverSpanKind,
-        attributes: {
-          'http.request.method': request.method,
-          'server.address': url.hostname,
-          'keelwerk.transport': 'http',
+      const parent = remoteParent(state.traceparent);
+      const span = telemetry.tracer.startSpan(
+        `${request.method} ${state.route}`,
+        {
+          kind: serverSpanKind,
+          attributes: {
+            'http.request.method': request.method,
+            'server.address': url.hostname,
+            'keelwerk.transport': 'http',
+          },
         },
-      });
+        parent,
+      );
       active.add(1, { transport: 'http' });
-      return (status) => {
+      const scope = trace.setSpan(parent, span);
+      const finish = (status: number): void => {
         const { session, carrier } = state;
         const backend =
           session?.scope.level === 'deployment' ? undefined : session?.scope.backendId;
@@ -69,6 +90,7 @@ export function createRequestTelemetry(
           });
         }
       };
+      return { run: (work) => context.with(scope, work), finish };
     },
   };
 }

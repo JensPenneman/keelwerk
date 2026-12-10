@@ -790,6 +790,9 @@ importers:
       '@keelwerk/core':
         specifier: workspace:*
         version: link:../core
+      '@opentelemetry/api':
+        specifier: 1.10.0
+        version: 1.10.0
       hono:
         specifier: 4.13.24
         version: 4.13.24
@@ -803,6 +806,12 @@ importers:
       '@keelwerk/testing':
         specifier: workspace:*
         version: link:../testing
+      '@opentelemetry/context-async-hooks':
+        specifier: 3.1.2
+        version: 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace':
+        specifier: 3.1.2
+        version: 3.1.2(@opentelemetry/api@1.10.0)
       '@types/ws':
         specifier: 8.18.2
         version: 8.18.2

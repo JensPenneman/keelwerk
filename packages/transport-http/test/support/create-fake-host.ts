@@ -38,9 +38,9 @@ export function createFakeHost(
   const host = httpHost(options).create({
     surface: () => surface,
     log: silent,
+    telemetry: telemetry.telemetry,
     ...setup.deps,
     invoker,
-    telemetry: telemetry.telemetry,
   });
   return { host, invoker, telemetry };
 }

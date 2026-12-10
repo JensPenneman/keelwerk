@@ -1,6 +1,6 @@
 # Handle a request at the host
 
-<!-- page: template=flow-page/1 head=a1eff492 -->
+<!-- page: template=flow-page/1 head=cffde504 -->
 
 The HTTP host takes every request, refuses it while it stops, answers its own probes and hands every other request to the router.
 
@@ -17,7 +17,7 @@ flowchart TD
   S2{"Health or ready path without ticket?"}
   S3{"Path is health?"}
   S4[["Answer a readiness probe"]]
-  S5[["Route the request"]]
+  S5[["Route the request inside the span"]]
   S6{"Routing throws a failure?"}
   S7["Decorate and compress the answer"]
   E1(["E1: core.unavailable 503"])
@@ -50,7 +50,7 @@ flowchart TD
   class S4,S5 link
 ```
 
-Links in the diagram: [Answer a readiness probe](answer-a-readiness-probe.md), [Route the request](../../../../docs/concepts/route-the-request.md).
+Links in the diagram: [Answer a readiness probe](answer-a-readiness-probe.md), [Route the request inside the span](../../../../docs/concepts/route-the-request.md).
 
 ## Endings
 
@@ -66,15 +66,15 @@ Links in the diagram: [Answer a readiness probe](answer-a-readiness-probe.md), [
 
 ## Steps
 
-- **S1** The host counts each request in flight. Once it stops, a new request is refused with `Retry-After: 1`.
+- **S1** The host counts each request in flight. Once it stops, a new request is refused with `Retry-After: 1`. An accepted request opens the host span. When a valid `traceparent` header came in, the span of that header is the parent of the host span and the trace continues.
 - **S2** A `ticket` member in the query of a probe path sends the request to the router, which refuses and spends the ticket like on any other path under `/_keelwerk/`.
 - **S3** The health answer needs no session and runs no check.
 - **S4** The readiness probe asks the deployment whether it is ready.
-- **S5** Every other request goes to the router, which picks an endpoint of the invocation protocol, a mounted route or an upgrade.
+- **S5** Every other request goes to the router, which picks an endpoint of the invocation protocol, a mounted route or an upgrade. The host span is the active context while it works, so every span the request opens below it joins one trace.
 - **S6** A thrown failure becomes an error answer with `statusOfError`'s status.
 - **S7** The answer gets its decoration, then compression unless the request is a stream. One span and the request metrics close with the status, 101 for an upgrade. The in-flight count drops in every case.
 
-<!-- src: packages/transport-http/src/create-dispatcher.ts:26-38, packages/transport-http/src/create-dispatcher.ts:65-79, packages/transport-http/src/error-response.ts:16 -->
+<!-- src: packages/transport-http/src/create-dispatcher.ts:26-38, packages/transport-http/src/create-dispatcher.ts:65-79, packages/transport-http/src/create-request-telemetry.ts:9-19, packages/transport-http/src/create-request-telemetry.ts:36-52, packages/transport-http/src/create-request-telemetry.ts:93, packages/transport-http/src/error-response.ts:16 -->
 
 ## Settings and limits
 

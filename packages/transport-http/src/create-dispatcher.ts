@@ -62,11 +62,11 @@ export function createDispatcher(host: HostContext, telemetry: RequestTelemetry)
         );
         return decorateResponse(refused, request, state);
       }
-      const finish = telemetry.begin(request, state);
+      const { run, finish } = telemetry.begin(request, state);
       try {
         let response: Response;
         try {
-          response = await router.fetch(request, { ...extras, state });
+          response = await run(() => router.fetch(request, { ...extras, state }));
         } catch (failure) {
           response = errorResponse(host, state, asKeelwerkError(failure));
         }
