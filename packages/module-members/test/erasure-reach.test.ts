@@ -46,7 +46,7 @@ describe.each(['memory', 'pglite'] as const)(
         expect.objectContaining({ id: toGrace.id, status: 'pending', email: grace.identifier }),
       ]);
       expect(await app.keyLive(toAda.id)).toBe(false);
-      expect(await app.accepts(toAda.token)).toBe(false);
+      expect(await app.acceptRefusal(toAda.token)).toBe('members.invitation_invalid');
       expect(await app.keyLive(toGrace.id)).toBe(true);
       // The invitation of the same address in the other tenant is untouched.
       expect(await app.invitations('globex')).toEqual([

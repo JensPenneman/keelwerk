@@ -73,8 +73,8 @@ export interface BootedReach {
   subjectOf(address: string, tenant?: Tenant): Promise<string>;
   /** The founder invites an address in a tenant (acme unless named); answers the invitation's id and the token shown once. */
   invite(email: string, tenant?: Tenant): Promise<{ readonly id: string; readonly token: string }>;
-  /** Whether a person presenting the token is accepted (the token of a live pending invitation) or refused. */
-  accepts(token: string, tenant?: Tenant): Promise<boolean>;
+  /** The refusal code of a person presenting the token (of a live pending invitation), or undefined when it is accepted. */
+  acceptRefusal(token: string, tenant?: Tenant): Promise<string | undefined>;
   /** Whether a live data key of the subject exists in the tenant (acme unless named). */
   keyLive(subjectId: string, tenant?: Tenant): Promise<boolean>;
   /** The pending invitations of a tenant as stored, erased ones left out, addresses opened. */
@@ -237,12 +237,12 @@ export async function bootReach(
       const { id, token } = done.value as { id: string; token?: string };
       return { id: String(id), token: token ?? '' };
     },
-    accepts: async (token, tenant = 'acme') => {
+    acceptRefusal: async (token, tenant = 'acme') => {
       const done = await createLocalClient(runtime, {
         principal: testPrincipal('0192f3a0-0000-7000-8000-00000000f002'),
         tenant,
       }).attempt('members.invitation.accept', { token });
-      return done.ok;
+      return done.ok ? undefined : done.error.code;
     },
     keyLive: (subjectId, tenant = 'acme') =>
       runtime.adapter.unit(

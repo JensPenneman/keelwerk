@@ -57,7 +57,8 @@ describe.each(['memory', 'pglite'] as const)('ended invitations on %s', (kind: M
     if (kind === 'pglite') {
       const dump = await app.dumpOf();
       expect(findPlaintext(dump, [address, 'ada.lovelace'])).toEqual([]);
-      if (digest !== undefined) expect(dump).not.toContain(digest);
+      expect(digest).toBeDefined();
+      expect(dump).not.toContain(digest as string);
     }
   }
 
