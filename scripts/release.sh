@@ -208,15 +208,7 @@ fi
 
 notes_file=$(mktemp "${TMPDIR:-/tmp}/keelwerk-release-notes.XXXXXX")
 # The version's section, heading included, without trailing blank lines.
-git show "$release_commit:CHANGELOG.md" | awk -v version="$version" '
-  /^## / {
-    if (found) exit
-    if (index($0, "## [" version "]") == 1 || index($0, "## " version " ") == 1) found = 1
-  }
-  !found { next }
-  /^[[:space:]]*$/ { blanks++; next }
-  { for (; blanks > 0; blanks--) print ""; print }
-' >"$notes_file"
+"$(dirname "${BASH_SOURCE[0]}")/changelog-section.sh" "$release_commit" "$version" >"$notes_file"
 [[ -s "$notes_file" ]] || die "CHANGELOG.md of #$pr_number has no section for $version"
 
 say "Release $tag"
