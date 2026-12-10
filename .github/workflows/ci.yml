@@ -79,20 +79,36 @@ jobs:
         run: pnpm keelwerk surface diff --base origin/main
 
       # The layer guard against its base: for every commit of the range and for the range as a whole, no
-      # list line is added that a removed line does not pair with. Pull request and manual runs take
-      # the merge base with origin/main (fetched in full above); a push takes the commit before it, and
-      # a first push has none. A scheduled run on main compares nothing.
+      # list line is added that a removed line does not pair with. A pull request or manual run takes the
+      # merge base with origin/main (fetched in full above). A push takes the commit before it: an empty
+      # value fails, and so does a first push to main; a first push of another branch has no commit
+      # before it and takes the merge base with origin/main. A scheduled run on main compares nothing.
       - name: Core layers against the base (step 9)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           KEELWERK_CORE_LAYERS_REQUIRE_BASE: "1"
-          KEELWERK_CORE_LAYERS_BASE: ${{ github.event_name == 'push' && github.event.before || '' }}
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "$KEELWERK_CORE_LAYERS_BASE" = "0000000000000000000000000000000000000000" ]; then
-            echo "::notice::No commit before this push: core layers not compared"
-            exit 0
-          fi
-          node scripts/check-core-areas.ts --ratchet
+          base=""
+          case "$EVENT" in
+            schedule)
+              echo "::notice::Scheduled run: core layers not compared"
+              exit 0 ;;
+            push)
+              if [ -z "$BEFORE" ]; then
+                echo "::error::The push has no 'before' commit: nothing to compare"
+                exit 1
+              fi
+              if [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+                base="$BEFORE"
+              elif [ "$BRANCH" = "refs/heads/main" ]; then
+                echo "::error::First push to main has no commit before it: nothing compared"
+                exit 1
+              fi ;;
+          esac
+          KEELWERK_CORE_LAYERS_BASE="$base" node scripts/check-core-areas.ts --ratchet
 
   # The tests of step 4 and the in-memory suites of step 7, split by Vitest's --shard into one job
   # per matrix entry. The denominator of SHARD is the number of entries;

@@ -8,14 +8,19 @@
 //       the rules R1 and R2 for every commit of base..tip against its parent and for the range as a whole;
 //       the base is --base, else $KEELWERK_CORE_LAYERS_BASE, else `git merge-base HEAD origin/main`;
 //       the tip is --tip, else HEAD. With KEELWERK_CORE_LAYERS_REQUIRE_BASE=1 and no base it exits 2.
+//       The flag --fail-on-skip turns a skipped comparison (the base predates the kind list, or the base
+//       is the tip) into exit 4. Exit codes: 0 holds, 1 ratchet refused, 2 base missing, 3 usage error,
+//       4 comparison skipped; the first output line names the cause.
 //       A commit declares a rename or a split with the trailer `Core-layers-carry: <old> -> <new>`
 //       (paths under packages/core/src).
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { importsOf } from './core-imports.ts';
+import { importsOf, resolveImport } from './core-imports.ts';
 import {
+  exitCode,
+  isSourceName,
   isTestFile,
   layerFile,
   listFile,
@@ -23,6 +28,7 @@ import {
   parseLayers,
   runRatchet,
 } from './core-ratchet.ts';
+import { rawScanProblems } from './core-raw-scan.ts';
 
 type Kind = 'type' | 'value';
 
@@ -44,7 +50,7 @@ async function typeScriptFilesUnder(directory: string, relative = ''): Promise<s
     if (skippedDirectories.has(entry.name)) continue;
     const path = relative === '' ? entry.name : `${relative}/${entry.name}`;
     if (entry.isDirectory()) found.push(...(await typeScriptFilesUnder(directory, path)));
-    else if (entry.name.endsWith('.ts')) found.push(path);
+    else if (isSourceName(entry.name)) found.push(path);
   }
   return found.sort();
 }
@@ -66,22 +72,27 @@ async function readGraph(root: string): Promise<{
   const edges: Edge[] = [];
   const problems: string[] = [];
   for (const from of sources) {
-    const found = importsOf(await readFile(join(directory, from), 'utf8'));
-    for (const problem of found.problems)
-      problems.push(`packages/core/src/${from}:${problem.line} ${problem.message}`);
+    const text = await readFile(join(directory, from), 'utf8');
+    const found = importsOf(text);
+    const at = (line: number): string => `packages/core/src/${from}:${line}`;
+    for (const problem of [...found.problems, ...rawScanProblems(text)])
+      problems.push(`${at(problem.line)} ${problem.message}`);
     for (const { specifier, kind, line } of found.imports) {
+      if (specifier.startsWith('@keelwerk/core'))
+        problems.push(`${at(line)} imports the package itself (${specifier}): use a relative path`);
       if (!specifier.startsWith('.')) continue;
-      const path = posix.normalize(posix.join(posix.dirname(from), specifier));
-      const to = [path, `${path}.ts`, `${path}/index.ts`].find((candidate) => known.has(candidate));
-      if (to === undefined)
-        problems.push(`packages/core/src/${from}:${line} unresolved import ${specifier}`);
+      const to = resolveImport(from, specifier, known);
+      if (to === undefined) problems.push(`${at(line)} unresolved import ${specifier}`);
+      else if (isTestFile(to)) problems.push(`${at(line)} imports the test or bench file ${to}`);
+      else if (from === 'version.ts')
+        problems.push(`${at(line)} version.ts imports ${to}: it may import nothing`);
       else edges.push({ from, to, kind, line });
     }
   }
   return { sources, folders, edges, problems };
 }
 
-/** The edges against the order. The root index.ts may import everything, every area the root version.ts. */
+/** The edges against the order. The root index.ts may import everything, every area the root version.ts (which imports nothing). */
 function againstOf(edges: readonly Edge[], order: readonly string[]): Edge[] {
   return edges.filter(({ from, to }) => {
     const fromArea = areaOf(from);
@@ -174,24 +185,38 @@ async function writeList(root: string): Promise<number> {
 
 async function main(args: readonly string[], env: NodeJS.ProcessEnv): Promise<number> {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  const option = (name: string): string | undefined => {
-    const at = args.indexOf(name);
-    return at < 0 ? undefined : args[at + 1];
-  };
   const print = (lines: readonly string[]): void => {
     process.stdout.write(`${lines.join('\n')}\n`);
   };
-  if (args.includes('--write')) {
+  const flags = new Set(['--write', '--ratchet', '--fail-on-skip']);
+  const valued = new Set(['--base', '--tip']);
+  const given = new Map<string, string>();
+  for (let at = 0; at < args.length; at++) {
+    const arg = args[at] ?? '';
+    const value = args[at + 1];
+    if (valued.has(arg) && value !== undefined && !flags.has(value) && !valued.has(value))
+      given.set(arg, args[++at] ?? '');
+    else if (flags.has(arg)) given.set(arg, '');
+    else {
+      print([
+        `core layers: usage error: ${valued.has(arg) ? `${arg} needs a value` : `unknown argument ${arg}`}`,
+      ]);
+      return exitCode.usage;
+    }
+  }
+  if (given.has('--write')) {
     print([`${listFile}: ${await writeList(root)} lines`]);
     return 0;
   }
-  if (args.includes('--ratchet')) {
-    const required = env.KEELWERK_CORE_LAYERS_REQUIRE_BASE === '1';
+  if (given.has('--ratchet')) {
     const { out, code } = runRatchet(
       root,
-      option('--base') ?? env.KEELWERK_CORE_LAYERS_BASE,
-      option('--tip') ?? 'HEAD',
-      required,
+      given.get('--base') ?? env.KEELWERK_CORE_LAYERS_BASE,
+      given.get('--tip') ?? 'HEAD',
+      {
+        required: env.KEELWERK_CORE_LAYERS_REQUIRE_BASE === '1',
+        failOnSkip: given.has('--fail-on-skip'),
+      },
     );
     print(out);
     return code;

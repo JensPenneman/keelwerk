@@ -5,6 +5,8 @@
 // `typeof import('x')`; every other import loads the module at run time under verbatimModuleSyntax
 // (an all-inline `import { type A }` too), so it is `value`.
 
+import { posix } from 'node:path';
+
 interface Token {
   readonly t: 'punct' | 'id' | 'str' | 'num' | 'regex' | 'tmpl';
   readonly v: string;
@@ -264,4 +266,14 @@ export function importsOf(text: string): {
     else problems.push(found);
   }
   return { imports, problems };
+}
+
+/** The file a relative specifier of `from` names, as the repository writes it; undefined when none of `known` fits. */
+export function resolveImport(
+  from: string,
+  specifier: string,
+  known: ReadonlySet<string>,
+): string | undefined {
+  const path = posix.normalize(posix.join(posix.dirname(from), specifier));
+  return [path, `${path}.ts`, `${path}/index.ts`].find((candidate) => known.has(candidate));
 }

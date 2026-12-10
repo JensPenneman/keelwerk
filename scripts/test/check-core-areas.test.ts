@@ -1,50 +1,14 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterEach, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import { checkCoreAreas } from '../check-core-areas.ts';
 import { ratchet, type State } from '../core-ratchet.ts';
-
-const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const fixtures: string[] = [];
-
-async function fixture(files: Readonly<Record<string, string>>): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'core-areas-'));
-  fixtures.push(root);
-  for (const [path, content] of Object.entries(files)) {
-    await mkdir(dirname(join(root, path)), { recursive: true });
-    await writeFile(join(root, path), content);
-  }
-  return root;
-}
-
-afterEach(async () => {
-  await Promise.all(fixtures.splice(0).map((root) => rm(root, { recursive: true, force: true })));
-});
-
-const src = (path: string): string => `packages/core/src/${path}`;
-const pointer = 'export const x = 1;\n';
-const low = 'export const low = 1;\n';
-const layers = 'base: a\nhigh: b c\n';
-
-/** The problems of a small core: areas a, b and c in the order of `layers`, the given files and list lines. */
-async function problemsOf(
-  files: Readonly<Record<string, string>>,
-  list: readonly string[] = [],
-  layerText = layers,
-): Promise<readonly string[]> {
-  const root = await fixture({
-    [src('index.ts')]: pointer,
-    [src('a/a.ts')]: low,
-    [src('b/b.ts')]: low,
-    [src('c/c.ts')]: low,
-    ...Object.fromEntries(Object.entries(files).map(([path, text]) => [src(path), text])),
-    'scripts/core-layers.txt': `# comment\n${layerText}`,
-    'scripts/core-back-imports.txt': list.map((line) => `${line}\n`).join(''),
-  });
-  return checkCoreAreas(root);
-}
+import {
+  fixture,
+  low,
+  pointer,
+  problemsOf,
+  repositoryRoot,
+  src,
+} from './support/core-areas-fixture.ts';
 
 // Reads every file of packages/core/src (under a second).
 test('the core layers and the recorded back imports are the real ones', async () => {
@@ -182,15 +146,11 @@ test('text that only looks like an import is ignored, test files and the root fi
   const lookalikes = [
     "// import { low } from '../b/b.ts';",
     "/* import { low } from '../b/b.ts'; */",
-    'export const s = "import { low } from \'../b/b.ts\'";',
-    "export const t = `import { low } from '../b/b.ts'`;",
-    `export const u = \`\${s} import('../b/b.ts')\`;`,
-    "export const r = /import \\/ from '..\\/b\\/b.ts'/;",
     '',
-  ].join('\n');
+  ];
   expect(
     await problemsOf({
-      'a/lookalikes.ts': lookalikes,
+      'a/lookalikes.ts': lookalikes.join('\n'),
       'a/x.test.ts': "import { low } from '../b/b.ts';\n",
       'a/x.test-d.ts': "import type { Low } from '../b/b.ts';\n",
       'index.ts': "export * from './c/c.ts';\nexport * from './version.ts';\n",
@@ -200,14 +160,22 @@ test('text that only looks like an import is ignored, test files and the root fi
   ).toEqual([]);
 });
 
-const layerState = (text: string, list: readonly string[], files: readonly string[]): State => ({
+const layerState = (
+  text: string,
+  list: readonly string[],
+  files: readonly string[],
+  targets: Readonly<Record<string, readonly string[]>> = {},
+): State => ({
   layers: text,
   list,
   files,
+  targets: (path) => new Set(targets[path]),
 });
 const baseLayers = 'base: a b\nhigh: c\n';
 const oldLine = 'value a/x.ts -> c/y.ts';
-const baseState = layerState(baseLayers, [oldLine], ['a/x.ts', 'b/b.ts', 'c/y.ts']);
+const baseState = layerState(baseLayers, [oldLine], ['a/x.ts', 'b/b.ts', 'c/y.ts'], {
+  'a/x.ts': ['c/y.ts'],
+});
 
 test('R2: a line added for a new import between files that both exist in the base is refused', async () => {
   const head = layerState(baseLayers, [oldLine, 'value b/b.ts -> c/y.ts'], baseState.files);
@@ -219,7 +187,9 @@ test('R2: a line added for a new import between files that both exist in the bas
 
 test('R2: a line may be removed; a moved file and a declared carry keep a line', async () => {
   expect(ratchet(baseState, layerState(baseLayers, [], baseState.files)).refusals).toEqual([]);
-  const moved = layerState(baseLayers, ['value b/x.ts -> c/y.ts'], ['b/x.ts', 'b/b.ts', 'c/y.ts']);
+  const moved = layerState(baseLayers, ['value b/x.ts -> c/y.ts'], ['b/x.ts', 'b/b.ts', 'c/y.ts'], {
+    'b/x.ts': ['c/y.ts'],
+  });
   expect(ratchet(baseState, moved)).toEqual({
     refusals: [],
     pairs: [`value b/x.ts -> c/y.ts <- ${oldLine}`],
@@ -272,5 +242,20 @@ test('R1: new areas and new layers may be inserted anywhere', async () => {
   const text = 'first: n\nbase: a m b\nmid: l\nhigh: c\n';
   expect(
     ratchet(baseState, layerState(text, [oldLine], [...baseState.files, 'm/m.ts'])).refusals,
+  ).toEqual([]);
+});
+
+test('hole 8: a declared carry needs the old path gone; a move needs shared import targets', async () => {
+  const head = (targets: Record<string, readonly string[]>, files: readonly string[]): State =>
+    layerState(baseLayers, ['value b/x.ts -> c/y.ts'], files, targets);
+  const gone = ['b/x.ts', 'b/b.ts', 'c/y.ts'];
+  expect(ratchet(baseState, head({ 'b/x.ts': ['c/y.ts'] }, gone)).refusals).toEqual([]);
+  expect(ratchet(baseState, head({ 'b/x.ts': ['b/b.ts'] }, gone)).refusals).toHaveLength(1);
+  const kept = [...gone, 'a/x.ts'];
+  expect(
+    ratchet(baseState, head({ 'b/x.ts': ['c/y.ts'] }, kept), [['a/x.ts', 'b/x.ts']]).refusals,
+  ).toHaveLength(1);
+  expect(
+    ratchet(baseState, head({ 'b/x.ts': ['c/y.ts'] }, gone), [['a/x.ts', 'b/z.ts']]).refusals,
   ).toEqual([]);
 });

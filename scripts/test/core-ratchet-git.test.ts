@@ -7,6 +7,8 @@ import { writeList } from '../check-core-areas.ts';
 import { runRatchet } from '../core-ratchet.ts';
 
 const roots: string[] = [];
+const required = { required: true, failOnSkip: false };
+const optional = { required: false, failOnSkip: false };
 
 afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
@@ -62,16 +64,18 @@ test('a base without a kind list is skipped, a missing base fails when required'
   const { root, commit } = await repository();
   const first = await commit(core, 'core without a list', false);
   const second = await commit({}, 'the list');
-  expect(runRatchet(root, first, second, true)).toEqual({
+  expect(runRatchet(root, first, second, required)).toEqual({
     out: [
+      'core layers: comparison skipped: base predates the kind list',
       `${second.slice(0, 8)}: base predates the kind list: not checked`,
       `range ${first.slice(0, 8)}..${second.slice(0, 8)}: base predates the kind list: not checked`,
     ],
     code: 0,
   });
-  expect(runRatchet(root, undefined, 'HEAD', true).code).toBe(2);
-  expect(runRatchet(root, undefined, 'HEAD', false).code).toBe(0);
-  expect(runRatchet(root, 'no-such-revision', 'HEAD', false).code).toBe(2);
+  expect(runRatchet(root, first, second, { required: true, failOnSkip: true }).code).toBe(4);
+  expect(runRatchet(root, undefined, 'HEAD', required).code).toBe(2);
+  expect(runRatchet(root, undefined, 'HEAD', optional).code).toBe(0);
+  expect(runRatchet(root, 'no-such-revision', 'HEAD', optional).code).toBe(2);
 });
 
 test('a hand-added line is refused per commit and for the range; a declared carry holds', async () => {
@@ -79,9 +83,10 @@ test('a hand-added line is refused per commit and for the range; a declared carr
   await commit(core, 'core without a list', false);
   const base = await commit({}, 'the list');
   const added = await commit({ [src('a/x.ts')]: importing }, 'a new import against the order');
-  const refused = runRatchet(root, base, added, true);
+  const refused = runRatchet(root, base, added, required);
   expect(refused.code).toBe(1);
   expect(refused.out).toEqual([
+    'core layers: ratchet refused',
     `${added.slice(0, 8)}: R2 value a/x.ts -> b/b.ts: a new import against the order that pairs with no removed line; move a file or change the design, never add a line`,
     `${added.slice(0, 8)}: R2 value lines grew from 0 to 1`,
     `range ${base.slice(0, 8)}..${added.slice(0, 8)}: R2 value a/x.ts -> b/b.ts: a new import against the order that pairs with no removed line; move a file or change the design, never add a line`,
@@ -95,7 +100,7 @@ test('a hand-added line is refused per commit and for the range; a declared carr
     { [src('a/w.ts')]: importing },
     'rename\n\nCore-layers-carry: a/x.ts -> a/w.ts',
   );
-  const held = runRatchet(root2.root, start, renamed, true);
+  const held = runRatchet(root2.root, start, renamed, required);
   expect(held.code).toBe(0);
   expect(held.out).toContain(`${renamed.slice(0, 8)}: carry a/x.ts -> a/w.ts`);
   expect(held.out).toContain(
@@ -104,6 +109,6 @@ test('a hand-added line is refused per commit and for the range; a declared carr
   const bare = await root2.commit({ [src('a/v.ts')]: importing }, 'rename without the trailer');
   await rm(join(root2.root, src('a/w.ts')));
   const dropped = await root2.commit({}, 'drop one');
-  expect(runRatchet(root2.root, renamed, bare, true).code).toBe(1);
-  expect(runRatchet(root2.root, bare, dropped, true).code).toBe(0);
+  expect(runRatchet(root2.root, renamed, bare, required).code).toBe(1);
+  expect(runRatchet(root2.root, bare, dropped, required).code).toBe(0);
 });

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
@@ -206,4 +206,23 @@ test('the failing step of the exit-criteria job fails on a failed, cancelled or 
 
 test('the check job of the first stage no longer shares its name with the gathering job', () => {
   expect(displayName(workflowJob(workflow, 'verify'))).toBe('Verify (checks)');
+});
+
+// The layer guard is pinned: deleting its CI step or its test file turns this red.
+test('the verify job runs the core layer guard and its test file exists', () => {
+  const verify = workflowJob(workflow, 'verify');
+  expect(verify).toContain('- name: Core layers against the base');
+  expect(verify).toContain('node scripts/check-core-areas.ts --ratchet');
+  expect(existsSync(join(repositoryRoot, 'scripts/test/check-core-areas.test.ts'))).toBe(true);
+  expect(existsSync(join(repositoryRoot, 'scripts/test/check-core-areas-holes.test.ts'))).toBe(
+    true,
+  );
+});
+
+test('the core layer step never compares nothing on a push', () => {
+  const step = workflowJob(workflow, 'verify').split('- name: Core layers')[1] ?? '';
+  expect(step).toContain('github.event.before');
+  expect(step).toContain('-z "$BEFORE"');
+  expect(step).toContain('refs/heads/main');
+  expect(step).toMatch(/push\)[\s\S]*exit 1/);
 });

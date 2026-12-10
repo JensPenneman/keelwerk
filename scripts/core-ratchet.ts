@@ -2,6 +2,7 @@
 // file, R1 (the order is pinned) and R2 (a list line is added only with a removed one), and the reading
 // of commits. The rules are described in check-core-areas.ts.
 import { execFileSync } from 'node:child_process';
+import { importsOf, resolveImport } from './core-imports.ts';
 
 type Kind = 'type' | 'value';
 
@@ -10,6 +11,8 @@ interface State {
   readonly layers: string;
   readonly list: readonly string[];
   readonly files: readonly string[];
+  /** The source files that a file imports (relative imports, any kind), as paths under packages/core/src. */
+  readonly targets: (path: string) => ReadonlySet<string>;
 }
 
 type Carries = readonly (readonly [string, string])[];
@@ -23,7 +26,8 @@ interface ListLine {
 
 const layerFile = 'scripts/core-layers.txt';
 const listFile = 'scripts/core-back-imports.txt';
-const isTestFile = (path: string): boolean => /\.(test|test-d|bench)\.ts$/.test(path);
+const isSourceName = (path: string): boolean => /\.(ts|mts|cts|tsx)$/.test(path);
+const isTestFile = (path: string): boolean => /\.(test|test-d|bench)\.(ts|mts|cts|tsx)$/.test(path);
 const listLine = /^(type|value) (\S+) -> (\S+)$/;
 const layerLine = /^([a-z][a-z0-9-]*): ([a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*)$/;
 
@@ -120,7 +124,8 @@ function pairLines(
  * The rules that need the base. R1: the layers and the areas of the base keep their order and their layer;
  * an area leaves the file only with its last source file. R2: every added line is paired one-to-one with a
  * removed line of the same kind, each side the same path, a moved file (new in the head, gone from the head,
- * same name) or a declared carry. Answers the refusals and the pairs found.
+ * same name; a moved importer must share an import target with its old self) or a declared carry (new in the
+ * head, the old path gone from the head). Answers the refusals and the pairs found.
  */
 function ratchet(
   base: State,
@@ -134,12 +139,18 @@ function ratchet(
   const headFiles = new Set(head.files);
   const carried = new Set(carries.map(([old, now]) => `${old} -> ${now}`));
   const nameOf = (path: string): string => path.split('/').pop() ?? '';
-  const sideFits = (now: string, old: string): boolean =>
+  const shares = (old: string, now: string): boolean => {
+    const after = head.targets(now);
+    return [...base.targets(old)].some((target) => after.has(target));
+  };
+  const sideFits = (now: string, old: string, importer: boolean): boolean =>
     now === old ||
     (!baseFiles.has(now) &&
-      ((!headFiles.has(old) && nameOf(now) === nameOf(old)) || carried.has(`${old} -> ${now}`)));
+      !headFiles.has(old) &&
+      (carried.has(`${old} -> ${now}`) ||
+        (nameOf(now) === nameOf(old) && (!importer || shares(old, now)))));
   const fits = (a: ListLine, r: ListLine): boolean =>
-    a.kind === r.kind && sideFits(a.from, r.from) && sideFits(a.to, r.to);
+    a.kind === r.kind && sideFits(a.from, r.from, true) && sideFits(a.to, r.to, false);
   const owner = pairLines(added, removed, fits);
   const pairs = [...owner.entries()].flatMap(([ri, ai]) =>
     ai < 0 ? [] : [`${added[ai]?.text} <- ${removed[ri]?.text}`],
@@ -186,9 +197,19 @@ function stateAt(root: string, revision: string): State | undefined {
   const prefix = 'packages/core/src/';
   const files = git(root, 'ls-tree', '-r', '--name-only', revision, '--', 'packages/core/src')
     .split('\n')
-    .filter((path) => path.startsWith(prefix) && path.endsWith('.ts') && !isTestFile(path))
+    .filter((path) => path.startsWith(prefix) && isSourceName(path) && !isTestFile(path))
     .map((path) => path.slice(prefix.length));
-  return { layers, list: lines, files };
+  const known = new Set(files);
+  const targets = (path: string): ReadonlySet<string> =>
+    new Set(
+      importsOf(gitOrUndefined(root, 'show', `${revision}:${prefix}${path}`) ?? '').imports.flatMap(
+        ({ specifier }) => {
+          const to = specifier.startsWith('.') ? resolveImport(path, specifier, known) : undefined;
+          return to === undefined ? [] : [to];
+        },
+      ),
+    );
+  return { layers, list: lines, files, targets };
 }
 
 /** The `Core-layers-carry: <old> -> <new>` trailers of a message. */
@@ -198,14 +219,20 @@ const carriesOf = (message: string): Carries =>
   );
 
 /** R1 and R2 for every commit of base..tip against its parent and for the range as a whole. */
-function ratchetRange(root: string, base: string, tip: string): { out: string[]; failed: boolean } {
+function ratchetRange(
+  root: string,
+  base: string,
+  tip: string,
+): { out: string[]; failed: boolean; skipped: boolean } {
   const out: string[] = [];
   let failed = false;
+  let skipped = false;
   const step = (label: string, from: string, to: string, message: string): void => {
     const before = stateAt(root, from);
     const after = stateAt(root, to);
     if (before === undefined) {
       out.push(`${label}: base predates the kind list: not checked`);
+      skipped = true;
       return;
     }
     if (after === undefined) {
@@ -227,19 +254,23 @@ function ratchetRange(root: string, base: string, tip: string): { out: string[];
     step(commit.slice(0, 8), `${commit}^`, commit, git(root, 'log', '-n1', '--format=%B', commit));
   const range = `range ${base.slice(0, 8)}..${tip.slice(0, 8)}`;
   step(range, base, tip, git(root, 'log', '--format=%B', `${base}..${tip}`));
-  return { out, failed };
+  return { out, failed, skipped };
 }
+
+/** Exit codes of the ratchet mode; the first output line names the cause. */
+const exitCode = { holds: 0, refused: 1, baseMissing: 2, usage: 3, skipped: 4 } as const;
 
 /**
  * The ratchet mode: the base is `requested`, else the merge base of the tip and origin/main. Answers the
- * lines to print and the exit code: 0 holds, 1 refused, 2 no base while one is required or a given base
- * that is no commit.
+ * lines to print (the first names the cause) and the exit code: 0 holds, 1 ratchet refused, 2 base missing
+ * while one is required or a given base that is no commit, 3 usage error (the tip is no commit), 4 a
+ * comparison was skipped (base predates the kind list, or the base is the tip) and `failOnSkip` is set.
  */
 function runRatchet(
   root: string,
   requested: string | undefined,
   tip: string,
-  required: boolean,
+  options: { readonly required: boolean; readonly failOnSkip: boolean },
 ): { readonly out: readonly string[]; readonly code: number } {
   const base =
     requested === undefined || requested === ''
@@ -251,19 +282,44 @@ function runRatchet(
       : gitOrUndefined(root, 'rev-parse', '--verify', `${base}^{commit}`)?.trim();
   if (resolved === undefined) {
     const given = requested !== undefined && requested !== '';
-    const notice = `core layers: no base to compare with${given ? ` (${requested} is not a commit)` : required ? ' (required)' : ''}: set KEELWERK_CORE_LAYERS_BASE or fetch origin/main`;
-    return { out: [notice], code: required || given ? 2 : 0 };
+    const notice = `core layers: base missing: no base to compare with${given ? ` (${requested} is not a commit)` : options.required ? ' (required)' : ''}: set KEELWERK_CORE_LAYERS_BASE or fetch origin/main`;
+    return {
+      out: [notice],
+      code: options.required || given ? exitCode.baseMissing : exitCode.holds,
+    };
   }
   const head = gitOrUndefined(root, 'rev-parse', '--verify', `${tip}^{commit}`)?.trim();
-  if (head === undefined) return { out: [`core layers: the tip ${tip} is not a commit`], code: 2 };
-  const { out, failed } = ratchetRange(root, resolved, head);
-  return {
-    out:
-      out.length > 0
-        ? out
-        : [`core layers: no refusal in ${resolved.slice(0, 8)}..${head.slice(0, 8)}`],
-    code: failed ? 1 : 0,
-  };
+  if (head === undefined)
+    return {
+      out: [`core layers: usage error: the tip ${tip} is not a commit`],
+      code: exitCode.usage,
+    };
+  const range = `${resolved.slice(0, 8)}..${head.slice(0, 8)}`;
+  if (resolved === head) {
+    const out = [
+      `core layers: comparison skipped: the base is the tip, nothing compared (${range})`,
+    ];
+    return { out, code: options.failOnSkip ? exitCode.skipped : exitCode.holds };
+  }
+  const { out, failed, skipped } = ratchetRange(root, resolved, head);
+  if (failed) return { out: ['core layers: ratchet refused', ...out], code: exitCode.refused };
+  if (skipped)
+    return {
+      out: ['core layers: comparison skipped: base predates the kind list', ...out],
+      code: options.failOnSkip ? exitCode.skipped : exitCode.holds,
+    };
+  return { out: [`core layers: ratchet holds in ${range}`, ...out], code: exitCode.holds };
 }
 
-export { isTestFile, layerFile, listFile, listLine, parseLayers, ratchet, runRatchet, type State };
+export {
+  exitCode,
+  isSourceName,
+  isTestFile,
+  layerFile,
+  listFile,
+  listLine,
+  parseLayers,
+  ratchet,
+  runRatchet,
+  type State,
+};
