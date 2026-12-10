@@ -12,11 +12,56 @@ const allowedByDirectory: readonly (readonly [string, readonly string[]])[] = [
   ['client', ['core']],
   ['cli', ['core', 'data', 'client']],
   ['testing', ['core', 'data', 'client']],
-  ['module-*', ['core', 'module-*']],
-  ['type-budgets', ['core', 'module-*']],
+  ['module-accounts', ['core']],
+  ['module-api-keys', ['core', 'module-accounts']],
+  ['module-audit', ['core']],
+  ['module-auth', ['core', 'module-accounts']],
+  ['module-members', ['core', 'module-accounts', 'module-auth']],
+  ['type-budgets', ['core', 'module-accounts', 'module-auth']],
+  ['benchmarks', ['core', 'data', 'testing', 'transport-http', 'adapter-postgres']],
   ['docs-site', []],
   ['biome-config', []],
 ];
+
+/**
+ * The workspace packages each package may list as devDependencies. The list may only shrink: a name
+ * a manifest lists that is not recorded here is reported, and so is a recorded name no manifest
+ * lists. A package without an entry lists none.
+ */
+const recordedDevDependencies: Readonly<Record<string, readonly string[]>> = {
+  'adapter-postgres': ['testing'],
+  cli: ['adapter-postgres', 'events', 'live', 'testing', 'transport-http'],
+  client: ['live', 'testing', 'transport-http'],
+  data: ['testing'],
+  events: ['adapter-postgres', 'testing'],
+  live: ['testing', 'transport-http'],
+  'module-accounts': ['adapter-postgres', 'testing'],
+  'module-api-keys': [
+    'adapter-postgres',
+    'events',
+    'live',
+    'module-auth',
+    'testing',
+    'transport-http',
+    'transport-rest',
+  ],
+  'module-audit': [
+    'adapter-postgres',
+    'events',
+    'module-accounts',
+    'module-auth',
+    'module-members',
+    'testing',
+  ],
+  'module-auth': ['adapter-postgres', 'events', 'testing'],
+  'module-members': ['adapter-postgres', 'events', 'testing'],
+  testing: ['adapter-postgres', 'events', 'live', 'transport-http', 'transport-rest'],
+  'transport-graphql': ['live', 'testing', 'transport-http'],
+  'transport-http': ['live', 'testing'],
+  'transport-orpc': ['live', 'testing', 'transport-http', 'transport-rest'],
+  'transport-rest': ['live', 'testing', 'transport-http'],
+  'transport-trpc': ['live', 'testing', 'transport-http'],
+};
 
 const runtimeFields = ['dependencies', 'peerDependencies', 'optionalDependencies'] as const;
 const scope = '@keelwerk/';
@@ -136,9 +181,18 @@ export async function checkPackageDag(root: string): Promise<readonly string[]> 
       }
     }
     edges.set(directory, runtime);
-    if (directory === 'core') {
-      for (const name of workspaceNamesIn(manifest.devDependencies)) {
-        violations.push(`packages/core: depends on ${scope}${name} (devDependencies)`);
+    const recorded = recordedDevDependencies[directory] ?? [];
+    const listed = workspaceNamesIn(manifest.devDependencies);
+    for (const name of listed) {
+      if (!recorded.includes(name)) {
+        violations.push(`packages/${directory}: depends on ${scope}${name} (devDependencies)`);
+      }
+    }
+    for (const name of recorded) {
+      if (!listed.includes(name)) {
+        violations.push(
+          `packages/${directory}: record lists ${scope}${name} (devDependencies), the manifest does not: shrink the record`,
+        );
       }
     }
     for (const path of await typeScriptFilesUnder(packageDirectory)) {
