@@ -1,4 +1,4 @@
-import type { ReactionLineage } from './reaction-lineage.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 
 const maxDepth = 2_147_483_647;
 const maxOriginLength = 64;

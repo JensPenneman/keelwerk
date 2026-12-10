@@ -5,11 +5,11 @@ import { kernelCommandId } from '../ids/kernel-command-id.ts';
 import type { JobSpec } from '../jobs/job-spec.ts';
 import type { KweEnvelope } from '../keys/kwe-envelope.ts';
 import type { ReactionEntry } from '../registry/reaction-entry.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import { moduleServicePrincipal } from './module-service-principal.ts';
 import type { ReactionJobInput } from './reaction-job-input.ts';
 import { reactionJobKey } from './reaction-job-key.ts';
 import { reactionKeyValue } from './reaction-key-value.ts';
-import type { ReactionLineage } from './reaction-lineage.ts';
 import { reactionQueue } from './reaction-queue.ts';
 
 /** What the job of one async reaction for one event is built from. */

@@ -1,6 +1,6 @@
 import type { ActorRef } from '../principals/actor-ref.ts';
 import type { PrincipalRef } from '../principals/principal-ref.ts';
-import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { JobGroup } from './job-group.ts';
 import type { JobRetry } from './job-retry.ts';

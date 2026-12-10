@@ -1,6 +1,6 @@
 import type { ActorRef } from '../principals/actor-ref.ts';
 import type { Principal } from '../principals/principal.ts';
-import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { StoredJobSpec } from '../storage/stored-job-spec.ts';
 import { checkServiceCaller } from './check-service-caller.ts';

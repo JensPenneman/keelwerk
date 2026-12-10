@@ -1,5 +1,5 @@
 import type { ActorRef } from '../principals/actor-ref.ts';
-import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import type { DecisionRecord } from './decision-record.ts';
 import type { FlagRead } from './flag-read.ts';
 import type { MergeReport } from './merge-report.ts';

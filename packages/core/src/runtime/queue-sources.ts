@@ -1,6 +1,6 @@
 import { findControlRows } from '../control/find-control-rows.ts';
-import type { StartPhaseInput } from '../runtime/start-phase-input.ts';
-import type { QueueSource } from './queue-source.ts';
+import type { QueueSource } from '../worker/queue-source.ts';
+import type { StartPhaseInput } from './start-phase-input.ts';
 
 /**
  * The namespaces the fetchers sweep, read once at start (D1): the app namespaces recorded in

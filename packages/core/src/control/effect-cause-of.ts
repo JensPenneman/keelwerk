@@ -1,5 +1,5 @@
 import type { ActorRef } from '../principals/actor-ref.ts';
-import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import type { Unit } from '../storage/unit.ts';
 
 /** What caused the request of an effect, as its jobs carry it: the actor, the command, the cause event and the reaction lineage. */

@@ -1,5 +1,5 @@
 import type { StoredEvent } from '../events/stored-event.ts';
-import type { ReactionLineage } from './reaction-lineage.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import { reactionLineageOf } from './reaction-lineage-of.ts';
 
 /**

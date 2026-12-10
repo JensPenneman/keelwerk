@@ -1,9 +1,9 @@
 import type { ActorRef } from '../principals/actor-ref.ts';
 import type { Principal } from '../principals/principal.ts';
 import type { QuotaView } from '../quotas/quota-view.ts';
-import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
 import type { EffectEntry } from '../registry/effect-entry.ts';
 import type { ExecutorEntry } from '../registry/executor-entry.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { Unit } from '../storage/unit.ts';
 import { durationMs } from './duration-ms.ts';

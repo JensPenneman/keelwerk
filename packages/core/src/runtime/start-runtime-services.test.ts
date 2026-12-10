@@ -10,7 +10,7 @@ const seam = vi.hoisted(() => ({
   services: [] as RuntimeService[],
 }));
 
-vi.mock('../worker/queue-sources.ts', () => ({
+vi.mock('./queue-sources.ts', () => ({
   queueSources: () => seam.sources ?? Promise.resolve([]),
 }));
 vi.mock('./kernel-services.ts', () => ({

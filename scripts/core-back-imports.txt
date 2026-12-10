@@ -48,12 +48,9 @@ type encryption/encrypt-personal-values.ts -> write-path/resolve-data-subject-ho
 type encryption/subject-id-of.ts -> write-path/resolve-data-subject-hops.ts
 type errors/define-error.ts -> fields/standard-schema-v1.ts
 type errors/error-spec.ts -> fields/standard-schema-v1.ts
-type events/build-event-meta.ts -> reactions/reaction-lineage.ts
 type events/decision-record.ts -> keys/kwe-envelope.ts
 type events/decision-request-binding.ts -> keys/kwe-aad.ts
 type events/encode-decision-record.ts -> keys/kwe-envelope.ts
-type events/event-envelope.ts -> reactions/reaction-lineage.ts
-type events/event-meta.ts -> reactions/reaction-lineage.ts
 type events/event-worker.ts -> runtime/runtime-service.ts
 type fields/plain-shape-value.ts -> model/prettify.ts
 type fields/shape-value.ts -> model/prettify.ts
@@ -74,7 +71,6 @@ type invoker/invoker-options.ts -> control/restore-hold.ts
 type invoker/module-config-shapes.ts -> control/create-backend.ts
 type invoker/stages/admission-checks.ts -> admission/run-admission.ts
 type invoker/stages/admit.ts -> admission/run-admission.ts
-type jobs/job-spec.ts -> reactions/reaction-lineage.ts
 type kernel/answer-context.ts -> flags/flag-snapshot.ts
 type kernel/answer-context.ts -> registry/registry.ts
 type kernel/ledger-record.ts -> ledger/erasure-completed-record.ts
@@ -180,7 +176,6 @@ type subjects/reach-erasure-input.ts -> runtime/runtime-service-context.ts
 type surface/derive-version-surface.ts -> api-versions/field-change.ts
 type worker/create-worker.ts -> runtime/runtime-service.ts
 type worker/create-worker.ts -> runtime/start-phase-input.ts
-type worker/queue-sources.ts -> runtime/start-phase-input.ts
 type worker/run-job.ts -> executors/egress-policy.ts
 type worker/run-job.ts -> runtime/served-app.ts
 type write-path/attempt-command.ts -> invoker/command-runner.ts

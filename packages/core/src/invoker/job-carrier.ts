@@ -1,7 +1,7 @@
 import type { JobRetry } from '../jobs/job-retry.ts';
 import type { PrincipalRef } from '../principals/principal-ref.ts';
-import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
 import type { JobAttempt } from '../storage/job-attempt.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import type { Scope } from '../storage/scope.ts';
 
 /** What a worker's invocation carries instead of credentials (S-122): the job's scope and principal reference. */

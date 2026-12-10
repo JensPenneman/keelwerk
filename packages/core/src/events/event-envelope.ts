@@ -1,6 +1,6 @@
 import type { ActorRef } from '../principals/actor-ref.ts';
-import type { ReactionLineage } from '../reactions/reaction-lineage.ts';
 import type { Position } from '../storage/position.ts';
+import type { ReactionLineage } from '../storage/reaction-lineage.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { DecisionRecord } from './decision-record.ts';
 import type { FlagRead } from './flag-read.ts';

@@ -1,8 +1,8 @@
 import type { JobQueue } from '../jobs/job-queue.ts';
 import { liveTimersOf } from '../live/live-timers-of.ts';
 import { createKernelQueue } from '../worker/create-kernel-queue.ts';
-import { queueSources } from '../worker/queue-sources.ts';
 import { kernelServices } from './kernel-services.ts';
+import { queueSources } from './queue-sources.ts';
 import type { RuntimeService } from './runtime-service.ts';
 import type { RuntimeServiceContext } from './runtime-service-context.ts';
 import type { StartPhaseInput } from './start-phase-input.ts';

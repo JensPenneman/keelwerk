@@ -8,7 +8,7 @@ const mocked = vi.hoisted(() => ({
   targets: new Map<string, unknown>(),
   reenqueue: async (): Promise<void> => undefined,
 }));
-vi.mock('../worker/queue-sources.ts', () => ({ queueSources: async () => mocked.sources }));
+vi.mock('./queue-sources.ts', () => ({ queueSources: async () => mocked.sources }));
 vi.mock('./anchor-scopes.ts', () => ({ anchorScopes: async () => mocked.targets }));
 vi.mock('../control/reenqueue-unsettled-effects.ts', () => ({
   reenqueueUnsettledEffects: () => mocked.reenqueue(),
