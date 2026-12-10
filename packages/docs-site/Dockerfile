@@ -5,7 +5,11 @@ WORKDIR /repository
 RUN npm install -g pnpm@12.23.0 --no-fund
 COPY . .
 RUN pnpm install --frozen-lockfile --filter @keelwerk/docs-site --ignore-scripts
-RUN pnpm docs:build && node packages/docs-site/src/bin/check-docs.ts --built
+# The build runs the generator and then the check of the built site, each as a Node process with the
+# one heap limit of packages/docs-site/src/build-limit.ts (the Dockerfile sets none of its own), so
+# every host passes or fails at the same point. A build whose heap outgrows the limit stops with
+# V8's out-of-memory abort, which the runner reports as exit code 134, so the stage fails loudly.
+RUN pnpm docs:build
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine AS serve
 COPY packages/docs-site/nginx.conf /etc/nginx/conf.d/default.conf

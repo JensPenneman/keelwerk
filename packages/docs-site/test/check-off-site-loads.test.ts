@@ -50,3 +50,8 @@ test('a backslash host, a tab inside the scheme, a bare meta refresh, a base and
   expect(reported('<meta http-equiv="refresh" content="5;/docs/">')).toBe(0);
   expect(reported('<base href="/"><form action="/search"></form>')).toBe(0);
 });
+
+test('a page nested thousands of elements deep is read and its load is reported', () => {
+  const deep = `${'<div>'.repeat(5000)}<img src="https://evil.example/p.png">`;
+  expect(messagesOf({ ...clean, 'index.html': deep })).toHaveLength(1);
+});

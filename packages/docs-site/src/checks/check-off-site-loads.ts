@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { JSDOM } from 'jsdom';
+import { type DefaultTreeAdapterMap, parse } from 'parse5';
 import type { DocsProblem } from '../docs-problem.ts';
 
 /** A scheme, `//` or `\\` in front of a host; a `data:` address holds its bytes and loads nothing. */
@@ -44,13 +44,44 @@ function cssLoads(css: string): readonly string[] {
     .filter((address) => isOffSite(address));
 }
 
+type Node = DefaultTreeAdapterMap['node'];
+type Element = DefaultTreeAdapterMap['element'];
+
+function isElement(node: Node): node is Element {
+  return 'tagName' in node;
+}
+
+/** Every element of the page, templates' content aside, in document order; no recursion. */
+function* elementsOf(root: Node): Generator<Element> {
+  const pending: Node[] = [root];
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    if (isElement(node)) {
+      yield node;
+    }
+    if ('childNodes' in node) {
+      pending.push(...node.childNodes.toReversed());
+    }
+  }
+}
+
+function attributeOf(element: Element, name: string): string | undefined {
+  return element.attrs.find(
+    (attribute) =>
+      (attribute.prefix === undefined ? '' : `${attribute.prefix}:`) + attribute.name === name,
+  )?.value;
+}
+
+/**
+ * The page is read with parse5, the parser the browser's rules are written for, and not with a
+ * DOM: a DOM window keeps every page it parsed alive, and over hundreds of pages that needs
+ * gigabytes of heap, while this tree is freed page by page.
+ */
 function htmlLoads(html: string): readonly string[] {
-  const { document } = new JSDOM(html).window;
   const found: string[] = [];
-  for (const element of document.querySelectorAll('*')) {
-    const tag = element.localName;
+  for (const element of elementsOf(parse(html, { scriptingEnabled: false }))) {
+    const tag = element.tagName;
     for (const name of loadingAttributes[tag] ?? []) {
-      const value = element.getAttribute(name) ?? '';
+      const value = attributeOf(element, name) ?? '';
       const addresses =
         name === 'srcset'
           ? value.split(',').map((part) => part.trim().split(/\s+/)[0] ?? '')
@@ -59,23 +90,26 @@ function htmlLoads(html: string): readonly string[] {
         found.push(`<${tag} ${name}> names ${address}`);
       }
     }
-    const content = element.getAttribute('content') ?? '';
+    const content = attributeOf(element, 'content') ?? '';
     const refresh =
       /url\s*=\s*['"]?([^'"]*)/i.exec(content)?.[1] ??
       /^\s*[\d.]*\s*[;,]\s*(\S.*)$/.exec(content)?.[1];
     if (
       tag === 'meta' &&
-      element.getAttribute('http-equiv')?.toLowerCase() === 'refresh' &&
+      attributeOf(element, 'http-equiv')?.toLowerCase() === 'refresh' &&
       refresh !== undefined &&
       isOffSite(refresh)
     ) {
       found.push(`<meta http-equiv="refresh"> goes to ${refresh}`);
     }
-    for (const address of cssLoads(element.getAttribute('style') ?? '')) {
+    for (const address of cssLoads(attributeOf(element, 'style') ?? '')) {
       found.push(`a style attribute on <${tag}> names ${address}`);
     }
     if (tag === 'style') {
-      for (const address of cssLoads(element.textContent ?? '')) {
+      const text = element.childNodes
+        .map((child) => ('value' in child ? child.value : ''))
+        .join('');
+      for (const address of cssLoads(text)) {
         found.push(`a <style> element names ${address}`);
       }
     }

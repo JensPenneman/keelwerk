@@ -10,10 +10,10 @@
   },
   "type": "module",
   "scripts": {
-    "build": "rspress build && node src/bin/check-docs.ts --built",
+    "build": "node src/bin/bounded.ts node_modules/@rspress/core/bin/rspress.js build && node src/bin/bounded.ts src/bin/check-docs.ts --built",
     "dev": "rspress dev",
-    "check": "node src/bin/check-docs.ts && pnpm run build",
-    "roadmap": "node src/bin/write-roadmap.ts"
+    "check": "node src/bin/bounded.ts src/bin/check-docs.ts && pnpm run build",
+    "roadmap": "node src/bin/bounded.ts src/bin/write-roadmap.ts"
   },
   "devDependencies": {
     "@rspress/core": "2.1.6",
@@ -28,6 +28,7 @@
     "mdast-util-to-string": "4.0.0",
     "mermaid": "12.4.1",
     "micromark-extension-gfm": "3.0.0",
+    "parse5": "8.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rspress-plugin-mermaid": "2.0.0",
