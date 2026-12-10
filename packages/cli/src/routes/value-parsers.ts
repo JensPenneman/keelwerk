@@ -41,11 +41,10 @@ export const valueParsers: ValueParsers = {
   },
   /** A wide integer travels as a decimal string. */
   wideInteger: (input) => {
-    try {
-      return BigInt(input).toString();
-    } catch {
+    if (!/^-?\d+$/.test(input)) {
       throw usageFailure(`"${input}" is not an integer.`);
     }
+    return BigInt(input).toString();
   },
   decimal: (input) => {
     if (!/^-?\d+(\.\d+)?$/.test(input)) {

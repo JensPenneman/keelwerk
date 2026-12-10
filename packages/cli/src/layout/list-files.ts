@@ -10,11 +10,11 @@ const SKIPPED: ReadonlySet<string> = new Set([
 ]);
 
 async function walk(root: string, relative: string, found: string[]): Promise<void> {
-  const entries = await readdir(join(root, relative), { withFileTypes: true }).catch(() => []);
+  const entries = await readdir(join(root, relative), { withFileTypes: true });
   for (const entry of entries) {
     if (SKIPPED.has(entry.name)) continue;
     const path = relative === '' ? entry.name : `${relative}/${entry.name}`;
-    if (entry.isDirectory()) await walk(root, path, found);
+    if (entry.isDirectory()) await walk(root, path, found).catch(() => undefined);
     else if (entry.isFile()) found.push(path);
   }
 }

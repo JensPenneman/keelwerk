@@ -10,7 +10,8 @@ function keyOf(path: string): string {
   try {
     const found = readFileSync(path, 'utf8').trim();
     if (found !== '') return found;
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
     // no key yet: made below
   }
   const made = randomBytes(32).toString('base64');

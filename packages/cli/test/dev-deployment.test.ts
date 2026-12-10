@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -74,6 +74,21 @@ describe('the environment of the app child', () => {
       expect(devEnvOf(definition, {}, where)[name]).toBe(key);
       expect((await readFile(where.masterKey, 'utf8')).trim()).toBe(key);
       expect(devEnvOf(definition, environmentOf([name, 'mine']), where)[name]).toBe('mine');
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  test('a key file that cannot be read is refused and not overwritten', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'keelwerk-dev-env-'));
+    try {
+      const where = devPathsOf(directory);
+      devEnvOf(definitionOf(), {}, where);
+      await writeFile(where.masterKey, 'kept\n');
+      await chmod(where.masterKey, 0o200);
+      expect(() => devEnvOf(definitionOf(), {}, where)).toThrow('EACCES');
+      await chmod(where.masterKey, 0o600);
+      expect(await readFile(where.masterKey, 'utf8')).toBe('kept\n');
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

@@ -10,8 +10,8 @@ function kebabOf(text: string): string {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .replace(/^[0-9]+/, '');
+    .replace(/^[-0-9]+/, '')
+    .replace(/-+$/, '');
 }
 
 function idOf(flag: string, value: string | undefined, fallback: string): string {
