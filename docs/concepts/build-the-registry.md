@@ -75,13 +75,13 @@ Links in the diagram: [Build schedule entries](build-schedule-entries.md).
 - **S5** Each entity gets a descriptor with its fields, tags, indexes and relations.
 - **S6** The action table is checked here: a bad deprecation date throws instead of recording a problem.
 - **S7** Actions come from the modules, their entities, the generated actions of each entity, the active contributions and conditional parts, and the app itself. A second action under one reference is dropped and `duplicateActions` is recorded.
-- **S8** Rules, reactions and hooks are built, and extension-point fills are bound to their points.
+- **S8** Rules, reactions and hooks are built, and extension-point fills are bound to their points. A point with fewer fillers than it needs gets the warning `emptyExtensionPoints`; the runtime refuses it at start.
 - **S9** A service entry holds `ref`, `module`, `name` and the function, under the key `<module>.<name>`; it raises no problem.
 - **S10** Each module's schedules are resolved against the action table.
 - **S11** The checks of the built parts add their problems: column and table collisions, execution overrides, read rules, offline, internal, personal-output and prepare commands.
 - **S12** A stream entry holds `key`, `record` and `readAs` with the module id in front; `offload` and `retention` appear only when declared. Every map is then sorted by id.
 
-<!-- src: packages/core/src/registry/select-modules.ts:6-15, packages/core/src/registry/order-modules.ts:36-55, packages/core/src/registry/build-registry.ts:99-131, packages/core/src/registry/build-registry.ts:132-168, packages/core/src/registry/apply-contributions.ts:12-31, packages/core/src/registry/build-action-table.ts:25-105, packages/core/src/registry/build-service-entries.ts:6-22, packages/core/src/registry/build-stream-entries.ts:5-24, packages/core/src/registry/build-registry.ts:169-197 -->
+<!-- src: packages/core/src/registry/select-modules.ts:6-15, packages/core/src/registry/order-modules.ts:36-55, packages/core/src/registry/build-registry.ts:99-131, packages/core/src/registry/build-registry.ts:132-168, packages/core/src/registry/apply-contributions.ts:12-31, packages/core/src/registry/build-action-table.ts:25-105, packages/core/src/registry/build-service-entries.ts:6-22, packages/core/src/registry/build-stream-entries.ts:5-24, packages/core/src/registry/build-registry.ts:169-197, packages/core/src/registry/bind-extension-fills.ts:95, packages/core/src/registry/check-extension-cardinality.ts:11-30 -->
 
 ## Settings and limits
 

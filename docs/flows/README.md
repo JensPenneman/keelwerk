@@ -228,6 +228,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Open stored records](../concepts/open-stored-records.md) | Records of a stream are read | 5: 5 other |
 | [Core](../../packages/core/README.md) | [Open the input of an effect attempt](../concepts/open-the-input-of-an-effect-attempt.md) | An attempt passed the row checks | 5: 1 refused, 4 other |
 | [Core](../../packages/core/README.md) | [Open the resolver kit](../concepts/open-the-resolver-kit.md) | The open needs a resolver kit | 2: 2 other |
+| [Core](../../packages/core/README.md) | [Pause a queue](../concepts/pause-a-queue.md) | An operator calls core.pauseQueue | 5: 1 ok, 4 refused |
 | [Core](../../packages/core/README.md) | [Perform an effect executor](../concepts/perform-an-effect-executor.md) | An attempt began and holds its input | 6: 2 refused, 4 other |
 | [Core](../../packages/core/README.md) | [Perform an effect in prepare](../concepts/perform-an-effect-in-prepare.md) | prepare asks to perform an effect | 4: 3 refused, 1 other |
 | [Core](../../packages/core/README.md) | [Perform the effects of a decision](../concepts/perform-the-effects-of-a-decision.md) | A decision wrote its events | 1: 1 other |
@@ -264,6 +265,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Resolve a relation reach](../concepts/resolve-a-relation-reach.md) | core.me meets a relation quantifier | 2: 2 other |
 | [Core](../../packages/core/README.md) | [Resolve an operator token](../concepts/resolve-an-operator-token.md) | An operator host gets a token | 6: 4 refused, 2 other |
 | [Core](../../packages/core/README.md) | [Resolve flag targeting](../concepts/resolve-flag-targeting.md) | The flag chain asks core.targeting | 7: 5 ok, 2 other |
+| [Core](../../packages/core/README.md) | [Resume a queue](../concepts/resume-a-queue.md) | An operator calls core.resumeQueue | 5: 2 ok, 3 refused |
 | [Core](../../packages/core/README.md) | [Retire an API version](../concepts/retire-an-api-version.md) | An operator calls core.retireApiVersion | 7: 1 ok, 5 refused, 1 other |
 | [Core](../../packages/core/README.md) | [Reveal a secret](../concepts/reveal-a-secret.md) | A caller reveals a secret reference | 4: 2 ok, 2 refused |
 | [Core](../../packages/core/README.md) | [Reveal a secret in an executor](../concepts/reveal-a-secret-in-an-executor.md) | An executor calls secrets.reveal | 6: 4 refused, 2 other |
@@ -308,7 +310,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Stop the runtime](../concepts/stop-the-runtime.md) | A caller calls Runtime.stop | 3: 2 ok, 1 other |
 | [Core](../../packages/core/README.md) | [Store and read through the storage contract](../concepts/store-and-read-through-the-storage-contract.md) | A caller opens a unit | 6: 1 ok, 2 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Take a concurrency lease](../concepts/take-a-concurrency-lease.md) | A call asks for a slot | 5: 2 refused, 3 other |
-| [Core](../../packages/core/README.md) | [Take and run a job batch](../concepts/take-and-run-a-job-batch.md) | A fetcher wakes or its poll is due | 6: 1 ok, 5 other |
+| [Core](../../packages/core/README.md) | [Take and run a job batch](../concepts/take-and-run-a-job-batch.md) | A fetcher wakes or its poll is due | 7: 1 ok, 6 other |
 | [Core](../../packages/core/README.md) | [Tick the hybrid clock](../concepts/tick-the-hybrid-clock.md) | A write asks for a reading | 2: 2 other |
 | [Core](../../packages/core/README.md) | [Translate a call across versions](../concepts/translate-a-call-across-versions.md) | A call at an older version | 6: 3 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Turn an error into a job outcome](../concepts/turn-an-error-into-a-job-outcome.md) | A job attempt fails with an error | 4: 1 refused, 3 other |
@@ -583,6 +585,8 @@ Every package in the map is linked in the table below.
 | [CLI](../../packages/cli/docs/flows/README.md) | [Cut an API version](../../packages/cli/docs/flows/cut-an-api-version.md) | A developer runs surface version new | 5: 1 ok, 4 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Retire an API version](../../packages/cli/docs/flows/retire-an-api-version.md) | An operator runs surface retire | 3: 1 ok, 2 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Show API usage](../../packages/cli/docs/flows/show-api-usage.md) | An operator runs surface usage | 2: 1 ok, 1 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [Pause a queue](../../packages/cli/docs/flows/pause-a-queue.md) | An operator runs jobs pause | 4: 1 ok, 3 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [Resume a queue](../../packages/cli/docs/flows/resume-a-queue.md) | An operator runs jobs resume | 3: 1 ok, 2 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Explain a decision](../../packages/cli/docs/flows/explain-a-decision.md) | A developer runs explain | 2: 1 ok, 1 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Check a redecide request](../../packages/cli/docs/flows/check-a-redecide-request.md) | The explain command has --redecide | 4: 4 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Check an explain request](../../packages/cli/docs/flows/check-an-explain-request.md) | The explain command has no --redecide | 6: 6 other |

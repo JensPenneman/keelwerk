@@ -16,7 +16,7 @@ A job is work queued to run on its own. A fetcher is the loop that works one que
 flowchart TD
   START(["A fetcher wakes or its poll is due"])
   S1{"Not draining, and a slot free?"}
-  S2{"A source is ready?"}
+  S2{"A source ready, not wholly paused?"}
   S3["Promote due jobs, take a batch"]
   S4{"Jobs taken or promoted?"}
   S5["Hold slots, start each attempt"]
@@ -46,7 +46,6 @@ flowchart TD
   S6 -->|"no"| S8
   S6 -->|"yes"| S7
   S7 --> S8
-  S7 -.->|"older attempt"| E7
   S8 -->|"yes"| E2
   S8 -->|"no"| S9
   S9 --> S10
@@ -56,6 +55,7 @@ flowchart TD
   S12 -->|"retry"| E4
   S12 -->|"failed"| E5
   S12 -->|"dead"| E6
+  S12 -->|"lease lost"| E7
   click S11 href "turn-an-error-into-a-job-outcome.md"
   classDef neutral fill:#eeeeee,stroke:#555555,color:#000000
   classDef ok fill:#d8f3dc,stroke:#1b7a3d,color:#000000
@@ -72,21 +72,21 @@ Links in the diagram: [Turn an error into a job outcome](turn-an-error-into-a-jo
 
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
-| E1 | `continues` | The fetcher drains, no slot is free, no source is ready, or a take finds nothing. | No HTTP answer. No job starts; the fetcher waits for the next wake or poll. | [queue-fetcher.test.ts](../../packages/core/src/worker/queue-fetcher.test.ts): "a fetcher that began to drain takes nothing again, even for a wake or a promotion"; [worker-framework-step.test.ts](../../packages/testing/test/kernel/worker-framework-step.test.ts): "the job waits and one warning is logged; step 0002 releases it at the next wake" |
+| E1 | `continues` | The fetcher drains, no slot is free, no source is ready, a source is paused as a whole, or a take finds nothing. | No HTTP answer. No job starts; the fetcher waits for the next wake or poll. | [queue-fetcher.test.ts](../../packages/core/src/worker/queue-fetcher.test.ts): "a fetcher that began to drain takes nothing again, even for a wake or a promotion"; [worker-framework-step.test.ts](../../packages/testing/test/kernel/worker-framework-step.test.ts): "the job waits and one warning is logged; step 0002 releases it at the next wake"; [queue-pauses-workers.test.ts](../../packages/testing/test/kernel/queue-pauses-workers.test.ts): "the runtime's workers take nothing from a paused queue until it is resumed" |
 | E2 | `dead` | The job's leases were lost too often. | No HTTP answer. The handler never runs; history keeps `core.job_lease_lost`, and the job's own accepted receipt fails in the same unit. | [queue-fetcher.test.ts](../../packages/core/src/worker/queue-fetcher.test.ts): "ends the job and never runs its handler"; [worker-end-unit.test.ts](../../packages/testing/test/kernel/worker-end-unit.test.ts): "a command job whose end unit fails again and again stays takeable with its receipt accepted, until a unit ends both together" |
 | E3 | `succeeded` | The handler returns and its unit completes the attempt. | No HTTP answer. The job leaves the queue as completed. | [worker-retries.test.ts](../../packages/testing/test/kernel/worker-retries.test.ts): "an unavailable attempt is rescheduled inside the policy bound, and the next attempt succeeds"; [worker-stop.test.ts](../../packages/testing/test/kernel/worker-stop.test.ts): "a job that settles before the deadline is completed and nothing is abandoned" |
 | E4 | `retry` | The handler fails with an error the policy may retry, and attempts remain. | No HTTP answer. The next attempt is scheduled; the error is kept as the public audience sees it. | [worker-retries.test.ts](../../packages/testing/test/kernel/worker-retries.test.ts): "an unavailable attempt is rescheduled inside the policy bound, and the next attempt succeeds" |
 | E5 | `failed` | The handler fails with an error that ends the job, and the job has no dead letter target. | No HTTP answer. History keeps the error; a command job's accepted receipt fails with it. | [worker-retries.test.ts](../../packages/testing/test/kernel/worker-retries.test.ts): "when the policy has no attempts left the job fails and leaves the queue"; [worker-unknown-run.test.ts](../../packages/testing/test/kernel/worker-unknown-run.test.ts): "a job whose run this build does not know ends failed on its first attempt with core.internal" |
 | E6 | `dead` | The handler fails with an error that ends the job, and the job has a dead letter target. | No HTTP answer. The job keeps its input in the state `dead`. | [tenant-hook-jobs.test.ts](../../packages/testing/test/kernel/tenant-hook-jobs.test.ts): "a hook that keeps failing ends dead and stays listed" |
-| E7 | `continues` | A take hands out a job this process still holds under an older attempt, after the first lease ran out. | No HTTP answer. The older attempt is aborted with `core.job_lease_lost` and completes nothing; the new attempt is renewed, kept to `expireInSeconds` and counted by the probe. | [worker-retake.test.ts](../../packages/testing/test/kernel/worker-retake.test.ts): "aborts the first attempt as lease-lost when the second begins", "is not idle while the second attempt runs, after the first one ended", "renews the second attempt and takes the job no third time", "enforces expireInSeconds on the second attempt"; [queue-fetcher-retake.test.ts](../../packages/core/src/worker/queue-fetcher-retake.test.ts): "a job taken again while an older attempt runs aborts the older one as lease-lost, and its end leaves the newer entry in the map"; [database-restart.postgres.test.ts](../../packages/testing/test/kernel/database-restart.postgres.test.ts): "an app on PostgreSQL keeps its process through a restart of the server" (the older attempt writes nothing and the job completes once, by the second attempt) |
+| E7 | `continues` | An attempt ends after an abort as lease lost: a take handed this process the job again, or the heartbeat no longer kept the attempt. | No HTTP answer. The aborted attempt completes nothing; after a retake the new attempt is renewed, kept to `expireInSeconds` and counted by the probe. | [worker-retake.test.ts](../../packages/testing/test/kernel/worker-retake.test.ts): "aborts the first attempt as lease-lost when the second begins", "is not idle while the second attempt runs, after the first one ended", "renews the second attempt and takes the job no third time", "enforces expireInSeconds on the second attempt"; [queue-fetcher-retake.test.ts](../../packages/core/src/worker/queue-fetcher-retake.test.ts): "a job taken again while an older attempt runs aborts the older one as lease-lost, and its end leaves the newer entry in the map"; [database-restart.postgres.test.ts](../../packages/testing/test/kernel/database-restart.postgres.test.ts): "an app on PostgreSQL keeps its process through a restart of the server" (the older attempt writes nothing and the job completes once, by the second attempt) |
 
-<!-- src: packages/core/src/worker/queue-fetcher.ts:179-235, packages/core/src/worker/queue-fetcher.ts:236-271, packages/core/src/worker/settle-exhausted-job.ts:14-23, packages/core/src/worker/settle-job-attempt.ts:67-104, packages/core/src/worker/queue-fetcher.ts:150-164, packages/core/src/worker/run-job.ts:68-87, packages/core/src/worker/queue-fetcher.test.ts:130, packages/core/src/worker/queue-fetcher.test.ts:149, packages/testing/test/kernel/worker-retries.test.ts:21, packages/testing/test/kernel/worker-retries.test.ts:87, packages/testing/test/kernel/worker-unknown-run.test.ts:9, packages/testing/test/kernel/tenant-hook-jobs.test.ts:116, packages/testing/test/kernel/worker-stop.test.ts:36, packages/testing/test/kernel/worker-end-unit.test.ts:40, packages/testing/test/kernel/worker-framework-step.test.ts:15, packages/core/src/worker/queue-fetcher.ts:168-171, packages/core/src/worker/queue-fetcher.ts:190-191, packages/testing/test/kernel/worker-retake.test.ts:88, packages/testing/test/kernel/worker-retake.test.ts:99, packages/testing/test/kernel/worker-retake.test.ts:115, packages/testing/test/kernel/worker-retake.test.ts:143, packages/core/src/worker/queue-fetcher-retake.test.ts:18, packages/testing/test/kernel/database-restart.postgres.test.ts:166 -->
+<!-- src: packages/core/src/worker/queue-fetcher.ts:179-235, packages/core/src/worker/queue-fetcher.ts:208-267, packages/core/src/worker/queue-paused.ts:8-21, packages/testing/test/kernel/queue-pauses-workers.test.ts:48, packages/core/src/worker/settle-exhausted-job.ts:14-23, packages/core/src/worker/settle-job-attempt.ts:67-104, packages/core/src/worker/queue-fetcher.ts:150-164, packages/core/src/worker/run-job.ts:68-87, packages/core/src/worker/queue-fetcher.test.ts:130, packages/core/src/worker/queue-fetcher.test.ts:149, packages/testing/test/kernel/worker-retries.test.ts:21, packages/testing/test/kernel/worker-retries.test.ts:87, packages/testing/test/kernel/worker-unknown-run.test.ts:9, packages/testing/test/kernel/tenant-hook-jobs.test.ts:116, packages/testing/test/kernel/worker-stop.test.ts:36, packages/testing/test/kernel/worker-end-unit.test.ts:40, packages/testing/test/kernel/worker-framework-step.test.ts:15, packages/core/src/worker/queue-fetcher.ts:168-171, packages/core/src/worker/queue-fetcher.ts:190-191, packages/testing/test/kernel/worker-retake.test.ts:88, packages/testing/test/kernel/worker-retake.test.ts:99, packages/testing/test/kernel/worker-retake.test.ts:115, packages/testing/test/kernel/worker-retake.test.ts:143, packages/core/src/worker/queue-fetcher-retake.test.ts:18, packages/testing/test/kernel/database-restart.postgres.test.ts:166 -->
 
 ## Steps
 
 - **S1** A sweep runs while the fetcher is not draining and `slots.free()` is above 0. A full fetcher is woken again when an attempt settles.
-- **S2** Each source, one namespace with its registry, is asked [Check source readiness](check-source-readiness.md). A source that is behind is skipped.
-- **S3** One unit of the namespace scope promotes up to 100 due `scheduled` jobs, then takes up to the free slots. The take reclaims expired leases.
+- **S2** Each round first reads the pauses of the queue once. A source paused for the whole namespace or deployment is skipped, with no promotion and no take. A pause of one scope leaves the source in the take, which leaves out that scope. Every other source is asked [Check source readiness](check-source-readiness.md); one that is behind is skipped.
+- **S3** One unit of the namespace scope promotes up to 100 due `scheduled` jobs, then takes up to the free slots. The take reclaims expired leases and leaves out the lanes of every paused scope, however many.
 - **S4** A take that promoted jobs counts as work, so the fetcher takes again. A take that skipped locked lanes is retaken after a short jittered pause, at most 3 times in a row.
 - **S5** `workerSlots` holds one slot per taken job and gives it back when the attempt settles. Each attempt gets a lease of 3 heartbeats and an abort signal.
 - **S6** The fetcher keeps one entry per job in the map of held attempts, for renewals, `expireInSeconds` and the probe. A take that returns a job whose older attempt this process still holds finds that entry.
@@ -95,9 +95,12 @@ Links in the diagram: [Turn an error into a job outcome](turn-an-error-into-a-jo
 - **S9** `runJob` sends an action job through the invoker, an effect job to its executor, and a deadline job to its settler. Effect and deadline jobs of a held tenant are given back. Any other run ends `internal` and is never retried.
 - **S10** A command that succeeds completes its attempt in its own unit. The command of a tenant's job that runs in the backend unit is settled `succeeded` afterwards, in a unit of the job's scope.
 - **S11** A failed handler is judged by the error taxonomy. A lost lease or a shutdown abort completes nothing, and the lease or the release leaves the job to another take.
+- A renewal that fails is asked again after a pause. The attempt is aborted as lease lost only when the heartbeat answers that the store no longer keeps it.
 - **S12** The outcome is completed in one unit of the job's scope. An attempt that ends the job also fails the job's accepted receipt.
+- A pause stops takes only. A job taken before the pause was read runs to its end, and a paused job keeps its place, its attempt count and its timers. A pause holds one sweep after it is stored; a source with a pause is never at rest, so the next sweep reads the pauses again.
+- A pause read that fails fails the sweep: nothing is taken and the error is logged as "a sweep of the queue failed".
 
-<!-- src: packages/core/src/worker/queue-fetcher.ts:179-194, packages/core/src/worker/queue-fetcher.ts:236-271, packages/core/src/worker/take-batch.ts:14-27, packages/core/src/worker/worker-slots.ts:13-28, packages/core/src/worker/queue-fetcher.ts:150-164, packages/core/src/worker/settle-exhausted-job.ts:14-23, packages/core/src/worker/run-job.ts:68-87, packages/core/src/worker/run-action-job.ts:41-165, packages/core/src/worker/queue-fetcher.ts:106-124, packages/core/src/worker/settle-job-attempt.ts:67-104, packages/core/src/worker/queue-fetcher.ts:168-171, packages/core/src/worker/queue-fetcher.ts:190-191 -->
+<!-- src: packages/core/src/worker/queue-fetcher.ts:179-194, packages/core/src/worker/queue-fetcher.ts:208-267, packages/core/src/worker/queue-paused.ts:8-21, packages/core/src/storage/job-store.ts:84-89, packages/core/src/worker/queue-fetcher.ts:300-309, packages/core/src/worker/create-kernel-queue.ts:110-116, packages/core/src/worker/renew-leases.ts:40-51, packages/core/src/worker/queue-fetcher.ts:116, packages/core/src/worker/job-outcome-of-error.ts:40, packages/core/src/worker/take-batch.ts:14-27, packages/core/src/worker/worker-slots.ts:13-28, packages/core/src/worker/queue-fetcher.ts:150-164, packages/core/src/worker/settle-exhausted-job.ts:14-23, packages/core/src/worker/run-job.ts:68-87, packages/core/src/worker/run-action-job.ts:41-165, packages/core/src/worker/queue-fetcher.ts:106-124, packages/core/src/worker/settle-job-attempt.ts:67-104, packages/core/src/worker/queue-fetcher.ts:168-171, packages/core/src/worker/queue-fetcher.ts:190-191 -->
 
 ## Settings and limits
 
@@ -112,6 +115,8 @@ Links in the diagram: [Turn an error into a job outcome](turn-an-error-into-a-jo
 
 - [Turn an error into a job outcome](turn-an-error-into-a-job-outcome.md): how a failed attempt becomes `retry`, `failed` or `dead`.
 - [Check source readiness](check-source-readiness.md): when a namespace may give jobs.
+- [Pause a queue](pause-a-queue.md): stores a pause that the fetcher reads.
+- [Resume a queue](resume-a-queue.md): removes a pause.
 - [Run a command](run-a-command.md): the command a job runs.
 - [Accept an asynchronous command](accept-an-asynchronous-command.md): how a command job is queued.
 - [Flows](../flows/README.md): every flow of keelwerk.

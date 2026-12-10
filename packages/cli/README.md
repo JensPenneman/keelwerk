@@ -48,50 +48,52 @@ The command line of keelwerk: it builds, checks, runs and operates a keelwerk pr
 
 <!-- table:commands package=cli (written by pnpm docs:tables) -->
 
-| Command                      | What it does                                                                                                                     |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `call <reference>`           | Invokes one action of the surface; flags and arguments come from the action's input. See Call an action.                         |
-| `call list`                  | Lists every action reference of the surface with its kind and description.                                                       |
-| `profile add <name> <url>`   | Saves a named connection, optionally with a token.                                                                               |
-| `profile list`               | Lists the saved profiles and marks the current one.                                                                              |
-| `profile show [name]`        | Shows one profile without its token.                                                                                             |
-| `profile use <name>`         | Makes a profile current.                                                                                                         |
-| `profile remove <name>`      | Removes a profile and the credential only it used.                                                                               |
-| `login`                      | Signs in with the deployment's login action, or stores a pasted token.                                                           |
-| `logout`                     | Removes the credential of the current profile.                                                                                   |
-| `completion <shell>`         | Prints a completion script for bash, zsh or fish.                                                                                |
-| `backend create`             | Creates a backend through the deployment level.                                                                                  |
-| `backend list`               | Lists the backends.                                                                                                              |
-| `tenant create <name>`       | Creates a tenant in a backend.                                                                                                   |
-| `tenant enter <name or id>`  | Enters a tenant with a stated reason.                                                                                            |
-| `tenant list`                | Lists the tenants.                                                                                                               |
-| `operator token issue`       | Issues an operator token and prints it once.                                                                                     |
-| `operator token list`        | Lists the operator tokens.                                                                                                       |
-| `operator token revoke <id>` | Revokes an operator token.                                                                                                       |
-| `introspect`                 | Prints the surface as a tree; the subcommands `modules`, `actions`, `entity`, `policies`, `extensions` and `diff` list one part. |
-| `explain`                    | Explains a decision, a dry run, a trace or a redecide.                                                                           |
-| `db plan [track]`            | Shows the migration files the definitions call for.                                                                              |
-| `db generate <track>`        | Writes the next migration file of a track.                                                                                       |
-| `db check`                   | Replays the migrations on a scratch database and compares with the snapshots.                                                    |
-| `db apply (alias migrate)`   | Applies the pending migration files of the deployment.                                                                           |
-| `db status`                  | Lists applied and pending migration files.                                                                                       |
-| `db verify`                  | Compares event chains with the anchors in the ledger sinks.                                                                      |
-| `surface diff`               | Compares API surfaces with a git ref.                                                                                            |
-| `surface version new <date>` | Adds a dated API version to the ledger.                                                                                          |
-| `surface retire <version>`   | Retires an API version on the deployment.                                                                                        |
-| `surface usage`              | Shows how callers use the API versions.                                                                                          |
-| `init [dir]`                 | Creates a project in the canonical layout.                                                                                       |
-| `new <kind> <reference>`     | Scaffolds one part where its reference puts it.                                                                                  |
-| `module new <reference>`     | Alias of `new module`.                                                                                                           |
-| `generate`                   | Writes, or with `--check` compares, the generated files.                                                                         |
-| `build`                      | Runs the checks of continuous integration locally.                                                                               |
-| `dev`                        | Runs the project in development with restart on change.                                                                          |
-| `start`                      | Runs one process of the deployment in production mode.                                                                           |
-| `doctor`                     | Checks the environment, the layout and the deployment.                                                                           |
+| Command                      | What it does                                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `call <reference>`           | Invokes one action of the surface; flags and arguments come from the action's input. See Call an action.                          |
+| `call list`                  | Lists every action reference of the surface with its kind and description.                                                        |
+| `profile add <name> <url>`   | Saves a named connection, optionally with a token.                                                                                |
+| `profile list`               | Lists the saved profiles and marks the current one.                                                                               |
+| `profile show [name]`        | Shows one profile without its token.                                                                                              |
+| `profile use <name>`         | Makes a profile current.                                                                                                          |
+| `profile remove <name>`      | Removes a profile and the credential only it used.                                                                                |
+| `login`                      | Signs in with the deployment's login action, or stores a pasted token.                                                            |
+| `logout`                     | Removes the credential of the current profile.                                                                                    |
+| `completion <shell>`         | Prints a completion script for bash, zsh or fish.                                                                                 |
+| `backend create`             | Creates a backend through the deployment level.                                                                                   |
+| `backend list`               | Lists the backends.                                                                                                               |
+| `tenant create <name>`       | Creates a tenant in a backend.                                                                                                    |
+| `tenant enter <name or id>`  | Enters a tenant with a stated reason.                                                                                             |
+| `tenant list`                | Lists the tenants.                                                                                                                |
+| `operator token issue`       | Issues an operator token and prints it once.                                                                                      |
+| `operator token list`        | Lists the operator tokens.                                                                                                        |
+| `operator token revoke <id>` | Revokes an operator token.                                                                                                        |
+| `introspect`                 | Prints the surface as a tree; the subcommands `modules`, `actions`, `entity`, `policies`, `extensions` and `diff` list one part.  |
+| `explain`                    | Explains a decision, a dry run, a trace or a redecide.                                                                            |
+| `db plan [track]`            | Shows the migration files the definitions call for.                                                                               |
+| `db generate <track>`        | Writes the next migration file of a track.                                                                                        |
+| `db check`                   | Replays the migrations on a scratch database and compares with the snapshots.                                                     |
+| `db apply (alias migrate)`   | Applies the pending migration files of the deployment.                                                                            |
+| `db status`                  | Lists applied and pending migration files.                                                                                        |
+| `db verify`                  | Compares event chains with the anchors in the ledger sinks.                                                                       |
+| `surface diff`               | Compares API surfaces with a git ref.                                                                                             |
+| `surface version new <date>` | Adds a dated API version to the ledger.                                                                                           |
+| `surface retire <version>`   | Retires an API version on the deployment.                                                                                         |
+| `surface usage`              | Shows how callers use the API versions.                                                                                           |
+| `init [dir]`                 | Creates a project in the canonical layout.                                                                                        |
+| `new <kind> <reference>`     | Scaffolds one part where its reference puts it.                                                                                   |
+| `module new <reference>`     | Alias of `new module`.                                                                                                            |
+| `generate`                   | Writes, or with `--check` compares, the generated files.                                                                          |
+| `build`                      | Runs the checks of continuous integration locally.                                                                                |
+| `dev`                        | Runs the project in development with restart on change.                                                                           |
+| `start`                      | Runs one process of the deployment in production mode.                                                                            |
+| `doctor`                     | Checks the environment, the layout and the deployment.                                                                            |
+| `jobs pause <queue>`         | Pauses a queue, with a stated reason, for a namespace or all and for one scope or all; running jobs finish, nothing new is taken. |
+| `jobs resume <queue>`        | Removes the pause of exactly the queue, namespace and scope given.                                                                |
 
 <!-- table:end -->
 
-<!-- src: packages/cli/src/build-cli-app.ts:1-73 -->
+<!-- src: packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/commands/jobs/jobs-routes.ts:8-13, packages/cli/src/commands/jobs/pause.ts:12-51, packages/cli/src/commands/jobs/resume.ts:9-43 -->
 
 ### Other parts
 
@@ -162,6 +164,8 @@ cd my-platform && pnpm install && pnpm exec keelwerk generate && pnpm exec keelw
 | [Cut an API version](docs/flows/cut-an-api-version.md)                                 | A developer runs surface version new  | 5: 1 ok, 4 other            |
 | [Retire an API version](docs/flows/retire-an-api-version.md)                           | An operator runs surface retire       | 3: 1 ok, 2 other            |
 | [Show API usage](docs/flows/show-api-usage.md)                                         | An operator runs surface usage        | 2: 1 ok, 1 other            |
+| [Pause a queue](docs/flows/pause-a-queue.md)                                           | An operator runs jobs pause           | 4: 1 ok, 3 other            |
+| [Resume a queue](docs/flows/resume-a-queue.md)                                         | An operator runs jobs resume          | 3: 1 ok, 2 other            |
 | [Explain a decision](docs/flows/explain-a-decision.md)                                 | A developer runs explain              | 2: 1 ok, 1 other            |
 | [Check a redecide request](docs/flows/check-a-redecide-request.md)                     | The explain command has --redecide    | 4: 4 other                  |
 | [Check an explain request](docs/flows/check-an-explain-request.md)                     | The explain command has no --redecide | 6: 6 other                  |

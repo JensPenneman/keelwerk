@@ -14,7 +14,7 @@ Reached from: [Create a backend](create-a-backend.md), [@keelwerk/core](../../pa
 flowchart TD
   START(["The runtime calls createControlStore"])
   S1["Build the flag, quota and usage stores"]
-  S2["Build the ledger, retention and mark stores"]
+  S2["Build the ledger, retention, mark and pause stores"]
   S3["Start an empty epoch cache"]
   E1(["E1: ok"])
   START --> S1
@@ -40,11 +40,11 @@ flowchart TD
 ## Steps
 
 - **S1** `flags` and `quotas` read the `core.flag` and `core.quota` rows; `apiUsage` holds this process's request counts. All three work in the deployment namespace.
-- **S2** `ledger` holds erasure and key tombstone records, `retention` the runs of the retention worker, `identities` the namespace identities and `marks` the scope marks.
+- **S2** `ledger` holds erasure and key tombstone records, `retention` the runs of the retention worker, `identities` the namespace identities and `marks` the scope marks. `pauses` lists, stores and removes the queue pauses of [Pause a queue](pause-a-queue.md); each call opens its own deployment-scope unit and ends `core.unsupported` when the adapter has no pauses.
 - **S3** `epochOf(scope)` reads the epoch cache by the id of the deployment, backend or tenant, and answers 0 for a scope no restore has moved. `read` runs a read-only unit; `writeLeases` runs a writing unit with the lease store. `entity(ref)` answers the descriptor of a core entity and throws `core.internal` (`The registry has no entity <ref>.`) when the registry lacks it.
 
 
-<!-- src: packages/core/src/control/create-control-store.ts:51-79, packages/core/src/control/control-store.ts:45-71 -->
+<!-- src: packages/core/src/control/create-control-store.ts:51-79, packages/core/src/control/control-store.ts:45-71, packages/core/src/control/create-control-store.ts:65, packages/core/src/control/control-store.ts:57-58, packages/core/src/control/create-control-pauses.ts:7-29 -->
 
 ## Settings and limits
 
@@ -56,4 +56,5 @@ No setting or fixed limit shapes this flow.
 
 - [Create a backend](create-a-backend.md): the create that works on the store.
 - [Run a control command](run-a-control-command.md): how the runtime writes the store.
+- [Pause a queue](pause-a-queue.md): the commands that write the pauses.
 - [@keelwerk/core](../../packages/core/README.md): what the package adds and how to use it.

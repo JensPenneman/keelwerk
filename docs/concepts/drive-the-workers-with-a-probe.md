@@ -61,10 +61,10 @@ Links in the diagram: [Check source readiness](check-source-readiness.md).
 - **S3** The kernel queue ticks at once: it renews due leases, aborts attempts past `expireInSeconds` and runs the fetchers that have a wake pending.
 - **S4** The attended runs, such as a test's own enqueues, settle first, so the sweep that follows finds their jobs.
 - **S5** One turn of the event loop delivers the wake-ups that commits already pushed on the in-process feeds.
-- **S6** A fetcher is left out only when its last sweep of every namespace came to rest at the clock's reading and every source is one process whose feed notifies. All others sweep once.
+- **S6** A fetcher is left out only when its last sweep of every namespace came to rest at the clock's reading and every source is one process whose feed notifies. All others sweep once; a queue with a pause is never at rest, so its fetcher always sweeps.
 - **S7** `probe.idle()` settles when no attended run, probe sweep or renewal is under way, no fetcher has a wake pending or a sweep running, and no slot runs a job.
 
-<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/create-kernel-queue.ts:80-86, packages/core/src/worker/create-kernel-queue.ts:94-134, packages/core/src/worker/create-kernel-queue.ts:154-200, packages/core/src/worker/create-kernel-queue.ts:203-231, packages/core/src/worker/workers-probe.ts:3-18 -->
+<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/create-kernel-queue.ts:80-86, packages/core/src/worker/create-kernel-queue.ts:94-134, packages/core/src/worker/create-kernel-queue.ts:154-200, packages/core/src/worker/create-kernel-queue.ts:203-231, packages/core/src/worker/workers-probe.ts:3-18, packages/core/src/worker/queue-fetcher.ts:225-226, packages/core/src/worker/queue-fetcher.ts:262 -->
 
 ## Settings and limits
 

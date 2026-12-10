@@ -186,6 +186,23 @@ flowchart LR
 
 Links in the map: [Create a backend](create-a-backend.md), [List backends](list-backends.md), [Manage operator tokens](manage-operator-tokens.md), [Create a tenant](create-a-tenant.md), [Enter a tenant](enter-a-tenant.md), [List tenants](list-tenants.md), [Look up a backend id](look-up-a-backend-id.md), [Compare API surfaces](compare-api-surfaces.md), [Cut an API version](cut-an-api-version.md), [Retire an API version](retire-an-api-version.md), [Show API usage](show-api-usage.md), [Build the project](build-the-project.md), [Generate artefacts](generate-artefacts.md).
 
+### Queues
+
+The operator commands that pause and resume a queue of the deployment.
+
+```mermaid
+flowchart LR
+  F1[["Pause a queue"]]
+  F2[["Resume a queue"]]
+  click F1 href "pause-a-queue.md"
+  click F2 href "resume-a-queue.md"
+  classDef link fill:#e0ecff,stroke:#1d4ed8,color:#000000
+  classDef outside fill:#ffffff,stroke:#555555,stroke-dasharray:4 3,color:#000000
+  class F1,F2 link
+```
+
+Links in the map: [Pause a queue](pause-a-queue.md), [Resume a queue](resume-a-queue.md).
+
 ### Connections and processes
 
 How a command finds its connection, loads the surface and sends a request, and how a process starts.
@@ -302,6 +319,8 @@ Links in the map: [Run the command line](run-the-command-line.md), [Resolve the 
 | [Cut an API version](cut-an-api-version.md)                                 | A developer runs surface version new  | 5: 1 ok, 4 other            |
 | [Retire an API version](retire-an-api-version.md)                           | An operator runs surface retire       | 3: 1 ok, 2 other            |
 | [Show API usage](show-api-usage.md)                                         | An operator runs surface usage        | 2: 1 ok, 1 other            |
+| [Pause a queue](pause-a-queue.md)                                           | An operator runs jobs pause           | 4: 1 ok, 3 other            |
+| [Resume a queue](resume-a-queue.md)                                         | An operator runs jobs resume          | 3: 1 ok, 2 other            |
 | [Explain a decision](explain-a-decision.md)                                 | A developer runs explain              | 2: 1 ok, 1 other            |
 | [Check a redecide request](check-a-redecide-request.md)                     | The explain command has --redecide    | 4: 4 other                  |
 | [Check an explain request](check-an-explain-request.md)                     | The explain command has no --redecide | 6: 6 other                  |
@@ -327,4 +346,5 @@ None.
 
 Flows of other packages that this package hands over to:
 
-None.
+- [Pause a queue](../../../../docs/concepts/pause-a-queue.md), Core
+- [Resume a queue](../../../../docs/concepts/resume-a-queue.md), Core
