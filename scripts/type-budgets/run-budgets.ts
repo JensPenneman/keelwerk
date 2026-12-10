@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { checkEmitErrors } from './check-emit-errors.ts';
 import { emitModuleDeclarations } from './emit-module-declarations.ts';
 import { type Budgets, evaluateBudgets, type Measurements } from './evaluate-budgets.ts';
+import { measureApp } from './measure-app.ts';
 import { measureInstantiations } from './measure-instantiations.ts';
-import { measureProgram } from './measure-program.ts';
 import { measureTrpcRouter } from './measure-trpc-router.ts';
 import { runTsc } from './run-tsc.ts';
 
@@ -40,7 +40,7 @@ function measure(budgets: Budgets, scratch: string): Measurements {
     apps: Object.fromEntries(
       Object.entries(budgets.apps).map(([name, app]) => [
         name,
-        measuredApart[name]?.(repo, scratch) ?? measureProgram(repo, app.include, scratch),
+        measuredApart[name]?.(repo, scratch) ?? measureApp(repo, app, scratch),
       ]),
     ),
     modulePackages: modules.sizes,

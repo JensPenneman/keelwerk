@@ -50,7 +50,13 @@ export interface Budgets {
   readonly apps: Readonly<
     Record<
       string,
-      { readonly include: readonly string[]; readonly recorded: number; readonly budget: number }
+      {
+        readonly include: readonly string[];
+        /** A program whose count is subtracted: the line then counts what `include` adds to it. */
+        readonly without?: readonly string[];
+        readonly recorded: number;
+        readonly budget: number;
+      }
     >
   >;
 }
