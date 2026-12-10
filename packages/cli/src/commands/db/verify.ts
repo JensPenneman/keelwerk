@@ -12,9 +12,9 @@ import { deploymentPathOf } from './deployment-path-of.ts';
 
 /**
  * `db verify` (sections 14.6.4 and 15.1.8): compares every scope's chain with the anchors in the
- * deployment's ledger sinks. The event at each anchored position must exist with the anchored hash
- * and the scope's head must be at or past its newest anchor, so a database rewound behind its
- * newest anchor is found. Any finding exits 1.
+ * deployment's ledger sinks. The event at each anchored stream's newest anchored position must exist
+ * with the anchored hash and stream, and the scope's head must be at or past its newest anchor, so a
+ * database rewound behind its newest anchor is found. One read per anchored stream. Any finding exits 1.
  */
 export const dbVerifyCommand: Command<CliContext> = buildCommand<
   Readonly<Record<string, unknown>>,
