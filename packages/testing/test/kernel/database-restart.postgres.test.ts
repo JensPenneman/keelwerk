@@ -150,18 +150,23 @@ test('an app on PostgreSQL keeps its process through a restart of the server: co
     `${String(heldJob.id)}/2`,
   );
 
-  // The first attempt of H is let go: the store refuses its completion, and its run writes nothing.
+  // The first attempt of H was told its lease is lost when this process took the job again: it is
+  // let go now, its run ends on that abort and writes nothing, and the store is not even asked to
+  // complete it (the store's refusal of a stale attempt is pinned by the job store's conformance
+  // cases). The job is completed once, by the second attempt, and is taken no third time.
   held.release();
-  await until('the refused completion of the first attempt', async () =>
-    spy.completions.some(
-      (done) => done.attempt.jobId === heldJob.id && done.attempt.attempt === 1 && !done.granted,
-    ),
-  );
+  await settling[0];
+  const ofH = (list: readonly { attempt: { jobId: unknown; attempt: number } }[]) =>
+    list
+      .filter((entry) => entry.attempt.jobId === heldJob.id)
+      .map((entry) => entry.attempt.attempt);
+  expect(ofH(spy.completions)).toEqual([2]);
+  expect(spy.completions.filter((done) => done.attempt.jobId === heldJob.id)).toMatchObject([
+    { granted: true },
+  ]);
   expect(
-    spy.completions
-      .filter((done) => done.attempt.jobId === heldJob.id && done.granted)
-      .map((done) => done.attempt.attempt),
-  ).toEqual([2]);
+    ofH(spy.takes.flatMap((take) => take.jobs.map((job) => ({ attempt: job.attempt })))),
+  ).toEqual([1, 2]);
   expect(await heldBeats()).toBe(1);
 
   // J2 is the first command of the test after the restart. The app's own units can send before it

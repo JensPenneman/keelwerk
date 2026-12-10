@@ -8,6 +8,7 @@ import type { KernelQueueOptions } from './create-kernel-queue.ts';
 import { defaultHeartbeatSeconds } from './default-heartbeat-seconds.ts';
 import type { FetcherHooks } from './fetcher-hooks.ts';
 import type { HeldJob } from './held-job.ts';
+import { jobLeaseLost } from './job-lease-lost.ts';
 import { jobOutcomeOfError } from './job-outcome-of-error.ts';
 import { queuePaused } from './queue-paused.ts';
 import type { QueueSource } from './queue-source.ts';
@@ -164,6 +165,9 @@ export function queueFetcher(input: {
       renewFailures: 0,
       renewRetryAt: undefined,
     };
+    // The store handed this process a job it still runs under an older attempt: that lease is gone.
+    // The older attempt is told at once; it ends on its own and completes nothing.
+    held.get(key)?.abort.abort(jobLeaseLost());
     held.set(key, entry);
     mine.add(entry);
     hooks.took(entry.job, source);
@@ -183,7 +187,8 @@ export function queueFetcher(input: {
       } catch (error) {
         await completeFailed(entry, error);
       } finally {
-        held.delete(key);
+        // Only its own entry: a newer attempt of the same job may hold the key by now.
+        if (held.get(key) === entry) held.delete(key);
         mine.delete(entry);
         slots.release();
         // The fetcher's own wake comes before the settled hook, so the probe is not quiet between them.
