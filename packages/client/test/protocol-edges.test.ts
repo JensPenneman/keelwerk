@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createRemoteClient } from '../src/index.ts';
 import { newCommandId } from '../src/new-command-id.ts';
 import { unixSocketFetch } from '../src/unix-socket/index.ts';
@@ -10,12 +10,16 @@ const noWait = { retries: 3, random: () => 0.5, sleep: () => Promise.resolve() }
 
 describe('command ids', () => {
   it('are UUIDv7 with the current time in the first 48 bits', () => {
-    const before = Date.now();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const fixed = new Date('2026-12-10T09:00:00.000Z');
+    vi.setSystemTime(fixed);
     const id = newCommandId();
     expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     const stamp = Number.parseInt(id.replaceAll('-', '').slice(0, 12), 16);
-    expect(stamp).toBeGreaterThanOrEqual(before);
-    expect(stamp).toBeLessThanOrEqual(Date.now());
+    expect(stamp).toBe(fixed.getTime());
     expect(newCommandId()).not.toBe(id);
   });
 });
