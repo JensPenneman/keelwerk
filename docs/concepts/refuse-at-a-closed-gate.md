@@ -63,7 +63,7 @@ Links in the diagram: [Compile a flag and its gate](compile-a-flag-and-its-gate.
 
 The first closed gate of the stage gives the refusal. Every path to the action answers with this one error.
 
-<!-- src: packages/core/src/flags/compile-gate.ts:12-26, packages/core/src/flags/check-kill-switches.ts:5-13, packages/core/src/invoker/stages/admission-checks.ts:10-17, packages/core/src/invoker/stages/authorize.ts:29-32, packages/core/src/invoker/set-up-subscription.ts:179-182, packages/core/src/effects/authorize-invoke.ts:39-45, packages/testing/test/kernel/worker-flag-snapshot.test.ts:108 -->
+<!-- src: packages/core/src/flags/compile-gate.ts:12-26, packages/core/src/flags/check-kill-switches.ts:5-13, packages/core/src/invoker/stages/admission-checks.ts:10-17, packages/core/src/invoker/stages/authorize.ts:29-32, packages/core/src/invoker/regate-subscription.ts:43-45, packages/core/src/effects/authorize-invoke.ts:39-45, packages/testing/test/kernel/worker-flag-snapshot.test.ts:108 -->
 
 ## Settings and limits
 

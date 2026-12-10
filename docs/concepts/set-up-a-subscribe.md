@@ -4,7 +4,7 @@
 
 The invoker opens the session of a subscription, checks it may stream, plans its source and builds the view, before the hub runs anything.
 
-<!-- src: packages/core/src/invoker/set-up-subscription.ts:61-310 -->
+<!-- src: packages/core/src/invoker/set-up-subscription.ts:54-267 -->
 
 Reached from: [Route a subscribe to a live plan](route-a-subscribe-to-a-live-plan.md).
 
@@ -71,11 +71,11 @@ Links in the diagram: [Admit and check an action call](admit-and-check-an-action
 | E2 | `core.unsupported` | The located action is not a subscription. | 422: "<action>" is not a subscription." Reported at stage `locate`. | [route-subscribe.test.ts](../../packages/core/src/invoker/route-subscribe.test.ts): "a query action is unsupported at locate" |
 | E3 | `core.unsupported` | The session's scope is the deployment. | 422: a subscription at the deployment level is not available. Reported at stage `locate`. | [route-subscribe.test.ts](../../packages/core/src/invoker/route-subscribe.test.ts): "a deployment-scope subscription is unsupported at locate" |
 | E4 | `core.live_unavailable` | The app has no live hub. | 503: "Live updates are not available in this release." Reported at stage `execute`. | [route-subscribe.test.ts](../../packages/core/src/invoker/route-subscribe.test.ts): "without a hub subscribe answers core.live_unavailable at execute, and a refused caller gets forbidden at authorize first" |
-| E5 | `core.unsupported` | A generated action other than `watch` is the subscription. | 422: "<action>" is not a live source." | `packages/core/src/invoker/set-up-subscription.ts:275` |
+| E5 | `core.unsupported` | A generated action other than `watch` is the subscription. | 422: "<action>" is not a live source." | `packages/core/src/invoker/choose-live-plan.ts:47` |
 | E6 | `passed through` | The view or the resume token is refused. | The error of the view or token check, reported at stage `execute`; the hub is never called. | [route-subscribe.test.ts](../../packages/core/src/invoker/route-subscribe.test.ts): "a hidden-field filter is forbidden at stage execute, no complete, the hub is never called" |
 | E7 | `continues` | The view is built and the token fits. | No frame is sent here; the setup returns and the decision is reported as `complete`, then [Keep a live connection](keep-a-live-connection.md) runs the plan. | [route-subscribe.test.ts](../../packages/core/src/invoker/route-subscribe.test.ts): "the decision is complete after the view was built and before the first frame" |
 
-<!-- src: packages/core/src/invoker/set-up-subscription.ts:103-121, packages/core/src/invoker/set-up-subscription.ts:53-58, packages/core/src/invoker/set-up-subscription.ts:194-196, packages/core/src/invoker/set-up-subscription.ts:274-276, packages/core/src/invoker/set-up-subscription.ts:278-310, packages/core/src/invoker/route-subscribe.test.ts:51, packages/core/src/invoker/route-subscribe.test.ts:72, packages/core/src/invoker/route-subscribe.test.ts:99, packages/core/src/invoker/route-subscribe.test.ts:130, packages/core/src/invoker/route-subscribe.test.ts:178, packages/core/src/invoker/route-subscribe.test.ts:241 -->
+<!-- src: packages/core/src/invoker/set-up-subscription.ts:96-114, packages/core/src/invoker/set-up-subscription.ts:46-51, packages/core/src/invoker/set-up-subscription.ts:167-169, packages/core/src/invoker/choose-live-plan.ts:46-47, packages/core/src/invoker/set-up-subscription.ts:235-267, packages/core/src/invoker/route-subscribe.test.ts:51, packages/core/src/invoker/route-subscribe.test.ts:72, packages/core/src/invoker/route-subscribe.test.ts:99, packages/core/src/invoker/route-subscribe.test.ts:130, packages/core/src/invoker/route-subscribe.test.ts:178, packages/core/src/invoker/route-subscribe.test.ts:241 -->
 
 ## Steps
 
@@ -90,13 +90,13 @@ Links in the diagram: [Admit and check an action call](admit-and-check-an-action
 - **S9** For a pokes plan the token of `after` is checked for form and scope here; any other plan hands it to the `prepare` of the live kernel.
 - **S10** The setup reports its decision once, kind `subscribe`, with the stage it stopped at.
 
-<!-- src: packages/core/src/invoker/set-up-subscription.ts:83-150, packages/core/src/invoker/set-up-subscription.ts:194-196, packages/core/src/invoker/set-up-subscription.ts:243-277, packages/core/src/invoker/set-up-subscription.ts:278-284, packages/core/src/invoker/set-up-subscription.ts:296-310, packages/core/src/invoker/complete-live-plan.ts:18-35, packages/core/src/invoker/set-up-subscription.ts:278-283 -->
+<!-- src: packages/core/src/invoker/set-up-subscription.ts:76-143, packages/core/src/invoker/set-up-subscription.ts:167-169, packages/core/src/invoker/set-up-subscription.ts:215-234, packages/core/src/invoker/choose-live-plan.ts:21-50, packages/core/src/invoker/set-up-subscription.ts:235-241, packages/core/src/invoker/set-up-subscription.ts:253-267, packages/core/src/invoker/complete-live-plan.ts:18-35, packages/core/src/invoker/set-up-subscription.ts:235-240 -->
 
 ## Settings and limits
 
 No setting or fixed limit shapes this flow.
 
-<!-- src: packages/core/src/invoker/set-up-subscription.ts:61-310 -->
+<!-- src: packages/core/src/invoker/set-up-subscription.ts:54-267 -->
 
 ## Where to go next
 

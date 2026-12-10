@@ -64,7 +64,7 @@ flowchart TD
 - **S4** The token carries a check sealed with the scope's key. It must equal the check of the view, which depends on the view's entities and the API version. A token of the first format never holds.
 - **S5** A token ahead of the head of the log cannot be followed. The hub's pokes source calls this judgement when the reader joins. When it answers a position behind the head and the view has entities, one poke naming all of them is sent first.
 
-<!-- src: packages/core/src/invoker/set-up-subscription.ts:277-281, packages/core/src/tokens/decode-state-token.ts:7-26, packages/core/src/invoker/create-live-pokes-view.ts:111-112, packages/core/src/invoker/create-live-pokes-view.ts:113, packages/core/src/invoker/create-live-pokes-view.ts:114, packages/core/src/tokens/token-check-holds.ts:5-10, packages/core/src/invoker/create-live-pokes-view.ts:115, packages/live/src/pokes/create-pokes-source.ts:168-181 -->
+<!-- src: packages/core/src/invoker/set-up-subscription.ts:234-238, packages/core/src/tokens/decode-state-token.ts:7-26, packages/core/src/invoker/create-live-pokes-view.ts:111-112, packages/core/src/invoker/create-live-pokes-view.ts:113, packages/core/src/invoker/create-live-pokes-view.ts:114, packages/core/src/tokens/token-check-holds.ts:5-10, packages/core/src/invoker/create-live-pokes-view.ts:115, packages/live/src/pokes/create-pokes-source.ts:168-181 -->
 
 ## Settings and limits
 

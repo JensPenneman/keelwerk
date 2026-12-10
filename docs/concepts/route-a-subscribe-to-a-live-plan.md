@@ -81,7 +81,7 @@ Links in the diagram: [Set up a subscribe](set-up-a-subscribe.md), [Keep a live 
 - **S8** A custom subscription's item is checked against the event shape its action declares. The kernel builds the items of a generated `watch`.
 - **S9** Each item is translated once, for the API version of the request that opened the stream; its `state` is kept.
 
-<!-- src: packages/core/src/invoker/route-subscribe.ts:11-20, packages/core/src/invoker/route-subscribe.ts:33-106, packages/core/src/invoker/live-frame.ts:3-19, packages/core/src/invoker/subscription-item-of.ts:9-30, packages/core/src/invoker/set-up-subscription.ts:78-95 -->
+<!-- src: packages/core/src/invoker/route-subscribe.ts:11-20, packages/core/src/invoker/route-subscribe.ts:33-106, packages/core/src/invoker/live-frame.ts:3-19, packages/core/src/invoker/subscription-item-of.ts:9-30, packages/core/src/invoker/set-up-subscription.ts:71-88 -->
 
 ## Settings and limits
 

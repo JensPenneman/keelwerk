@@ -4,26 +4,19 @@ import { errors } from '../errors/errors.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
 import type { StateToken } from '../events/state-token.ts';
 import { buildSnapshot } from '../flags/build-snapshot.ts';
-import { closedGateRefusal } from '../flags/closed-gate-refusal.ts';
 import { flagClientIdOf } from '../flags/flag-client-id-of.ts';
 import type { FlagSnapshot } from '../flags/flag-snapshot.ts';
 import type { RequestAuthorities } from '../interpreter/request-authorities.ts';
-import type { LiveEffectStatusPlan } from '../live/live-effect-status-plan.ts';
-import type { LiveEffectsPlan } from '../live/live-effects-plan.ts';
 import type { LiveKernel } from '../live/live-kernel.ts';
 import { liveKernelFactories } from '../live/live-kernel-factories.ts';
 import { liveKernelOf } from '../live/live-kernel-of.ts';
-import type { LivePokesPlan } from '../live/live-pokes-plan.ts';
-import type { LiveSourcePlan } from '../live/live-source-plan.ts';
-import { planLiveSource } from '../live/plan-live-source.ts';
 import { runLiveSource } from '../live/run-live-source.ts';
-import type { WatchInput } from '../live/watch-input.ts';
 import type { Logger } from '../observability/logger.ts';
 import type { Principal } from '../principals/principal.ts';
 import { assertTokenScope } from '../tokens/assert-token-scope.ts';
 import { decodeStateToken } from '../tokens/decode-state-token.ts';
 import { bindSubscriptionSession } from './bind-subscription-session.ts';
-import { completeLivePlan } from './complete-live-plan.ts';
+import { chooseLivePlan } from './choose-live-plan.ts';
 import { createLiveKernel } from './create-live-kernel.ts';
 import { gateTransportOf } from './gate-transport-of.ts';
 import type { Invocation } from './invocation.ts';
@@ -35,11 +28,11 @@ import { mapUnknownError } from './map-unknown-error.ts';
 import { moduleConfigOf } from './module-config-of.ts';
 import type { OpenedSubscription } from './opened-subscription.ts';
 import type { Outcome } from './outcome.ts';
+import { regateSubscription } from './regate-subscription.ts';
 import { registerPokesView } from './register-pokes-view.ts';
 import { reportDecision } from './report-decision.ts';
 import { requestInfoOf } from './request-info-of.ts';
 import { sessionOf } from './session-of.ts';
-import { sourceContextOf } from './source-context-of.ts';
 import { admit } from './stages/admit.ts';
 import { authorize } from './stages/authorize.ts';
 import { complete } from './stages/complete.ts';
@@ -165,31 +158,11 @@ export async function setUpSubscription(
     // The hub revalidates the stream with this session: it reopens the session and decides the
     // subscription's own gate again (flag gates, rules, the action's principal list) over the same input.
     const bound = bindSubscriptionSession(env, session, async (fresh) => {
-      const regated = await buildSnapshot({
-        registry,
-        action,
-        scope: fresh.scope,
-        principal: fresh.principal,
-        clientId,
-        providers: env.options.flagProviders ?? [],
-        rules,
-        log,
-        targeting: env.options.targeting,
-        telemetry: env.flagTelemetry,
-      });
-      // A kill switch is a gate of `admit` (20.6): an open stream meets it again here, as a new subscriber meets it at admit.
-      const suspended = closedGateRefusal(registry, action, regated, 'admit');
-      if (suspended !== undefined) throw suspended;
-      authorize({
-        registry,
-        rules,
-        action,
-        session: fresh,
-        transport,
-        value: input,
-        flags: regated,
-      });
-      subject = { principal: fresh.principal, flags: regated };
+      subject = await regateSubscription(
+        env,
+        { registry, rules, action, clientId, transport, value: input, log },
+        fresh,
+      );
     });
     state.stage = 'execute';
     const hub = app.liveHub;
@@ -239,41 +212,25 @@ export async function setUpSubscription(
       () => subject,
       inv.signal,
     );
-    let plan: LiveSourcePlan | LivePokesPlan | LiveEffectsPlan | LiveEffectStatusPlan;
-    if (action.generated === 'watch' && action.entity !== undefined) {
-      const watched = input as WatchInput<unknown>;
-      plan = {
-        entity: action.entity,
-        input: watched,
-        after: resume?.after ?? (watched.after as StateToken | undefined),
-        maps: [],
-      };
-    } else if (action.generated === undefined) {
-      const description = action.handler(
-        input,
-        sourceContextOf({
-          registry,
-          rules,
-          principal: session.principal,
-          scope,
-          clock: env.options.clock,
-          request: requestInfoOf(inv),
-          config,
-          log,
-          trace: span,
-          authorities,
-          flags,
-          action,
-          transport,
-        }),
-        resume?.after,
-      );
-      const planned = planLiveSource(description, { action, registry });
-      const completed = completeLivePlan(planned, resume?.after, session.principal);
-      ({ plan, authority } = completed);
-    } else {
-      throw errors.unsupported(`"${action.ref}" is not a live source.`);
-    }
+    const chosen = chooseLivePlan({
+      registry,
+      rules,
+      principal: session.principal,
+      scope,
+      clock: env.options.clock,
+      request: requestInfoOf(inv),
+      config,
+      log,
+      trace: span,
+      authorities,
+      flags,
+      transport,
+      action,
+      value: input,
+      after: resume?.after,
+    });
+    const { plan } = chosen;
+    authority = chosen.authority;
     // The view is built, and the token's form and scope checked, before the decision is reported: a
     // refusal of the input is a refusal of the setup, never a failure of the stream.
     if (plan.kind === 'pokes') {
