@@ -460,8 +460,8 @@ importers:
   packages/data:
     dependencies:
       '@electric-sql/pglite':
-        specifier: 0.6.2
-        version: 0.6.2
+        specifier: 0.6.3
+        version: 0.6.3
       '@keelwerk/core':
         specifier: workspace:*
         version: link:../core
@@ -766,8 +766,8 @@ importers:
         specifier: 6.5.0
         version: 6.5.0(graphql@17.1.0)(ws@8.23.1)
       graphql-yoga:
-        specifier: 6.1.1
-        version: 6.1.1(graphql@17.1.0)(pino@10.4.0)
+        specifier: 6.2.0
+        version: 6.2.0(graphql@17.1.0)(pino@10.4.0)
     devDependencies:
       '@keelwerk/live':
         specifier: workspace:*
@@ -916,8 +916,8 @@ importers:
         version: link:../module-auth
     devDependencies:
       '@ark/attest':
-        specifier: 0.59.6
-        version: 0.59.6(arktype@3.0.5)(supports-color@7.2.0)(typescript@6.0.3)
+        specifier: 0.59.7
+        version: 0.59.7(arktype@3.0.6)(supports-color@7.2.0)(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -1020,20 +1020,20 @@ packages:
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
 
-  '@ark/attest@0.59.6':
-    resolution: {integrity: sha512-E4u376PC6As6TXuKnqLXhyOhrWn1OisCpUXrRP3CMq3clkfN7iPlP7uo8JOSOTKCH/dhRpzIUQOGpil25GNWxw==}
+  '@ark/attest@0.59.7':
+    resolution: {integrity: sha512-KTDzGKDqd88JmILYmyJ8wsdk/RyJJgysim0sE13/btzKnQOZXeHA4JGuDhPZjiCcNB8g4djDsTEOgvjEX3ZlMQ==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
-      arktype: 3.0.5
+      arktype: 3.0.6
       tsrs: '*'
       typescript: '*'
     peerDependenciesMeta:
       tsrs:
         optional: true
 
-  '@ark/fs@0.57.5':
-    resolution: {integrity: sha512-GgNSYUEDdZ5xSQpB/K7UBg23P2YQ2MEg/GwO41dPGZlS4u7Fq4ZonZi1+PlWGzbspch2ni8WrJmw7rQxIKshGA==}
+  '@ark/fs@0.57.6':
+    resolution: {integrity: sha512-NeuwvSso19GdU2Eb22pySmDdEyQTfZ8YtYQpYNoA2/JmN4CVuV83d7eNkgNJeepnibJiRRTSB8NWgMwKfkPiSg==}
     engines: {node: '>=22.12.0'}
 
   '@babel/code-frame@7.29.7':
@@ -1219,8 +1219,8 @@ packages:
     resolution: {integrity: sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ==}
     engines: {node: '>=22'}
 
-  '@electric-sql/pglite@0.6.2':
-    resolution: {integrity: sha512-YsK+TkngVxQ203VMfHSJYiIYMkHsLVVSRvzxead0DC9EiMePMNUZ701kloy1iPdsUtLXo+UPorguqfC5UKTn2Q==}
+  '@electric-sql/pglite@0.6.3':
+    resolution: {integrity: sha512-iTCYXXUbH81ZxLZ2A79/pOSpVfPlP2lzxmWSCKTfvI6C6MoXuouHPl/PJwSPbvdq9YzJX+Vqp0SmsmykrUAYOQ==}
 
   '@emnapi/core@2.0.0-beta.3':
     resolution: {integrity: sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg==}
@@ -1231,16 +1231,16 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@envelop/core@6.0.1':
-    resolution: {integrity: sha512-wFH1atHzCeK+iFOpWOdbpybDh9SIujMsLMDxH4WvVGa/SIMZ4ktLxH4/7Zqr9d4pT7O1r6eDQd3j981OfusZtQ==}
+  '@envelop/core@6.0.2':
+    resolution: {integrity: sha512-ij63axb9Pq+fpdXWA2JFiV8Kg/GV2oJfbCgv73M+Rih1pdhQBr/fA9ixPpdRuTYqdsTIW1bvRiVQS140Hvz8DA==}
     engines: {node: '>=22.15.0'}
 
   '@envelop/instrumentation@2.0.1':
     resolution: {integrity: sha512-BnHXPcYTGl6bskFwaeOwt7G2KwHhATOMfc2ojMno7QMFKBSxkmPs6o092LDJ+PTNHk7wv4pTIWhP4LsJkvHIew==}
     engines: {node: '>=22.15.0'}
 
-  '@envelop/types@6.0.1':
-    resolution: {integrity: sha512-3XOc8X4FRZdKFMmSVDlHJSBIK4jKtzBpnnoKwI7Qoq1k8aqpYHJg2IXnNKpdOubB9xKsWZvIlqSCOWtAg4td+A==}
+  '@envelop/types@6.0.2':
+    resolution: {integrity: sha512-KL+uTonR2rFX3kbQnnPjvVGoBHzhZ1wL3I3DBOoj78ZrjKAFHntQH+1ASY0WrFVNjMYubyznKxfqKGZCbAsUsA==}
     engines: {node: '>=22.15.0'}
 
   '@exodus/bytes@1.16.0':
@@ -2538,8 +2538,8 @@ packages:
     resolution: {integrity: sha512-VipTB0gXgGIFO2Rg9yEVN5wLt2AurJcZqDbgmYSwPwsykhLrQhs240/bfceev4w68lI8JshoOJIk9uW7tFzROw==}
     engines: {node: '>=22'}
 
-  arktype@3.0.5:
-    resolution: {integrity: sha512-AnLCiAfDCSBMyQOkei1Zjd7zjICLjZ/0WVCJPiImuriQbW+l8Rd4sCZrdLxoMugKENH/h7Zlm3/G1s3CKIk4CQ==}
+  arktype@3.0.6:
+    resolution: {integrity: sha512-LQRqvx5U2fatyrH9EPCqtv38UFfWAn83jWb7zBjg7ijVJuOuYMdp/qf3yZjaltHI7mnqf84p1pYOM089yKQr2Q==}
     hasBin: true
 
   asn1@0.2.6:
@@ -3205,8 +3205,8 @@ packages:
       ws:
         optional: true
 
-  graphql-yoga@6.1.1:
-    resolution: {integrity: sha512-N5LXp9W6o0sStOI7ILkhzYr4NSlf1PXgxHFH3/iCqaJDxm+xPT41nYOGtK+3brpUfVmjfDtJk1yd57qLshKj1w==}
+  graphql-yoga@6.2.0:
+    resolution: {integrity: sha512-JDMY7nMB2qzFcdU+dRMMaMRjl9leYoIqR31R4KJrYSQYKTuHYWZBbSCrdYuQ+fehBuoorRGxZGrv81iqFZZUzA==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
@@ -4717,19 +4717,19 @@ snapshots:
       package-manager-detector: 1.9.0
       tinyexec: 1.3.1
 
-  '@ark/attest@0.59.6(arktype@3.0.5)(supports-color@7.2.0)(typescript@6.0.3)':
+  '@ark/attest@0.59.7(arktype@3.0.6)(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:
-      '@ark/fs': 0.57.5
+      '@ark/fs': 0.57.6
       '@prettier/sync': 0.6.1(prettier@3.6.2)
       '@typescript/analyze-trace': 0.10.1
       '@typescript/vfs': 1.6.1(supports-color@7.2.0)(typescript@6.0.3)
-      arktype: 3.0.5
+      arktype: 3.0.6
       prettier: 3.6.2
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
 
-  '@ark/fs@0.57.5': {}
+  '@ark/fs@0.57.6': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -4918,7 +4918,7 @@ snapshots:
 
   '@conventional-changelog/template@1.4.1': {}
 
-  '@electric-sql/pglite@0.6.2': {}
+  '@electric-sql/pglite@0.6.3': {}
 
   '@emnapi/core@2.0.0-beta.3':
     dependencies:
@@ -4936,10 +4936,10 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@envelop/core@6.0.1':
+  '@envelop/core@6.0.2':
     dependencies:
       '@envelop/instrumentation': 2.0.1
-      '@envelop/types': 6.0.1
+      '@envelop/types': 6.0.2
       '@whatwg-node/promise-helpers': 2.0.2
       tslib: 2.9.1
 
@@ -4948,7 +4948,7 @@ snapshots:
       '@whatwg-node/promise-helpers': 2.0.2
       tslib: 2.9.1
 
-  '@envelop/types@6.0.1':
+  '@envelop/types@6.0.2':
     dependencies:
       '@whatwg-node/promise-helpers': 2.0.2
       tslib: 2.9.1
@@ -6206,7 +6206,7 @@ snapshots:
 
   argue-cli@3.2.0: {}
 
-  arktype@3.0.5: {}
+  arktype@3.0.6: {}
 
   asn1@0.2.6:
     dependencies:
@@ -6854,9 +6854,9 @@ snapshots:
     optionalDependencies:
       ws: 8.23.1
 
-  graphql-yoga@6.1.1(graphql@17.1.0)(pino@10.4.0):
+  graphql-yoga@6.2.0(graphql@17.1.0)(pino@10.4.0):
     dependencies:
-      '@envelop/core': 6.0.1
+      '@envelop/core': 6.0.2
       '@envelop/instrumentation': 2.0.1
       '@graphql-hive/logger': 1.1.1(pino@10.4.0)
       '@graphql-tools/executor': 4.1.8(graphql@17.1.0)
