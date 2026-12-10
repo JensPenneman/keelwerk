@@ -2,11 +2,11 @@ import { inlineEffectId } from '../effects/inline-effect-id.ts';
 import type { PrepareRecord } from '../events/prepare-record.ts';
 import type { Clock } from '../kernel/clock.ts';
 import type { RequestAnswerer } from '../kernel/request-answerer.ts';
-import { closedUnit } from './closed-unit.ts';
-import { openDecision } from './open-decision.ts';
+import { closedUnit } from '../write-path/closed-unit.ts';
+import { openDecision } from '../write-path/open-decision.ts';
+import type { PreparedRun } from '../write-path/prepared-run.ts';
+import type { RunCommandInput } from '../write-path/run-command-input.ts';
 import { performInline } from './perform-inline.ts';
-import type { PreparedRun } from './prepared-run.ts';
-import type { RunCommandInput } from './run-command-input.ts';
 
 /**
  * Phase 2 of section 7.9.4: undefined without `prepare`. Each top-level request is answered in a

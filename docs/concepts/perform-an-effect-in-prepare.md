@@ -4,7 +4,7 @@
 
 When `prepare` asks to perform an effect, the effect runs outside any unit with a stored record, and its outcome returns to `prepare` as a value.
 
-<!-- src: packages/core/src/write-path/perform-inline.ts:37-60, packages/core/src/write-path/begin-inline-effect.ts:50-179, packages/core/src/write-path/run-prepare.ts:32-48 -->
+<!-- src: packages/core/src/pipeline/perform-inline.ts:37-60, packages/core/src/pipeline/begin-inline-effect.ts:50-179, packages/core/src/pipeline/run-prepare.ts:32-48 -->
 
 Reached from: [Run a command](run-a-command.md).
 
@@ -67,7 +67,7 @@ flowchart TD
 | E3 | `core.command_in_progress` | The row is still `requested`, the begin unit conflicts, or a run admitted on a receipt finds none. | 409, retryable. | [inline-effects-no-receipt.test.ts](../../packages/testing/test/kernel/inline-effects-no-receipt.test.ts): "an action with no timeoutMs has no bound: still in progress an hour later" |
 | E4 | `continues` | The row has settled, or the executor ran and the settled record is written. | No answer is sent. `prepare` gets the outcome as a value; an executor failure is an answer, not an error. | [inline-effects.test.ts](../../packages/testing/test/kernel/inline-effects.test.ts): "an executor error is answered as a value and settles failed without a retry"; [inline-effects.test.ts](../../packages/testing/test/kernel/inline-effects.test.ts): "a retry with the same command id answers the recorded outcome and runs the executor once" |
 
-<!-- src: packages/core/src/write-path/perform-inline.ts:37-60, packages/core/src/write-path/begin-inline-effect.ts:55-72, packages/core/src/write-path/begin-inline-effect.ts:100-112, packages/core/src/write-path/begin-inline-effect.ts:171-178, packages/core/src/write-path/answer-inline-row.ts:23-26, packages/core/src/write-path/answer-inline-row.ts:44-65, packages/testing/test/kernel/inline-effects.test.ts:212, packages/testing/test/kernel/inline-effects-edges.test.ts:198, packages/testing/test/kernel/inline-effects-receipts.test.ts:27, packages/testing/test/kernel/inline-effects-no-receipt.test.ts:111, packages/testing/test/kernel/inline-effects.test.ts:154, packages/testing/test/kernel/inline-effects.test.ts:184 -->
+<!-- src: packages/core/src/pipeline/perform-inline.ts:37-60, packages/core/src/pipeline/begin-inline-effect.ts:55-72, packages/core/src/pipeline/begin-inline-effect.ts:100-112, packages/core/src/pipeline/begin-inline-effect.ts:171-178, packages/core/src/pipeline/answer-inline-row.ts:23-26, packages/core/src/pipeline/answer-inline-row.ts:44-65, packages/testing/test/kernel/inline-effects.test.ts:212, packages/testing/test/kernel/inline-effects-edges.test.ts:198, packages/testing/test/kernel/inline-effects-receipts.test.ts:27, packages/testing/test/kernel/inline-effects-no-receipt.test.ts:111, packages/testing/test/kernel/inline-effects.test.ts:154, packages/testing/test/kernel/inline-effects.test.ts:184 -->
 
 ## Steps
 
@@ -83,14 +83,14 @@ flowchart TD
 - **S10** The executor runs outside any unit. `prepare` never goes on under an aborted signal.
 - **S11** A second unit writes the `settled` record: `succeeded`, `failed`, or `abandoned` with `core.effect_outcome_unknown` when the result is unknown. There is no retry.
 
-<!-- src: packages/core/src/write-path/run-prepare.ts:32-48, packages/core/src/write-path/perform-inline.ts:38-66, packages/core/src/write-path/begin-inline-effect.ts:63-178, packages/core/src/write-path/answer-inline-row.ts:28-65, packages/core/src/write-path/settle-inline-effect.ts:30-142 -->
+<!-- src: packages/core/src/pipeline/run-prepare.ts:32-48, packages/core/src/pipeline/perform-inline.ts:38-66, packages/core/src/pipeline/begin-inline-effect.ts:63-178, packages/core/src/pipeline/answer-inline-row.ts:28-65, packages/core/src/pipeline/settle-inline-effect.ts:30-142 -->
 
 ## Settings and limits
 
 - An inline executor runs for at most its `timeout`, default `10s`.
 - The guard job runs `60` seconds after that timeout, and settles a run that was cut.
 
-<!-- src: packages/core/src/executors/inline-timeout-ms.ts:6-8, packages/core/src/write-path/inline-guard-grace-ms.ts:2, packages/core/src/write-path/begin-inline-effect.ts:141-155 -->
+<!-- src: packages/core/src/executors/inline-timeout-ms.ts:6-8, packages/core/src/write-path/inline-guard-grace-ms.ts:2, packages/core/src/pipeline/begin-inline-effect.ts:141-155 -->
 
 ## Where to go next
 

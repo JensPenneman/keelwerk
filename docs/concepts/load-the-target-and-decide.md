@@ -65,7 +65,7 @@ flowchart TD
 - **S5** An adapter marks the conflict of a unique index with `unique`; the write that meets it fails the unit.
 - **S6** The command runner repeats the unit once, without waiting, so `decide` sees the committed row; a second violation answers the conflict.
 
-<!-- src: packages/core/src/write-path/load-target.ts:36-72, packages/core/src/errors/unique-conflict.ts:3-16, packages/core/src/write-path/retry-unit.ts:26-41, packages/core/src/write-path/run-command.ts:85-93 -->
+<!-- src: packages/core/src/write-path/load-target.ts:36-72, packages/core/src/errors/unique-conflict.ts:3-16, packages/core/src/write-path/retry-unit.ts:26-41, packages/core/src/pipeline/run-command.ts:85-93 -->
 
 ## Settings and limits
 

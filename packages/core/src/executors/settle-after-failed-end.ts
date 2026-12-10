@@ -1,3 +1,4 @@
+import type { AttemptResult } from '../attempts/attempt-result.ts';
 import type { EffectAttemptError } from '../effects/effect-attempt-error.ts';
 import { errors } from '../errors/errors.ts';
 import { coreError } from '../http/core-error.ts';
@@ -12,7 +13,6 @@ import type { BeganAttempt } from './begin-effect-attempt.ts';
 import { declaredErrorCodesOf } from './declared-error-codes-of.ts';
 import type { EffectAttemptJob } from './effect-attempt-job.ts';
 import { effectJobError } from './effect-job-error.ts';
-import type { AttemptResult } from './end-effect-attempt.ts';
 import { isLeaseLost } from './is-lease-lost.ts';
 import { isOutputTooLarge } from './is-output-too-large.ts';
 import { judgedError } from './judged-error.ts';

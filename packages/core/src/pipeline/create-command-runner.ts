@@ -6,15 +6,15 @@ import { isOpaqueId } from '../ids/is-opaque-id.ts';
 import type { CommandRunner } from '../invoker/command-runner.ts';
 import { gateTransportOf } from '../invoker/gate-transport-of.ts';
 import { admitPrepare } from '../quotas/admit-prepare.ts';
-import { commandReceiptId } from './command-receipt-id.ts';
-import { defaultNodeId } from './default-node-id.ts';
-import type { EntityBehaviours } from './entity-behaviours.ts';
-import { isRecordedFailure } from './is-recorded-failure.ts';
-import { receiptScopeId } from './receipt-scope-id.ts';
-import { recordFailedReceipt } from './record-failed-receipt.ts';
-import { registryBehaviours } from './registry-behaviours.ts';
+import { commandReceiptId } from '../write-path/command-receipt-id.ts';
+import { defaultNodeId } from '../write-path/default-node-id.ts';
+import type { EntityBehaviours } from '../write-path/entity-behaviours.ts';
+import { isRecordedFailure } from '../write-path/is-recorded-failure.ts';
+import { receiptScopeId } from '../write-path/receipt-scope-id.ts';
+import { recordFailedReceipt } from '../write-path/record-failed-receipt.ts';
+import { registryBehaviours } from '../write-path/registry-behaviours.ts';
+import type { RunCommandInput } from '../write-path/run-command-input.ts';
 import { runCommand } from './run-command.ts';
-import type { RunCommandInput } from './run-command-input.ts';
 
 /** What the runtime wires the write path with. */
 export interface CommandRunnerOptions {

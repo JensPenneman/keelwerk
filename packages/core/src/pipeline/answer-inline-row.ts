@@ -6,17 +6,17 @@ import type { PrincipalRef } from '../principals/principal-ref.ts';
 import type { EffectEntry } from '../registry/effect-entry.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
 import type { Unit } from '../storage/unit.ts';
-import { assertInlineRowOwned } from './assert-inline-row-owned.ts';
-import { assertSameInlineInput } from './assert-same-inline-input.ts';
-import { defaultReceiptWindowMs } from './default-receipt-window-ms.ts';
-import type { InlineAnswer } from './inline-answer.ts';
-import { inlineAnswerOf } from './inline-answer-of.ts';
-import { inlineGuardGraceMs } from './inline-guard-grace-ms.ts';
-import { isFinishedReceipt } from './is-finished-receipt.ts';
+import { assertInlineRowOwned } from '../write-path/assert-inline-row-owned.ts';
+import { assertSameInlineInput } from '../write-path/assert-same-inline-input.ts';
+import { defaultReceiptWindowMs } from '../write-path/default-receipt-window-ms.ts';
+import type { InlineAnswer } from '../write-path/inline-answer.ts';
+import { inlineAnswerOf } from '../write-path/inline-answer-of.ts';
+import { inlineGuardGraceMs } from '../write-path/inline-guard-grace-ms.ts';
+import { isFinishedReceipt } from '../write-path/is-finished-receipt.ts';
+import { receiptWindowMs } from '../write-path/receipt-window-ms.ts';
+import { refusesAnonymousReplay } from '../write-path/refuses-anonymous-replay.ts';
 import type { PerformInlineInput } from './perform-inline.ts';
 import { readInlineReceipt } from './read-inline-receipt.ts';
-import { receiptWindowMs } from './receipt-window-ms.ts';
-import { refusesAnonymousReplay } from './refuses-anonymous-replay.ts';
 
 const different = () =>
   coreError('core.idempotency_mismatch', {

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { openAsyncReaction } from '../reactions/open-async-reaction.ts';
 import type { Unit } from '../storage/unit.ts';
+import type { RunCommandInput } from '../write-path/run-command-input.ts';
 import { openReactionJob } from './open-reaction-job.ts';
-import type { RunCommandInput } from './run-command-input.ts';
 
 vi.mock('../reactions/open-async-reaction.ts', () => ({
   openAsyncReaction: vi.fn(() => Promise.resolve({})),

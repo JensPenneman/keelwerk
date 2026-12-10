@@ -15,15 +15,15 @@ import { serviceModuleOf } from '../principals/service-module-of.ts';
 import { moduleServicePrincipal } from '../reactions/module-service-principal.ts';
 import type { EffectEntry } from '../registry/effect-entry.ts';
 import type { ExecutorEntry } from '../registry/executor-entry.ts';
+import { decodeShapeValue } from '../write-path/decode-shape-value.ts';
+import { defaultNodeId } from '../write-path/default-node-id.ts';
+import type { InlineAnswer } from '../write-path/inline-answer.ts';
+import { inlineGuardGraceMs } from '../write-path/inline-guard-grace-ms.ts';
+import { isFinishedReceipt } from '../write-path/is-finished-receipt.ts';
+import { receiptGone } from '../write-path/receipt-gone.ts';
 import { answerInlineRow } from './answer-inline-row.ts';
-import { decodeShapeValue } from './decode-shape-value.ts';
-import { defaultNodeId } from './default-node-id.ts';
-import type { InlineAnswer } from './inline-answer.ts';
-import { inlineGuardGraceMs } from './inline-guard-grace-ms.ts';
-import { isFinishedReceipt } from './is-finished-receipt.ts';
 import type { PerformInlineInput } from './perform-inline.ts';
 import { readInlineReceipt } from './read-inline-receipt.ts';
-import { receiptGone } from './receipt-gone.ts';
 
 /** What the begin unit of an inline effect answers. */
 export type InlineBegun =

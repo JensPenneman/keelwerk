@@ -4,7 +4,7 @@ import type { OpenedAsyncReaction } from '../reactions/open-async-reaction.ts';
 import { openAsyncReaction } from '../reactions/open-async-reaction.ts';
 import type { ReactionJobInput } from '../reactions/reaction-job-input.ts';
 import type { Unit } from '../storage/unit.ts';
-import type { RunCommandInput } from './run-command-input.ts';
+import type { RunCommandInput } from '../write-path/run-command-input.ts';
 
 /**
  * What a job that runs a reaction decides with (7.7): the event the job names, read in the job's

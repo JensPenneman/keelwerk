@@ -1,10 +1,10 @@
+import type { AttemptResult } from '../attempts/attempt-result.ts';
 import { hybridClock } from '../clock/hybrid-clock.ts';
 import { requestIdPattern } from '../effects/request-id-pattern.ts';
 import { errors } from '../errors/errors.ts';
 import { attemptErrorOf } from '../executors/attempt-error-of.ts';
 import { declaredErrorCodesOf } from '../executors/declared-error-codes-of.ts';
 import { effectJobError } from '../executors/effect-job-error.ts';
-import type { AttemptResult } from '../executors/end-effect-attempt.ts';
 import { isOutputTooLarge } from '../executors/is-output-too-large.ts';
 import { outcomeUnknown } from '../executors/outcome-unknown.ts';
 import { recordAttempt } from '../executors/record-attempt.ts';
@@ -14,9 +14,9 @@ import { coreError } from '../http/core-error.ts';
 import { newUuidV7 } from '../ids/new-uuid-v7.ts';
 import type { EffectEntry } from '../registry/effect-entry.ts';
 import type { ExecutorEntry } from '../registry/executor-entry.ts';
-import { defaultNodeId } from './default-node-id.ts';
-import type { InlineAnswer } from './inline-answer.ts';
-import { inlineAnswerOf } from './inline-answer-of.ts';
+import { defaultNodeId } from '../write-path/default-node-id.ts';
+import type { InlineAnswer } from '../write-path/inline-answer.ts';
+import { inlineAnswerOf } from '../write-path/inline-answer-of.ts';
 import type { PerformInlineInput } from './perform-inline.ts';
 
 /**

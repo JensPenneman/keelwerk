@@ -4,7 +4,7 @@
 
 The command runner refuses writes it may not make, derives the receipt digests, runs `prepare` once, then opens the unit that records and runs the command.
 
-<!-- src: packages/core/src/write-path/run-command.ts:26-111, packages/core/src/write-path/command-digests.ts:76-111, packages/core/src/write-path/run-prepare.ts:20-80 -->
+<!-- src: packages/core/src/pipeline/run-command.ts:26-111, packages/core/src/write-path/command-digests.ts:76-111, packages/core/src/pipeline/run-prepare.ts:20-80 -->
 
 Reached from: [Start a command](start-a-command.md), [Take and run a job batch](take-and-run-a-job-batch.md).
 
@@ -72,7 +72,7 @@ Links in the diagram: [Perform an effect in prepare](perform-an-effect-in-prepar
 | E4 | `core.validation` | A write sets the configuration of a backend or an API version pin by a generated write. | 422 with a message naming the action and the way to change it. | [refuse-generated-write.test.ts](../../packages/core/src/write-path/refuse-generated-write.test.ts): "refuses a placement change and a pin on a nested attempt, before any unit work" |
 | E5 | `continues` | The checks pass, `prepare` has run and the unit has opened. | No answer is sent here; [Take the receipt of a command](take-the-receipt-of-a-command.md) goes on. | [run-command-prepare.test.ts](../../packages/testing/test/kernel/run-command-prepare.test.ts): "runs once outside the unit and its value reaches decide as ctx.prepared, also across retries" |
 
-<!-- src: packages/core/src/write-path/run-command.ts:38-65, packages/core/src/write-path/refuse-generated-write.ts:17-62, packages/core/src/write-path/refused-config-change.ts:11-21, packages/core/src/write-path/run-command.ts:66-111, packages/core/src/write-path/refuse-generated-write.test.ts:26, packages/core/src/write-path/refuse-generated-write.test.ts:82, packages/core/src/write-path/refuse-generated-write.test.ts:105, packages/testing/test/kernel/run-command-edges.test.ts:31, packages/testing/test/kernel/run-command-prepare.test.ts:14 -->
+<!-- src: packages/core/src/pipeline/run-command.ts:38-65, packages/core/src/write-path/refuse-generated-write.ts:17-62, packages/core/src/write-path/refused-config-change.ts:11-21, packages/core/src/pipeline/run-command.ts:66-111, packages/core/src/write-path/refuse-generated-write.test.ts:26, packages/core/src/write-path/refuse-generated-write.test.ts:82, packages/core/src/write-path/refuse-generated-write.test.ts:105, packages/testing/test/kernel/run-command-edges.test.ts:31, packages/testing/test/kernel/run-command-prepare.test.ts:14 -->
 
 ## Steps
 
@@ -88,7 +88,7 @@ Links in the diagram: [Perform an effect in prepare](perform-an-effect-in-prepar
 - **S10** `retryUnit` runs the unit again, at most 3 times, on a version conflict, a serialisation failure or a deadlock. A generated `set` with `ifInState` opens at `serializable`.
 - **S11** The unit's first statement inserts the receipt under the command id; a repeat of the id is answered or refused from it.
 
-<!-- src: packages/core/src/write-path/run-command.ts:26-48, packages/core/src/write-path/refuse-generated-write.ts:17-62, packages/core/src/write-path/run-command.ts:49-111, packages/core/src/write-path/command-digests.ts:42-111, packages/core/src/write-path/run-prepare.ts:20-80, packages/core/src/write-path/retry-unit.ts:6-7, packages/core/src/write-path/retry-unit.ts:32-54, packages/core/src/write-path/unit-isolation-of.ts:15-20 -->
+<!-- src: packages/core/src/pipeline/run-command.ts:26-48, packages/core/src/write-path/refuse-generated-write.ts:17-62, packages/core/src/pipeline/run-command.ts:49-111, packages/core/src/write-path/command-digests.ts:42-111, packages/core/src/pipeline/run-prepare.ts:20-80, packages/core/src/write-path/retry-unit.ts:6-7, packages/core/src/write-path/retry-unit.ts:32-54, packages/core/src/write-path/unit-isolation-of.ts:15-20 -->
 
 ## Settings and limits
 

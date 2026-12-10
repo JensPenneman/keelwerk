@@ -161,10 +161,10 @@ describe('the optional members that reach rule selection', () => {
     expect(runs.map((site) => site.file).sort()).toEqual([
       'control/run-control-create.ts',
       'explain/dry-run.ts',
+      'pipeline/create-command-runner.ts',
+      'pipeline/run-command.ts',
       'replay/redecide.ts',
       'replay/replay-reactions.ts',
-      'write-path/create-command-runner.ts',
-      'write-path/run-command.ts',
     ]);
     for (const { file, literal } of runs) {
       expect(topLevelOf(literal), `${file} builds a command run without a transport`).toMatch(

@@ -5,8 +5,8 @@ import type { EntityEntry } from '../registry/entity-entry.ts';
 import { decodeRow } from '../repositories/decode-row.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
 import type { Unit } from '../storage/unit.ts';
-import type { OpenedDecision } from './open-decision.ts';
-import type { RunCommandInput } from './run-command-input.ts';
+import type { OpenedDecision } from '../write-path/open-decision.ts';
+import type { RunCommandInput } from '../write-path/run-command-input.ts';
 
 export interface HandleDecisionInput {
   readonly run: RunCommandInput;

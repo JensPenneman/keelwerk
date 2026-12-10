@@ -1,3 +1,4 @@
+import type { AttemptResult } from '../attempts/attempt-result.ts';
 import { errors } from '../errors/errors.ts';
 import type { Job } from '../jobs/job.ts';
 import type { Logger } from '../observability/logger.ts';
@@ -9,7 +10,6 @@ import { attemptErrorOf } from './attempt-error-of.ts';
 import { declaredErrorCodesOf } from './declared-error-codes-of.ts';
 import type { EffectAttemptJob } from './effect-attempt-job.ts';
 import type { EffectConfig } from './effect-config.ts';
-import type { AttemptResult } from './end-effect-attempt.ts';
 import { executorContextOf } from './executor-context-of.ts';
 import { executorEgress } from './executor-egress.ts';
 import { executorSecrets } from './executor-secrets.ts';

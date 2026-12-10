@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { recordingLogger } from '../../test/executor-kit.ts';
+import type { AttemptResult } from '../attempts/attempt-result.ts';
 import { coreError } from '../http/core-error.ts';
 import type { Job } from '../jobs/job.ts';
 import type { StoredJob } from '../storage/stored-job.ts';
 import type { RunJobContext } from '../worker/run-job.ts';
-import type { AttemptResult } from './end-effect-attempt.ts';
 import { runEffectJob } from './run-effect-job.ts';
 
 const seam = vi.hoisted(() => ({

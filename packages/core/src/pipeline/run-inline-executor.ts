@@ -1,10 +1,10 @@
+import type { AttemptResult } from '../attempts/attempt-result.ts';
 import type { ExecutorContext } from '../contexts/executor-context.ts';
 import { errors } from '../errors/errors.ts';
 import { abortRace } from '../executors/abort-race.ts';
 import { attemptEnded } from '../executors/attempt-ended.ts';
 import { attemptErrorOf } from '../executors/attempt-error-of.ts';
 import { declaredErrorCodesOf } from '../executors/declared-error-codes-of.ts';
-import type { AttemptResult } from '../executors/end-effect-attempt.ts';
 import { executorContextOf } from '../executors/executor-context-of.ts';
 import { executorEgress } from '../executors/executor-egress.ts';
 import { executorSecrets } from '../executors/executor-secrets.ts';

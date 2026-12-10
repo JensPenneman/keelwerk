@@ -3,13 +3,13 @@ import { newUuidV7 } from '../ids/new-uuid-v7.ts';
 import type { CommandResult } from '../invoker/command-runner.ts';
 import { deriveScopeSecrets } from '../keys/derive-scope-secrets.ts';
 import { ownedPrincipal } from '../principals/owned-principal.ts';
+import { commandDigests } from '../write-path/command-digests.ts';
+import { refuseGeneratedWrite } from '../write-path/refuse-generated-write.ts';
+import { retryUnit } from '../write-path/retry-unit.ts';
+import type { RunCommandInput } from '../write-path/run-command-input.ts';
+import { unitIsolationOf } from '../write-path/unit-isolation-of.ts';
 import { attemptCommand } from './attempt-command.ts';
-import { commandDigests } from './command-digests.ts';
-import { refuseGeneratedWrite } from './refuse-generated-write.ts';
-import { retryUnit } from './retry-unit.ts';
-import type { RunCommandInput } from './run-command-input.ts';
 import { runPrepare } from './run-prepare.ts';
-import { unitIsolationOf } from './unit-isolation-of.ts';
 
 /**
  * Runs a command below the pipeline (section 7.9.4, phases 2 to 7): `prepare` once outside any

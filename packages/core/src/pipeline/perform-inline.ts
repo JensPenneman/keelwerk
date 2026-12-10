@@ -1,9 +1,9 @@
 import { refuseRequest } from '../interpreter/refuse-request.ts';
 import type { Clock } from '../kernel/clock.ts';
 import type { ExternalEffect } from '../protocol/external-effect.ts';
+import type { InlineAnswer } from '../write-path/inline-answer.ts';
+import type { RunCommandInput } from '../write-path/run-command-input.ts';
 import { beginInlineEffect } from './begin-inline-effect.ts';
-import type { InlineAnswer } from './inline-answer.ts';
-import type { RunCommandInput } from './run-command-input.ts';
 import { runInlineExecutor } from './run-inline-executor.ts';
 import { settleInlineEffect } from './settle-inline-effect.ts';
 

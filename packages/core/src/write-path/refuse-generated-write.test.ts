@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { attemptCommand } from '../pipeline/attempt-command.ts';
 import { runtimeOperator } from '../principals/runtime-operator.ts';
 import type { Unit } from '../storage/unit.ts';
-import { attemptCommand } from './attempt-command.ts';
 import { refuseGeneratedWrite } from './refuse-generated-write.ts';
 import type { RunCommandInput } from './run-command-input.ts';
 

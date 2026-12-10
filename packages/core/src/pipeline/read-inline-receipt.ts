@@ -1,10 +1,10 @@
 import type { Receipt } from '../storage/receipt.ts';
 import type { Unit } from '../storage/unit.ts';
-import { assertSameRequest } from './assert-same-request.ts';
-import { isUnexpiredReceipt } from './is-unexpired-receipt.ts';
+import { assertSameRequest } from '../write-path/assert-same-request.ts';
+import { isUnexpiredReceipt } from '../write-path/is-unexpired-receipt.ts';
+import { receiptRow } from '../write-path/receipt-row.ts';
+import { receiptWindowMs } from '../write-path/receipt-window-ms.ts';
 import type { PerformInlineInput } from './perform-inline.ts';
-import { receiptRow } from './receipt-row.ts';
-import { receiptWindowMs } from './receipt-window-ms.ts';
 
 /**
  * The unexpired receipt of the command id of an inline `perform`, read inside the begin unit (one

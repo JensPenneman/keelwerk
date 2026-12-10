@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { CommandRun } from '../invoker/command-runner.ts';
 import { openAsyncReaction } from '../reactions/open-async-reaction.ts';
 import type { Unit } from '../storage/unit.ts';
+import { refuseGeneratedWrite } from '../write-path/refuse-generated-write.ts';
 import { createCommandRunner } from './create-command-runner.ts';
 import { openReactionJob } from './open-reaction-job.ts';
-import { refuseGeneratedWrite } from './refuse-generated-write.ts';
 import { runCommand } from './run-command.ts';
 
 vi.mock('./run-command.ts', () => ({ runCommand: vi.fn(() => Promise.resolve({ output: {} })) }));

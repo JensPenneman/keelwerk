@@ -1,6 +1,6 @@
 import type { CommandRunner } from '../invoker/command-runner.ts';
 import type { Clock } from '../kernel/clock.ts';
-import { createCommandRunner } from '../write-path/create-command-runner.ts';
+import { createCommandRunner } from '../pipeline/create-command-runner.ts';
 import { answerQueuePauses } from './answer-queue-pauses.ts';
 import { answerRetireCommand } from './answer-retire-command.ts';
 import type { Connected } from './connected.ts';

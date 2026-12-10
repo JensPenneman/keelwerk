@@ -4,7 +4,7 @@
 
 A command call passes the command runner, which checks its ids, refreshes the quotas and routes it to the asynchronous or synchronous path.
 
-<!-- src: packages/core/src/write-path/create-command-runner.ts:49-136 -->
+<!-- src: packages/core/src/pipeline/create-command-runner.ts:49-136 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md), [Run and answer an action call](run-and-answer-an-action-call.md).
 
@@ -61,7 +61,7 @@ flowchart TD
 | E5 | `core.quota_exceeded` | Storage quota is above its limit for a command id with no receipt or effect. | 429 with no `Retry-After`; "The quota is exhausted." with details for the dimension, limit and value. | [admit-prepare.test.ts](../../packages/core/src/quotas/admit-prepare.test.ts): "another module is refused above its limits, in a read-only unit that never waits for a read-write one" |
 | E6 | `continues` | The command is not routed to the async path and admission passes. | No answer is sent here; [Take the receipt of a command](take-the-receipt-of-a-command.md) answers. | [receipts.test.ts](../../packages/testing/test/kernel/receipts.test.ts): "the same command id and input answers the recorded outcome without running again" |
 
-<!-- src: packages/core/src/ids/refuse-reserved-command-id.ts:11-18, packages/core/src/ids/check-caller-command-id.ts:14-21, packages/core/src/write-path/create-command-runner.ts:51-60, packages/core/src/write-path/create-command-runner.ts:110-126, packages/core/src/quotas/admit-prepare.ts:88-100, packages/core/src/write-path/create-command-runner.ts:127-129 -->
+<!-- src: packages/core/src/ids/refuse-reserved-command-id.ts:11-18, packages/core/src/ids/check-caller-command-id.ts:14-21, packages/core/src/pipeline/create-command-runner.ts:51-60, packages/core/src/pipeline/create-command-runner.ts:110-126, packages/core/src/quotas/admit-prepare.ts:88-100, packages/core/src/pipeline/create-command-runner.ts:127-129 -->
 
 ## Steps
 
@@ -74,7 +74,7 @@ flowchart TD
 - **S7** Admission runs for an action with `prepare`. A command id with no receipt or effect is refused above `core.eventBytes`, checked first, or `core.rows`.
 - **S8** The command runs. A finished receipt makes admission replay only. A failed run records a failed receipt when it is a recorded failure and no job.
 
-<!-- src: packages/core/src/write-path/create-command-runner.ts:47-136, packages/core/src/ids/check-caller-command-id.ts:14-21, packages/core/src/write-path/is-recorded-failure.ts:8-22, packages/core/src/quotas/admit-prepare.ts:69-99 -->
+<!-- src: packages/core/src/pipeline/create-command-runner.ts:47-136, packages/core/src/ids/check-caller-command-id.ts:14-21, packages/core/src/write-path/is-recorded-failure.ts:8-22, packages/core/src/quotas/admit-prepare.ts:69-99 -->
 
 ## Settings and limits
 

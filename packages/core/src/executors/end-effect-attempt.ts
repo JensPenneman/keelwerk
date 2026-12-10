@@ -1,3 +1,4 @@
+import type { AttemptResult } from '../attempts/attempt-result.ts';
 import type { EffectAttemptError } from '../effects/effect-attempt-error.ts';
 import { errors } from '../errors/errors.ts';
 import { coreError } from '../http/core-error.ts';
@@ -16,18 +17,6 @@ import { outcomeUnknown } from './outcome-unknown.ts';
 import { recordAttempt } from './record-attempt.ts';
 import { sealedOutputOf } from './sealed-output-of.ts';
 import { settleEffect } from './settle-effect.ts';
-
-/** What the executor answered. */
-export type AttemptResult =
-  | { readonly ok: true; readonly output: Readonly<Record<string, unknown>> }
-  | {
-      readonly ok: false;
-      readonly error: unknown;
-      /** The executor returned, so the destination acted, and the kernel then failed to take the answer: the effect settles `abandoned`, never `failed`. */
-      readonly acted?: true;
-      /** The job's signal had aborted before the executor was called: the destination was never reached. */
-      readonly unrun?: true;
-    };
 
 /**
  * The last unit of an attempt (D2, D1): in one unit of the job's scope, the output is sealed under

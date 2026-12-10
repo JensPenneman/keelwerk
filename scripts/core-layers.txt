@@ -8,7 +8,7 @@ vocabulary: conditions principals storage fields jobs protocol events consumers 
 declare: model contexts dsl
 compose: registry surface wire api-versions manifest http
 rules: authorization keys repositories flags quotas interpreter tokens encryption
-write: write-path reactions effects
-call: live core-module generated-actions invoker replay explain admission transport
+write: attempts write-path reactions effects
+call: live core-module generated-actions invoker pipeline replay explain admission transport
 work: anchors control worker schedules executors subjects
 runtime: runtime

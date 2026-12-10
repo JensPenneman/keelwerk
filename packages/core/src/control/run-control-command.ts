@@ -4,6 +4,7 @@ import type { DecideContext } from '../contexts/decide-context.ts';
 import { coreApiVersions } from '../core-module/core-api-versions.ts';
 import type { CoreBase } from '../core-module/core-base-type.ts';
 import { shape } from '../fields/shape.ts';
+import { runCommand } from '../pipeline/run-command.ts';
 import type { ControlProvenance } from '../principals/control-provenance.ts';
 import { frozenPrincipal } from '../principals/frozen-principal.ts';
 import type { SystemPrincipal } from '../principals/system-principal.ts';
@@ -11,7 +12,6 @@ import type { Decision } from '../protocol/decision.ts';
 import type { Gen } from '../protocol/gen.ts';
 import type { ActionEntry } from '../registry/action-entry.ts';
 import { registryBehaviours } from '../write-path/registry-behaviours.ts';
-import { runCommand } from '../write-path/run-command.ts';
 import type { ControlStore } from './control-store.ts';
 
 const system: SystemPrincipal = frozenPrincipal({
