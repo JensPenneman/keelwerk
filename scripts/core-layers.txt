@@ -1,0 +1,14 @@
+# The layers of packages/core/src, low to high; the areas of a layer in their order.
+# An area may import the areas before it in its own layer and every area of a lower layer.
+# The root index.ts may import every area; every area may import the root version.ts.
+# Areas may be inserted anywhere; existing areas are never reordered, moved to another layer or removed.
+# Imports against this order are recorded by kind in core-back-imports.txt; see CORE-LAYERS.md, review part 1.
+base: naming errors types observability clock json crypto compute ids
+vocabulary: conditions principals storage fields jobs protocol events consumers kernel ledger edge
+declare: model contexts dsl
+compose: registry surface wire api-versions manifest http
+rules: authorization keys repositories flags quotas interpreter tokens encryption
+write: write-path reactions effects
+call: live core-module generated-actions invoker replay explain admission transport
+work: anchors control worker schedules executors subjects
+runtime: runtime

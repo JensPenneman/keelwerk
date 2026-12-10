@@ -1,87 +1,209 @@
-import { readdir, readFile } from 'node:fs/promises';
+// The layer guard of packages/core/src (ARCH N-G1). scripts/core-layers.txt orders the areas (the first
+// folders of packages/core/src) in layers; an import from an area into a later one is "against the order"
+// and is recorded, by kind, in scripts/core-back-imports.txt. The list may shrink; it never grows.
+//
+//   node scripts/check-core-areas.ts                 the absolute rules A1 to A6 (no git)
+//   node scripts/check-core-areas.ts --write         rewrites the list from the imports, decides nothing
+//   node scripts/check-core-areas.ts --ratchet [--base <rev>] [--tip <rev>]
+//       the rules R1 and R2 for every commit of base..tip against its parent and for the range as a whole;
+//       the base is --base, else $KEELWERK_CORE_LAYERS_BASE, else `git merge-base HEAD origin/main`;
+//       the tip is --tip, else HEAD. With KEELWERK_CORE_LAYERS_REQUIRE_BASE=1 and no base it exits 2.
+//       A commit declares a rename or a split with the trailer `Core-layers-carry: <old> -> <new>`
+//       (paths under packages/core/src).
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+import { importsOf } from './core-imports.ts';
+import {
+  isTestFile,
+  layerFile,
+  listFile,
+  listLine,
+  parseLayers,
+  runRatchet,
+} from './core-ratchet.ts';
 
-/** The folder of packages/core/src that holds the root files; the baseline names it `(root)`. */
-const rootArea = '(root)';
-const skippedDirectories = new Set(['node_modules', 'dist']);
-const relativeSpecifier = /\b(?:from|import)\s*\(?\s*(['"])(\.[^'"]*)\1/g;
+type Kind = 'type' | 'value';
 
-/** The area of a path relative to packages/core/src: its first folder, or the root for a root file. */
-function areaOf(path: string): string {
-  const segments = posix.normalize(path).split('/');
-  return segments.length > 1 ? (segments[0] ?? rootArea) : rootArea;
+interface Edge {
+  readonly from: string;
+  readonly to: string;
+  readonly kind: Kind;
+  readonly line: number;
 }
 
-async function runtimeFilesUnder(directory: string, relative = ''): Promise<readonly string[]> {
+const rootArea = '(root)';
+const skippedDirectories = new Set(['node_modules', 'dist']);
+const areaOf = (path: string): string =>
+  path.includes('/') ? (path.split('/')[0] ?? '') : rootArea;
+
+async function typeScriptFilesUnder(directory: string, relative = ''): Promise<string[]> {
   const found: string[] = [];
   for (const entry of await readdir(join(directory, relative), { withFileTypes: true })) {
     if (skippedDirectories.has(entry.name)) continue;
-    const path = posix.join(relative, entry.name);
-    if (entry.isDirectory()) found.push(...(await runtimeFilesUnder(directory, path)));
-    else if (entry.name.endsWith('.ts') && !/\.(test|test-d|bench)\.ts$/.test(entry.name)) {
-      found.push(path);
-    }
+    const path = relative === '' ? entry.name : `${relative}/${entry.name}`;
+    if (entry.isDirectory()) found.push(...(await typeScriptFilesUnder(directory, path)));
+    else if (entry.name.endsWith('.ts')) found.push(path);
   }
-  return found;
+  return found.sort();
 }
 
-/** The baseline: `area <name>` and `<from> -> <to>` lines, as the test and the check read them. */
-function parseBaseline(text: string): { areas: Set<string>; pairs: Set<string> } {
-  const areas = new Set<string>();
-  const pairs = new Set<string>();
-  for (const line of text.split('\n')) {
-    if (line.startsWith('area ')) areas.add(line.slice('area '.length));
-    else if (line.includes(' -> ')) pairs.add(line);
+/** The imports between the source files of `<root>/packages/core/src`; test files are never importers. */
+async function readGraph(root: string): Promise<{
+  readonly sources: readonly string[];
+  readonly folders: readonly string[];
+  readonly edges: readonly Edge[];
+  readonly problems: readonly string[];
+}> {
+  const directory = join(root, 'packages/core/src');
+  const all = await typeScriptFilesUnder(directory);
+  const known = new Set(all);
+  const sources = all.filter((path) => !isTestFile(path));
+  const folders = (await readdir(directory, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && !skippedDirectories.has(entry.name))
+    .map((entry) => entry.name);
+  const edges: Edge[] = [];
+  const problems: string[] = [];
+  for (const from of sources) {
+    const found = importsOf(await readFile(join(directory, from), 'utf8'));
+    for (const problem of found.problems)
+      problems.push(`packages/core/src/${from}:${problem.line} ${problem.message}`);
+    for (const { specifier, kind, line } of found.imports) {
+      if (!specifier.startsWith('.')) continue;
+      const path = posix.normalize(posix.join(posix.dirname(from), specifier));
+      const to = [path, `${path}.ts`, `${path}/index.ts`].find((candidate) => known.has(candidate));
+      if (to === undefined)
+        problems.push(`packages/core/src/${from}:${line} unresolved import ${specifier}`);
+      else edges.push({ from, to, kind, line });
+    }
   }
-  return { areas, pairs };
+  return { sources, folders, edges, problems };
+}
+
+/** The edges against the order. The root index.ts may import everything, every area the root version.ts. */
+function againstOf(edges: readonly Edge[], order: readonly string[]): Edge[] {
+  return edges.filter(({ from, to }) => {
+    const fromArea = areaOf(from);
+    const toArea = areaOf(to);
+    if (fromArea === toArea || from === 'index.ts' || to === 'version.ts') return false;
+    if (fromArea === rootArea) return false;
+    if (toArea === rootArea) return true;
+    const fromAt = order.indexOf(fromArea);
+    const toAt = order.indexOf(toArea);
+    return fromAt >= 0 && toAt >= 0 && toAt > fromAt;
+  });
+}
+
+const keyOf = (edge: Edge): string => `${edge.kind} ${edge.from} -> ${edge.to}`;
+
+/** The list lines for these imports: one per kind and file pair, sorted by code unit. */
+const listOf = (against: readonly Edge[]): string[] => [...new Set(against.map(keyOf))].sort();
+
+/** The areas a file could live in: from the latest area it imports to the earliest area of an importer. */
+function windowOf(file: string, edges: readonly Edge[], order: readonly string[]): string {
+  const at = (path: string): number => order.indexOf(areaOf(path));
+  const low = Math.max(
+    0,
+    ...edges.filter((edge) => edge.from === file && at(edge.to) >= 0).map((edge) => at(edge.to)),
+  );
+  const high = Math.min(
+    order.length - 1,
+    ...edges
+      .filter((edge) => edge.to === file && edge.from !== 'index.ts' && at(edge.from) >= 0)
+      .map((edge) => at(edge.from)),
+  );
+  if (low > high) return 'no area';
+  return low === high ? `${order[low]}` : `${order[low]} to ${order[high]}`;
 }
 
 /**
- * The core area ratchet of ARCH N-G1 over `<root>/packages/core/src`, against `<root>/scripts/core-area-pairs.txt`.
- * Answers one line per violation, sorted; empty when the areas and pairs are the recorded ones. Reads files only.
+ * The absolute rules A1 to A6 over `<root>/packages/core/src`, the layer file and the recorded list.
+ * Answers one line per violation, sorted; empty when the code and the files agree. Reads files only.
  */
-export async function checkCoreAreas(root: string): Promise<readonly string[]> {
-  const source = join(root, 'packages/core/src');
-  const baseline = parseBaseline(await readFile(join(root, 'scripts/core-area-pairs.txt'), 'utf8'));
-  const folders = (await readdir(source, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && !skippedDirectories.has(entry.name))
-    .map((entry) => entry.name);
-  const areas = new Set([rootArea, ...folders]);
-  const occurrences = new Map<string, string[]>();
-  for (const file of await runtimeFilesUnder(source)) {
-    const from = areaOf(file);
-    const text = await readFile(join(source, file), 'utf8');
-    for (const match of text.matchAll(relativeSpecifier)) {
-      const specifier = match[2] ?? '';
-      const to = areaOf(posix.join(posix.dirname(file), specifier));
-      if (to === from) continue;
-      const pair = `${from} -> ${to}`;
-      occurrences.set(pair, [...(occurrences.get(pair) ?? []), `${file} imports ${specifier}`]);
-    }
+async function checkCoreAreas(root: string): Promise<readonly string[]> {
+  const layers = parseLayers(await readFile(join(root, layerFile), 'utf8'));
+  const listText = await readFile(join(root, listFile), 'utf8');
+  const graph = await readGraph(root);
+  const violations = [...layers.problems, ...graph.problems];
+  for (const folder of graph.folders) {
+    if (!layers.layerOf.has(folder))
+      violations.push(`packages/core/src/${folder}: folder is not in ${layerFile}`);
   }
-  const violations: string[] = [];
-  for (const area of areas) {
-    if (!baseline.areas.has(area))
-      violations.push(`area ${area}: new folder, list it in scripts/core-area-pairs.txt`);
+  for (const area of layers.order) {
+    if (!graph.folders.includes(area))
+      violations.push(`${layerFile}: area ${area} has no folder in packages/core/src`);
   }
-  for (const area of baseline.areas) {
-    if (!areas.has(area))
-      violations.push(
-        `area ${area}: listed but no folder, remove it from scripts/core-area-pairs.txt`,
-      );
+  for (const file of graph.sources) {
+    if (areaOf(file) === rootArea && file !== 'index.ts' && file !== 'version.ts')
+      violations.push(`packages/core/src/${file}: the root holds only index.ts and version.ts`);
   }
-  for (const [pair, files] of occurrences) {
-    if (baseline.pairs.has(pair)) continue;
-    for (const use of files)
-      violations.push(
-        `packages/core/src/${use}: new pair ${pair}, list it in scripts/core-area-pairs.txt`,
-      );
+  const against = againstOf(graph.edges, layers.order);
+  const current = new Set(against.map(keyOf));
+  const lines = listText === '' ? [] : listText.split('\n');
+  if (lines.pop() !== '' && listText !== '')
+    violations.push(`${listFile}: must end with a newline`);
+  const recorded = new Set(lines);
+  if (lines.some((line, at) => at > 0 && (lines[at - 1] ?? '') >= line))
+    violations.push(`${listFile}: lines must be sorted and unique`);
+  for (const line of recorded) {
+    if (!listLine.test(line)) violations.push(`${listFile}: unreadable line "${line}"`);
+    else if (!current.has(line))
+      violations.push(`${listFile}: ${line}: no longer against the order: remove it`);
   }
-  for (const pair of baseline.pairs) {
-    if (!occurrences.has(pair))
-      violations.push(
-        `pair ${pair}: listed but no file uses it, remove it from scripts/core-area-pairs.txt`,
-      );
+  const reported = new Set<string>();
+  for (const edge of against) {
+    const key = keyOf(edge);
+    if (recorded.has(key) || reported.has(key)) continue;
+    reported.add(key);
+    const layer = (path: string): string => layers.layerOf.get(areaOf(path)) ?? 'root';
+    violations.push(
+      `packages/core/src/${edge.from}:${edge.line} imports ${edge.to} (${edge.kind}): ${areaOf(edge.from)} (${layer(edge.from)}) is before ${areaOf(edge.to)} (${layer(edge.to)}); the file could live in ${windowOf(edge.from, graph.edges, layers.order)}; move a file or change the design, never add a line`,
+    );
   }
   return violations.sort();
 }
+
+/** Rewrites the list from the imports of the working tree; answers the number of lines. */
+async function writeList(root: string): Promise<number> {
+  const layers = parseLayers(await readFile(join(root, layerFile), 'utf8'));
+  const lines = listOf(againstOf((await readGraph(root)).edges, layers.order));
+  await writeFile(join(root, listFile), lines.map((line) => `${line}\n`).join(''));
+  return lines.length;
+}
+
+async function main(args: readonly string[], env: NodeJS.ProcessEnv): Promise<number> {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const option = (name: string): string | undefined => {
+    const at = args.indexOf(name);
+    return at < 0 ? undefined : args[at + 1];
+  };
+  const print = (lines: readonly string[]): void => {
+    process.stdout.write(`${lines.join('\n')}\n`);
+  };
+  if (args.includes('--write')) {
+    print([`${listFile}: ${await writeList(root)} lines`]);
+    return 0;
+  }
+  if (args.includes('--ratchet')) {
+    const required = env.KEELWERK_CORE_LAYERS_REQUIRE_BASE === '1';
+    const { out, code } = runRatchet(
+      root,
+      option('--base') ?? env.KEELWERK_CORE_LAYERS_BASE,
+      option('--tip') ?? 'HEAD',
+      required,
+    );
+    print(out);
+    return code;
+  }
+  const violations = await checkCoreAreas(root);
+  print(violations.length > 0 ? violations : ['core layers: ok']);
+  return violations.length > 0 ? 1 : 0;
+}
+
+if (import.meta.main) {
+  // biome-ignore lint/style/noProcessEnv: the command-line entry reads the base from the environment
+  process.exitCode = await main(process.argv.slice(2), process.env);
+}
+
+export { checkCoreAreas, writeList };
