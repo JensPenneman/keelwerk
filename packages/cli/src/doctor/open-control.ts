@@ -93,7 +93,12 @@ export async function openControl(
       answered = true;
     } finally {
       const closing = probe.adapter.close(1000);
-      if (answered) await withinDeadline(schedule, closing, () => undefined);
+      if (answered)
+        await withinDeadline(
+          schedule,
+          closing.catch(() => undefined),
+          () => undefined,
+        );
       else void closing.catch(() => undefined);
     }
     if (deploymentId === undefined) {

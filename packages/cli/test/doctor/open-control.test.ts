@@ -1,4 +1,4 @@
-import type { Registry } from '@keelwerk/core';
+import type { DataAdapterFactory, Registry } from '@keelwerk/core';
 import { env } from '@keelwerk/core';
 import { describe, expect, test } from 'vitest';
 import { doctorReadBounds } from '../../src/doctor/doctor-read-bounds.ts';
@@ -181,6 +181,35 @@ describe('opening the control store to read it', () => {
       reachable: false,
       detail: expect.stringContaining('no answer within the bound'),
     });
+    expect(store.closed).toEqual([0]);
+  });
+
+  test('a probe adapter whose close rejects after the id was read still opens the control reader', async () => {
+    const store = fakeControlStore({ recorded });
+    const { create } = store.factory;
+    const probeRefusesClose: DataAdapterFactory = {
+      ...store.factory,
+      create: (placement, adapterEnvironment) => {
+        const adapter = create(placement, adapterEnvironment);
+        if (store.created.length === 1) {
+          const close = adapter.close.bind(adapter);
+          adapter.close = async (deadlineMs) => {
+            await close(deadlineMs);
+            throw new Error('close refused');
+          };
+        }
+        return adapter;
+      },
+    };
+    const opened = await openControl(
+      { ...definitionOver(store), infrastructure: [probeRefusesClose] },
+      {},
+      [registry],
+      schedule,
+    );
+    const reader = await readerOf(opened);
+    expect(await reader.reachable()).toEqual({ reachable: true, detail: 'answered' });
+    expect(store.created[1]).toBe(recorded);
     expect(store.closed).toEqual([0]);
   });
 });
