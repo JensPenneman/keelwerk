@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.0](https://github.com/JensPenneman/keelwerk/compare/v0.3.5...v0.4.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** an app with an extension point that has fewer fillers than it needs (its min, or one for a single point without a default) now fails to boot instead of booting with the slot empty: fill the point, or declare min: 0 on it.
+* **core:** a custom job store must honour the new optional pausedScopes member of the take request and leave the lanes of those scopes out of the take.
+
+### Features
+
+* **core:** queue pauses, pauseQueue and resumeQueue (WP-83) ([7020ed1](https://github.com/JensPenneman/keelwerk/commit/7020ed1d17d8e2344ad550bf21a58be68d57de2d))
+* **core:** refuse empty slots, duplicate contract providers and reserved rule ids ([2668b85](https://github.com/JensPenneman/keelwerk/commit/2668b859d1abb5f6f5a29fdceb0d8aa462d8fd0e))
+
+
+### Bug Fixes
+
+* **core:** keep the newest attempt in the worker's held map (WP-296) ([d570162](https://github.com/JensPenneman/keelwerk/commit/d570162fe16e26feca086ee7586e5c8cd6ee6ec6))
+* **transport-http:** make the host's span the parent of a request's spans ([4dc2307](https://github.com/JensPenneman/keelwerk/commit/4dc23070eb68560c636bbeb07f083901a95ad148))
+
 ## [0.3.5](https://github.com/JensPenneman/keelwerk/compare/v0.3.4...v0.3.5) (2026-12-09)
 
 
