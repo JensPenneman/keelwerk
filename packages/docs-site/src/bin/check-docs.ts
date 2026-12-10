@@ -7,6 +7,7 @@ import { checkContentSecurityPolicy } from '../checks/check-content-security-pol
 import { checkGanttCurrency } from '../checks/check-gantt-currency.ts';
 import { checkLinks } from '../checks/check-links.ts';
 import { checkMermaid } from '../checks/check-mermaid.ts';
+import { checkOffSiteLoads } from '../checks/check-off-site-loads.ts';
 import { checkOldPaths } from '../checks/check-old-paths.ts';
 import type { DocsProblem } from '../docs-problem.ts';
 import { sitePages } from '../pages/site-pages.ts';
@@ -20,6 +21,7 @@ async function main(args: readonly string[]): Promise<number> {
     const outDir = fileURLToPath(new URL('../../dist', import.meta.url));
     problems.push(
       ...checkBuiltSite(outDir, pages),
+      ...checkOffSiteLoads(outDir),
       ...checkContentSecurityPolicy(
         outDir,
         fileURLToPath(new URL('../../nginx.conf', import.meta.url)),

@@ -42,7 +42,10 @@ const notPages: readonly string[] = [
   'packages/module-api-keys/docs/flows-old/old-flows-draft.md',
 ];
 
-/** The repository of a pilot package: the flow page of the template's filled example and every file it links to. */
+/**
+ * The repository of a pilot package: the flow page of the template's filled example and every file
+ * it links to.
+ */
 function pilotRoot(without: readonly string[] = []): string {
   const files: Record<string, string> = {
     'README.md': '# Home\n\nThe home page.\n\n![The logo](./assets/logo.svg)\n',

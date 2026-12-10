@@ -12,3 +12,4 @@
 **/coverage
 **/*.log
 packages/cli/test/.scratch
+**/compose.launchway*.yaml

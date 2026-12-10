@@ -1,0 +1,25 @@
+# The documentation site: one container behind a reverse proxy, which publishes the port and sets
+# the transport headers. Only an image built from this file's build stage is served: a dist built
+# outside the image holds the build machine's absolute path and is never copied out.
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: packages/docs-site/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.5
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "3"

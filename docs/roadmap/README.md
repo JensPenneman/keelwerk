@@ -53,7 +53,7 @@ gantt
 Not yet dated:
 
 - M4 The deployment platform (from late January 2027)
-- Speed and the request inspector (after the pause, beside M4)
+- Speed and the request inspector (planned)
 - M5 Data breadth (planned)
 - M6 Offline sync (planned)
 - M7 Collaborative fields (planned)
@@ -84,7 +84,7 @@ The deployment platform Launchway has its control plane rebuilt on the published
 
 ### Speed and the request inspector
 
-keelwerk measures where a request spends its time and keeps those measurements as guards in its own test suite. A change that adds data units, database round trips or spans to a request fails before it lands. The first changes cut the fixed statements of every data unit on PostgreSQL and prove that several serving processes keep every tenant guarantee. An inspector, off by default and reachable only by the operator, records a running app's requests as OpenTelemetry spans. It shows one request's stages, data units and outcome, a wall-time flame graph of many requests, and a CPU profile on demand. A debugger attaches to a running process without opening a network port. Traces and profiles carry no request inputs or outputs, and they use open formats that a browser's own developer tools can read.
+This is planned alongside M4. keelwerk measures where a request spends its time and keeps those measurements as guards in its own test suite. A change that adds data units, database round trips or spans to a request fails before it lands. The first changes cut the fixed statements of every data unit on PostgreSQL and prove that several serving processes keep every tenant guarantee. An inspector, off by default and reachable only by the operator, records a running app's requests as OpenTelemetry spans. It shows one request's stages, data units and outcome, a wall-time flame graph of many requests, and a CPU profile on demand. A debugger attaches to a running process without opening a network port. Traces and profiles carry no request inputs or outputs, and they use open formats that a browser's own developer tools can read.
 
 ### M5
 

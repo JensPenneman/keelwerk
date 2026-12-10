@@ -143,3 +143,15 @@ test('raw HTML that would load a file is reported, in any place; a comment, a co
     `30: ${htmlMessage}`,
   ]);
 });
+
+test('a page that starts with front matter is reported, after a byte-order mark too', () => {
+  const message =
+    '1: a page has no front matter: the builder turns its head list into tags that load or redirect';
+  const head =
+    '---\nhead:\n  - - meta\n    - http-equiv: refresh\n      content: 0;url=https://evil.example/\n---\n\n# Home\n\nText.\n';
+  expect(problemsOf(head)).toEqual([message]);
+  expect(problemsOf(`\uFEFF${head}`)).toEqual([message]);
+  expect(problemsOf(`\n\n${head}`)).toEqual([message]);
+  expect(problemsOf(`\uFEFF\r\n${head.replaceAll('\n', '\r\n')}`)).toEqual([message]);
+  expect(problemsOf('# Home\n\nText.\n\n---\n\nMore text.\n')).toEqual([]);
+});

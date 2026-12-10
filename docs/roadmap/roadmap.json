@@ -54,11 +54,8 @@
       "id": "speed",
       "title": "Speed and the request inspector",
       "status": "planned",
-      "window": {
-        "text": "after the pause, beside M4"
-      },
       "page": "README.md#speed-and-the-request-inspector",
-      "source": "ruling 2026-12-09"
+      "source": "docs/roadmap/README.md:85"
     },
     {
       "id": "m5",
@@ -90,7 +87,7 @@
         "text": "from late January 2027"
       },
       "page": "README.md#last-round",
-      "source": "ruling 2026-12-09"
+      "source": "docs/roadmap/README.md:85"
     }
   ],
   "items": [

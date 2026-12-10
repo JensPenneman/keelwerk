@@ -53,7 +53,7 @@ function kindOf(file: string): string {
  * What the build must have produced in `outDir`: one HTML file per page route, exactly one search
  * index that holds the roadmap page's title, and on the roadmap page a lane for every category and
  * both filters of the timeline. Every file must be on an allow list (the page routes' HTML,
- * `index.html`, `404.html`, `sitemap.xml` and the builder's scripts, styles, pictures and search
+ * `index.html`, `404.html` and the builder's scripts, styles, pictures and search
  * index under `static/`): anything else, such as a Markdown copy, an `llms` file, a source map or a
  * file of a `public` directory, is reported by name.
  */
@@ -79,7 +79,6 @@ export function checkBuiltSite(outDir: string, pages: readonly SitePage[]): read
   const allowed = new Set([
     'index.html',
     '404.html',
-    'sitemap.xml',
     ...pages.map((page) => builtFileOf(page.route)),
   ]);
   for (const file of files) {

@@ -32,6 +32,7 @@ export function siteConfig(root: string, outDir: string): UserConfig {
     outDir,
     title: 'keelwerk',
     llms: false,
+    sitemap: false,
     themeDir: join(packageDirectory, 'theme'),
     globalStyles: join(packageDirectory, 'theme', 'roadmap-timeline.css'),
     route: { extensions: ['.md', '.mdx'], exclude: ['**/*'] },

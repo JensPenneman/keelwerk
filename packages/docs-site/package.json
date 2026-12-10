@@ -10,9 +10,9 @@
   },
   "type": "module",
   "scripts": {
-    "build": "rspress build",
+    "build": "rspress build && node src/bin/check-docs.ts --built",
     "dev": "rspress dev",
-    "check": "node src/bin/check-docs.ts && rspress build && node src/bin/check-docs.ts --built",
+    "check": "node src/bin/check-docs.ts && pnpm run build",
     "roadmap": "node src/bin/write-roadmap.ts"
   },
   "devDependencies": {

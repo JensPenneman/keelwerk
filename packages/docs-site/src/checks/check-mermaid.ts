@@ -6,7 +6,10 @@ import { markdownOutline } from '../pages/markdown-outline.ts';
 import type { SitePage } from '../pages/site-page.ts';
 import { loadOffset } from './load-offset.ts';
 
-/** The diagram types GitHub has drawn for years; a page that uses another type would be a code block there. */
+/**
+ * The diagram types GitHub has drawn for years; a page that uses another type would be a code
+ * block there.
+ */
 const allowedTypes: readonly string[] = [
   'flowchart',
   'graph',
@@ -23,42 +26,67 @@ const allowedTypes: readonly string[] = [
  */
 const clickStatement =
   /^\s*click\s+\S+\s+(?:href\s+)?"[^"]*"(?:\s+"[^"]*")?(?:\s+_(?:self|blank|parent|top))?\s*$/;
-const initDirective = /%%\{\s*init/i;
+/** Any directive: `%%{init`, `%%{initialize` and the rest, the key on the next line included. */
+const directive = /%%\{/;
+/** A click statement that is a call, a callback or a target with a script or data scheme. */
+const scriptClick = /^\s*click\s+\S+\s+(?:href\s+)?"\s*(?:javascript|vbscript|data):/i;
+const clickWord = /^\s*click\b/;
 /**
  * Shape data (`A@{ img: "...", h: 9 }`, also in the key form `? img`): Mermaid draws its `img` shape
  * as an image the browser loads while the diagram draws, unsanitized. The data can span lines and
  * hold a `}` inside a string, so no part of it is allowed.
  */
 const shapeData = /@\{/;
+/**
+ * Mermaid turns `#40;` or `#quot;` into the character before it draws, so an entity code can build
+ * what no other rule sees: a `(`, a `/` or a `<img ...>` in a `style` line, a `classDef` or a
+ * tooltip.
+ */
+const entityCode = /#\w+;|ﬂ°|¶ß/;
 
 const urlMessage =
   'a diagram names no URL, no backslash, no url(, no tag that loads a file and no tag with an attribute: the browser would load it from elsewhere';
+const entityMessage =
+  'a diagram uses no entity code (#...;): Mermaid turns it into a character that can build a URL or a tag';
 
 /**
  * Where a diagram is refused and why. The site draws diagrams in the visitor's browser with HTML
  * labels allowed, so an init directive (its `themeCSS` can `@import` a URL), shape data or anything
  * `loadOffset` names would make the visitor's browser fetch from another origin. A click statement
  * is a navigation: the site rewrites its target (the first quoted string) and that loads nothing, so
- * only that string is set aside; its tooltip is drawn as HTML and is checked like any other text. A
- * quoted label can span lines, so the whole block is checked as one text as well as line by line;
- * each reason is reported at the line where its match starts.
+ * only that string is set aside; its tooltip lands in a title attribute that a bound hover handler
+ * would insert as HTML, so it is checked like any other text. An entity code is refused on every
+ * line, the click target included. A quoted label can span lines, so the whole block is checked as
+ * one text as well as line by line; each reason is reported at the line where its match starts.
  */
 function externalReferences(
   code: string,
 ): readonly { readonly offset: number; readonly message: string }[] {
-  const lines = code
-    .split('\n')
-    .map((line) => (clickStatement.test(line) ? line.replace(/"[^"]*"/, '""') : line));
+  const original = code.split('\n');
+  const lines = original.map((line) =>
+    clickStatement.test(line) ? line.replace(/"[^"]*"/, '""') : line,
+  );
   const found: { offset: number; message: string }[] = [];
   const text = lines.join('\n');
   const lineOf = (index: number): number => text.slice(0, index).split('\n').length - 1;
   const reported = (offset: number): boolean => found.some((entry) => entry.offset === offset);
   for (const [offset, text] of lines.entries()) {
-    if (initDirective.test(text)) {
+    const source = original[offset] ?? '';
+    if (directive.test(text)) {
       found.push({
         offset,
-        message: 'a %%{init directive is not allowed: its theme CSS can load another origin',
+        message: 'a %%{ directive is not allowed: its theme CSS can load another origin',
       });
+    } else if (
+      clickWord.test(source) &&
+      (!clickStatement.test(source) || scriptClick.test(source))
+    ) {
+      found.push({
+        offset,
+        message: 'a click line is a plain link ("target" "tip"), never a call or a script address',
+      });
+    } else if (entityCode.test(source)) {
+      found.push({ offset, message: entityMessage });
     } else if (loadOffset(text) !== undefined) {
       found.push({ offset, message: urlMessage });
     }
