@@ -11,7 +11,7 @@ export function knipJson(names: InitNames): unknown {
     project: ['src/**/*.ts'],
   };
   return {
-    $schema: 'https://unpkg.com/knip@6.53.0/schema.json',
+    $schema: 'https://unpkg.com/knip@6.54.0/schema.json',
     ignore: ['**/generated/**'],
     workspaces: {
       '.': {

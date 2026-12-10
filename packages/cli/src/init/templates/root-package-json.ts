@@ -26,7 +26,7 @@ export function rootPackageJson(names: InitNames): unknown {
       '@keelwerk/biome-config': version,
       '@keelwerk/cli': version,
       '@types/node': '26.6.11',
-      knip: '6.53.0',
+      knip: '6.54.0',
       typescript: '7.0.2',
       vitest: '5.1.2',
     },
