@@ -1,178 +1,180 @@
 # @keelwerk/transport-orpc
 
-The oRPC transport of keelwerk (architecture section 16.7.7): the router derived from the API surface
-of each version, served by oRPC's RPC handler on `/orpc`, a typed client tree `OrpcRouterOf<App>`
-for `@orpc/client`, event-iterator subscriptions over server-sent events and, as an option, oRPC's
-OpenAPI handler.
+<!-- page: template=package-readme/1 head=a1eff492 -->
+
+<!-- table:card package=transport-orpc (written by pnpm docs:tables) -->
+
+| Category     | On npm | Needs                     | Works with                                    |
+| ------------ | ------ | ------------------------- | --------------------------------------------- |
+| ◆ Transports | no     | [Core](../core/README.md) | [HTTP transport](../transport-http/README.md) |
+
+<!-- src: packages/transport-orpc/package.json:4, packages/transport-orpc/package.json:28-32, packages/transport-orpc/src/orpc-transport.ts:13 -->
+
+<!-- table:end -->
+
+An entry point for calls over oRPC: every action of an app becomes a typed procedure, with an optional OpenAPI route beside it.
+
+<!-- src: packages/transport-orpc/src/router/build-orpc-router.ts:18-36, packages/transport-orpc/src/mount/mount-orpc.ts:61-70 -->
+
+## Why use it
+
+- A request body over `maxBodyBytes` is refused with 413 and is never read further.
+- An internal error is logged once, and its cause stays out of the answer.
+- A failed call carries none of the success headers and sets no cookie.
+- A reset is the last frame of a subscription; nothing the source yields after it goes out.
+- A surface oRPC cannot project fails the start and names the problem.
+
+<!-- src: packages/transport-orpc/test/body-bound.test.ts:138, packages/transport-orpc/test/errors.test.ts:133, packages/transport-orpc/test/response-after-failure.test.ts:98, packages/transport-orpc/test/reset-event-id.test.ts:72, packages/transport-orpc/test/check.test.ts:33 -->
+
+## What it adds
+
+### Endpoints
+
+<!-- table:endpoints package=transport-orpc (written by pnpm docs:tables) -->
+
+| Method and path                                                            | What it answers                                                                                                                        | Refusals                                                                                                                                |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /orpc/<module>/<action>` and `POST /orpc/<module>/<entity>/<action>` | Runs a query or a command and answers its output in oRPC's own types; a command accepted as asynchronous answers its receipt with 202. | `core.malformed_request`, `core.validation`, `core.command_id_reserved`, `core.payload_too_large`, `core.not_found`, `core.unavailable` |
+| `POST /orpc/<module>/<action>` of a subscription                           | Opens an event stream of items and control frames; `Last-Event-ID` resumes it.                                                         | `core.malformed_request`, `core.validation`, `core.payload_too_large`, `core.unavailable`                                               |
+| `POST <openapi>/<module>/<action>`                                         | Runs the same action and answers plain JSON; present only when the `openapi` option is set.                                            | `core.malformed_request`, `core.validation`, `core.not_found`, `core.unavailable`                                                       |
+| `GET <openapi>/openapi.json`                                               | The OpenAPI document of the caller's API version; present only when the `openapi` option is set.                                       | `core.not_found`, `core.unavailable`                                                                                                    |
+
+<!-- src: packages/transport-orpc/src/router/orpc-path-of.ts:7-16, packages/transport-orpc/src/mount/mount-orpc.ts:61-70, packages/transport-orpc/src/mount/create-orpc-handler.ts:81-95, packages/transport-orpc/src/router/invoke-procedure.ts:75-101, packages/transport-orpc/src/router/subscribe-procedure.ts:65-113, packages/transport-orpc/src/openapi/orpc-openapi-document.ts:8-22 -->
+
+<!-- table:end -->
+
+`<module>` is the module id in lower camel case, or `app` for an app action. A method other than `POST` on a procedure answers `core.unsupported` with 405.
+
+<!-- src: packages/transport-orpc/src/router/orpc-path-of.ts:10-16, packages/transport-orpc/src/errors/keelwerk-errors-interceptor.ts:42-46 -->
+
+### Other parts
+
+<!-- table:parts module=orpc (written by pnpm docs:tables) -->
+
+| Part                  | Kind     | Plugs into              | What it does                                                                                       |
+| --------------------- | -------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `orpc`                | module   | the app's module list   | The module id `orpc`; it requires the `httpHost` contract of the deployment.                       |
+| `orpcTransport`       | function | the app's module list   | Builds the module with static options `path`, `serializer` and `openapi`.                          |
+| `createOrpcAdapter`   | function | the transport module    | Builds the adapter: name `orpc`, streaming `sse`, no batching, no binary.                          |
+| `checkOrpcSurface`    | function | the adapter check       | Names what oRPC cannot project: `unsupportedShape`, `unknownError`, `nameCollision`, `cookieName`. |
+| type fragment         | artifact | `keelwerk.generated.ts` | Writes `OrpcRouter`, the typed client tree of the app, per serialiser.                             |
+| `OrpcRouterOf`        | type     | `@orpc/client`          | The typed client tree of an app: `createORPCClient<OrpcRouterOf<App>>(link)`.                      |
+| `orpcOpenapiDocument` | function | the `openapi` option    | Writes the OpenAPI document of one surface.                                                        |
+| `orpcJsonSerializers` | constant | an oRPC client link     | Carries instants, dates and bytes over oRPC's JSON; pass it as `customJsonSerializers`.            |
+| `OrpcStreamItem`      | type     | subscription clients    | One item `{ data, id? }`; a control frame never has `data`.                                        |
+
+<!-- src: packages/transport-orpc/src/orpc-transport.ts:10-19, packages/transport-orpc/src/create-orpc-adapter.ts:14-24, packages/transport-orpc/src/check/check-orpc-surface.ts:14-100, packages/transport-orpc/src/orpc-fragment.ts:8-17, packages/transport-orpc/src/orpc-router-of.ts:79-85, packages/transport-orpc/src/openapi/orpc-openapi-document.ts:12-22, packages/transport-orpc/src/wire/orpc-json-serializers.ts:26-49, packages/transport-orpc/src/orpc-stream-item.ts:7-10, packages/transport-orpc/test/client.test.ts:21-30 -->
+
+<!-- table:end -->
+
+## Use it
+
+This package is not published to npm; apps in this repository use it from the workspace.
 
 ```ts
-import { orpc } from '@keelwerk/transport-orpc';
+import { defineApp } from '@keelwerk/core';
+import { orpcTransport } from '@keelwerk/transport-orpc';
 
-defineApp({ id: 'library', modules: [library, orpc] });
+export const app = defineApp({
+  id: 'bodyless',
+  modules: [orpcTransport({ openapi: '/orpc-openapi' })],
+});
 ```
 
-## Static options
+- Listing `orpc` instead of `orpcTransport(...)` mounts the defaults: path `/orpc`, serialiser `orpc`, no OpenAPI route.
+- The deployment needs a host that provides `httpHost`, such as the [HTTP transport](../transport-http/README.md).
+- A client built with `createORPCClient<OrpcRouterOf<App>>` and `orpcJsonSerializers` reads instants and dates as Temporal values.
 
-`orpcTransport(options)` makes a module value with the same id, so an app still lists one `orpc`.
+<!-- src: examples/portal/apps/portal/test/post-without-body.test.ts:21-24, packages/transport-orpc/src/module.ts:5, packages/transport-orpc/src/orpc-transport.ts:13, packages/transport-orpc/test/client.test.ts:21-30, packages/transport-orpc/test/client.test.ts:32 -->
 
-- `path` (default `'/orpc'`): the prefix of the RPC handler.
-- `serializer` (default `'orpc'`): `'orpc'` is oRPC's serialiser with `orpcJsonSerializers`;
-  `'json'` is the plain JSON of section 16.4.2, with no custom types.
-- `openapi` (absent by default): the prefix of oRPC's OpenAPI handler. Without it the handler is not
-  mounted.
+## Flows
 
-The module's `config` has two members. `cors` is the extra origins the host allows (the host applies
-it; a backend without an `orpc` entry allows none). `maxBodyBytes` is the most bytes of a request
-body (an integer of at least 1024, default 1 MiB). The host reads every body within its own
-`maxBodyBytes` first, so a setting above the host's has no effect. The transport then refuses a body
-above its bound at the RPC and the OpenAPI handler with `core.payload_too_large`, status 413, in the
-transport's error form: a declared `content-length` above it before the transport reads a byte, and
-a body without one at the first chunk over it. The client's upload is never cut by this setting, as
-the host has read it by then.
+<!-- table:flows package=transport-orpc (written by pnpm docs:tables) -->
 
-Known limit: the host's CORS lists do not yet take the headers a transport declares, so a browser
-client on another origin can neither resume an oRPC subscription with `Last-Event-ID` nor read
-`Preference-Applied`; the lists take them in a change of the host.
+| Flow                                                                                 | Starts when                                 | Endings                     |
+| ------------------------------------------------------------------------------------ | ------------------------------------------- | --------------------------- |
+| [Answer an oRPC request](docs/flows/answer-an-orpc-request.md)                       | The host routes a request to the oRPC mount | 8: 3 ok, 4 refused, 1 other |
+| [Call a query or command](docs/flows/call-a-query-or-command.md)                     | A procedure of a query or command runs      | 7: 2 ok, 3 refused, 2 other |
+| [Check the command id of a command](docs/flows/check-the-command-id-of-a-command.md) | A command procedure reads its command id    | 3: 2 refused, 1 other       |
+| [Open a subscription](docs/flows/open-a-subscription.md)                             | A procedure of a subscription runs          | 7: 2 ok, 2 refused, 3 other |
+| [Map an error to the wire](docs/flows/map-an-error-to-the-wire.md)                   | An error leaves a procedure or oRPC         | 6: 5 refused, 1 other       |
+| [Mount the oRPC transport](docs/flows/mount-the-orpc-transport.md)                   | The host mounts the transport at start      | 5: 5 other                  |
 
-## The router
+<!-- table:end -->
 
-Every action of the surface is one procedure at `<module>/<action>` (`library/findByIsbn`), an
-entity action below its entity (`library/book/query`); the module id is in lower camel case
-(`api-keys` is `apiKeys`) and app actions are under `app`. The router is built per API version and
-checked at mount: an input that is no shape, a declared error the surface does not list, two module
-ids with one camel form, a module action named like an entity of its module and a cookie hint whose
-name lacks the `__Host-` prefix stop the start.
+The [map of every flow of this package](docs/flows/README.md) shows how they hand over to each other.
 
-A call is `POST <prefix>/<path>`; the answer to a request with another method is
-`core.unsupported` with status 405.
+## Error codes
 
-## The typed client
+<!-- table:declared-errors module=orpc (written by pnpm docs:tables) -->
 
-`@orpc/client` types a client from the router type alone:
+This package declares no error codes of its own; it answers with keelwerk's core codes below.
 
-```ts
-import { createORPCClient, isDefinedError, safe } from '@orpc/client';
-import { RPCLink } from '@orpc/client/fetch';
-import { orpcJsonSerializers, type OrpcRouterOf } from '@keelwerk/transport-orpc';
-import type { App } from './keelwerk.generated.ts';
+<!-- src: packages/transport-orpc/src/orpc-transport.ts:10-19 -->
 
-const client = createORPCClient<OrpcRouterOf<App>>(
-  new RPCLink({
-    url: 'https://tenant.example.com/orpc',
-    customJsonSerializers: orpcJsonSerializers,
-    headers: { authorization: `Bearer ${token}` },
-  }),
-);
+<!-- table:end -->
 
-const [error, book] = await safe(client.library.addBook({ title: 'Dune', isbn }));
-if (error !== null && isDefinedError(error)) {
-  error.code; // 'library.isbn_taken'
-  error.data.details.isbn;
-}
-```
+<!-- table:error-codes package=transport-orpc (written by pnpm docs:tables) -->
 
-`keelwerk generate` writes the same type as `OrpcRouter` into `keelwerk.generated.ts`. With
-`serializer: 'json'` the type is `OrpcRouterOf<App, 'json'>` and a client does not pass
-`orpcJsonSerializers`; values are then their wire strings.
+| Code                       | HTTP | When                                                                                                     | Flows                                                                                                                                                                                                                                                                                |
+| -------------------------- | ---- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core.command_id_reserved` | 422  | The `Idempotency-Key` begins with the reserved prefix `kernel:`.                                         | [Check the command id of a command](docs/flows/check-the-command-id-of-a-command.md)                                                                                                                                                                                                 |
+| `core.internal`            | 500  | The output does not fit its field node; any other error that is not in the taxonomy.                     | [Call a query or command](docs/flows/call-a-query-or-command.md); [Map an error to the wire](docs/flows/map-an-error-to-the-wire.md)                                                                                                                                                 |
+| `core.malformed_request`   | 400  | The input holds a value only oRPC revives; the `Idempotency-Key` is no id; oRPC cannot read the request. | [Call a query or command](docs/flows/call-a-query-or-command.md); [Check the command id of a command](docs/flows/check-the-command-id-of-a-command.md); [Map an error to the wire](docs/flows/map-an-error-to-the-wire.md); [Open a subscription](docs/flows/open-a-subscription.md) |
+| `core.not_found`           | 404  | The API version has no handler for the route; no procedure sits at the path.                             | [Answer an oRPC request](docs/flows/answer-an-orpc-request.md); [Map an error to the wire](docs/flows/map-an-error-to-the-wire.md)                                                                                                                                                   |
+| `core.payload_too_large`   | 413  | The request body is over `maxBodyBytes`.                                                                 | [Answer an oRPC request](docs/flows/answer-an-orpc-request.md)                                                                                                                                                                                                                       |
+| `core.unavailable`         | 503  | The mount is closing: "The API is shutting down."                                                        | [Answer an oRPC request](docs/flows/answer-an-orpc-request.md)                                                                                                                                                                                                                       |
+| `core.unsupported`         | 405  | A method other than `POST` reaches a procedure.                                                          | [Map an error to the wire](docs/flows/map-an-error-to-the-wire.md)                                                                                                                                                                                                                   |
+| `core.validation`          | 422  | The input does not fit its schema.                                                                       | [Call a query or command](docs/flows/call-a-query-or-command.md); [Open a subscription](docs/flows/open-a-subscription.md)                                                                                                                                                           |
 
-A procedure with no input takes `{}`.
+<!-- src: packages/transport-orpc/src/router/invoke-procedure.ts:27-31, packages/transport-orpc/src/router/invoke-procedure.ts:63-64, packages/transport-orpc/src/mount/create-orpc-handler.ts:92-95, packages/transport-orpc/src/mount/create-orpc-handler.ts:118-123, packages/transport-orpc/src/mount/mount-orpc.ts:38-49, packages/transport-orpc/src/errors/keelwerk-errors-interceptor.ts:40-56, packages/core/src/ids/refuse-reserved-command-id.ts:13-18 -->
 
-### Values
+<!-- table:end -->
 
-With the default serialiser an instant, a date, a wide integer, bytes and a set arrive as
-`Temporal.Instant`, `Temporal.PlainDate`, `bigint`, `Uint8Array` and `Set`, as `AppActionTree`
-types them. oRPC carries `bigint` and `Set` itself; `orpcJsonSerializers` adds the other three as
-custom types 20, 21 and 22. Ids stay TypeIDs, decimals stay strings. oRPC's deserialiser also
-revives a `Date`, a `Map`, a `URL`, a `RegExp`, a `Blob` or `File` and a number that is not finite;
-no other transport can send them, so they are refused as `core.malformed_request` with an issue at
-their path, an undefined member is dropped and an undefined array item is null, as JSON writes them.
+The endings every call shares, such as `core.rate_limited` and `core.unavailable`, are listed in [Life of an action call](../../docs/concepts/life-of-an-action-call.md).
 
-### Commands
+## Settings and limits
 
-A command is idempotent through the `Idempotency-Key` request header and answers asynchronously
-when `Prefer: respond-async` is sent (set both with the link's `headers`). The response of a command
-that succeeded carries `Keelwerk-Command-Id`, `Idempotent-Replayed` on a replay and
-`Keelwerk-Effects`; a failed command carries none of them, as in REST. An accepted command answers
-status 202 and the receipt as its body, and `Preference-Applied: respond-async` only when the
-client sent that preference. A version precondition is the `ifVersion` member of the input.
+### Settings
 
-### Errors
+<!-- table:settings module=orpc (written by pnpm docs:tables) -->
 
-An error has the code of the taxonomy and the status of section 16.4.6; its `data` is the wire error
-of the caller's audience with the `requestId`. The errors an action declares are in the procedure's
-error map, so a client sees them as defined errors with typed `details`. `Retry-After` and
-`WWW-Authenticate` are set as on every transport. oRPC's own refusals (a malformed body, an unknown
-path, a wrong method) are answered in the same form.
+| Setting        | Type            | Range         | Default   | What it sets                                                              |
+| -------------- | --------------- | ------------- | --------- | ------------------------------------------------------------------------- |
+| `cors`         | list of strings | none          | `[]`      | Extra allowed origins beside the tenant's domains; the host applies them. |
+| `maxBodyBytes` | integer         | `1024` and up | `1048576` | The most bytes of a request body.                                         |
 
-### Subscriptions
+<!-- src: packages/transport-orpc/src/orpc-transport.ts:15-16, packages/transport-orpc/src/orpc-config.ts:3-6 -->
 
-A subscription is an event iterator over server-sent events (`POST`, `Accept: text/event-stream`).
-Every frame is an object with one of two shapes:
+<!-- table:end -->
 
-- an item is `{ data, id? }`: `data` is the event exactly as it is, whatever it holds, and `id` is
-  the stream token to resume from, absent when the source cannot resume;
-- a control frame is `{ control, ... }` and never has `data`: `{ control: 'head', state }`,
-  `{ control: 'reset', reason, state? }` or `{ control: 'gap', missed? }`.
+A backend sets them under the key `orpc` of its settings, such as `config: { orpc: { cors: [] } }`; a backend without that key gets the defaults. Static options shape the mount only:
 
-A reader decides by the presence of `data`. A frame with `data` is an item, whatever `data`
-contains, so an event of any kind (a shape, a json value, a foreign schema) may have a member
-called `control`: it stays inside `data` and is never read as a control frame. A frame with
-`control` and without `data` is a control frame; a frame with both, or with neither, is malformed
-and a reader refuses it. A reader skips a control frame whose `control` it does not know, and
-treats a reset of any `reason` as a reset, so a later control kind or reset reason does not break
-it: in the OpenAPI document `control` and `reason` are plain strings.
+- `path`: where the RPC handler is mounted; default `/orpc`.
+- `serializer`: `orpc` (default) or `json`, the plain JSON of the wire.
+- `openapi`: the prefix of the OpenAPI route; absent, no OpenAPI route is mounted.
 
-The position to resume from is `id` on an item and `state` on a head or a reset (the `state` of
-core's `StreamControl`). A client that keeps its own position reads `frame.id` of an item and
-`frame.state` of a head or a reset.
+<!-- src: packages/transport-orpc/test/client.test.ts:15-17, packages/transport-orpc/src/orpc-config-of.ts:11-24, packages/transport-orpc/src/orpc-static-options.ts:2-8, packages/transport-orpc/test/cors-default.test.ts:32 -->
 
-```ts
-for await (const frame of await client.loans.loanEvents({})) {
-  if ('data' in frame) {
-    frame.data; // the event; frame.id is the position to resume from
-  } else if (frame.control === 'head') {
-    frame.state; // the position the stream starts from
-  } else if (frame.control === 'reset') {
-    // The stream is over: subscribe again with `lastEventId: frame.state` when the reset has a
-    // state, and from the start when it has none.
-  } else if (frame.control === 'gap') {
-    frame.missed; // some items were not delivered
-  } else {
-    // a control kind this client does not know: skip it
-  }
-}
-```
+### Fixed limits
 
-The stream token is also the SSE event id of every item, of the head and of a reset that has a
-state, as in the host's own SSE, so a client that resumes through oRPC's `lastEventId` (the
-`Last-Event-ID` header) reads neither `id` nor `state`: the event id is the position. A reset
-without a state, and a gap, carry no event id. A `reset` is the last frame of its stream: after it
-the transport sends nothing more and ends the stream (the invocation is aborted and the source
-returned), whatever the source does, and the client subscribes again as the recipe says. The
-first frame is awaited before the answer starts, so a refusal (a malformed token, a forbidden
-subscription) is an HTTP error and not a stream.
+| Limit                            | Value                        | Applies to                                          |
+| -------------------------------- | ---------------------------- | --------------------------------------------------- |
+| Wait named in a shutdown refusal | `1` second                   | requests that arrive after the mount starts closing |
+| Accepted `Idempotency-Key` forms | UUID version 4 or 7, or ULID | commands                                            |
 
-The host ends a stream of this transport, with no code of the transport's own: when its session
-ends (a revoked key within one revalidation interval, the session's expiry), at the maximum
-duration of live streams and when the host stops.
+<!-- src: packages/transport-orpc/src/mount/mount-orpc.ts:38-41, packages/transport-orpc/src/router/invoke-procedure.ts:23-34 -->
 
-## The OpenAPI handler
+## Related packages
 
-With `openapi: '/orpc-openapi'` oRPC's OpenAPI handler answers `POST <prefix>/<path>` with a plain
-JSON body, and `GET <prefix>/openapi.json` answers oRPC's OpenAPI document of the API version of
-the session. Both documents describe the same schemas (`toJsonSchema` of the surface's field nodes).
-`orpcOpenapiDocument(surface)` writes the document without a running host.
+<!-- table:related package=transport-orpc (written by pnpm docs:tables) -->
 
-## The comparison with the REST document
+| Package                                       | Relation   | What it adds here                                                                        |
+| --------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
+| [Core](../core/README.md)                     | needs      | The invoker that runs every action, and the surface this package projects to procedures. |
+| [HTTP transport](../transport-http/README.md) | works with | The host that provides the `httpHost` contract and routes requests to the oRPC mount.    |
+| [Live](../live/README.md)                     | works with | Mounted beside this package in the tests of subscriptions.                               |
 
-`test/generated/orpc/orpc-conformance/comparison.json` holds what the two OpenAPI documents of the
-conformance app say (format `keelwerk.orpc-comparison/1`): the document of `@keelwerk/transport-rest`
-against oRPC's own, as counts and name lists for problem details, pagination, execution modes and
-receipts and version headers. `comparison.test.ts` checks it like any generated file and checks that
-section 16.7.7 of `docs/internal/architecture.md` in the repository holds the same table. The following
-command writes the file; the case on 16.7.7 fails when the table there no longer matches and prints
-the rows to change:
+<!-- src: packages/transport-orpc/package.json:28-44, packages/transport-orpc/test/subscriptions.test.ts:119 -->
 
-```sh
-pnpm vitest run --project transport-orpc test/comparison.test.ts -u
-```
+<!-- table:end -->
