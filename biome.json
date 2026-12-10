@@ -18,6 +18,34 @@
       "!packages/docs-site/test/fixtures/**/*.md"
     ]
   },
+  "linter": {
+    "rules": {
+      "complexity": {
+        "useMaxParams": {
+          "level": "error",
+          "options": {
+            "max": 6
+          }
+        },
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": {
+            "maxLines": 150
+          }
+        },
+        "noExcessiveNestedCallbacks": "error",
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 35
+          }
+        }
+      },
+      "nursery": {
+        "noExcessiveNestedBlocks": "error"
+      }
+    }
+  },
   "plugins": [
     {
       "path": "./scripts/lint/pg-connections.grit",
@@ -34,6 +62,218 @@
     }
   ],
   "overrides": [
+    {
+      "includes": ["**/test/**", "**/*.test.ts", "**/*.test-d.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off",
+            "noExcessiveNestedCallbacks": "off"
+          },
+          "nursery": {
+            "noExcessiveNestedBlocks": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/core/src/invoker/create-live-kernel.ts",
+        "packages/core/src/invoker/create-live-pokes-view.ts",
+        "packages/core/src/invoker/edge/perform-resolver-effects.ts",
+        "packages/core/src/invoker/open-session.ts",
+        "packages/core/src/schedules/fan-out-tenants.ts",
+        "packages/core/src/subjects/erase-principals.ts",
+        "packages/data/src/sql/postgres/park-stream-statement.ts",
+        "packages/transport-rest/src/create-rest-handler.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "useMaxParams": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/adapter-postgres/src/postgres-change-feed.ts",
+        "packages/core/src/explain/answer-explain.ts",
+        "packages/core/src/flags/targeting-cache.ts",
+        "packages/core/src/invoker/create-live-kernel.ts",
+        "packages/core/src/invoker/set-up-subscription.ts",
+        "packages/core/src/quotas/create-quota-cache.ts",
+        "packages/core/src/replay/redecide.ts",
+        "packages/core/src/runtime/connect-phase.ts",
+        "packages/core/src/runtime/create-control-path.ts",
+        "packages/core/src/runtime/start-runtime.ts",
+        "packages/core/src/worker/create-kernel-queue.ts",
+        "packages/core/src/worker/queue-fetcher.ts",
+        "packages/core/src/write-path/attempt-command.ts",
+        "packages/core/src/write-path/drafts-to-events.ts",
+        "packages/data/src/pglite/pglite-adapter.ts",
+        "packages/data/src/sql/sql-consumer-store.ts",
+        "packages/data/src/sql/sql-event-store.ts",
+        "packages/data/src/sql/sql-row-store.ts",
+        "packages/data/src/sql/sql-subject-key-store.ts",
+        "packages/events/src/consumers/consumers.ts",
+        "packages/events/src/consumers/create-consumer-runner.ts",
+        "packages/events/src/erasure/erasure.ts",
+        "packages/events/src/erasure/run-erasure.ts",
+        "packages/events/src/retention/create-retention.ts",
+        "packages/live/src/hub/entity-subscriber.ts",
+        "packages/live/src/hub/scope-reader.ts",
+        "packages/live/src/pokes/create-pokes-source.ts",
+        "packages/testing/src/conformance/adapter/commit-tail-quota-cases.ts",
+        "packages/testing/src/conformance/adapter/consumer-cases.ts",
+        "packages/testing/src/conformance/adapter/encrypted-query-cases.ts",
+        "packages/testing/src/conformance/adapter/event-store-cases.ts",
+        "packages/testing/src/conformance/adapter/job-store-cases.ts",
+        "packages/testing/src/conformance/adapter/job-wake-cases.ts",
+        "packages/testing/src/conformance/adapter/lease-cases.ts",
+        "packages/testing/src/conformance/adapter/pagination-cases.ts",
+        "packages/testing/src/conformance/adapter/purge-transient-cases.ts",
+        "packages/testing/src/conformance/adapter/queue-scenario-kit.ts",
+        "packages/testing/src/conformance/adapter/queued-cap-count-cases.ts",
+        "packages/testing/src/conformance/adapter/receipt-store-cases.ts",
+        "packages/testing/src/conformance/adapter/restore-detection-cases.ts",
+        "packages/testing/src/conformance/adapter/row-cases.ts",
+        "packages/testing/src/conformance/adapter/schedule-cases.ts",
+        "packages/testing/src/conformance/adapter/store-bucket-skew-cases.ts",
+        "packages/testing/src/conformance/adapter/store-cases.ts",
+        "packages/testing/src/conformance/adapter/store-isolation-cases.ts",
+        "packages/testing/src/conformance/adapter/stream-record-cases.ts",
+        "packages/testing/src/conformance/adapter/unit-cases.ts",
+        "packages/testing/src/conformance/transport/browser-cases.ts",
+        "packages/testing/src/conformance/transport/live-socket-cases.ts",
+        "packages/testing/src/conformance/transport/stream-ending-cases.ts",
+        "packages/testing/src/conformance/transport/subscription-cases.ts",
+        "packages/testing/src/conformance/transport/test-socket-of.ts",
+        "packages/testing/src/harness/start-test-runtime.ts",
+        "packages/transport-graphql/src/limits/measure-selection.ts",
+        "packages/transport-http/src/websocket-connection.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/cli/src/commands/db/apply.ts",
+        "packages/cli/src/commands/db/plan.ts",
+        "packages/cli/src/commands/db/status.ts",
+        "packages/cli/src/layout/check-placement.ts",
+        "packages/cli/src/producers/transport-artefacts.ts",
+        "packages/cli/src/producers/type-fragments-of.ts",
+        "packages/core/src/api-versions/check-version-input.ts",
+        "packages/core/src/encryption/event-slots.ts",
+        "packages/core/src/generated-actions/generated-query-changes.ts",
+        "packages/core/src/live/run-live-source.ts",
+        "packages/core/src/manifest/imported-paths.ts",
+        "packages/core/src/registry/build-entities.ts",
+        "packages/core/src/registry/check-dangling-references.ts",
+        "packages/core/src/registry/check-version-change-chain.ts",
+        "packages/core/src/replay/replay-reactions.ts",
+        "packages/core/src/schedules/fan-out-tenants.ts",
+        "packages/core/src/write-path/seal-drafts.ts",
+        "packages/data/src/memory/memory-job-release-attempts.ts",
+        "packages/data/src/memory/memory-job-take.ts",
+        "packages/transport-graphql/src/limits/measure-selection.ts",
+        "scripts/sync-pins.ts"
+      ],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noExcessiveNestedBlocks": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/cli/src/layout/check-names.ts",
+        "packages/cli/src/layout/check-placement.ts",
+        "packages/cli/src/layout/parse-source.ts",
+        "packages/cli/src/producers/type-fragments-of.ts",
+        "packages/client/src/resume-frames.ts",
+        "packages/client/src/websocket/open-socket-leg.ts",
+        "packages/core/src/api-versions/apply-version-changes.ts",
+        "packages/core/src/api-versions/check-version-input.ts",
+        "packages/core/src/api-versions/diff-field-node.ts",
+        "packages/core/src/api-versions/diff-surfaces.ts",
+        "packages/core/src/authorization/evaluate-gate.ts",
+        "packages/core/src/encryption/event-slots.ts",
+        "packages/core/src/executors/executor-egress.ts",
+        "packages/core/src/executors/settle-after-failed-end.ts",
+        "packages/core/src/explain/answer-explain.ts",
+        "packages/core/src/flags/targeting-cache.ts",
+        "packages/core/src/interpreter/answer-load.ts",
+        "packages/core/src/invoker/edge/run-principal-resolvers.ts",
+        "packages/core/src/live/pending-effect-frames.ts",
+        "packages/core/src/live/run-live-source.ts",
+        "packages/core/src/quotas/create-process-allowance.ts",
+        "packages/core/src/registry/action-entry-of.ts",
+        "packages/core/src/registry/check-reserved-names.ts",
+        "packages/core/src/registry/check-version-change-chain.ts",
+        "packages/core/src/replay/replay-reactions.ts",
+        "packages/core/src/runtime/answer-runtime-queries.ts",
+        "packages/core/src/runtime/replay-ledger.ts",
+        "packages/core/src/subjects/owned-rows.ts",
+        "packages/core/src/surface/derive-version-surface.ts",
+        "packages/core/src/surface/field-node-of.ts",
+        "packages/core/src/wire/to-wire.ts",
+        "packages/core/src/worker/queue-fetcher.ts",
+        "packages/core/src/worker/run-action-job.ts",
+        "packages/core/src/write-path/create-command-runner.ts",
+        "packages/core/src/write-path/drafts-to-events.ts",
+        "packages/core/src/write-path/seal-drafts.ts",
+        "packages/core/test/quotas/lease-churn.ts",
+        "packages/data/src/memory/memory-job-enqueue.ts",
+        "packages/data/src/memory/memory-job-take.ts",
+        "packages/data/src/migrations/build-track-snapshot.ts",
+        "packages/data/src/migrations/compare-catalogue.ts",
+        "packages/data/src/migrations/diff-snapshots.ts",
+        "packages/data/src/sql/compile-comparison.ts",
+        "packages/data/src/sql/sql-job-store.ts",
+        "packages/data/src/sql/sql-row-query-oracle.test.ts",
+        "packages/docs-site/src/checks/check-content.ts",
+        "packages/events/src/consumers/create-consumer-runner.ts",
+        "packages/events/src/dispatcher/enqueue-reaction-jobs.ts",
+        "packages/events/src/retention/create-retention.ts",
+        "packages/live/src/hub/changes-of-batch.ts",
+        "packages/live/src/hub/entity-subscriber.ts",
+        "packages/live/src/pokes/create-pokes-source.ts",
+        "packages/module-auth/test/support/soft-authenticator.ts",
+        "packages/testing/src/conformance/transport/test-socket-of.ts",
+        "packages/testing/src/harness/start-test-runtime.ts",
+        "packages/testing/test/kernel/disclosure-rule-relations.test.ts",
+        "packages/testing/test/kernel/disclosure-rule.test.ts",
+        "packages/testing/test/kernel/erasure-move-orders.test.ts",
+        "packages/testing/test/kernel/lowered-limit-churn.postgres.test.ts",
+        "packages/testing/test/kernel/support/erasure-move-orders-rules.ts",
+        "packages/testing/test/kernel/support/marked-drivers.ts",
+        "packages/transport-graphql/src/limits/measure-selection.ts",
+        "packages/transport-graphql/src/schema/action-args-of.ts",
+        "packages/transport-http/src/serve-request.ts",
+        "packages/transport-http/test/keep-socket-session-orders.test.ts",
+        "packages/transport-orpc/test/support/compare-openapi.ts",
+        "packages/transport-rest/src/build-route-table.ts",
+        "scripts/check-package-dag.ts",
+        "scripts/publish-packages.ts",
+        "scripts/type-budgets/evaluate-budgets.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["spikes/**"],
       "linter": {
