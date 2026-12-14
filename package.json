@@ -35,7 +35,7 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@keelwerk/biome-config": "workspace:*",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "knip": "6.54.0",
     "lefthook": "2.3.2",
     "typescript": "7.0.2",

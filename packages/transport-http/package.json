@@ -31,7 +31,7 @@
     "@keelwerk/core": "workspace:*",
     "@opentelemetry/api": "1.10.0",
     "hono": "4.13.24",
-    "ws": "8.23.1"
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@keelwerk/live": "workspace:*",
