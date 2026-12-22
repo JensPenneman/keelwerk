@@ -9,6 +9,7 @@ import { throwOnCompileErrors } from './throw-on-compile-errors.ts';
 const client = `import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { keelwerkSuperjson, type TrpcRouterOf } from '@keelwerk/transport-trpc';
 import type { SyntheticApp } from './app.ts';
+import type { Unsubscribable } from '@trpc/server/observable';
 
 const trpc = createTRPCClient<TrpcRouterOf<SyntheticApp>>({
   links: [httpBatchLink({ url: 'http://localhost/trpc', transformer: keelwerkSuperjson() })],
@@ -16,7 +17,7 @@ const trpc = createTRPCClient<TrpcRouterOf<SyntheticApp>>({
 
 export const queried = trpc.m25.a.get.query({ ids: [] });
 export const mutated = trpc.m25.a.create.mutate({ name: 'x' });
-export const subscribed = trpc.m25.a.watch.subscribe(
+export const subscribed: Unsubscribable = trpc.m25.a.watch.subscribe(
   { from: 'beginning' },
   { onData: () => undefined },
 );

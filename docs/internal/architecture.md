@@ -5437,7 +5437,7 @@ by `keelwerk db introspect --check`.
 
 | Tool | Version checked (2026-10-08 to 2026-10-28) | Role |
 |---|---|---|
-| TypeScript | 7.0.2 (builds and checks; still the latest on 2026-10-28, with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.0.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
+| TypeScript | 7.1.2 (builds and checks; with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.1.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
 | Node.js | 26 (26.13.0, checked on 2026-11-04) | runs `.ts` sources directly through type stripping; ships `Temporal` natively, so no polyfill (decision 19b); `node:crypto` provides Argon2id and AES-256-GCM |
 | `@types/node` | 26.6.12 (moved and checked 2026-12-22) | the Node 26 declarations that `"types": ["node"]` loads |
 | pnpm | 12.23.0 locally | workspace |
@@ -5518,7 +5518,7 @@ with no polyfill (decision 19b, section 6.4). The checks this document records o
   generated manifest; the layout pass treats it like the `module.ts` of a sugar module (section
   23.7).
 - The root `tsconfig.json` is a solution file (`"files": []` and the references of every package);
-  `tsc -b` builds the graph with TypeScript 7.0.2.
+  `tsc -b` builds the graph with TypeScript 7.1.2.
 - Unit and type tests live next to sources (`*.test.ts`, `*.test-d.ts`); integration tests live in
   each package's `test/` directory (section 23.8). Each package has a `tsconfig.test.json` (no
   emit, includes both, references the package), which Vitest's type checker uses; `tsconfig.json`
@@ -5585,7 +5585,7 @@ also states the single-purpose rule, the names and the tooling that keeps them.
 
 `keelwerk dev` is a supervisor with three kinds of children:
 
-1. **The type checker**: `tsc -b --watch --preserveWatchOutput` with TypeScript 7.0.2. Diagnostics
+1. **The type checker**: `tsc -b --watch --preserveWatchOutput` with TypeScript 7.1.2. Diagnostics
    stay visible in the status line; they do not stop the app, because type stripping does not need
    types, but `keelwerk build` refuses them.
 2. **The probe**: a short-lived Node process that imports the deployment file (section 4.6), composes every
@@ -5720,7 +5720,7 @@ CI runs, in order, on Node 26 (the baseline of section 13.2):
 2. `biome ci` (formatting and linting, no writes), then `knip` (unused files, which are forgotten
    mounts, unused exports and dependencies) and `keelwerk doctor --layout` (the layout pass of
    section 23.13);
-3. `tsc -b` with TypeScript 7.0.2 (checks every project and emits `dist`);
+3. `tsc -b` with TypeScript 7.1.2 (checks every project and emits `dist`);
 4. `vitest run` with type checking (unit, integration and type tests);
 5. `keelwerk generate --check` (the module manifests, the apps' generated files and every artefact
    of section 13.7);

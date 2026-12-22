@@ -27,7 +27,7 @@ export function rootPackageJson(names: InitNames): unknown {
       '@keelwerk/cli': version,
       '@types/node': '26.6.12',
       knip: '6.57.0',
-      typescript: '7.0.2',
+      typescript: '7.1.2',
       vitest: '5.1.2',
     },
   };
