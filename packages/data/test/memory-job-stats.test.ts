@@ -54,6 +54,17 @@ describe('memory job stats mean run time', () => {
     expect(rows.map((row) => row.meanRunSeconds)).toEqual([20]);
   });
 
+  test('a job cancelled before it started does not count in the mean', async () => {
+    const memory = openMemory();
+    await memory.run(tenantScope, (unit) =>
+      unit.jobs.enqueue(jobSpec({ key: { value: 'k', onConflict: 'keep' } })),
+    );
+    expect(await memory.run(tenantScope, (unit) => unit.jobs.cancel('commands', 'k'))).toBe(1);
+    await runFor(memory, tenantScope, 'commands', 10);
+    const rows = await stats(memory, 'commands');
+    expect(rows.map((row) => row.meanRunSeconds)).toEqual([10]);
+  });
+
   test('a scope id filter keeps only the histories of those scopes', async () => {
     const memory = openMemory();
     await runFor(memory, tenantScope, 'commands', 10);
