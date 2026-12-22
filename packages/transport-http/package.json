@@ -27,17 +27,17 @@
     "dist"
   ],
   "dependencies": {
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.13",
     "@keelwerk/core": "workspace:*",
     "@opentelemetry/api": "1.10.0",
     "hono": "4.13.24",
-    "ws": "8.23.1"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@keelwerk/live": "workspace:*",
     "@keelwerk/testing": "workspace:*",
-    "@opentelemetry/context-async-hooks": "3.1.2",
-    "@opentelemetry/sdk-trace": "3.1.2",
+    "@opentelemetry/context-async-hooks": "3.2.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
     "@types/ws": "8.18.2",
     "vitest": "5.1.2"
   }

@@ -16,13 +16,13 @@
     "roadmap": "node src/bin/bounded.ts src/bin/write-roadmap.ts"
   },
   "devDependencies": {
-    "@rspress/core": "2.1.6",
+    "@rspress/core": "2.2.0",
     "@types/jsdom": "30.0.0",
     "@types/mdast": "4.0.4",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "ajv": "8.20.0",
     "github-slugger": "2.0.0",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",
     "mdast-util-to-string": "4.0.0",
