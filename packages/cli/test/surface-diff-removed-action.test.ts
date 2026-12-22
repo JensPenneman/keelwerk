@@ -106,3 +106,60 @@ describe('an app that no longer lists an action, against the base that does', ()
     ]);
   });
 });
+
+describe('a version the base ledger lists without its surface file', () => {
+  const refs = ['auth.keep', 'auth.revokeSessions'];
+  const without = (missing: string) => async (path: string) => {
+    if (path.endsWith('ledger.json')) return ledger;
+    const date = ['2026-11-05', '2026-11-12'].find((day) => path.endsWith(`${day}.json`));
+    return date === undefined || date === missing ? undefined : listing(date);
+  };
+  const fileMissing = (version: string) =>
+    `portal ${version}: the base ledger lists the version, but the base has no surface file for it`;
+
+  test('is a failure when the version is declared', async () => {
+    const report = await compareWithBase({
+      root: '/nowhere',
+      apps: [appOf(['2026-11-05', '2026-11-12'], refs)],
+      readBase: without('2026-11-12'),
+    });
+    expect(report.failures).toEqual([fileMissing('2026-11-12')]);
+  });
+
+  test('is a failure when the version is the floor itself, the oldest one declared', async () => {
+    const report = await compareWithBase({
+      root: '/nowhere',
+      apps: [appOf(['2026-11-05', '2026-11-12'], refs)],
+      readBase: without('2026-11-05'),
+    });
+    expect(report.failures).toEqual([fileMissing('2026-11-05')]);
+  });
+
+  test('is a failure when the version is not declared and the floor has not passed it', async () => {
+    const report = await compareWithBase({
+      root: '/nowhere',
+      apps: [appOf(['2026-11-05'], refs)],
+      readBase: without('2026-11-12'),
+    });
+    expect(report.failures).toEqual([fileMissing('2026-11-12')]);
+  });
+
+  test('is a failure for an app that declares no version', async () => {
+    const report = await compareWithBase({
+      root: '/nowhere',
+      apps: [appOf([], refs)],
+      readBase: without('2026-11-05'),
+    });
+    expect(report.failures).toContain(fileMissing('2026-11-05'));
+  });
+
+  test('passes without a failure or a note when the floor has passed the version', async () => {
+    const report = await compareWithBase({
+      root: '/nowhere',
+      apps: [appOf(['2026-11-12'], refs)],
+      readBase: without('2026-11-05'),
+    });
+    expect(report.failures).toEqual([]);
+    expect(report.notes).toEqual([]);
+  });
+});

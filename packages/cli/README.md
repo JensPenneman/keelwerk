@@ -160,7 +160,7 @@ cd my-platform && pnpm install && pnpm exec keelwerk generate && pnpm exec keelw
 | [Create a tenant](docs/flows/create-a-tenant.md)                                       | An operator runs tenant create        | 4: 1 ok, 3 other            |
 | [Enter a tenant](docs/flows/enter-a-tenant.md)                                         | An operator runs tenant enter         | 5: 1 ok, 4 other            |
 | [List tenants](docs/flows/list-tenants.md)                                             | An operator runs tenant list          | 3: 1 ok, 2 other            |
-| [Compare API surfaces](docs/flows/compare-api-surfaces.md)                             | A developer runs surface diff         | 3: 1 ok, 2 other            |
+| [Compare API surfaces](docs/flows/compare-api-surfaces.md)                             | A developer runs surface diff         | 4: 1 ok, 3 other            |
 | [Cut an API version](docs/flows/cut-an-api-version.md)                                 | A developer runs surface version new  | 5: 1 ok, 4 other            |
 | [Retire an API version](docs/flows/retire-an-api-version.md)                           | An operator runs surface retire       | 3: 1 ok, 2 other            |
 | [Show API usage](docs/flows/show-api-usage.md)                                         | An operator runs surface usage        | 2: 1 ok, 1 other            |

@@ -315,7 +315,7 @@ Links in the map: [Run the command line](run-the-command-line.md), [Resolve the 
 | [Create a tenant](create-a-tenant.md)                                       | An operator runs tenant create        | 4: 1 ok, 3 other            |
 | [Enter a tenant](enter-a-tenant.md)                                         | An operator runs tenant enter         | 5: 1 ok, 4 other            |
 | [List tenants](list-tenants.md)                                             | An operator runs tenant list          | 3: 1 ok, 2 other            |
-| [Compare API surfaces](compare-api-surfaces.md)                             | A developer runs surface diff         | 3: 1 ok, 2 other            |
+| [Compare API surfaces](compare-api-surfaces.md)                             | A developer runs surface diff         | 4: 1 ok, 3 other            |
 | [Cut an API version](cut-an-api-version.md)                                 | A developer runs surface version new  | 5: 1 ok, 4 other            |
 | [Retire an API version](retire-an-api-version.md)                           | An operator runs surface retire       | 3: 1 ok, 2 other            |
 | [Show API usage](show-api-usage.md)                                         | An operator runs surface usage        | 2: 1 ok, 1 other            |

@@ -581,7 +581,7 @@ Every package in the map is linked in the table below.
 | [CLI](../../packages/cli/docs/flows/README.md) | [Create a tenant](../../packages/cli/docs/flows/create-a-tenant.md) | An operator runs tenant create | 4: 1 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Enter a tenant](../../packages/cli/docs/flows/enter-a-tenant.md) | An operator runs tenant enter | 5: 1 ok, 4 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [List tenants](../../packages/cli/docs/flows/list-tenants.md) | An operator runs tenant list | 3: 1 ok, 2 other |
-| [CLI](../../packages/cli/docs/flows/README.md) | [Compare API surfaces](../../packages/cli/docs/flows/compare-api-surfaces.md) | A developer runs surface diff | 3: 1 ok, 2 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [Compare API surfaces](../../packages/cli/docs/flows/compare-api-surfaces.md) | A developer runs surface diff | 4: 1 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Cut an API version](../../packages/cli/docs/flows/cut-an-api-version.md) | A developer runs surface version new | 5: 1 ok, 4 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Retire an API version](../../packages/cli/docs/flows/retire-an-api-version.md) | An operator runs surface retire | 3: 1 ok, 2 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Show API usage](../../packages/cli/docs/flows/show-api-usage.md) | An operator runs surface usage | 2: 1 ok, 1 other |

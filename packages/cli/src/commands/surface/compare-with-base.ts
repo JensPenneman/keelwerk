@@ -35,16 +35,26 @@ export async function compareWithBase(input: {
       continue;
     }
     const baseLedger = parseApiVersionLedger(baseLedgerText);
+    const oldest = app.dates[0];
     for (const entry of baseLedger.versions) {
+      // The floor rule (section 18.2): a version below the oldest one the head declares is retired.
+      const retired = oldest !== undefined && entry.version < oldest;
       const text = await input.readBase(
         shownPath(input.root, join(directory, `${entry.version}.json`)),
       );
-      if (text === undefined) continue;
+      if (text === undefined) {
+        // The ledger keeps every released entry (section 18.6), so only a retired version may have lost its file.
+        if (!retired) {
+          failures.push(
+            `${app.app.id} ${entry.version}: the base ledger lists the version, but the base has no surface file for it`,
+          );
+        }
+        continue;
+      }
       const index = app.dates.indexOf(entry.version);
       const head = app.surfaces[index];
       if (head === undefined) {
-        const oldest = app.dates[0];
-        if (oldest !== undefined && entry.version < oldest) {
+        if (retired) {
           notes.push(`${app.app.id} ${entry.version}: retired by raising the floor`);
         } else {
           failures.push(
