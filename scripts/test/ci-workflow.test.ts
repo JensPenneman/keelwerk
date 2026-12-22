@@ -212,7 +212,6 @@ test('the check job of the first stage no longer shares its name with the gather
 test('the verify job runs the core layer guard and its test file exists', () => {
   const verify = workflowJob(workflow, 'verify');
   expect(verify).toContain('- name: Core layers against the base');
-  expect(verify).toContain('node scripts/check-core-areas.ts --ratchet');
   expect(existsSync(join(repositoryRoot, 'scripts/test/check-core-areas.test.ts'))).toBe(true);
   expect(existsSync(join(repositoryRoot, 'scripts/test/check-core-areas-holes.test.ts'))).toBe(
     true,
@@ -225,4 +224,44 @@ test('the core layer step never compares nothing on a push', () => {
   expect(step).toContain('-z "$BEFORE"');
   expect(step).toContain('refs/heads/main');
   expect(step).toMatch(/push\)[\s\S]*exit 1/);
+});
+
+// The whole step is compared, so a changed or added line (`|| true`, continue-on-error, a dropped flag) is red.
+test('the core layer step is exactly the pinned step, with --fail-on-skip', () => {
+  const verify = workflowJob(workflow, 'verify');
+  const from = verify.indexOf('      - name: Core layers against the base');
+  const rest = verify.slice(from);
+  const end = rest.indexOf('\n      - name:', 1);
+  const step = (end === -1 ? rest : rest.slice(0, end)).trimEnd();
+  expect(verify.slice(0, from)).not.toMatch(/continue-on-error|^ {4}if:/m);
+  expect(step).toBe(
+    [
+      '      - name: Core layers against the base (step 9)',
+      `        if: \${{ !cancelled() && steps.install.outcome == 'success' }}`,
+      '        env:',
+      '          KEELWERK_CORE_LAYERS_REQUIRE_BASE: "1"',
+      `          EVENT: \${{ github.event_name }}`,
+      `          BRANCH: \${{ github.ref }}`,
+      `          BEFORE: \${{ github.event.before }}`,
+      '        run: |',
+      '          base=""',
+      '          case "$EVENT" in',
+      '            schedule | workflow_dispatch)',
+      '              echo "::notice::Scheduled or manual run: core layers not compared"',
+      '              exit 0 ;;',
+      '            push)',
+      '              if [ -z "$BEFORE" ]; then',
+      `                echo "::error::The push has no 'before' commit: nothing to compare"`,
+      '                exit 1',
+      '              fi',
+      '              if [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then',
+      '                base="$BEFORE"',
+      '              elif [ "$BRANCH" = "refs/heads/main" ]; then',
+      '                echo "::error::First push to main has no commit before it: nothing compared"',
+      '                exit 1',
+      '              fi ;;',
+      '          esac',
+      '          KEELWERK_CORE_LAYERS_BASE="$base" node scripts/check-core-areas.ts --ratchet --fail-on-skip',
+    ].join('\n'),
+  );
 });

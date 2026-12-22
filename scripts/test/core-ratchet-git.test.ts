@@ -112,3 +112,16 @@ test('a hand-added line is refused per commit and for the range; a declared carr
   expect(runRatchet(root2.root, renamed, bare, required).code).toBe(1);
   expect(runRatchet(root2.root, bare, dropped, required).code).toBe(0);
 });
+
+test('the tip is checked before the base, and --fail-on-skip requires a base', async () => {
+  const lone = await repository();
+  await lone.commit({ [src('a/a.ts')]: 'export const a = 1;\n' }, 'one commit', false);
+  const strict = { required: false, failOnSkip: true };
+  const badTip = runRatchet(lone.root, 'no-such-revision', 'no-such-tip', optional);
+  expect(badTip.code).toBe(3);
+  expect(badTip.out[0]).toContain('usage error');
+  expect(runRatchet(lone.root, undefined, 'HEAD', optional).code).toBe(0);
+  const noBase = runRatchet(lone.root, undefined, 'HEAD', strict);
+  expect(noBase.code).toBe(2);
+  expect(noBase.out[0]).toContain('base missing');
+});

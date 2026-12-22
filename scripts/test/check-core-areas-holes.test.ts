@@ -1,7 +1,10 @@
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import process from 'node:process';
 import { expect, test } from 'vitest';
 import { importsOf } from '../core-imports.ts';
 import { exitCode, runRatchet } from '../core-ratchet.ts';
-import { low, problemsOf, repositoryRoot } from './support/core-areas-fixture.ts';
+import { layers, low, problemsOf, repositoryRoot } from './support/core-areas-fixture.ts';
 
 const where = (path: string, line: number): string => `packages/core/src/${path}:${line}`;
 
@@ -70,65 +73,56 @@ test('hole 6: createRequire and a triple-slash reference path are refused', asyn
   ]);
 });
 
-const fooled = `${where('a/x.ts', 1)} the raw scan sees an import of ../b/b.ts that the finder does not (1 against 0): the two scans disagree`;
-
-test('hole 7: the two lines that fool the finder are caught by the raw scan', async () => {
-  const one = "if (a) /'/.test(s); import '../b/b.ts';\n";
-  const two = "i++ / 2; await import('../b/b.ts');\n";
-  expect(importsOf(one).imports).toEqual([]);
-  expect(importsOf(two).imports).toEqual([]);
-  expect(await problemsOf({ 'a/x.ts': one })).toEqual([fooled]);
-  expect(await problemsOf({ 'a/x.ts': two })).toEqual([fooled]);
+test('the finder is not fooled by a regex after a condition or a division after ++', async () => {
+  for (const text of [
+    "if (a) /'/.test(s); import '../b/b.ts';\n",
+    "i++ / 2; await import(\n'../b/b.ts');\n",
+  ])
+    expect(importsOf(text).imports).toHaveLength(1);
 });
 
-test('hole 7: a comment before code on the same line does not hide the code', async () => {
-  for (const line of [
-    "/* c */ if (a) /'/.test(s); import '../b/b.ts';",
-    "/** c */ i++ / 2; await import('../b/b.ts');",
-    "/* a */ /* b */ i++ / 2; await import('../b/b.ts');",
-    "/*\n */ i++ / 2; await import('../b/b.ts');",
-  ]) {
-    expect(await problemsOf({ 'a/x.ts': `${line}\n` }), line).toHaveLength(1);
-  }
-});
-
-test('hole 7: a corpus where both scans agree is green, comment lines are skipped', async () => {
-  const corpus = [
-    '/** Doc example:',
-    " * import { low } from '../b/b.ts';",
-    ' */',
-    "// import('../b/b.ts')",
-    "import type { Low } from '../b/b.ts';",
-    'import {',
-    '  low,',
-    "} from '../c/c.ts';",
-    "export { low as again } from '../b/b.ts';",
-    'export const load = () => import(`../c/c.ts`);',
-    "export type T = typeof import('../b/b.ts');",
-    "const half = 1 / 2; // a division and a quote ' that the finder reads right",
-    '',
-  ].join('\n');
-  const found = await problemsOf({ 'a/x.ts': corpus }, [
-    'type a/x.ts -> b/b.ts',
-    'value a/x.ts -> b/b.ts',
-    'value a/x.ts -> c/c.ts',
-  ]);
-  expect(found).toEqual([]);
-});
-
-test('hole 7: import text in a string, a template or a regular expression is a disagreement, by line', async () => {
+test('legal code stays green: a split import, a type import, a comment and strings with import text', async () => {
   const text = [
-    'export const s = "import { low } from \'../b/b.ts\'";',
-    "export const t = `import { low } from '../b/b.ts'`;",
-    "export const r = /import \\/ from '..\\/b\\/b.ts'/;",
+    'export const load = async () => await import(',
+    "  './y.ts'",
+    ');',
+    'import { type A } from',
+    "  './y.ts';",
+    "const s = \"import { x } from '../b/b.ts'\"; // import '../c/c.ts'",
+    "const t = `from '../b/b.ts'`;",
+    "const r = /import '..\\/b'/;",
+    'export type { A };',
     '',
   ].join('\n');
-  expect(importsOf(text).imports).toEqual([]);
-  const found = await problemsOf({ 'a/x.ts': text });
-  expect(found).toHaveLength(3);
-  expect(found[0]).toContain('x.ts:1 the raw scan sees');
-  expect(found[1]).toContain('x.ts:2 the raw scan sees');
-  expect(found[2]).toContain('x.ts:3 the raw scan sees');
+  expect(await problemsOf({ 'a/x.ts': text, 'a/y.ts': 'export type A = 1;\n' })).toEqual([]);
+});
+
+const refused = (path: string, line: number, message: string): string =>
+  `${where(path, line)} ${message}`;
+
+test('a bare specifier of another workspace package and a # subpath are refused', async () => {
+  const found = await problemsOf(
+    {
+      'a/x.ts':
+        "import '@keelwerk/other';\nimport('@keelwerk/other/deep');\nimport '#internal/x';\nimport 'vitest';\n",
+    },
+    [],
+    layers,
+    { 'packages/other/package.json': '{ "name": "@keelwerk/other" }\n' },
+  );
+  expect(found).toEqual([
+    refused(
+      'a/x.ts',
+      1,
+      'imports the workspace package @keelwerk/other: core depends on no other package',
+    ),
+    refused(
+      'a/x.ts',
+      2,
+      'imports the workspace package @keelwerk/other/deep: core depends on no other package',
+    ),
+    refused('a/x.ts', 3, 'imports the subpath #internal/x: core declares no # imports'),
+  ]);
 });
 
 test('hole 9: the exit codes and the first line name the cause', () => {
@@ -145,4 +139,13 @@ test('hole 9: the exit codes and the first line name the cause', () => {
   expect(skipped.code).toBe(exitCode.skipped);
   expect(skipped.out[0]).toContain('comparison skipped');
   expect(new Set(Object.values(exitCode)).size).toBe(5);
+});
+
+test('--write with --ratchet, and --fail-on-skip alone, are usage errors', () => {
+  const script = join(repositoryRoot, 'scripts/check-core-areas.ts');
+  for (const args of [['--write', '--ratchet'], ['--fail-on-skip']]) {
+    const run = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+    expect(run.status).toBe(exitCode.usage);
+    expect(run.stdout).toContain('usage error');
+  }
 });

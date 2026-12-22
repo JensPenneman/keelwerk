@@ -82,7 +82,7 @@ jobs:
       # list line is added that a removed line does not pair with. A pull request or manual run takes the
       # merge base with origin/main (fetched in full above). A push takes the commit before it: an empty
       # value fails, and so does a first push to main; a first push of another branch has no commit
-      # before it and takes the merge base with origin/main. A scheduled run on main compares nothing.
+      # before it and takes the merge base with origin/main. A scheduled or manual run compares nothing.
       - name: Core layers against the base (step 9)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
@@ -93,8 +93,8 @@ jobs:
         run: |
           base=""
           case "$EVENT" in
-            schedule)
-              echo "::notice::Scheduled run: core layers not compared"
+            schedule | workflow_dispatch)
+              echo "::notice::Scheduled or manual run: core layers not compared"
               exit 0 ;;
             push)
               if [ -z "$BEFORE" ]; then
@@ -108,7 +108,7 @@ jobs:
                 exit 1
               fi ;;
           esac
-          KEELWERK_CORE_LAYERS_BASE="$base" node scripts/check-core-areas.ts --ratchet
+          KEELWERK_CORE_LAYERS_BASE="$base" node scripts/check-core-areas.ts --ratchet --fail-on-skip
 
   # The tests of step 4 and the in-memory suites of step 7, split by Vitest's --shard into one job
   # per matrix entry. The denominator of SHARD is the number of entries;

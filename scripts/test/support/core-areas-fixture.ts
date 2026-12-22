@@ -32,8 +32,10 @@ async function problemsOf(
   files: Readonly<Record<string, string>>,
   list: readonly string[] = [],
   layerText = layers,
+  extra: Readonly<Record<string, string>> = {},
 ): Promise<readonly string[]> {
   const root = await fixture({
+    'packages/core/package.json': '{ "name": "@keelwerk/core" }\n',
     [src('index.ts')]: pointer,
     [src('a/a.ts')]: low,
     [src('b/b.ts')]: low,
@@ -41,8 +43,9 @@ async function problemsOf(
     ...Object.fromEntries(Object.entries(files).map(([path, text]) => [src(path), text])),
     'scripts/core-layers.txt': `# comment\n${layerText}`,
     'scripts/core-back-imports.txt': list.map((line) => `${line}\n`).join(''),
+    ...extra,
   });
   return checkCoreAreas(root);
 }
 
-export { fixture, low, pointer, problemsOf, repositoryRoot, src };
+export { fixture, layers, low, pointer, problemsOf, repositoryRoot, src };

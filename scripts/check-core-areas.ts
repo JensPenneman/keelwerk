@@ -8,11 +8,19 @@
 //       the rules R1 and R2 for every commit of base..tip against its parent and for the range as a whole;
 //       the base is --base, else $KEELWERK_CORE_LAYERS_BASE, else `git merge-base HEAD origin/main`;
 //       the tip is --tip, else HEAD. With KEELWERK_CORE_LAYERS_REQUIRE_BASE=1 and no base it exits 2.
-//       The flag --fail-on-skip turns a skipped comparison (the base predates the kind list, or the base
-//       is the tip) into exit 4. Exit codes: 0 holds, 1 ratchet refused, 2 base missing, 3 usage error,
+//       The tip is checked before the base: a tip that is no commit is a usage error. The flag
+//       --fail-on-skip turns a skipped comparison (the base predates the kind list, or the base is the
+//       tip) into exit 4, and makes the base required (no base: exit 2). --write with --ratchet is a
+//       usage error, and so is --fail-on-skip without --ratchet. Exit codes: 0 holds, 1 ratchet refused, 2 base missing, 3 usage error,
 //       4 comparison skipped; the first output line names the cause.
 //       A commit declares a rename or a split with the trailer `Core-layers-carry: <old> -> <new>`
 //       (paths under packages/core/src).
+//
+// Known limits. The guard reads imports from tokens (core-imports.ts, held equal to the TypeScript
+// parser by scripts/test/core-imports-parity.test.ts) and refuses what it cannot read: a computed
+// import(), createRequire, `import x = require()`, a triple-slash reference path. It does not follow
+// what the code builds or loads by other means, such as a path assembled at run time, a re-export
+// through a package, a package outside packages/ (examples, spikes), or a file read and evaluated. Deliberate obfuscation is left to review.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -28,7 +36,6 @@ import {
   parseLayers,
   runRatchet,
 } from './core-ratchet.ts';
-import { rawScanProblems } from './core-raw-scan.ts';
 
 type Kind = 'type' | 'value';
 
@@ -55,6 +62,19 @@ async function typeScriptFilesUnder(directory: string, relative = ''): Promise<s
   return found.sort();
 }
 
+/** The names of the workspace packages: the `name` of every packages/<folder>/package.json that reads. */
+async function workspaceNames(root: string): Promise<readonly string[]> {
+  const names: string[] = [];
+  for (const entry of await readdir(join(root, 'packages'), { withFileTypes: true })) {
+    const text = await readFile(join(root, 'packages', entry.name, 'package.json'), 'utf8').catch(
+      () => '',
+    );
+    const name: unknown = text === '' ? undefined : (JSON.parse(text) as { name?: unknown }).name;
+    if (typeof name === 'string') names.push(name);
+  }
+  return names;
+}
+
 /** The imports between the source files of `<root>/packages/core/src`; test files are never importers. */
 async function readGraph(root: string): Promise<{
   readonly sources: readonly string[];
@@ -71,15 +91,22 @@ async function readGraph(root: string): Promise<{
     .map((entry) => entry.name);
   const edges: Edge[] = [];
   const problems: string[] = [];
+  const packages = await workspaceNames(root);
   for (const from of sources) {
     const text = await readFile(join(directory, from), 'utf8');
     const found = importsOf(text);
     const at = (line: number): string => `packages/core/src/${from}:${line}`;
-    for (const problem of [...found.problems, ...rawScanProblems(text)])
-      problems.push(`${at(problem.line)} ${problem.message}`);
+    for (const problem of found.problems) problems.push(`${at(problem.line)} ${problem.message}`);
     for (const { specifier, kind, line } of found.imports) {
-      if (specifier.startsWith('@keelwerk/core'))
+      const other = packages.find((name) => specifier === name || specifier.startsWith(`${name}/`));
+      if (other === '@keelwerk/core')
         problems.push(`${at(line)} imports the package itself (${specifier}): use a relative path`);
+      else if (other !== undefined)
+        problems.push(
+          `${at(line)} imports the workspace package ${specifier}: core depends on no other package`,
+        );
+      else if (specifier.startsWith('#'))
+        problems.push(`${at(line)} imports the subpath ${specifier}: core declares no # imports`);
       if (!specifier.startsWith('.')) continue;
       const to = resolveImport(from, specifier, known);
       if (to === undefined) problems.push(`${at(line)} unresolved import ${specifier}`);
@@ -204,6 +231,14 @@ async function main(args: readonly string[], env: NodeJS.ProcessEnv): Promise<nu
       return exitCode.usage;
     }
   }
+  if (given.has('--write') && given.has('--ratchet')) {
+    print(['core layers: usage error: --write and --ratchet cannot be combined']);
+    return exitCode.usage;
+  }
+  if (given.has('--fail-on-skip') && !given.has('--ratchet')) {
+    print(['core layers: usage error: --fail-on-skip needs --ratchet']);
+    return exitCode.usage;
+  }
   if (given.has('--write')) {
     print([`${listFile}: ${await writeList(root)} lines`]);
     return 0;
@@ -231,4 +266,4 @@ if (import.meta.main) {
   process.exitCode = await main(process.argv.slice(2), process.env);
 }
 
-export { checkCoreAreas, writeList };
+export { checkCoreAreas, typeScriptFilesUnder, writeList };

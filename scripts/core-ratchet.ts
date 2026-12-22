@@ -263,7 +263,8 @@ const exitCode = { holds: 0, refused: 1, baseMissing: 2, usage: 3, skipped: 4 } 
 /**
  * The ratchet mode: the base is `requested`, else the merge base of the tip and origin/main. Answers the
  * lines to print (the first names the cause) and the exit code: 0 holds, 1 ratchet refused, 2 base missing
- * while one is required or a given base that is no commit, 3 usage error (the tip is no commit), 4 a
+ * while one is required (`failOnSkip` requires it) or a given base that is no commit, 3 usage error (the tip,
+ * checked first, is no commit), 4 a
  * comparison was skipped (base predates the kind list, or the base is the tip) and `failOnSkip` is set.
  */
 function runRatchet(
@@ -272,6 +273,12 @@ function runRatchet(
   tip: string,
   options: { readonly required: boolean; readonly failOnSkip: boolean },
 ): { readonly out: readonly string[]; readonly code: number } {
+  const head = gitOrUndefined(root, 'rev-parse', '--verify', `${tip}^{commit}`)?.trim();
+  if (head === undefined)
+    return {
+      out: [`core layers: usage error: the tip ${tip} is not a commit`],
+      code: exitCode.usage,
+    };
   const base =
     requested === undefined || requested === ''
       ? gitOrUndefined(root, 'merge-base', tip, 'origin/main')?.trim()
@@ -282,18 +289,10 @@ function runRatchet(
       : gitOrUndefined(root, 'rev-parse', '--verify', `${base}^{commit}`)?.trim();
   if (resolved === undefined) {
     const given = requested !== undefined && requested !== '';
-    const notice = `core layers: base missing: no base to compare with${given ? ` (${requested} is not a commit)` : options.required ? ' (required)' : ''}: set KEELWERK_CORE_LAYERS_BASE or fetch origin/main`;
-    return {
-      out: [notice],
-      code: options.required || given ? exitCode.baseMissing : exitCode.holds,
-    };
+    const required = options.required || options.failOnSkip;
+    const notice = `core layers: base missing: no base to compare with${given ? ` (${requested} is not a commit)` : required ? ' (required)' : ''}: set KEELWERK_CORE_LAYERS_BASE or fetch origin/main`;
+    return { out: [notice], code: required || given ? exitCode.baseMissing : exitCode.holds };
   }
-  const head = gitOrUndefined(root, 'rev-parse', '--verify', `${tip}^{commit}`)?.trim();
-  if (head === undefined)
-    return {
-      out: [`core layers: usage error: the tip ${tip} is not a commit`],
-      code: exitCode.usage,
-    };
   const range = `${resolved.slice(0, 8)}..${head.slice(0, 8)}`;
   if (resolved === head) {
     const out = [
