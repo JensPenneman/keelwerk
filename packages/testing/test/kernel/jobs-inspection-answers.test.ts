@@ -83,4 +83,17 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
     expect(cut.items).toHaveLength(1);
     expect(cut.truncated).toBe(true);
   });
+
+  test('core.jobLanes and core.jobList with a namespace answer that namespace only', async () => {
+    const { appNs, controlNs, enqueue, ok } = await setup();
+    const queue = 'answers-ns';
+    await enqueue('app', { queue });
+    await enqueue('control', { queue });
+    for (const namespace of [appNs, controlNs]) {
+      const lanes = await ok('core.jobLanes', { queue, namespace });
+      expect(lanes.items.map((item) => item.namespace)).toEqual([namespace]);
+      const listed = await ok('core.jobList', { queue, namespace, state: 'available' });
+      expect(listed.items.map((item) => item.namespace)).toEqual([namespace]);
+    }
+  });
 });
