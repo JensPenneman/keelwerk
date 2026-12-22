@@ -1,10 +1,12 @@
-import { appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import type { LedgerRecord } from '../kernel/ledger-record.ts';
 import { encodeLedgerRecord } from './encode-ledger-record.ts';
 import { ledgerFile } from './ledger-file.ts';
+import { ledgerWriteLimit } from './ledger-write-limit.ts';
+import { ledgerWriteMark } from './ledger-write-mark.ts';
 import { parseLedgerLine } from './parse-ledger-line.ts';
 
 const anchor = (position: number): LedgerRecord => ({
@@ -16,6 +18,14 @@ const anchor = (position: number): LedgerRecord => ({
   recordedAt: '2026-11-05T10:00:00Z',
   writer: { process: '0192f3a0-0000-7000-8000-0000000000c1', build: 'cd'.repeat(32) },
 });
+
+const mark = `${ledgerWriteMark}\n`;
+const line = (position: number): string => `${encodeLedgerRecord(anchor(position))}\n`;
+const exists = (path: string): Promise<boolean> =>
+  stat(path).then(
+    () => true,
+    () => false,
+  );
 
 const directories: string[] = [];
 afterEach(async () => {
@@ -67,11 +77,7 @@ describe('the file sink', () => {
       (await recordsOf(path)).map((record) => (record.type === 'anchor' ? record.position : '')),
     ).toEqual(['1', '2', '3']);
     const text = await readFile(path, 'utf8');
-    expect(text.split('\n')).toHaveLength(4);
-    expect(text.endsWith('\n')).toBe(true);
-    expect(
-      text.startsWith(`${encodeLedgerRecord(anchor(1))}\n${encodeLedgerRecord(anchor(2))}\n`),
-    ).toBe(true);
+    expect(text).toBe(`${mark}${line(1)}${line(2)}${mark}${line(3)}`);
   });
 
   test('concurrent appends of one sink do not interleave', async () => {
@@ -100,26 +106,50 @@ describe('the file sink', () => {
     expect(await recordsOf(path)).toEqual([anchor(1), anchor(2)]);
   });
 
-  test('a first append creates the file with one line per record', async () => {
+  test('every write starts with the write mark', async () => {
     const path = await fileIn();
-    await ledgerFile({ path }).append([anchor(1), anchor(2)]);
-    expect(await readFile(path, 'utf8')).toBe(
-      `${encodeLedgerRecord(anchor(1))}\n${encodeLedgerRecord(anchor(2))}\n`,
-    );
+    await ledgerFile({ path }).append([anchor(1)]);
+    expect(await readFile(path, 'utf8')).toBe(`${mark}${line(1)}`);
   });
 
   test('an append to an existing empty file works', async () => {
     const path = await fileIn();
     await writeFile(path, '');
     await ledgerFile({ path }).append([anchor(1)]);
-    expect(await readFile(path, 'utf8')).toBe(`${encodeLedgerRecord(anchor(1))}\n`);
+    expect(await readFile(path, 'utf8')).toBe(`${mark}${line(1)}`);
   });
 
-  test('a torn last line gets its newline before the next batch', async () => {
+  test("a line cut off by a failed write is ended by the next write's mark", async () => {
     const path = await fileIn();
-    await writeFile(path, '{"type":"anch');
-    await ledgerFile({ path }).append([anchor(1)]);
-    expect(await readFile(path, 'utf8')).toBe(`{"type":"anch\n${encodeLedgerRecord(anchor(1))}\n`);
+    const sink = ledgerFile({ path });
+    await sink.append([anchor(1)]);
+    await appendFile(path, '{"type":"anch');
+    await sink.append([anchor(2)]);
+    expect(await readFile(path, 'utf8')).toBe(`${mark}${line(1)}{"type":"anch${mark}${line(2)}`);
+    expect(await recordsOf(path)).toEqual([anchor(1), anchor(2)]);
+  });
+
+  test('a batch larger than one write is split at record boundaries', async () => {
+    const path = await fileIn();
+    const batch = Array.from({ length: 1500 }, (_, n) => anchor(n + 1));
+    await ledgerFile({ path }).append(batch);
+    const text = await readFile(path, 'utf8');
+    const parts = text.split(ledgerWriteMark).slice(1);
+    expect(parts).toHaveLength(2);
+    for (const part of parts) {
+      expect(Buffer.byteLength(ledgerWriteMark + part)).toBeLessThanOrEqual(ledgerWriteLimit);
+      expect(part.endsWith('\n')).toBe(true);
+    }
+    expect(await recordsOf(path)).toEqual(batch);
+  });
+
+  test('a record larger than one write refuses the append', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path });
+    const big = { ...anchor(1), scopeId: 'x'.repeat(600_000) } as LedgerRecord;
+    await expect(sink.append([big])).rejects.toMatchObject({ code: 'core.internal' });
+    expect(sink.refusedAppends?.()).toBe(1);
+    expect(await exists(path)).toBe(false);
   });
 
   test('a missing directory is an error, not a silent no-op', async () => {
@@ -134,5 +164,85 @@ describe('the file sink', () => {
     await sink.append([anchor(1)]).catch(() => undefined);
     await sink.append([anchor(2)]).catch(() => undefined);
     expect(sink.refusedAppends?.()).toBe(2);
+  });
+});
+
+describe('generations (S-88)', () => {
+  const link = (previous: string): string => `{"previous":"${previous}","type":"link"}\n`;
+
+  test('without maxBytes the file never rolls', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path });
+    for (let n = 1; n <= 5; n += 1) await sink.append([anchor(n)]);
+    expect(await exists(`${path}.1`)).toBe(false);
+  });
+
+  test('a maxBytes that is not a positive integer is refused at construction', async () => {
+    const path = await fileIn();
+    for (const maxBytes of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(() => ledgerFile({ path, maxBytes })).toThrow(/maxBytes/);
+  });
+
+  test('a file at its size limit gets a new generation that starts with a link line', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path, maxBytes: 1 });
+    await sink.append([anchor(1)]);
+    await sink.append([anchor(2)]);
+    expect(await readFile(path, 'utf8')).toBe(`${mark}${line(1)}`);
+    expect(await readFile(`${path}.1`, 'utf8')).toBe(`${link('ledger.log')}${mark}${line(2)}`);
+    expect(await recordsOf(path)).toEqual([anchor(1), anchor(2)]);
+  });
+
+  test('concurrent appends across generations neither interleave, lose nor repeat a record', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path, maxBytes: 1 });
+    await Promise.all(Array.from({ length: 20 }, (_, n) => sink.append([anchor(n + 1)])));
+    expect(
+      (await recordsOf(path)).map((record) => (record.type === 'anchor' ? record.position : '')),
+    ).toEqual(Array.from({ length: 20 }, (_, n) => String(n + 1)));
+    expect(await exists(`${path}.19`)).toBe(true);
+    expect(await exists(`${path}.20`)).toBe(false);
+    expect((await readFile(`${path}.1`, 'utf8')).startsWith(link('ledger.log'))).toBe(true);
+    for (let n = 2; n <= 19; n += 1)
+      expect((await readFile(`${path}.${n}`, 'utf8')).startsWith(link(`ledger.log.${n - 1}`))).toBe(
+        true,
+      );
+  });
+
+  test('a torn last line stays at the end of the file it was in', async () => {
+    const path = await fileIn();
+    await ledgerFile({ path }).append([anchor(1)]);
+    await appendFile(path, '{"type":"anch');
+    await ledgerFile({ path, maxBytes: 1 }).append([anchor(2)]);
+    expect((await readFile(path, 'utf8')).endsWith('{"type":"anch')).toBe(true);
+    expect(await recordsOf(path)).toEqual([anchor(1), anchor(2)]);
+  });
+
+  test('a temporary file left by a crash before its link is ignored and the generation is published', async () => {
+    const path = await fileIn();
+    await ledgerFile({ path }).append([anchor(1)]);
+    await writeFile(`${path}.1.leftover.tmp`, 'leftover');
+    await ledgerFile({ path, maxBytes: 1 }).append([anchor(2)]);
+    expect(await readFile(`${path}.1`, 'utf8')).toBe(`${link('ledger.log')}${mark}${line(2)}`);
+    expect(await readFile(`${path}.1.leftover.tmp`, 'utf8')).toBe('leftover');
+    expect(await recordsOf(path)).toEqual([anchor(1), anchor(2)]);
+  });
+
+  test('refusedAppends keeps counting across a roll, and the sink keeps its id', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path, maxBytes: 1 });
+    await sink.append([anchor(1)]);
+    await mkdir(`${path}.1`);
+    await expect(sink.append([anchor(2)])).rejects.toThrow();
+    expect(sink.refusedAppends?.()).toBe(1);
+    await rm(`${path}.1`, { recursive: true });
+    await sink.append([anchor(3)]);
+    expect(sink.refusedAppends?.()).toBe(1);
+    expect(sink.id).toBe(`file:${path}`);
+    await mkdir(`${path}.2`);
+    await expect(sink.append([anchor(4)])).rejects.toThrow();
+    expect(sink.refusedAppends?.()).toBe(2);
+    await rm(`${path}.2`, { recursive: true });
+    expect(await recordsOf(path)).toEqual([anchor(1), anchor(3)]);
   });
 });
