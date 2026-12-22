@@ -4,7 +4,7 @@
 
 `deriveSurface` builds the surface (the app's public interface at one API version) from the app, with a hash and the problems it met.
 
-<!-- src: packages/core/src/surface/derive-surface.ts:30-41, packages/core/src/runtime/answer-runtime-queries.ts:147-150 -->
+<!-- src: packages/core/src/surface/derive-surface.ts:30-41, packages/core/src/runtime/answer-runtime-queries.ts:162-165 -->
 
 Reached from: [@keelwerk/core](../../packages/core/README.md), [Answer a surface or capabilities request](answer-a-surface-or-capabilities-request.md); the action `core.introspect` calls it in [answer-runtime-queries.ts](../../packages/core/src/runtime/answer-runtime-queries.ts).
 

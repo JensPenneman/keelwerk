@@ -208,6 +208,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Hold a connection slot](../concepts/hold-a-connection-slot.md) | A stream or socket opens | 5: 2 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Hold and record the replay ledger](../concepts/hold-and-record-the-replay-ledger.md) | The restore check calls replayLedger | 2: 2 other |
 | [Core](../../packages/core/README.md) | [Hold and restore a backend](../concepts/hold-and-restore-a-backend.md) | A call or job reaches a tenant | 2: 1 refused, 1 other |
+| [Core](../../packages/core/README.md) | [Inspect the queues](../concepts/inspect-the-queues.md) | An operator calls a job query | 6: 2 ok, 4 refused |
 | [Core](../../packages/core/README.md) | [Issue and reveal a secret](../concepts/issue-and-reveal-a-secret.md) | A handler yields a secret request | 6: 4 refused, 2 other |
 | [Core](../../packages/core/README.md) | [Issue and verify a token](../concepts/issue-and-verify-a-token.md) | A caller asks the key service | 7: 4 ok, 2 refused, 1 other |
 | [Core](../../packages/core/README.md) | [Judge a pokes token](../concepts/judge-a-pokes-token.md) | A resume token meets a pokes view | 6: 2 refused, 4 other |
@@ -588,6 +589,7 @@ Every package in the map is linked in the table below.
 | [CLI](../../packages/cli/docs/flows/README.md) | [Show API usage](../../packages/cli/docs/flows/show-api-usage.md) | An operator runs surface usage | 2: 1 ok, 1 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Pause a queue](../../packages/cli/docs/flows/pause-a-queue.md) | An operator runs jobs pause | 4: 1 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Resume a queue](../../packages/cli/docs/flows/resume-a-queue.md) | An operator runs jobs resume | 3: 1 ok, 2 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [Inspect the queues](../../packages/cli/docs/flows/inspect-the-queues.md) | An operator inspects the queues | 5: 2 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Explain a decision](../../packages/cli/docs/flows/explain-a-decision.md) | A developer runs explain | 2: 1 ok, 1 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Check a redecide request](../../packages/cli/docs/flows/check-a-redecide-request.md) | The explain command has --redecide | 4: 4 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Check an explain request](../../packages/cli/docs/flows/check-an-explain-request.md) | The explain command has no --redecide | 6: 6 other |

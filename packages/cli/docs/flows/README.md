@@ -188,20 +188,22 @@ Links in the map: [Create a backend](create-a-backend.md), [List backends](list-
 
 ### Queues
 
-The operator commands that pause and resume a queue of the deployment.
+The operator commands that inspect, pause and resume the queues of the deployment.
 
 ```mermaid
 flowchart LR
   F1[["Pause a queue"]]
   F2[["Resume a queue"]]
+  F3[["Inspect the queues"]]
   click F1 href "pause-a-queue.md"
   click F2 href "resume-a-queue.md"
+  click F3 href "inspect-the-queues.md"
   classDef link fill:#e0ecff,stroke:#1d4ed8,color:#000000
   classDef outside fill:#ffffff,stroke:#555555,stroke-dasharray:4 3,color:#000000
-  class F1,F2 link
+  class F1,F2,F3 link
 ```
 
-Links in the map: [Pause a queue](pause-a-queue.md), [Resume a queue](resume-a-queue.md).
+Links in the map: [Pause a queue](pause-a-queue.md), [Resume a queue](resume-a-queue.md), [Inspect the queues](inspect-the-queues.md).
 
 ### Connections and processes
 
@@ -321,6 +323,7 @@ Links in the map: [Run the command line](run-the-command-line.md), [Resolve the 
 | [Show API usage](show-api-usage.md)                                         | An operator runs surface usage        | 2: 1 ok, 1 other            |
 | [Pause a queue](pause-a-queue.md)                                           | An operator runs jobs pause           | 4: 1 ok, 3 other            |
 | [Resume a queue](resume-a-queue.md)                                         | An operator runs jobs resume          | 3: 1 ok, 2 other            |
+| [Inspect the queues](inspect-the-queues.md)                                 | An operator inspects the queues       | 5: 2 ok, 3 other            |
 | [Explain a decision](explain-a-decision.md)                                 | A developer runs explain              | 2: 1 ok, 1 other            |
 | [Check a redecide request](check-a-redecide-request.md)                     | The explain command has --redecide    | 4: 4 other                  |
 | [Check an explain request](check-an-explain-request.md)                     | The explain command has no --redecide | 6: 6 other                  |
@@ -348,3 +351,4 @@ Flows of other packages that this package hands over to:
 
 - [Pause a queue](../../../../docs/concepts/pause-a-queue.md), Core
 - [Resume a queue](../../../../docs/concepts/resume-a-queue.md), Core
+- [Inspect the queues](../../../../docs/concepts/inspect-the-queues.md), Core

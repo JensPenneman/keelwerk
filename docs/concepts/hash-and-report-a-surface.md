@@ -67,7 +67,7 @@ flowchart TD
 - **S7** The surface is derived at each API version of the app, or at each core version when the app has none.
 - **S8** Warnings are dropped. A problem with the same code, reference and module is kept once.
 
-<!-- src: packages/core/src/surface/derive-surface.ts:126, packages/core/src/runtime/answer-runtime-queries.ts:147-150, packages/core/src/dsl/define-app.ts:92, packages/core/src/surface/surface-hash.ts:6, packages/core/src/surface/composition-report.ts:40-105, packages/core/src/surface/composition-report.ts:106-110, packages/core/src/surface/surface-problems-of.ts:7-26 -->
+<!-- src: packages/core/src/surface/derive-surface.ts:126, packages/core/src/runtime/answer-runtime-queries.ts:162-165, packages/core/src/dsl/define-app.ts:92, packages/core/src/surface/surface-hash.ts:6, packages/core/src/surface/composition-report.ts:40-105, packages/core/src/surface/composition-report.ts:106-110, packages/core/src/surface/surface-problems-of.ts:7-26 -->
 
 ## Settings and limits
 

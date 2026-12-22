@@ -62,7 +62,7 @@ Links in the diagram: [Refresh the flag targeting](refresh-the-flag-targeting.md
 - **S4** A flag of level `principal` needs a targeting key; without one the answer is the default with `TARGETING_KEY_MISSING`, and no provider is asked.
 - **S5** The evaluation is counted once on the flag telemetry, and a provider failure is logged at error level. The document never holds a rule id, a rule version or a provider.
 
-<!-- src: packages/core/src/flags/evaluate-client-flag.ts:36-64, packages/core/src/flags/flag-client-id-of.ts:3-20, packages/core/src/flags/flag-context-of.ts:7-40, packages/core/src/runtime/answer-runtime-queries.ts:128-135 -->
+<!-- src: packages/core/src/flags/evaluate-client-flag.ts:36-64, packages/core/src/flags/flag-client-id-of.ts:3-20, packages/core/src/flags/flag-context-of.ts:7-40, packages/core/src/runtime/answer-runtime-queries.ts:143-150 -->
 
 ## Settings and limits
 

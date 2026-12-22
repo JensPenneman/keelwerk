@@ -88,12 +88,16 @@ The command line of keelwerk: it builds, checks, runs and operates a keelwerk pr
 | `dev`                        | Runs the project in development with restart on change.                                                                           |
 | `start`                      | Runs one process of the deployment in production mode.                                                                            |
 | `doctor`                     | Checks the environment, the layout and the deployment.                                                                            |
+| `jobs stats`                 | Shows the statistics per queue and capability set, dead letters included.                                                         |
+| `jobs lanes`                 | Shows the busiest lanes of every namespace, 20 unless `--limit` says otherwise.                                                   |
+| `jobs list`                  | Lists the dead letters, or the jobs of another `--state`, never their input.                                                      |
+| `jobs explain <id>`          | Explains why one job waits; `--namespace` names the namespace that holds the id.                                                  |
 | `jobs pause <queue>`         | Pauses a queue, with a stated reason, for a namespace or all and for one scope or all; running jobs finish, nothing new is taken. |
 | `jobs resume <queue>`        | Removes the pause of exactly the queue, namespace and scope given.                                                                |
 
 <!-- table:end -->
 
-<!-- src: packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/commands/jobs/jobs-routes.ts:8-13, packages/cli/src/commands/jobs/pause.ts:12-51, packages/cli/src/commands/jobs/resume.ts:9-43 -->
+<!-- src: packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/commands/jobs/jobs-routes.ts:11-24, packages/cli/src/commands/jobs/stats.ts:8-37, packages/cli/src/commands/jobs/lanes.ts:11-47, packages/cli/src/commands/jobs/list.ts:11-56, packages/cli/src/commands/jobs/explain.ts:8-35, packages/cli/src/commands/jobs/pause.ts:12-51, packages/cli/src/commands/jobs/resume.ts:9-43 -->
 
 ### Other parts
 
@@ -166,6 +170,7 @@ cd my-platform && pnpm install && pnpm exec keelwerk generate && pnpm exec keelw
 | [Show API usage](docs/flows/show-api-usage.md)                                         | An operator runs surface usage        | 2: 1 ok, 1 other            |
 | [Pause a queue](docs/flows/pause-a-queue.md)                                           | An operator runs jobs pause           | 4: 1 ok, 3 other            |
 | [Resume a queue](docs/flows/resume-a-queue.md)                                         | An operator runs jobs resume          | 3: 1 ok, 2 other            |
+| [Inspect the queues](docs/flows/inspect-the-queues.md)                                 | An operator inspects the queues       | 5: 2 ok, 3 other            |
 | [Explain a decision](docs/flows/explain-a-decision.md)                                 | A developer runs explain              | 2: 1 ok, 1 other            |
 | [Check a redecide request](docs/flows/check-a-redecide-request.md)                     | The explain command has --redecide    | 4: 4 other                  |
 | [Check an explain request](docs/flows/check-an-explain-request.md)                     | The explain command has no --redecide | 6: 6 other                  |
