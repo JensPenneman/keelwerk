@@ -57,14 +57,16 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
       });
       return id;
     };
-    const ok = async <T = Items>(action: string, input: unknown = {}): Promise<T> => {
-      const outcome = await runtime.invoker.invoke<unknown, Record<string, unknown>>({
+    const ask = (action: string, input: unknown) =>
+      runtime.invoker.invoke<unknown, Record<string, unknown>>({
         action,
         input,
         carrier: operator,
         requestId: crypto.randomUUID(),
         signal: new AbortController().signal,
       });
+    const ok = async <T = Items>(action: string, input: unknown = {}): Promise<T> => {
+      const outcome = await ask(action, input);
       if (!outcome.ok) throw outcome.error;
       return outcome.value as T;
     };
@@ -74,6 +76,7 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
       controlNs: runtime.control.namespace.id,
       enqueue,
       kill,
+      ask,
       ok,
     };
   }
@@ -180,5 +183,19 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
       error: { kind: 'unavailable', code: 'core.unavailable', message: 'down' },
       job: { id, state: 'dead', revision: 7, error: { message: 'down' } },
     });
+  });
+
+  test('an id above 9223372036854775807 is validation before its namespace is judged, known or not', async () => {
+    const { appNs, ask } = await setup();
+    for (const namespace of [undefined, appNs, 'nowhere']) {
+      const input = {
+        id: '9223372036854775808',
+        ...(namespace === undefined ? {} : { namespace }),
+      };
+      expect(await ask('core.jobExplanation', input), String(namespace)).toMatchObject({
+        ok: false,
+        error: { kind: 'validation' },
+      });
+    }
   });
 });

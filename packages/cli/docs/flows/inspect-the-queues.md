@@ -68,7 +68,7 @@ Links in the diagram: [Inspect the queues](../../../../docs/concepts/inspect-the
 
 - `core.jobList` takes the same flags and `--state`, and `core.jobExplanation` takes the `id` argument and `namespace`. Without `--namespace` the id must be held by one namespace.
 - `jobs list` shows the dead letters unless `--state` names `scheduled`, `available`, `waiting` or `running`.
-- A job or lane is named by its `id` and its `namespace`: copy both columns to `jobs explain`.
+- A job is named by its `id` and its `namespace`: copy both columns to `jobs explain`.
 - No output shows the input of a job.
 
 <!-- src: packages/cli/src/commands/jobs/stats.ts:23-37, packages/cli/src/commands/jobs/lanes.ts:26-46, packages/cli/src/commands/jobs/list.ts:17-55, packages/cli/src/commands/jobs/explain.ts:14-34, packages/cli/src/commands/jobs/job-limit-of.ts:4-11, packages/cli/src/context/deployment-level-profile.ts:31-36, packages/cli/src/commands/operator/run-operator-action.ts:41-63 -->
