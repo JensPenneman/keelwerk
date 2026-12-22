@@ -1034,6 +1034,14 @@ enum CoreFlagWatchItemType {
   RESTORED
 }
 
+enum CoreJobListState {
+  AVAILABLE
+  DEAD
+  RUNNING
+  SCHEDULED
+  WAITING
+}
+
 type CoreNamespace implements Node {
   """The fields a rule hides from the caller on this row."""
   _masked: [String!]!
@@ -2935,6 +2943,10 @@ type Query {
   coreFlagQueryChanges(filter: CoreFlagFilter, maxChanges: SafeInt, sinceQueryState: String!, sort: [CoreFlagSort!]): CoreFlagQueryChangesOutput
   coreFlags(after: String, before: String, filter: CoreFlagFilter, first: Int, includeArchived: Boolean, last: Int, sort: [CoreFlagSort!]): CoreFlagConnection!
   coreIntrospect: JSON
+  coreJobExplanation(id: String!, namespace: String): JSON
+  coreJobLanes(limit: SafeInt, namespace: String, queue: String): JSON
+  coreJobList(limit: SafeInt, namespace: String, queue: String, state: CoreJobListState): JSON
+  coreJobStats(backendId: String, namespace: String, queue: String): JSON
   coreMe: JSON
   coreNamespace(id: ID!): CoreNamespace
   coreNamespaceChanges(max: SafeInt, partition: String, since: String!): CoreNamespaceChangesOutput

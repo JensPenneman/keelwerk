@@ -4179,6 +4179,11 @@ Amended 2026-11-11: a job's causation has no `effectId`. A continuation job is c
 effect's `settled` record (`causation.eventId`), and `JobCarrier.causationId` is the one channel
 that carries a job's causation into `meta.causationId` of the events its command writes.
 
+Added 2026-12-22: `explain` answers `gone` for a job that left the queue, with the history's outcome
+when that is `succeeded`, `failed` or `dead`. For a job whose history row is `cancelled`, the `gone`
+explanation carries no `outcome`; the document of `core.jobExplanation` carries the history's outcome,
+`cancelled` included.
+
 Added 2026-11-11: the key mode `append` looks no pending job up: the new job joins the key's FIFO
 as a follower (`ordering: 'fifo-per-key'`), so every job of the key runs, in order. `keep`,
 `replace` and `coalesce` act on a pending job of the same key and lane (section 9.5.2).
@@ -7676,6 +7681,9 @@ export interface Catalogue { readonly tables: readonly TableSpec[] }
 ### 14.7 Retention, tombstones and erasure
 
 #### 14.7.1 Retention rules
+
+A dead letter whose history row was purged still explains (section 9.5.1): `explain` answers `dead`
+with the fixed `core.internal` error "The history row of this dead letter was purged.".
 
 Nothing in the chain is deleted until the operator adopts a rule. Rules are set per backend, with
 per-tenant overrides, stored in the control store and changed through operator actions
@@ -12693,11 +12701,11 @@ a module an app may leave out.
   table below. `transport-rest` keeps its own emitter; the comparison is information for Jens, not
   a switch.
 
-| orpc-conformance at 2026-11-11, 115 actions | `@keelwerk/transport-rest` | `@orpc/openapi` |
+| orpc-conformance at 2026-11-11, 119 actions | `@keelwerk/transport-rest` | `@orpc/openapi` |
 |---|---|---|
 | openapi | `"3.1.1"` | `"3.1.1"` |
-| operations | `141` | `115` |
-| schemas | `282` | `0` |
+| operations | `145` | `119` |
+| schemas | `290` | `0` |
 | problemDetails.errorMediaTypes | `["application/problem+json"]` | `["application/json"]` |
 | problemDetails.operationsWithDeclaredErrors | `3` | `3` |
 | problemDetails.declaredCodesDocumented | `2` | `2` |
@@ -17045,6 +17053,7 @@ export interface WorkClassStats {                     // JobQueue.stats per queu
   readonly meanRunSeconds: number
   readonly running: number
   readonly queued: number                             // available, scheduled and waiting, never running or dead (added 2026-11-11, section 9.5.5)
+  readonly dead: number                               // dead letters, so that none waits unseen (added 2026-12-22)
   readonly nextDueAt: Temporal.Instant | null
   readonly sloSeconds: number                         // queues.<q>.slo (an ISO 8601 duration, default 'PT30S') in seconds: target wait from due to start
 }
@@ -17179,6 +17188,13 @@ otherwise the call is refused as `validation` before anything changes (`replay` 
 too), and the refusal names only namespaces the caller may see. Listings print the namespace next
 to the id, and machine-readable output carries both as two members. `JobQueue.explain` stays a
 bare job id inside its namespace.
+
+Added 2026-12-22: `jobStats`, `jobLanes`, `jobList` and `jobExplanation` are answered by the runtime,
+for operators only, and no document carries a job's input. `keelwerk jobs stats [--queue] [--namespace]
+[--backend <id>]` prints the statistics of every namespace, dead letters included; `jobs lanes [--queue]
+[--namespace] [--limit]` the busiest lanes (default 20, at most 1000); `jobs list [--queue] [--namespace]
+[--state] [--limit]` the jobs in one state (default `dead`, limit default 100, at most 1000); and
+`jobs explain <id> [--namespace <id>]` why one job waits. A listing cut at its limit says so.
 
 ```
 $ keelwerk fleet scale explain worker

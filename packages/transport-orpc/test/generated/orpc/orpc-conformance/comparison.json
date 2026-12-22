@@ -2,12 +2,12 @@
   "format": "keelwerk.orpc-comparison/1",
   "app": "orpc-conformance",
   "apiVersion": "2026-11-11",
-  "actions": 115,
+  "actions": 119,
   "own": {
     "producer": "@keelwerk/transport-rest",
     "openapi": "3.1.1",
-    "operations": 141,
-    "schemas": 282,
+    "operations": 145,
+    "schemas": 290,
     "problemDetails": {
       "errorMediaTypes": [
         "application/problem+json"
@@ -35,7 +35,7 @@
   "orpc": {
     "producer": "@orpc/openapi",
     "openapi": "3.1.1",
-    "operations": 115,
+    "operations": 119,
     "schemas": 0,
     "problemDetails": {
       "errorMediaTypes": [
@@ -60,8 +60,8 @@
   },
   "differences": [
     "producer: own \"@keelwerk/transport-rest\", orpc \"@orpc/openapi\"",
-    "operations: own 141, orpc 115",
-    "schemas: own 282, orpc 0",
+    "operations: own 145, orpc 119",
+    "schemas: own 290, orpc 0",
     "problemDetails.errorMediaTypes: own [\"application/problem+json\"], orpc [\"application/json\"]",
     "pagination.pagedOperations: own 26, orpc 13",
     "pagination.linkHeader: own true, orpc false",

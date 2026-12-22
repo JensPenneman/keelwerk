@@ -1169,6 +1169,110 @@
     },
     {
       "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
+          "name": "id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        }
+      ],
+      "kind": "query",
+      "positionals": [],
+      "ref": "core.jobExplanation",
+      "route": "call core.jobExplanation",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
+          "name": "queue",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        },
+        {
+          "kind": "integer",
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "kind": "query",
+      "positionals": [],
+      "ref": "core.jobLanes",
+      "route": "call core.jobLanes",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
+          "name": "queue",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        },
+        {
+          "kind": "enum",
+          "name": "state",
+          "required": false
+        },
+        {
+          "kind": "integer",
+          "name": "limit",
+          "required": false
+        }
+      ],
+      "kind": "query",
+      "positionals": [],
+      "ref": "core.jobList",
+      "route": "call core.jobList",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
+          "name": "queue",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        },
+        {
+          "kind": "string",
+          "name": "backend-id",
+          "required": false
+        }
+      ],
+      "kind": "query",
+      "positionals": [],
+      "ref": "core.jobStats",
+      "route": "call core.jobStats",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
       "auth": "public",
       "flags": [],
       "kind": "query",
@@ -2933,5 +3037,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-w-3baeCko9tWy6f-I1xeik4ZU1fexvnEoepFe9ZbtH4"
+  "surface": "sha256-g1NOXOWAIbL3i5ClMYnJlbRyy3l-15tbseePnKgH3qw"
 }
