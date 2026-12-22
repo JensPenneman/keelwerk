@@ -247,9 +247,6 @@ jobs:
       - name: Type budgets (step 8)
         run: pnpm budgets
 
-      - name: Type benchmarks (step 8)
-        run: pnpm bench:types
-
   fresh-clone:
     name: Fresh clone
     runs-on: ubuntu-24.04

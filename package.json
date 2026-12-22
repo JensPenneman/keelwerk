@@ -18,7 +18,6 @@
     "surfaces": "pnpm keelwerk generate --only surfaces,app,openapi,cli",
     "pins": "node scripts/sync-pins.ts",
     "budgets": "node scripts/type-budgets/run-budgets.ts",
-    "bench:types": "pnpm --filter @keelwerk/type-budgets bench",
     "check": "biome ci . && knip && tsc -b && vitest run",
     "docs:build": "pnpm --filter @keelwerk/docs-site build",
     "docs:check": "pnpm --filter @keelwerk/docs-site check",

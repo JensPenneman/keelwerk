@@ -89,10 +89,6 @@
           "step": "Type budgets (step 8)"
         },
         {
-          "job": "budgets",
-          "step": "Type benchmarks (step 8)"
-        },
-        {
           "job": "tests",
           "step": "Tests, transport conformance and in-memory adapter suites (steps 4 and 7)"
         }

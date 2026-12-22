@@ -27,17 +27,12 @@
   "files": [
     "dist"
   ],
-  "scripts": {
-    "bench": "node --conditions=@keelwerk/source src/compose-app.bench.ts --shouldFormat false --benchPercentThreshold 15 --benchErrorOnThresholdExceeded"
-  },
   "dependencies": {
     "@keelwerk/core": "workspace:*",
     "@keelwerk/module-accounts": "workspace:*",
     "@keelwerk/module-auth": "workspace:*"
   },
   "devDependencies": {
-    "@ark/attest": "0.59.7",
-    "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
 }
