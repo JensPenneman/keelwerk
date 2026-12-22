@@ -80,8 +80,8 @@ export function sqlJobStore(ctx: SqlUnitContext, buffer: SqlCommitBuffer): SqlJo
     readied: () => buffer.readied(),
     enqueue: async (spec: StoredJobSpec): Promise<JobId> => sqlJobEnqueue(ctx, buffer, spec),
     bury: async (job, error) => sqlJobEnqueue(ctx, buffer, job, error),
-    replay: async (id) => sqlJobReplay(ctx, buffer, id),
-    discard: async (id, error) => sqlJobDiscard(ctx, id, error),
+    replay: async (id) => sqlGuard(async () => sqlJobReplay(ctx, buffer, id)),
+    discard: async (id, error) => sqlGuard(async () => sqlJobDiscard(ctx, id, error)),
 
     promote: async (queue, limit) => {
       ctx.writable();
