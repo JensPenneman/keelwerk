@@ -1,6 +1,6 @@
 # The image is built from a clean checkout of the commit, never from a working tree:
 #   git archive HEAD | docker build -f packages/docs-site/Dockerfile -
-FROM node:26.14.0-trixie AS build
+FROM node:26.15.1-trixie AS build
 WORKDIR /repository
 RUN npm install -g pnpm@12.23.0 --no-fund
 COPY . .

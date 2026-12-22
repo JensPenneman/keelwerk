@@ -7,7 +7,7 @@
 export function composeYaml(): string {
   return `services:
   app:
-    image: node:26.14.0-trixie
+    image: node:26.15.1-trixie
     working_dir: /app
     stop_grace_period: 70s
     volumes:

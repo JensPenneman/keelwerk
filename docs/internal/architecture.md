@@ -19056,7 +19056,7 @@ Licences not re-checked.
 | `eventsource` | 5.1.7 | 2026-12-01 | the server-sent events client of the tests |
 | pnpm | 12.23.0 (the `packageManager` pin) | 2026-11-22 | the workspace |
 | npm | 11.21.3 (release workflow) | 2026-11-18 | the release job that stages packages |
-| Node.js image | the tag in `pins/node.Dockerfile`, its source (the Debian variant: the root `prepare` script needs git) | 2026-12-09 (the pin date of `node:26.14.0-trixie`) | the container of `.launchway/compose.yaml` |
+| Node.js image | the tag in `pins/node.Dockerfile`, its source (the Debian variant: the root `prepare` script needs git) | 2026-12-22 (the pin date of `node:26.15.1-trixie`) | the container of `.launchway/compose.yaml` |
 | PostgreSQL image | the tag in `pins/postgres.Dockerfile`, its source | not recorded | the tests of `@keelwerk/testing` |
 
 ## Appendix B. Verified typing listing
