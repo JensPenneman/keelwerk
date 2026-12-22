@@ -198,4 +198,30 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
       });
     }
   });
+
+  test('lanes of equal counts in two namespaces: the lower lane id leads, whatever the namespace ids', async () => {
+    const { appNs, controlNs, enqueue, ok } = await setup();
+    const whereOf = (namespace: string) => (namespace === appNs ? 'app' : 'control');
+    // `early` sorts first by namespace id; its lane is made with the higher lane id.
+    const [early, late] = [appNs, controlNs].sort((a, b) => a.localeCompare(b));
+    if (early === undefined || late === undefined) throw new Error('two namespaces expected');
+    const laneIdOf = async (namespace: string, queue: string): Promise<number> => {
+      const answer = await ok('core.jobLanes', { queue, namespace });
+      return Number(answer.items[0]?.id);
+    };
+    const queue = 'answers-tie-id';
+    await enqueue(whereOf(late), { queue });
+    const lower = await laneIdOf(late, queue);
+    // Each new queue makes a new lane: raise the lane ids of `early` past `lower`.
+    for (let n = 0; ; n += 1) {
+      if (n > 500) throw new Error('the lane ids did not rise');
+      const filler = `answers-fill-${n}`;
+      await enqueue(whereOf(early), { queue: filler });
+      if ((await laneIdOf(early, filler)) >= lower) break;
+    }
+    await enqueue(whereOf(early), { queue });
+    expect(await laneIdOf(early, queue)).toBeGreaterThan(lower);
+    const merged = await ok('core.jobLanes', { queue });
+    expect(merged.items.map((item) => item.namespace)).toEqual([late, early]);
+  });
 });

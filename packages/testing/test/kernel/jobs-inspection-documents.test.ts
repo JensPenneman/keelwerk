@@ -183,5 +183,101 @@ describe.each(['memory', 'pglite'] as const)(
       await enqueue('app', { queue: 'docs-tie-queued', runAt: later });
       expect(await order('docs-tie-queued')).toEqual([appNs, controlNs]);
     });
+
+    test('a listed job shows its priority, group, dead-letter queue, lineage and creation time', async () => {
+      const { runtime, enqueue, ok } = await setup();
+      // Whole milliseconds: PGlite keeps microseconds.
+      const createdAt = Temporal.Instant.fromEpochMilliseconds(
+        runtime.clock.now().epochMilliseconds - 3_600_000,
+      );
+      const origin = crypto.randomUUID();
+      const id = await enqueue('app', {
+        queue: 'docs-meta',
+        priority: 'high',
+        group: { id: 'docs-group', concurrency: 2 },
+        deadLetter: 'docs-parking',
+        causation: { lineage: { depth: 2, origin } },
+        createdAt,
+      });
+      const listed = await ok('core.jobList', { queue: 'docs-meta', state: 'available' });
+      expect(listed.items).toEqual([
+        expect.objectContaining({
+          id,
+          kind: 'action',
+          priority: 'high',
+          group: 'docs-group',
+          deadLetter: 'docs-parking',
+          lineage: { depth: 2, origin },
+          createdAt: createdAt.toString(),
+        }),
+      ]);
+    });
+
+    test('an effect job shows its executor and effect id, a deadline job core.deadline and its effect id', async () => {
+      const { enqueue, ok } = await setup();
+      const effect = crypto.randomUUID();
+      const deadline = crypto.randomUUID();
+      const executorJob = await enqueue('app', {
+        queue: 'docs-effects',
+        kind: 'effect',
+        run: { executor: 'mail.send', effect },
+      });
+      const deadlineJob = await enqueue('app', {
+        queue: 'docs-effects',
+        kind: 'effect',
+        run: { effectDeadline: deadline },
+      });
+      const listed = await ok('core.jobList', { queue: 'docs-effects', state: 'available' });
+      expect(listed.items).toEqual([
+        expect.objectContaining({
+          id: executorJob,
+          kind: 'effect',
+          runs: 'mail.send',
+          effectId: effect,
+        }),
+        expect.objectContaining({
+          id: deadlineJob,
+          kind: 'effect',
+          runs: 'core.deadline',
+          effectId: deadline,
+        }),
+      ]);
+    });
+
+    test('a kernel deadline in the timers queue shows core.deadline as its module and the effect id as its key', async () => {
+      const { runtime, enqueue, ok } = await setup();
+      const effect = crypto.randomUUID();
+      const id = await enqueue('app', {
+        queue: 'timers',
+        kind: 'effect',
+        run: { effectDeadline: effect },
+        runAt: runtime.clock.now().add({ hours: 6 }),
+        key: { value: `core.deadline:${effect}`, onConflict: 'keep' },
+      });
+      const listed = await ok('core.jobList', { queue: 'timers', state: 'scheduled', limit: 1000 });
+      expect(listed.items.find((item) => item.id === id)).toMatchObject({
+        kind: 'effect',
+        runs: 'core.deadline',
+        effectId: effect,
+        module: 'core.deadline',
+        key: effect,
+      });
+    });
+
+    test('core.jobStats carries the earliest runAt as nextDueAt and core.jobLanes the oldest due runAt as oldestDueAt', async () => {
+      const { runtime, enqueue, ok } = await setup();
+      // Whole milliseconds: PGlite keeps microseconds. The runtime runs on the system clock, so
+      // every instant is set here from one reading of it.
+      const now = runtime.clock.now().epochMilliseconds;
+      const at = (hours: number) => Temporal.Instant.fromEpochMilliseconds(now + hours * 3_600_000);
+      await enqueue('app', { queue: 'docs-next-due', runAt: at(7) });
+      await enqueue('app', { queue: 'docs-next-due', runAt: at(6) });
+      const stats = await ok('core.jobStats', { queue: 'docs-next-due' });
+      expect(stats.items.map((item) => item.nextDueAt)).toEqual([at(6).toString()]);
+      await enqueue('app', { queue: 'docs-oldest-due', runAt: at(-1) });
+      await enqueue('app', { queue: 'docs-oldest-due', runAt: at(-2) });
+      const lanes = await ok('core.jobLanes', { queue: 'docs-oldest-due' });
+      expect(lanes.items.map((item) => item.oldestDueAt)).toEqual([at(-2).toString()]);
+    });
   },
 );
