@@ -79,10 +79,10 @@ jobs:
         run: pnpm keelwerk surface diff --base origin/main
 
       # The layer guard against its base: for every commit of the range and for the range as a whole, no
-      # list line is added that a removed line does not pair with. A pull request or manual run takes the
-      # merge base with origin/main (fetched in full above). A push takes the commit before it: an empty
-      # value fails, and so does a first push to main; a first push of another branch has no commit
-      # before it and takes the merge base with origin/main. A scheduled or manual run compares nothing.
+      # list line is added that a removed line does not pair with. The base comes from the event, chosen by
+      # scripts/core-layers-base.ts: a pull request takes its base commit, a push the commit before it, a
+      # new branch or tag the merge base with origin/main (fetched in full above). A base that cannot be
+      # had fails the step with its cause. A scheduled or manual run compares nothing.
       - name: Core layers against the base (step 9)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
@@ -90,24 +90,14 @@ jobs:
           EVENT: ${{ github.event_name }}
           BRANCH: ${{ github.ref }}
           BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          base=""
           case "$EVENT" in
             schedule | workflow_dispatch)
               echo "::notice::Scheduled or manual run: core layers not compared"
               exit 0 ;;
-            push)
-              if [ -z "$BEFORE" ]; then
-                echo "::error::The push has no 'before' commit: nothing to compare"
-                exit 1
-              fi
-              if [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-                base="$BEFORE"
-              elif [ "$BRANCH" = "refs/heads/main" ]; then
-                echo "::error::First push to main has no commit before it: nothing compared"
-                exit 1
-              fi ;;
           esac
+          base=$(node scripts/core-layers-base.ts) || exit 1
           KEELWERK_CORE_LAYERS_BASE="$base" node scripts/check-core-areas.ts --ratchet --fail-on-skip
 
   # The tests of step 4 and the in-memory suites of step 7, split by Vitest's --shard into one job

@@ -218,12 +218,11 @@ test('the verify job runs the core layer guard and its test file exists', () => 
   );
 });
 
-test('the core layer step never compares nothing on a push', () => {
+test('the core layer step takes its base from the event script', () => {
   const step = workflowJob(workflow, 'verify').split('- name: Core layers')[1] ?? '';
   expect(step).toContain('github.event.before');
-  expect(step).toContain('-z "$BEFORE"');
-  expect(step).toContain('refs/heads/main');
-  expect(step).toMatch(/push\)[\s\S]*exit 1/);
+  expect(step).toContain('github.event.pull_request.base.sha');
+  expect(step).toContain('base=$(node scripts/core-layers-base.ts) || exit 1');
 });
 
 // The whole step is compared, so a changed or added line (`|| true`, continue-on-error, a dropped flag) is red.
@@ -243,24 +242,14 @@ test('the core layer step is exactly the pinned step, with --fail-on-skip', () =
       `          EVENT: \${{ github.event_name }}`,
       `          BRANCH: \${{ github.ref }}`,
       `          BEFORE: \${{ github.event.before }}`,
+      `          PR_BASE: \${{ github.event.pull_request.base.sha }}`,
       '        run: |',
-      '          base=""',
       '          case "$EVENT" in',
       '            schedule | workflow_dispatch)',
       '              echo "::notice::Scheduled or manual run: core layers not compared"',
       '              exit 0 ;;',
-      '            push)',
-      '              if [ -z "$BEFORE" ]; then',
-      `                echo "::error::The push has no 'before' commit: nothing to compare"`,
-      '                exit 1',
-      '              fi',
-      '              if [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then',
-      '                base="$BEFORE"',
-      '              elif [ "$BRANCH" = "refs/heads/main" ]; then',
-      '                echo "::error::First push to main has no commit before it: nothing compared"',
-      '                exit 1',
-      '              fi ;;',
       '          esac',
+      '          base=$(node scripts/core-layers-base.ts) || exit 1',
       '          KEELWERK_CORE_LAYERS_BASE="$base" node scripts/check-core-areas.ts --ratchet --fail-on-skip',
     ].join('\n'),
   );
