@@ -1,3 +1,4 @@
+import type { WireError } from '../errors/wire-error.ts';
 import type { JobGroup } from '../jobs/job-group.ts';
 import type { JobAttempt } from './job-attempt.ts';
 import type { JobId } from './job-id.ts';
@@ -177,4 +178,25 @@ export interface JobStore {
   }): Promise<readonly JobRecord[]>;
   /** The lanes of the unit's reach, busiest first: due, then running, then queued descending, then lane id; at most `limit` (as `inspect`). */
   lanes(query: { readonly queue?: string; readonly limit: number }): Promise<readonly JobLane[]>;
+  /**
+   * Puts the dead job `id` of the unit's reach back to work (9.5.4): `available` at the unit's now, or
+   * `waiting` while another job of its FIFO key that is not dead is kept in its lane; attempt 0, lost
+   * leases 0, no worker, lease or start; input, causation and lineage kept; its history row removed.
+   * An `available` replay counts in its lane and readies its queue. No key policy, no queued cap.
+   * False when the reach holds no dead job `id`. A read-only unit throws.
+   */
+  replay(id: JobId): Promise<boolean>;
+  /**
+   * Removes the dead job `id` of the unit's reach (9.5.4). Its `dead` history row stays; when retention
+   * removed it, one is written with `error`. No lane count and no key release (death did both).
+   * False when the reach holds no dead job `id`. A read-only unit throws.
+   */
+  discard(id: JobId, error: WireError): Promise<boolean>;
+  /**
+   * Keeps `job` as a dead letter without queueing it (7.7): state `dead`, attempt 0, its lane and group
+   * written as `enqueue` writes them (a changed lane readies its queue, as there), no key policy, no
+   * follower, no queued cap, no lane move, and a `dead` history row with `error` (attempts 0, no start).
+   * Refused as `enqueue` refuses.
+   */
+  bury(job: StoredJobSpec, error: WireError): Promise<JobId>;
 }

@@ -99,6 +99,11 @@ export const coreErrorCodes: Readonly<Record<CoreErrorCode, ErrorSpec>> = Object
     message: 'The key of a reaction was empty or failed for the event.',
   },
   'core.job_lease_lost': { kind: 'unavailable', message: 'The job lease was lost.' },
+  'core.job_discarded': {
+    kind: 'unavailable',
+    message: 'An operator discarded the job.',
+    retryable: false,
+  },
   'core.capability_unplaceable': {
     kind: 'unsupported',
     message: 'No placement offers the required capability.',
@@ -117,6 +122,10 @@ export const coreErrorCodes: Readonly<Record<CoreErrorCode, ErrorSpec>> = Object
     message: 'An inline effect was requested inside the unit.',
   },
   'core.reaction_depth': { kind: 'internal', message: 'Inline reactions are nested too deeply.' },
+  'core.depth_bound': {
+    kind: 'internal',
+    message: 'A chain of asynchronous reactions reached its depth bound.',
+  },
   'core.effect_outcome_unknown': {
     kind: 'unavailable',
     message: 'The effect was abandoned and its destination may have acted.',

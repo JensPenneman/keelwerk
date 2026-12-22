@@ -6,7 +6,6 @@ import type { Job } from '../jobs/job.ts';
 import type { WorkerOptions } from '../jobs/worker-options.ts';
 import type { Clock } from '../kernel/clock.ts';
 import type { Logger } from '../observability/logger.ts';
-import { laneLimitsOf } from '../quotas/lane-limits-of.ts';
 import type { QuotaView } from '../quotas/quota-view.ts';
 import { backgroundRetryMs } from '../runtime/background-retry-ms.ts';
 import { eventLoopTurn } from './event-loop-turn.ts';
@@ -21,6 +20,7 @@ import type { QueueSource } from './queue-source.ts';
 import { renewLeases } from './renew-leases.ts';
 import { resolveJobReference } from './resolve-job-reference.ts';
 import { sourceReadiness } from './source-readiness.ts';
+import { storedJobSpecOf } from './stored-job-spec-of.ts';
 
 /** The tick never waits longer than this on the wall clock. */
 const maxTickMs = 1000;
@@ -253,13 +253,7 @@ export function createKernelQueue(options: KernelQueueOptions): KernelQueue {
     attend: (run) => {
       attended.push(run);
     },
-    enqueue: (job, unit) =>
-      unit.jobs.enqueue({
-        ...job,
-        kind: 'action' in job.run ? 'action' : 'effect',
-        ...laneLimitsOf(options.quotas, job.scope, job.queue),
-        createdAt: clock.now(),
-      }),
+    enqueue: (job, unit) => unit.jobs.enqueue(storedJobSpecOf(job, options.quotas, clock.now())),
     cancel: (queue, key, unit) => unit.jobs.cancel(queue, key),
     work: async (queue, handler, workerOptions) => {
       const fetcher = queueFetcher({
