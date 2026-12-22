@@ -1,10 +1,17 @@
-import type { ConsumerSpec, RuntimeServiceContext } from '@keelwerk/core';
+import type {
+  ConsumerSpec,
+  JobSpec,
+  RuntimeServiceContext,
+  StoredJobSpec,
+  Unit,
+} from '@keelwerk/core';
 import { isKeelwerkError } from '@keelwerk/core';
 import { startTestRuntime } from '@keelwerk/testing';
 import { libraryApp } from '@keelwerk/testing/fixtures';
 import { describe, expect, test } from 'vitest';
 import { consumers } from '../../src/consumers/consumers.ts';
 import { reactionDispatcher } from '../../src/dispatcher/reaction-dispatcher.ts';
+import { dispatchRegistry, eventOf } from './support/dispatch-registry.ts';
 
 function refusal(work: () => unknown): { kind: string; code: string } | undefined {
   try {
@@ -155,5 +162,83 @@ describe('the reaction dispatcher', () => {
       keySecret: new Uint8Array(32),
       limits: undefined,
     });
+  });
+});
+
+describe('consume at the depth bound', () => {
+  const origin = '0197a1c2-7b3e-7c11-9a55-aaaaaaaaaaaa';
+
+  /**
+   * The dispatcher with `maxDepth` 4 over `context`, an event at depth 4 that three reactions
+   * listen to, and a unit of its scope that keeps what it buries.
+   */
+  function atTheBound(context: object) {
+    const event = eventOf('trace.note.created', { lineage: { depth: 4, origin } });
+    const buried: StoredJobSpec[] = [];
+    const queued: JobSpec[] = [];
+    const unit = {
+      jobs: {
+        bury: (job: StoredJobSpec) => {
+          buried.push(job);
+          return Promise.resolve(String(buried.length));
+        },
+        queued: () => Promise.resolve(0),
+      },
+      rows: {
+        find: () => Promise.resolve({ rows: [] }),
+        findOne: () => Promise.resolve(undefined),
+      },
+      scope: event.scope,
+      namespace: { id: 'ns-1' },
+    } as unknown as Unit;
+    const build = reactionDispatcher({ maxDepth: 4 }) as unknown as (
+      context: RuntimeServiceContext,
+    ) => ConsumerSpec;
+    const spec = build({
+      namespaces: [{ namespace: { id: 'ns-1' }, registry: dispatchRegistry() }],
+      queue: {
+        enqueue: (job: JobSpec) => {
+          queued.push(job);
+          return Promise.resolve(String(queued.length));
+        },
+      },
+      log: { warn: () => undefined },
+      build: { id: 'build-1', revision: 1 },
+      clock: { now: () => Temporal.Instant.from('2026-03-01T08:00:01Z') },
+      ...context,
+    } as unknown as RuntimeServiceContext);
+    return { spec, unit, event, buried, queued };
+  }
+
+  test('consume hands the limits beforeBatch read to the bury', async () => {
+    const view = { queueOf: () => ({ running: 5, weight: 3 }) };
+    const { spec, unit, event, buried, queued } = atTheBound({
+      quotas: { fresh: async () => view },
+      keys: { derive: async () => new Uint8Array(32).fill(9) },
+    });
+    const prepared = await spec.beforeBatch?.(unit.scope);
+    await spec.consume([event], unit, prepared);
+    expect(queued).toEqual([]);
+    expect(buried).toHaveLength(3);
+    for (const job of buried) expect(job).toMatchObject({ laneCap: 5, laneWeight: 3 });
+  });
+
+  test('consume of the old bare-secret shape derives the secret and still buries, at the default lane cap', async () => {
+    let derived = 0;
+    const { spec, unit, event, buried } = atTheBound({
+      keys: {
+        derive: async () => {
+          derived += 1;
+          return new Uint8Array(32).fill(9);
+        },
+      },
+    });
+    await spec.consume([event], unit, new Uint8Array(32).fill(9));
+    expect(derived).toBe(1);
+    expect(buried).toHaveLength(3);
+    for (const job of buried) {
+      expect(job.laneCap).toBe(4);
+      expect(job).not.toHaveProperty('laneWeight');
+    }
   });
 });

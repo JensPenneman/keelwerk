@@ -60,7 +60,7 @@ const runtime = await startTestRuntime(libraryApp, { eventWorkers: [worker] });
 - `worker.settled()` waits until every runner has no batch left; `worker.unpark()` replays a parked stream.
 - A deployment lists `consumers()`, `erasure()` and `retention()` as its event workers; the package needs only [Core](../core/README.md).
 
-<!-- src: packages/events/test/dispatcher/reaction-dispatcher.test.ts:85-88, packages/events/test/dispatcher/reaction-dispatcher.test.ts:109-112, packages/events/src/consumers/consumers.ts:29-44, packages/events/src/consumers/consumers.ts:54-71, packages/events/src/consumers/consumers-worker.ts:2-12, packages/core/src/events/event-worker.ts:4-5 -->
+<!-- src: packages/events/test/dispatcher/reaction-dispatcher.test.ts:92-95, packages/events/test/dispatcher/reaction-dispatcher.test.ts:116-119, packages/events/src/consumers/consumers.ts:29-44, packages/events/src/consumers/consumers.ts:54-71, packages/events/src/consumers/consumers-worker.ts:2-12, packages/core/src/events/event-worker.ts:4-5 -->
 
 ## Flows
 

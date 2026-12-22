@@ -51,7 +51,7 @@ flowchart TD
 | E2  | `core.validation` | A spec has an empty id, an id used twice, a `core.` id without the dispatcher mark, or a `maxAttempts` below 1.                       | `start` throws the error (kind `validation`); `settled()` rejects with it. | [reaction-dispatcher.test.ts](../../test/dispatcher/reaction-dispatcher.test.ts): "a builder that returns a spec named core. without the mark is refused at start" |
 | E3  | `core.validation` | `runs` claims `asyncReactions` and no consumer is the reaction dispatcher.                                                            | `start` throws the error (kind `validation`); `settled()` rejects with it. | `packages/events/src/consumers/consumers.ts:183-190`                                                                                                               |
 
-<!-- src: packages/events/src/consumers/consumers.ts:182-190, packages/events/src/consumers/consumers.ts:212-217, packages/events/src/consumers/consumers.ts:218-220, packages/events/test/dispatcher/reaction-dispatcher.test.ts:93-106, packages/events/test/dispatcher/reaction-dispatcher.test.ts:109 -->
+<!-- src: packages/events/src/consumers/consumers.ts:182-190, packages/events/src/consumers/consumers.ts:212-217, packages/events/src/consumers/consumers.ts:218-220, packages/events/test/dispatcher/reaction-dispatcher.test.ts:100-113, packages/events/test/dispatcher/reaction-dispatcher.test.ts:116 -->
 
 ## Steps
 
