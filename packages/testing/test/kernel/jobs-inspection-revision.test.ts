@@ -69,6 +69,13 @@ describe.each(['memory', 'pglite'] as const)(
       return { runtime, enqueueAhead, explain, plant, unplant };
     }
 
+    test('a job above the revision of every live work process explains as revision', async () => {
+      const { enqueueAhead, explain } = await setup();
+      const explained = await explain(await enqueueAhead());
+      expect(explained).toMatchObject({ state: 'available', waitingFor: 'revision' });
+      expect(String(explained.detail)).toContain(`enqueued at revision ${ahead};`);
+    });
+
     test('a ready work process silent for 30 seconds or a stopped one does not count', async () => {
       const { runtime, enqueueAhead, explain, plant, unplant } = await setup();
       const id = await enqueueAhead();
