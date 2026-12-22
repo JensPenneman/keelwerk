@@ -1,7 +1,20 @@
+import type { QueuePause } from '@keelwerk/core';
 import { describe, expect, test } from 'vitest';
 import { enqueueAll, jobSpecOf, ownQueue, startWatched } from './support/worker-kit.ts';
 
 const namespaceScope = { level: 'namespace', reason: 'test' } as const;
+
+function pauseOf(over: Partial<QueuePause> = {}): QueuePause {
+  return {
+    namespaceId: null,
+    queue: 'smtpq',
+    scopeId: null,
+    pausedBy: { kind: 'user', id: 'op', via: 'test' },
+    reason: 'maintenance',
+    pausedAt: Temporal.Instant.from('2026-03-01T07:00:00Z'),
+    ...over,
+  };
+}
 
 describe('the kernel queue keeps one registration per work call', () => {
   test('draining one handle keeps the other worker of the same options object in the explanation', async () => {
@@ -70,6 +83,40 @@ describe('the kernel queue inspects its own jobs', () => {
       expect(['slot', 'cap']).toContain(
         afterDrain.state === 'available' ? afterDrain.waitingFor : undefined,
       );
+    } finally {
+      await runtime.stop();
+    }
+  });
+
+  test("the kernel queue explains with the pauses of the job's queue: whole, of its scope, of another namespace", async () => {
+    const { runtime } = await startWatched();
+    try {
+      const tenantId = runtime.tenants.acme.id;
+      let pauses: QueuePause[] = [pauseOf()];
+      const queue = ownQueue(runtime, {
+        pauses: { list: async (name) => pauses.filter((pause) => pause.queue === name) },
+      });
+      await enqueueAll(runtime, queue, [jobSpecOf(runtime, { queue: 'smtpq' })]);
+      const [job] = await runtime.adapter.unit(
+        runtime.namespace,
+        namespaceScope,
+        (unit) => unit.jobs.inspect({ queue: 'smtpq', limit: 10 }),
+        { readOnly: true },
+      );
+      const explain = () => queue.explain(job?.id ?? '');
+      expect(await explain()).toEqual({
+        state: 'available',
+        waitingFor: 'paused',
+        detail: 'the queue "smtpq" is paused',
+      });
+      pauses = [pauseOf({ scopeId: tenantId })];
+      expect(await explain()).toEqual({
+        state: 'available',
+        waitingFor: 'paused',
+        detail: `the queue "smtpq" is paused for the scope ${tenantId}`,
+      });
+      pauses = [pauseOf({ namespaceId: 'another-namespace' })];
+      expect(await explain()).toMatchObject({ state: 'available', waitingFor: 'slot' });
     } finally {
       await runtime.stop();
     }
