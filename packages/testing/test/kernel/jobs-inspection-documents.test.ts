@@ -156,5 +156,32 @@ describe.each(['memory', 'pglite'] as const)(
       expect(lanes.items).toHaveLength(1);
       expect(typeof lanes.items[0]?.oldestDueAt).toBe('string');
     });
+
+    test('core.jobLanes of equal due across namespaces: the lane that runs more leads, then the one that queues more', async () => {
+      const { runtime, enqueue, take, ok } = await setup();
+      const appNs = runtime.namespace.id;
+      const controlNs = runtime.control.namespace.id;
+      const order = async (queue: string) =>
+        (await ok('core.jobLanes', { queue })).items.map((item) => item.namespace);
+      // running decides: control due 1 running 1, app due 1 running 0; then app due 1 running 2.
+      await enqueue('control', { queue: 'docs-tie' });
+      await enqueue('control', { queue: 'docs-tie' });
+      await take('control', 'docs-tie', 1);
+      await enqueue('app', { queue: 'docs-tie' });
+      expect(await order('docs-tie')).toEqual([controlNs, appNs]);
+      await enqueue('app', { queue: 'docs-tie' });
+      await enqueue('app', { queue: 'docs-tie' });
+      await take('app', 'docs-tie', 2);
+      expect(await order('docs-tie')).toEqual([appNs, controlNs]);
+      // queued decides: due 1 and running 0 on both; control queues 2, then app queues 3.
+      const later = runtime.clock.now().add({ hours: 6 });
+      await enqueue('control', { queue: 'docs-tie-queued' });
+      await enqueue('control', { queue: 'docs-tie-queued', runAt: later });
+      await enqueue('app', { queue: 'docs-tie-queued' });
+      expect(await order('docs-tie-queued')).toEqual([controlNs, appNs]);
+      await enqueue('app', { queue: 'docs-tie-queued', runAt: later });
+      await enqueue('app', { queue: 'docs-tie-queued', runAt: later });
+      expect(await order('docs-tie-queued')).toEqual([appNs, controlNs]);
+    });
   },
 );
