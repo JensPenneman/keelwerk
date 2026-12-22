@@ -238,7 +238,7 @@
         "packages/data/src/migrations/compare-catalogue.ts",
         "packages/data/src/migrations/diff-snapshots.ts",
         "packages/data/src/sql/compile-comparison.ts",
-        "packages/data/src/sql/sql-job-store.ts",
+        "packages/data/src/sql/sql-job-enqueue.ts",
         "packages/data/src/sql/sql-row-query-oracle.test.ts",
         "packages/docs-site/src/checks/check-content.ts",
         "packages/events/src/consumers/create-consumer-runner.ts",

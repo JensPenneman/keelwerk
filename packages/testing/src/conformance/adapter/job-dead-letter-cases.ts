@@ -6,7 +6,8 @@ import { conformanceWait } from './conformance-wait.ts';
 import { jobStoreHelpers } from './job-store-helpers.ts';
 import { storedJob } from './stored-job.ts';
 
-const { tenantA } = conformanceScopes;
+const { tenantA, tenantB } = conformanceScopes;
+const namespaceScope = { level: 'namespace', reason: 'conformance' } as const;
 const failure = (code: string): WireError => ({
   kind: 'unavailable',
   code: 'core.unavailable',
@@ -244,6 +245,25 @@ function discardAndBuryCases(subject: Subject, k: Kit): void {
     const id = await bury(storedJob({ run: { action: 'a', input: 9 } }));
     expect(await replay(id)).toBe(true);
     expect(inputs(await take('w1'))).toEqual([9]);
+  });
+
+  test('replay and discard reach the dead jobs of the unit scope only, a namespace unit reaches every scope', async () => {
+    const id = await bury();
+    expect(await subject.run(tenantB, (unit) => unit.jobs.replay(id))).toBe(false);
+    expect(await subject.run(tenantB, (unit) => unit.jobs.discard(id, buriedError))).toBe(false);
+    expect(await stateOf(id)).toBe('dead');
+    expect(await subject.run(namespaceScope, (unit) => unit.jobs.replay(id))).toBe(true);
+    expect(await stateOf(id)).toBe('available');
+    const other = await bury();
+    expect(await subject.run(namespaceScope, (unit) => unit.jobs.discard(other, buriedError))).toBe(
+      true,
+    );
+    expect((await recordOf(other)).kept).toBeNull();
+  });
+
+  test('replay and discard answer false for an id that is no number', async () => {
+    expect(await replay('abc')).toBe(false);
+    expect(await discard('1; drop')).toBe(false);
   });
 
   test('in a read-only unit replay, discard and bury throw', async () => {
