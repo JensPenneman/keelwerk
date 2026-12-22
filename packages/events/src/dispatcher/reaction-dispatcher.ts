@@ -1,10 +1,25 @@
-import type { ConsumerSpec, Registry, RuntimeServiceContext } from '@keelwerk/core';
+import type { ConsumerSpec, QuotaView, Registry, RuntimeServiceContext } from '@keelwerk/core';
 import { errors, jobKeyInfo } from '@keelwerk/core';
 import { dispatcherMark } from './dispatcher-mark.ts';
 import { dispatcherSelector } from './dispatcher-selector.ts';
 import { enqueueReactionJobs } from './enqueue-reaction-jobs.ts';
 import { pauseScopeAtCap } from './pause-scope-at-cap.ts';
 import type { ReactionDispatcherOptions } from './reaction-dispatcher-options.ts';
+
+/** What `beforeBatch` hands to `consume`: the key secret and the limits the cache answered. */
+interface Prepared {
+  readonly keySecret: Uint8Array;
+  readonly limits: QuotaView | undefined;
+}
+
+function isPrepared(value: unknown): value is Prepared {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'keySecret' in value &&
+    value.keySecret instanceof Uint8Array
+  );
+}
 
 const defaultQueued = 10_000;
 const defaultHoldMs = 1000;
@@ -64,8 +79,8 @@ export function reactionDispatcher(
       beforeBatch: async (scope) => {
         // Asked before the batch's unit, so the lanes of the reaction jobs it enqueues take the
         // limits of the cache as they are now (the kernel queue reads them, `createKernelQueue`).
-        await context.quotas?.fresh();
-        return context.keys.derive(scope, jobKeyInfo, 32);
+        const limits = await context.quotas?.fresh();
+        return { keySecret: await context.keys.derive(scope, jobKeyInfo, 32), limits };
       },
       consume: async (events, unit, prepared) => {
         const registry = registries.get(unit.namespace.id);
@@ -81,10 +96,10 @@ export function reactionDispatcher(
           events,
           queue: context.queue,
           // Without `beforeBatch` (a direct call of `consume`) the secret is derived here.
-          keySecret:
-            prepared instanceof Uint8Array
-              ? prepared
-              : await context.keys.derive(unit.scope, jobKeyInfo, 32),
+          keySecret: isPrepared(prepared)
+            ? prepared.keySecret
+            : await context.keys.derive(unit.scope, jobKeyInfo, 32),
+          ...(isPrepared(prepared) ? { limits: prepared.limits } : {}),
           log: context.log,
           maxDepth,
           ...(options.meter === undefined ? {} : { meter: options.meter }),

@@ -67,8 +67,8 @@ flowchart TD
 - **S3** The lane counts jobs that are available, scheduled or waiting. The batch's own jobs are not weighed, so one batch can pass the cap by its own jobs.
 - **S4** Reactions are taken in module order. Only async reactions count.
 - **S5** Transient records and events of a process's own stream are skipped. An event of the deployment scope gets no job.
-- **S6** A job is one level deeper than its event. A deeper job than `maxDepth` is queued for no reaction.
-- **S7** One warning names the reaction, the chain's start, the event and the depth. The count `depth_bound` rises once per refused reaction. The checkpoint still advances.
+- **S6** A job is one level deeper than its event. A deeper job than `maxDepth` is queued for no reaction; it is kept as a dead letter.
+- **S7** One warning names the reaction, the chain's start, the event and the depth. The count `depth_bound` rises once per refused reaction, and the job is buried with `core.depth_bound`, its lineage kept. The checkpoint still advances.
 - **S8** A key that throws, is empty or is not text gives that reaction's job alone a failure when it runs. Other reactions' jobs are not held back.
 
 <!-- src: packages/events/src/dispatcher/reaction-dispatcher.ts:64-69, packages/events/src/dispatcher/reaction-dispatcher.ts:54-56, packages/events/src/dispatcher/pause-scope-at-cap.ts:4-15, packages/events/src/dispatcher/enqueue-reaction-jobs.ts:77, packages/events/src/dispatcher/enqueue-reaction-jobs.ts:82-89, packages/events/src/dispatcher/enqueue-reaction-jobs.ts:91-103, packages/events/src/dispatcher/enqueue-reaction-jobs.ts:106-145 -->

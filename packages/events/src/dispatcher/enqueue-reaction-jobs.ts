@@ -3,6 +3,7 @@ import type {
   JobQueue,
   Logger,
   Meter,
+  QuotaView,
   ReactionEntry,
   Registry,
   StoredEvent,
@@ -11,6 +12,7 @@ import type {
 import {
   asyncReactionEventOf,
   countReactionFault,
+  depthBoundWireError,
   isProcessStream,
   nextReactionLineage,
   processJobInstance,
@@ -19,6 +21,7 @@ import {
   reactionKeyError,
   reactionMatches,
   reactionsInModuleOrder,
+  storedJobSpecOf,
 } from '@keelwerk/core';
 
 /** Whether the reaction's key is the queue's: only an ordered, coalescing or process reaction groups by it. */
@@ -37,6 +40,8 @@ export interface EnqueueReactionJobsInput {
    * digests the parts of a job key.
    */
   readonly keySecret: Uint8Array;
+  /** The view the cache answered before the unit; the default lane cap when absent. */
+  readonly limits?: QuotaView | undefined;
   /** Where a reaction whose key failed is logged (its id and the error code only). */
   readonly log: Logger;
   /** The deepest lineage a reaction job may have (`ReactionDispatcherOptions.maxDepth`). */
@@ -67,8 +72,9 @@ export interface EnqueueReactionJobsInput {
  * together; nothing but `key` runs module code.
  *
  * The depth bound (7.7): the job of an event is one reaction job deeper than the event
- * (`nextReactionLineage`), and a job deeper than `maxDepth` is not queued, for any reaction, before
- * any key is computed: one warning with the reaction, the chain's start, the event and the depth,
+ * (`nextReactionLineage`), and a job deeper than `maxDepth` is not queued, for any reaction, after
+ * its key and instance are computed: it is kept as a dead letter (`jobs.bury`, `core.depth_bound`,
+ * its lineage kept), with one warning with the reaction, the chain's start, the event and the depth,
  * and one `depth_bound` count per refused reaction. The checkpoint advances; the batch's other
  * events are dispatched as usual.
  */
@@ -88,19 +94,6 @@ export async function enqueueReactionJobs(input: EnqueueReactionJobsInput): Prom
     for (const reaction of reactions) {
       if (!reactionMatches(reaction, event.type) || !reactionDecidesIn(reaction, event.scope))
         continue;
-      if (lineage.depth > input.maxDepth) {
-        input.log.warn(
-          'a chain of reactions reached its depth bound and a reaction was not queued',
-          {
-            reaction: reaction.id,
-            origin: lineage.origin,
-            event: event.eventId,
-            depth: lineage.depth,
-          },
-        );
-        countReactionFault('depth_bound', reaction.id, input.meter);
-        continue;
-      }
       let declaredKey: string | undefined;
       let keyError: string | undefined;
       if (usesKey(reaction)) {
@@ -129,20 +122,32 @@ export async function enqueueReactionJobs(input: EnqueueReactionJobsInput): Prom
       if (reaction.process === true && declaredKey !== undefined) {
         instance = await processJobInstance(unit, reaction, event, declaredKey, keySecret);
       }
-      await input.queue.enqueue(
-        reactionJob({
-          reaction,
-          event,
-          declaredKey,
-          ...instance,
-          lineage,
-          ...(keyError === undefined ? {} : { keyError }),
-          build: input.build,
-          now: input.now,
-          keySecret,
-        }),
-        unit,
-      );
+      const job = reactionJob({
+        reaction,
+        event,
+        declaredKey,
+        ...instance,
+        lineage,
+        ...(keyError === undefined ? {} : { keyError }),
+        build: input.build,
+        now: input.now,
+        keySecret,
+      });
+      if (lineage.depth > input.maxDepth) {
+        input.log.warn(
+          'a chain of reactions reached its depth bound and a reaction was not queued',
+          {
+            reaction: reaction.id,
+            origin: lineage.origin,
+            event: event.eventId,
+            depth: lineage.depth,
+          },
+        );
+        countReactionFault('depth_bound', reaction.id, input.meter);
+        await unit.jobs.bury(storedJobSpecOf(job, input.limits, input.now), depthBoundWireError);
+        continue;
+      }
+      await input.queue.enqueue(job, unit);
       count += 1;
     }
   }

@@ -1,4 +1,12 @@
-import type { JobQueue, JobSpec, Logger, Meter, Unit } from '@keelwerk/core';
+import type {
+  JobQueue,
+  JobSpec,
+  Logger,
+  Meter,
+  QuotaView,
+  StoredJobSpec,
+  Unit,
+} from '@keelwerk/core';
 import { describe, expect, test } from 'vitest';
 import { enqueueReactionJobs } from '../../src/dispatcher/enqueue-reaction-jobs.ts';
 import { dispatchRegistry, eventOf, reactionKeys } from './support/dispatch-registry.ts';
@@ -12,8 +20,13 @@ const maxDepth = 4;
 /** Three async reactions listen to `trace.note.created`: `plain`, `ordered` and `every`. */
 const listening = ['trace.every', 'trace.ordered', 'trace.plain'];
 
-function run(events: Parameters<typeof enqueueReactionJobs>[0]['events'], bound = maxDepth) {
+function run(
+  events: Parameters<typeof enqueueReactionJobs>[0]['events'],
+  bound = maxDepth,
+  limits?: QuotaView,
+) {
   const specs: JobSpec[] = [];
+  const buried: { job: StoredJobSpec; error: unknown }[] = [];
   const queue = {
     enqueue: (spec: JobSpec) => {
       specs.push(spec);
@@ -21,6 +34,12 @@ function run(events: Parameters<typeof enqueueReactionJobs>[0]['events'], bound 
     },
   } as unknown as JobQueue;
   const unit = {
+    jobs: {
+      bury: (job: StoredJobSpec, error: unknown) => {
+        buried.push({ job, error });
+        return Promise.resolve(String(buried.length));
+      },
+    },
     rows: {
       find: () => Promise.resolve({ rows: [] }),
       findOne: () => Promise.resolve(undefined),
@@ -46,10 +65,11 @@ function run(events: Parameters<typeof enqueueReactionJobs>[0]['events'], bound 
     keySecret: new Uint8Array(32).fill(9),
     log,
     maxDepth: bound,
+    limits,
     meter,
     build,
     now,
-  }).then((count) => ({ count, specs, warnings, counted }));
+  }).then((count) => ({ count, specs, buried, warnings, counted }));
 }
 const actionsOf = (specs: readonly JobSpec[]) =>
   specs.map((spec) => ('action' in spec.run ? spec.run.action : '')).sort();
@@ -57,8 +77,9 @@ const actionsOf = (specs: readonly JobSpec[]) =>
 describe('the depth bound of the reaction dispatcher', () => {
   test('an event at depth maxDepth - 1 gets jobs at maxDepth with its origin', async () => {
     const event = eventOf('trace.note.created', { lineage: { depth: maxDepth - 1, origin } });
-    const { count, specs, warnings, counted } = await run([event]);
+    const { count, specs, buried, warnings, counted } = await run([event]);
     expect(count).toBe(3);
+    expect(buried).toEqual([]);
     expect(actionsOf(specs)).toEqual(listening);
     for (const spec of specs) {
       expect(spec.causation.lineage).toEqual({ depth: maxDepth, origin });
@@ -67,13 +88,32 @@ describe('the depth bound of the reaction dispatcher', () => {
     expect(counted).toEqual([]);
   });
 
-  test('an event at maxDepth queues nothing for any reaction, logs one line per reaction with origin and reaction id, counts depth_bound once each, and computes no key', async () => {
+  test('a reaction past the bound is buried with core.depth_bound and its lineage, not queued', async () => {
     reactionKeys.seen = 0;
     const event = eventOf('trace.note.created', { lineage: { depth: maxDepth, origin } });
-    const { count, specs, warnings, counted } = await run([event]);
+    const limits = {
+      queueOf: () => ({ running: 5, weight: 3 }),
+    } as unknown as QuotaView;
+    const { count, specs, buried } = await run([event], maxDepth, limits);
     expect(count).toBe(0);
     expect(specs).toEqual([]);
-    expect(reactionKeys.seen).toBe(0);
+    expect(buried).toHaveLength(3);
+    expect(reactionKeys.seen).toBeGreaterThan(0);
+    for (const { job, error } of buried) {
+      expect(error).toMatchObject({ kind: 'internal', code: 'core.depth_bound' });
+      expect(job.causation.lineage).toEqual({ depth: maxDepth + 1, origin });
+      expect(job.kind).toBe('action');
+      expect(job.createdAt).toEqual(now);
+      expect(job).toMatchObject({ laneCap: 5, laneWeight: 3 });
+    }
+    expect(buried.map(({ job }) => ('action' in job.run ? job.run.action : '')).sort()).toEqual(
+      listening,
+    );
+  });
+
+  test('the warn line and the depth_bound count stay', async () => {
+    const event = eventOf('trace.note.created', { lineage: { depth: maxDepth, origin } });
+    const { warnings, counted } = await run([event]);
     expect(warnings).toHaveLength(3);
     expect(warnings.map((entry) => entry.message)).toEqual(
       Array(3).fill('a chain of reactions reached its depth bound and a reaction was not queued'),

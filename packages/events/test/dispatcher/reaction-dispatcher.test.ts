@@ -116,14 +116,15 @@ describe('the reaction dispatcher', () => {
     }
   });
 
-  test('a batch asks the quota cache before its unit opens, and then derives its key secret', async () => {
+  test('beforeBatch answers the key secret and the fresh limits', async () => {
     const order: string[] = [];
+    const view = { queueOf: () => ({ running: 5, weight: 3 }) };
     const context = {
       namespaces: [],
       quotas: {
         fresh: async () => {
           order.push('fresh');
-          return { limitOf: () => ({ kind: 'count', value: 0 }), queueOf: () => undefined };
+          return view;
         },
       },
       keys: {
@@ -139,7 +140,7 @@ describe('the reaction dispatcher', () => {
     const prepared = await build(context).beforeBatch?.({ level: 'tenant' } as never);
     // The lanes of the reaction jobs of the batch take the limits the cache answers now.
     expect(order).toEqual(['fresh', 'derive']);
-    expect(prepared).toBeInstanceOf(Uint8Array);
+    expect(prepared).toEqual({ keySecret: new Uint8Array(32), limits: view });
   });
 
   test('without a quota cache the batch derives its key secret only', async () => {
@@ -150,8 +151,9 @@ describe('the reaction dispatcher', () => {
     const build = reactionDispatcher() as unknown as (
       context: RuntimeServiceContext,
     ) => ConsumerSpec;
-    await expect(
-      build(context).beforeBatch?.({ level: 'tenant' } as never),
-    ).resolves.toBeInstanceOf(Uint8Array);
+    await expect(build(context).beforeBatch?.({ level: 'tenant' } as never)).resolves.toEqual({
+      keySecret: new Uint8Array(32),
+      limits: undefined,
+    });
   });
 });
