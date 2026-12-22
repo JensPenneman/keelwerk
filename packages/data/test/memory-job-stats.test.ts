@@ -7,6 +7,8 @@ import { namespaceScope } from './support/namespace-scope.ts';
 import { tenantScope } from './support/tenant-scope.ts';
 import { tenantTwo } from './support/tenant-two.ts';
 
+const two = tenantTwo.level === 'tenant' ? tenantTwo.tenantId : '';
+
 const request = {
   limit: 10,
   capabilitySets: [''],
@@ -47,7 +49,7 @@ describe('memory job stats mean run time', () => {
     const memory = openMemory();
     await runFor(memory, tenantScope, 'commands', 10);
     await runFor(memory, tenantTwo, 'commands', 30);
-    const rows = await stats(memory, 'commands', [tenantTwo.tenantId ?? '']);
+    const rows = await stats(memory, 'commands', [two]);
     expect(rows.map((row) => row.meanRunSeconds)).toEqual([30]);
   });
 
