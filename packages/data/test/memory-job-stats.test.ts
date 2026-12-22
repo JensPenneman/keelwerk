@@ -22,9 +22,17 @@ async function runFor(
   scope: StorageScope,
   queue: string,
   seconds: number,
+  capability?: readonly string[],
 ): Promise<void> {
-  await memory.run(scope, (unit) => unit.jobs.enqueue(jobSpec({ queue, scope: scope as Scope })));
-  const { jobs } = await memory.run(namespaceScope, (unit) => unit.jobs.take(queue, 'w1', request));
+  await memory.run(scope, (unit) =>
+    unit.jobs.enqueue(
+      jobSpec({ queue, scope: scope as Scope, ...(capability ? { capability } : {}) }),
+    ),
+  );
+  const capabilitySets = [capability?.join(',') ?? ''];
+  const { jobs } = await memory.run(namespaceScope, (unit) =>
+    unit.jobs.take(queue, 'w1', { ...request, capabilitySets }),
+  );
   memory.clock.advance(seconds * 1000);
   const attempt = jobs[0]?.attempt ?? { jobId: '', attempt: 0 };
   await memory.run(namespaceScope, (unit) =>
@@ -63,6 +71,17 @@ describe('memory job stats mean run time', () => {
     await runFor(memory, tenantScope, 'commands', 10);
     const rows = await stats(memory, 'commands');
     expect(rows.map((row) => row.meanRunSeconds)).toEqual([10]);
+  });
+
+  test('every class of the queue carries its one mean, also a class whose scope never ran a job', async () => {
+    const memory = openMemory();
+    await memory.run(tenantScope, (unit) => unit.jobs.enqueue(jobSpec()));
+    await runFor(memory, tenantTwo, 'commands', 30, ['gpu']);
+    const rows = await stats(memory, 'commands');
+    expect(rows.map((row) => [row.capabilities, row.meanRunSeconds])).toEqual([
+      [[], 30],
+      [['gpu'], 30],
+    ]);
   });
 
   test('a scope id filter keeps only the histories of those scopes', async () => {
