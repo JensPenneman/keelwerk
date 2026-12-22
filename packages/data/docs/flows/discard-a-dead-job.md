@@ -59,7 +59,7 @@ flowchart TD
 - **S4** The job's `dead` history row stays. When retention removed it, the statement writes one with the error the caller gives. Death already gave back the lane count and the key.
 - **S5** The answer is `true` when the statement returned a row.
 
-<!-- src: packages/data/src/sql/sql-job-discard.ts:8-11, packages/data/src/sql/sql-job-discard.ts:18-30, packages/core/src/storage/is-job-id.ts:1-6, packages/data/src/sql/postgres/discard-job-statement.ts:24-32, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:141, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:217 -->
+<!-- src: packages/data/src/sql/sql-job-discard.ts:8-11, packages/data/src/sql/sql-job-discard.ts:18-30, packages/core/src/storage/is-job-id.ts:1-6, packages/data/src/sql/postgres/discard-job-statement.ts:24-32, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:141, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:217, packages/adapter-postgres/test/job-store-dead-letter-race.postgres.test.ts:61 -->
 
 ## Settings and limits
 
