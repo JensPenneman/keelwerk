@@ -5437,7 +5437,7 @@ by `keelwerk db introspect --check`.
 
 | Tool | Version checked (2026-10-08 to 2026-10-28) | Role |
 |---|---|---|
-| TypeScript | 7.1.2 (builds and checks; with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.1.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
+| TypeScript | 7.1.2 (moved 2026-12-23; builds and checks; with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.1.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
 | Node.js | 26 (26.13.0, checked on 2026-11-04) | runs `.ts` sources directly through type stripping; ships `Temporal` natively, so no polyfill (decision 19b); `node:crypto` provides Argon2id and AES-256-GCM |
 | `@types/node` | 26.6.12 (moved and checked 2026-12-22) | the Node 26 declarations that `"types": ["node"]` loads |
 | pnpm | 12.23.0 locally | workspace |
@@ -19034,9 +19034,10 @@ against the workspace's exact pins. Licences not re-checked.
 The entries of A.1, A.2, A.8 and A.9 are the records of the days they were checked; this block holds
 what the workspace pins after the dependency update of 2026-11-18 (below 1.0.0 every dependency is
 an exact pin at its newest release that pnpm's one-day install hold admits). Checked against the npm
-registry on 2026-11-18; the rows moved by the updates of 2026-11-23, 2026-12-09 and 2026-12-22 on
-those days. The update of 2026-12-22 did not read publication dates: its cells say "moved
-2026-12-22", the day of the move, not the day of the release. Licences not re-checked.
+registry on 2026-11-18; the rows moved by the updates of 2026-11-23, 2026-12-09, 2026-12-22 and
+2026-12-23 on those days. The updates of 2026-12-22 and 2026-12-23 did not read publication dates:
+their cells say "moved" and the day of the move, not the day of the release. Licences not
+re-checked.
 
 | Package | Version | Published | Use here |
 |---|---|---|---|
@@ -19046,6 +19047,7 @@ those days. The update of 2026-12-22 did not read publication dates: its cells s
 | `@trpc/server` / `@trpc/client` | 11.31.3 (A.1: 11.19.0) | 2026-11-24 | `@keelwerk/transport-trpc` |
 | `@orpc/server` / `@orpc/client` / `@orpc/openapi` | 1.17.4 (A.8: 1.16.1) | moved 2026-12-22 | `@keelwerk/transport-orpc` |
 | `@types/node` | 26.6.12 (A.8: 26.6.5) | moved 2026-12-22 | the Node 26 declarations |
+| `typescript` | 7.1.2 (A.8: 7.0.2) | moved 2026-12-23 | `tsc -b`, the type tests and the type budgets; 6.0.3 stays as the CLI's `typescript-6` alias |
 | `vitest` | 5.1.2 (A.9: 5.0.5) | 2026-11-25 | tests; the peer of `@keelwerk/testing` is `>=5.0.5 <6.0.0` |
 | `@biomejs/biome` | 2.6.11 (A.1: 2.5.15) | moved 2026-12-22 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
 | `knip` | 6.57.0 | moved 2026-12-22 | unused files, exports and dependencies (section 23.12) |
