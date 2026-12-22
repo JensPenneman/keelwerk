@@ -807,6 +807,10 @@ sections it touched.
      pins of this entry stay for now, for two reasons: attest 0.58 needs TypeScript 7.1 or later, and
      the newest stable release is 7.0.2 (7.1 is a beta); the CLI alias holds for the compiler API in
      JavaScript, which 7.x does not ship. The type-budget tool moves to 7 with the next planned step.
+     Amendment 2026-12-22 (WP-147): attest leaves the repository; the composition-type benchmarks
+     are four budget lines (`compose-app-*`) counted by the gate on TypeScript 7.0.2; every count
+     of the gate runs with one checker; `packages/type-budgets` keeps the counted programs and no
+     TypeScript 6. The CLI alias holds, as amended on 2026-11-18.
 139. **Positioned loads in the row store** (S-19). `RowQuery.positioned?: true` makes the adapter
      read the scope counter in the same statement and return `RowPage.position`; the kernel issues
      positioned single loads as `find` with `first: 1`, and a locked load reads its position with

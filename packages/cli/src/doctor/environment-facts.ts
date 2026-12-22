@@ -4,7 +4,7 @@ export interface EnvironmentFacts {
   readonly node: string;
   /** The installed `typescript` of the workspace root, which builds. */
   readonly typescript: string | undefined;
-  /** The `typescript-6` the CLI itself runs on, which the layout pass and attest use. */
+  /** The `typescript-6` the CLI itself runs on, which the layout pass uses. */
   readonly typescriptSix: string | undefined;
   readonly pnpm: string | undefined;
   /** The version of the root `packageManager` field. */

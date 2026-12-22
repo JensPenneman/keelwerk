@@ -223,8 +223,8 @@ Packages and modules:
   `@keelwerk-examples/app-portal`, and `modules/` once it has modules of its own; the workspace
   lists `packages/*`, `examples/*/apps/*`, `examples/*/modules/*` and `spikes/*` (register entry
   165).
-- `packages/type-budgets` (private): the attest benchmarks on their own exact TypeScript 6.0.3,
-  beside the gate in `scripts/type-budgets/` (register entries 136 and 138).
+- `packages/type-budgets` (private): the programs of the compose-app budget lines, counted by the
+  gate in `scripts/type-budgets/` on TypeScript 7 (register entries 136 and 138).
 
 What M1 ships of designs that span milestones (register section N; architecture.md is the design,
 these are M1's limits):

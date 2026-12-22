@@ -5,7 +5,7 @@ import { majorOf } from './major-of.ts';
 
 /**
  * The environment (section 13.12, S-01): Node 26 or later, TypeScript 7 for builds and 6.0 where
- * the layout pass and attest run, the pnpm version the root pins and the Biome version the preset
+ * the layout pass runs, the pnpm version the root pins and the Biome version the preset
  * expects. The packages declare no `engines` field in M1, so this check is where Node is enforced.
  */
 export function checkEnvironment(facts: EnvironmentFacts): readonly DoctorFinding[] {

@@ -5425,13 +5425,12 @@ by `keelwerk db introspect --check`.
 
 | Tool | Version checked (2026-10-08 to 2026-10-28) | Role |
 |---|---|---|
-| TypeScript | 7.0.2 (builds and checks; still the latest on 2026-10-28, with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for tools that need the compiler API: attest in the private package `packages/type-budgets/`, which has its own exact `typescript` 6.0.3, and the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.0.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
+| TypeScript | 7.0.2 (builds and checks; still the latest on 2026-10-28, with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.0.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
 | Node.js | 26 (26.13.0, checked on 2026-11-04) | runs `.ts` sources directly through type stripping; ships `Temporal` natively, so no polyfill (decision 19b); `node:crypto` provides Argon2id and AES-256-GCM |
 | `@types/node` | 26.6.11 (2026-11-26, checked 2026-11-27) | the Node 26 declarations that `"types": ["node"]` loads |
 | pnpm | 12.23.0 locally | workspace |
 | Biome | 2.6.10 | the only formatter and linter |
 | Vitest | 5.1.2 with `--typecheck`; expect-type 1.4.0 | unit, integration and type tests |
-| @ark/attest | 0.59.6 (alpha; needs TypeScript 6) | instantiation budgets on the composition types, in `packages/type-budgets/` |
 | OpenTelemetry | api 1.10.0, SDK 3.1.2 | section 11 |
 
 Compiler options are in section 13.3. Consequences the DSL respects: no enums, no namespaces, no
@@ -5718,11 +5717,11 @@ CI runs, in order, on Node 26 (the baseline of section 13.2):
    14.10 and the dual-evaluation suite of section 8.6 on every adapter the milestone ships
    (PostgreSQL, PGlite and in-memory from M1; MySQL and SQLite from M5, roadmap.md);
 8. the type budgets of section 13.11: instantiation counts per app with
-   `tsc -p <app> --extendedDiagnostics` (and `--generateTrace` for diagnosis; both work on
-   TypeScript 7.0.2, Appendix B), declaration size per module package, and no TS7056, TS2742,
-   TS4023 or TS2883 (decision 101; each of the four fails CI); attest benchmarks for the core's
-   composition types run on TypeScript 6.0.3, which attest still needs, in
-   `packages/type-budgets/`;
+   `tsc -p <program> --extendedDiagnostics --checkers 1` (and `--generateTrace` for diagnosis; both
+   work on TypeScript 7.0.2, Appendix B), declaration size per module package, and no TS7056,
+   TS2742, TS4023 or TS2883 (decision 101; each of the four fails CI); the composition-type lines
+   `compose-app-*` of `budgets.json` count what `defineApp` adds over 3 and 25 small modules
+   (programs in `packages/type-budgets/test`);
 9. `keelwerk surface diff --base origin/main` (section 18.6): derives the surface of every API
    version of each app on both sides and classifies every change as breaking (an action or an
    output field removed; an output field made optional; a new required input field; an input type
@@ -5960,8 +5959,13 @@ and four more actions) has 11,776 bytes per manifest and 56,064 per package, its
 
 Typing parts against their bases costs about 36,000 instantiations per module, linear in the
 module count, and parts in files cost 0.8 % more than one file per module, so the one-part-per-file
-layout of section 23 has no type-check price worth naming. attest benchmarks in the private
-package `packages/type-budgets/` guard the composition types of `@keelwerk/core`.
+layout of section 23 has no type-check price worth naming. The `compose-app-*` lines of
+`scripts/type-budgets/budgets.json` guard the composition types of `@keelwerk/core`.
+
+Every count of the gate runs with one checker (`--checkers 1`): TypeScript 7 splits a program's
+files over several checkers and the same type read from different declarations then counts
+differently by how the files fall (WP-115 measured the same router type at two figures by default
+and at one with one checker).
 
 **The generated manifest in the budget.** `tsc` sees `module.generated.ts` as written, so the
 budgets and traces measure the generated literal itself: one import and one entry per part, the
@@ -5975,7 +5979,7 @@ the manifest's type cost fails the budget like any other change.
 Checks the environment and the project, then the deployment:
 
 - Node 26 or later (the baseline, section 13.2); TypeScript 7.0 for builds (and 6.0 only where
-  attest runs); the pnpm version;
+  the CLI alias runs); the pnpm version;
   the Biome version the preset expects (compared as strings today, an open point of section 13.9,
   register entry 495);
 - every `tsconfig.json`: the options of section 13.3, an explicit `rootDir`, `customConditions`
@@ -17265,7 +17269,7 @@ keelwerk/
                              `drive` for pure handlers with answers as data (section 7.9.6), the runtime fixtures
                              (subpath /fixtures, section 23.8); vitest a peer dependency, because the adapter suites
                              import it at runtime
-    type-budgets/            private: the attest benchmarks with their own exact TypeScript 6.0.3 (section 13.11)
+    type-budgets/            private: the measured programs of the compose-app budget lines (section 13.11)
     biome-config/            @keelwerk/biome-config: the Biome preset, the GritQL plugins and their fixtures
   examples/
     portal/                  the accounts and authentication app of the M1 slice (roadmap.md), this repository's CI
@@ -18271,7 +18275,7 @@ Decided, by the register's number, with the date and the sections that apply eac
 | 135 | The kit (oracle, descriptors with every kind, fast-check arbitraries, the unsealing oracle) is `@keelwerk/data/conformance`; the scenario suites and `describeAdapterConformance({ name, factory, placement, networked })` are in `@keelwerk/testing` (M1 plan S-15) | 2026-11-04 | 14.10, 22 |
 | 136 | Apps with other module counts get their counts at their first green build plus 15 %, recorded in `scripts/type-budgets/budgets.json` (M1 plan S-16) | 2026-11-04 | 13.11 |
 | 137 | Step 8 of CI fails on TS7056, TS2742, TS4023 and TS2883 (decision 101) (M1 plan S-17) | 2026-11-04 | 13.8 |
-| 138 | attest runs in the private package `packages/type-budgets/` with its own exact `typescript` 6.0.3; the CLI imports the compiler API as `typescript-6` (`npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.0.2 (M1 plan S-18) | 2026-11-04 | 13.2, 13.8, 13.11, 22, roadmap M1 |
+| 138 | The composition-type benchmarks are the `compose-app-*` lines of `scripts/type-budgets/budgets.json`, counted by the gate on TypeScript 7.0.2 with one checker, from the programs in `packages/type-budgets/test`; the CLI imports the compiler API as `typescript-6` (`npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.0.2 (M1 plan S-18) | 2026-11-04 | 13.2, 13.8, 13.11, 22, roadmap M1 |
 | 139 | `RowQuery.positioned?: true` makes the adapter read the scope counter in the same statement and return `RowPage.position`; the kernel issues positioned single loads as `find` with `first: 1`, and a locked load reads its position with `EventStore.head()` in a statement after the lock (M1 plan S-19) | 2026-11-04 | 14.3.2 |
 | 140 | M1 resolves `byHostname` (over `core.domain`) and `byHeader`; `byScopeKey` and `byPath` are typed and refused at boot with the named problem `scopeDirectoryUnavailable` until the scope directory of gap G2 exists (M1 plan S-20) | 2026-11-04 | gap G2, roadmap M1 |
 | 141 | A draft built from an id carries no expected version: the kernel loads and locks the row at apply, uses its version and records that load in `reads`; a missing row is `not_found`, and such a draft never answers `core.version_mismatch` (M1 plan S-21) | 2026-11-04 | 8.5, 15.1.6 |
@@ -18995,7 +18999,6 @@ Licences not re-checked.
 | `@orpc/server` / `@orpc/client` / `@orpc/openapi` | 1.17.3 (A.8: 1.16.1) | 2026-12-01 | `@keelwerk/transport-orpc` |
 | `@types/node` | 26.6.11 (A.8: 26.6.5) | 2026-11-26 | the Node 26 declarations |
 | `vitest` | 5.1.2 (A.9: 5.0.5) | 2026-11-25 | tests; the peer of `@keelwerk/testing` is `>=5.0.5 <6.0.0` |
-| `@ark/attest` | 0.59.6 (A.1: 0.57.0) | 2026-12-07 | instantiation budgets on the composition types, in `packages/type-budgets/` (needs TypeScript 6) |
 | `@biomejs/biome` | 2.6.10 (A.1: 2.5.15) | 2026-12-03 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
 | `knip` | 6.53.0 | 2026-12-06 | unused files, exports and dependencies (section 23.12) |
 | `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.1.2 | 2026-12-02 | tracing and metrics (section 11) |
