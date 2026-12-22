@@ -2,6 +2,7 @@ import type { JobAttempt, JobGroup, JobStore, PurgedJob } from '@keelwerk/core';
 import { cancelsRunningAttempt, erasureAction, errors } from '@keelwerk/core';
 import { memoryAdjustLane } from './memory-adjust-lane.ts';
 import { memoryJobComplete } from './memory-job-complete.ts';
+import { memoryJobDiscard } from './memory-job-discard.ts';
 import { memoryJobEnqueue } from './memory-job-enqueue.ts';
 import { memoryJobFinish } from './memory-job-finish.ts';
 import { memoryJobGroups } from './memory-job-groups.ts';
@@ -13,6 +14,7 @@ import { memoryJobPurgeHistory } from './memory-job-purge-history.ts';
 import { memoryJobQueued } from './memory-job-queued.ts';
 import { memoryJobRelease } from './memory-job-release.ts';
 import { memoryJobReleaseAttempts } from './memory-job-release-attempts.ts';
+import { memoryJobReplay } from './memory-job-replay.ts';
 import { memoryJobScopes } from './memory-job-scopes.ts';
 import { memoryJobStats } from './memory-job-stats.ts';
 import { memoryJobTake } from './memory-job-take.ts';
@@ -150,5 +152,8 @@ export function memoryJobStore(ctx: MemoryUnitContext): MemoryJobStore {
     keyed: async (queue, key) => memoryJobKeyed(ctx, queue, key),
     schedules: () => memoryScheduleStore(ctx),
     release: async (attempts, worker) => memoryJobReleaseAttempts(ctx, attempts, worker),
+    replay: async (id) => memoryJobReplay(ctx, id),
+    discard: async (id, error) => memoryJobDiscard(ctx, id, error),
+    bury: async (job, error) => memoryJobEnqueue(ctx, job, error),
   };
 }

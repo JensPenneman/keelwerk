@@ -13,6 +13,7 @@ export interface MemoryJobTables {
   putJob(job: MemoryJob): void;
   deleteJob(id: number): void;
   putHistory(row: MemoryHistory): void;
+  deleteHistory(jobId: string): void;
 }
 
 /** The tables of one scope's queue; the groups are namespace-wide and reached through `memoryJobGroups`. */
@@ -37,6 +38,10 @@ export function memoryJobTables(ctx: MemoryUnitContext, scopeId: string): Memory
     putHistory: (row) => {
       ctx.writable();
       ctx.tx.write<MemoryHistory>(`history/${scopeId}`).set(row.jobId, row);
+    },
+    deleteHistory: (jobId) => {
+      ctx.writable();
+      ctx.tx.write<MemoryHistory>(`history/${scopeId}`).delete(jobId);
     },
   };
 }

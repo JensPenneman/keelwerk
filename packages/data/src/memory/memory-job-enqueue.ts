@@ -1,4 +1,4 @@
-import type { JobId, Scope, StorageScope, StoredJobSpec } from '@keelwerk/core';
+import type { JobId, Scope, StorageScope, StoredJobSpec, WireError } from '@keelwerk/core';
 import {
   checkLaneMembers,
   errors,
@@ -7,7 +7,9 @@ import {
   reactionQueue,
 } from '@keelwerk/core';
 import { memoryAdjustLane } from './memory-adjust-lane.ts';
+import { memoryBuryHistory } from './memory-bury-history.ts';
 import { memoryCapabilitySet } from './memory-capability-set.ts';
+import type { MemoryJob } from './memory-job.ts';
 import { memoryJobFinish } from './memory-job-finish.ts';
 import { memoryJobGroups } from './memory-job-groups.ts';
 import { memoryJobIsQueued } from './memory-job-is-queued.ts';
@@ -53,9 +55,14 @@ function recordQueuedCap(
  * Inserts a job in the unit of its cause (9.5.2): upserts the lane, applies the key policy to a
  * pending job of the same key and lane, and counts the job on the lane when it is due. A job whose
  * time has not come stays `scheduled`; a FIFO follower stays `waiting`. The job's scope must be
- * the unit's: no unit spans two scopes (14.3.6).
+ * the unit's: no unit spans two scopes (14.3.6). A `buried` job (the error it died of) is kept as a
+ * dead letter instead: no key policy, no follower, no queued cap, no lane count, and a `dead` history row.
  */
-export function memoryJobEnqueue(ctx: MemoryUnitContext, spec: StoredJobSpec): JobId {
+export function memoryJobEnqueue(
+  ctx: MemoryUnitContext,
+  spec: StoredJobSpec,
+  buried?: WireError,
+): JobId {
   ctx.writable();
   checkLaneMembers(spec);
   const scopeId = ctx.scopeId();
@@ -104,7 +111,7 @@ export function memoryJobEnqueue(ctx: MemoryUnitContext, spec: StoredJobSpec): J
 
   const runAt = spec.runAt ?? now;
   const key = spec.key;
-  if (key !== undefined && key.onConflict !== 'append') {
+  if (buried === undefined && key !== undefined && key.onConflict !== 'append') {
     const found = [...tables.jobs().values()].find(
       (job) =>
         job.laneKey === laneKey && job.spec.key?.value === key.value && memoryJobIsQueued(job),
@@ -169,13 +176,13 @@ export function memoryJobEnqueue(ctx: MemoryUnitContext, spec: StoredJobSpec): J
       (job) => job.laneKey === laneKey && job.spec.key?.value === key.value && job.state !== 'dead',
     );
   const due = Temporal.Instant.compare(runAt, now) <= 0;
-  const state = follower ? 'waiting' : due ? 'available' : 'scheduled';
+  const state = buried ? 'dead' : follower ? 'waiting' : due ? 'available' : 'scheduled';
   ctx.state.sequences.job += 1;
   const id = ctx.state.sequences.job;
   // The cap is an instruction for the commit tail and the weight lives on the lane: a stored job,
   // like a SQL row, never holds either.
   const { laneWeight: _laneWeight, queuedCap, ...stored } = spec;
-  tables.putJob({
+  const job: MemoryJob = {
     id,
     scopeId,
     laneKey,
@@ -187,7 +194,12 @@ export function memoryJobEnqueue(ctx: MemoryUnitContext, spec: StoredJobSpec): J
     leaseUntil: null,
     lostLeases: 0,
     startedAt: null,
-  });
+  };
+  tables.putJob(job);
+  if (buried !== undefined) {
+    memoryBuryHistory(ctx, tables, job, buried);
+    return String(id);
+  }
   recordQueuedCap(ctx, scopeId, spec.queue, queuedCap);
   if (state === 'available') {
     memoryAdjustLane(tables, laneKey, (lane) => ({ ...lane, enqueued: lane.enqueued + 1 }));
