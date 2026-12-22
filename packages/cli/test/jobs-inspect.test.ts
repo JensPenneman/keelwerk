@@ -67,6 +67,17 @@ describe('jobs stats, lanes, list and explain (21.9)', () => {
     expect(run.stderr).toContain('the list is cut at 5 rows');
   });
 
+  test('jobs lanes sends its queue and namespace', async () => {
+    const { fake, bodies } = setup({ items: [], truncated: false });
+    const run = await runCliWith(
+      ['jobs', 'lanes', '--queue', 'commands', '--namespace', 'ns-a', '--output', 'json'],
+      fake.host,
+    );
+    expect(run.code).toBe(0);
+    expect(bodies[0]).toMatchObject({ action: 'core.jobLanes' });
+    expect(bodies[0]?.input).toEqual({ queue: 'commands', namespace: 'ns-a' });
+  });
+
   test('jobs lanes prints the namespace next to the id', async () => {
     const lane = {
       id: '3',
