@@ -94,5 +94,19 @@ describe.each(['memory', 'pglite'] as const)(
         await unplant(planted);
       }
     });
+
+    test('a ready work process of a higher revision that beat 20 seconds ago counts: the job waits for a slot', async () => {
+      const { runtime, enqueueAhead, explain, plant, unplant } = await setup();
+      const id = await enqueueAhead();
+      const planted: string[] = [];
+      try {
+        const beat = runtime.clock.now().subtract({ seconds: 20 });
+        planted.push(await plant({ state: 'ready', heartbeatAt: beat }));
+        expect(await explain(id)).toMatchObject({ state: 'available', waitingFor: 'slot' });
+      } finally {
+        await unplant(planted);
+      }
+      expect(await explain(id)).toMatchObject({ state: 'available', waitingFor: 'revision' });
+    });
   },
 );
