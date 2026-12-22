@@ -15,13 +15,21 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
 
   async function setup() {
     const runtime = await running;
-    const app = { adapter: runtime.adapter, namespace: runtime.namespace };
-    const spec = (over: Partial<StoredJobSpec> & { readonly queue: string }) =>
-      jobOf(runtime, over);
-    const enqueue = (job: StoredJobSpec): Promise<string> =>
-      app.adapter.unit(app.namespace, acmeScope(runtime) as never, (unit) =>
-        unit.jobs.enqueue(job),
+    const targets = {
+      app: { adapter: runtime.adapter, namespace: runtime.namespace, scope: acmeScope(runtime) },
+      control: { ...runtime.control, scope: { level: 'deployment' } as const },
+    };
+    type Where = keyof typeof targets;
+    /** Enqueues a job of the fixture's spec in the app or the control namespace, at that one's scope. */
+    const enqueue = (
+      where: Where,
+      over: Partial<StoredJobSpec> & { readonly queue: string },
+    ): Promise<string> => {
+      const { adapter, namespace, scope } = targets[where];
+      return adapter.unit(namespace, scope as never, (unit) =>
+        unit.jobs.enqueue(jobOf(runtime, { scope: scope as StoredJobSpec['scope'], ...over })),
       );
+    };
     const ok = async <T = Items>(action: string, input: unknown = {}): Promise<T> => {
       const outcome = await runtime.invoker.invoke<unknown, Record<string, unknown>>({
         action,
@@ -33,17 +41,46 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
       if (!outcome.ok) throw outcome.error;
       return outcome.value as T;
     };
-    return { appNs: runtime.namespace.id, spec, enqueue, ok };
+    return { appNs: runtime.namespace.id, controlNs: runtime.control.namespace.id, enqueue, ok };
   }
 
   test('without a ready work process the revision is not judged: a serving process does not count', async () => {
-    const { appNs, spec, enqueue, ok } = await setup();
-    const id = await enqueue(
-      spec({ queue: 'answers-rev', build: { id: 'ahead', revision: 2_000_000_000 } }),
-    );
+    const { appNs, enqueue, ok } = await setup();
+    const id = await enqueue('app', {
+      queue: 'answers-rev',
+      build: { id: 'ahead', revision: 2_000_000_000 },
+    });
     expect(await ok('core.jobExplanation', { id, namespace: appNs })).toMatchObject({
       state: 'available',
       waitingFor: 'slot',
     });
+  });
+
+  test('core.jobLanes merges the namespaces busiest first: a busier control lane leads, also under a limit', async () => {
+    const { appNs, controlNs, enqueue, ok } = await setup();
+    const queue = 'answers-merge';
+    for (let n = 0; n < 3; n += 1) await enqueue('control', { queue });
+    await enqueue('app', { queue });
+    const every = await ok('core.jobLanes', { queue });
+    expect(every.items.map((item) => [item.namespace, item.due])).toEqual([
+      [controlNs, 3],
+      [appNs, 1],
+    ]);
+    const cut = await ok('core.jobLanes', { queue, limit: 1 });
+    expect(cut.items.map((item) => item.namespace)).toEqual([controlNs]);
+    expect(cut.truncated).toBe(true);
+  });
+
+  test('core.jobLanes of one namespace that holds more lanes than the limit says truncated', async () => {
+    const { appNs, enqueue, ok } = await setup();
+    const queue = 'answers-cut';
+    await enqueue('app', { queue, priority: 'high' });
+    await enqueue('app', { queue, priority: 'low' });
+    const all = await ok('core.jobLanes', { queue, namespace: appNs });
+    expect(all.items).toHaveLength(2);
+    expect(all.truncated).toBe(false);
+    const cut = await ok('core.jobLanes', { queue, namespace: appNs, limit: 1 });
+    expect(cut.items).toHaveLength(1);
+    expect(cut.truncated).toBe(true);
   });
 });
