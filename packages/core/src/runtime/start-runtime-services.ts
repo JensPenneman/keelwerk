@@ -1,3 +1,4 @@
+import { backendScopeIds } from '../control/backend-scope-ids.ts';
 import type { JobQueue } from '../jobs/job-queue.ts';
 import { liveTimersOf } from '../live/live-timers-of.ts';
 import { createKernelQueue } from '../worker/create-kernel-queue.ts';
@@ -92,6 +93,7 @@ export function startRuntimeServices(
       writer: connected.control.writer,
       ...(quotas === undefined ? {} : { quotas }),
       pauses: connected.control.pauses,
+      backendScopes: (id) => backendScopeIds(connected.control, id),
     });
     const context: RuntimeServiceContext = {
       build: connected.build,

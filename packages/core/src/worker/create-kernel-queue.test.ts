@@ -86,6 +86,7 @@ function kernelOver(
     log,
     writer: {},
     pauses: { list: async () => [] },
+    backendScopes: async (id: string) => [id],
   } as unknown as Parameters<typeof createKernelQueue>[0]);
 }
 

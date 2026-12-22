@@ -150,6 +150,7 @@ export function ownQueue(
     /** The adapter the queue works through, a wrapper of the runtime's own SQL adapter, say. */
     readonly adapter?: DataAdapter;
     readonly pauses?: Pick<QueuePauses, 'list'>;
+    readonly backendScopes?: (backendId: string) => Promise<readonly string[]>;
     readonly takeLanes?: Readonly<Record<string, number>>;
   } = {},
 ) {
@@ -179,6 +180,7 @@ export function ownQueue(
           { readOnly: true },
         ),
     },
+    backendScopes: over.backendScopes ?? (async (id) => [id]),
   });
 }
 

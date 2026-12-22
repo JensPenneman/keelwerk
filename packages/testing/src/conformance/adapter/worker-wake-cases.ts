@@ -76,6 +76,7 @@ export function workerWakeCases(
       writer: { hybridClock: hybridClock('wake-test'), build: { id: 'b1', revision: 1 } },
       random: () => 0.999,
       pauses: { list: async () => [] },
+      backendScopes: async (id) => [id],
     });
     const taken: Job[] = [];
     const ran: string[] = [];

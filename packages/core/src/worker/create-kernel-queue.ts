@@ -1,23 +1,25 @@
 import type { ControlStore } from '../control/control-store.ts';
 import type { QueuePauses } from '../control/queue-pauses.ts';
 import { errors } from '../errors/errors.ts';
-import type { KeelwerkError } from '../errors/keelwerk-error.ts';
 import { coreError } from '../http/core-error.ts';
 import type { Job } from '../jobs/job.ts';
+import type { WorkerOptions } from '../jobs/worker-options.ts';
 import type { Clock } from '../kernel/clock.ts';
 import type { Logger } from '../observability/logger.ts';
 import { laneLimitsOf } from '../quotas/lane-limits-of.ts';
 import type { QuotaView } from '../quotas/quota-view.ts';
 import { backgroundRetryMs } from '../runtime/background-retry-ms.ts';
-import type { WorkClassStats } from '../storage/work-class-stats.ts';
 import { eventLoopTurn } from './event-loop-turn.ts';
+import { explainJob } from './explain-job.ts';
 import type { HeldJob } from './held-job.ts';
 import { jobLeaseLost } from './job-lease-lost.ts';
+import { jobStatsOf } from './job-stats-of.ts';
 import type { KernelQueue } from './kernel-queue.ts';
 import type { QueueFetcher } from './queue-fetcher.ts';
 import { queueFetcher } from './queue-fetcher.ts';
 import type { QueueSource } from './queue-source.ts';
 import { renewLeases } from './renew-leases.ts';
+import { resolveJobReference } from './resolve-job-reference.ts';
 import { sourceReadiness } from './source-readiness.ts';
 
 /** The tick never waits longer than this on the wall clock. */
@@ -42,6 +44,8 @@ export interface KernelQueueOptions {
   readonly quotas?: QuotaView;
   /** The pauses the fetchers read once per round of a sweep (S-121). */
   readonly pauses: Pick<QueuePauses, 'list'>;
+  /** The backend id and the ids of its tenants, for stats per backend. */
+  readonly backendScopes: (backendId: string) => Promise<readonly string[]>;
 }
 
 /**
@@ -67,6 +71,7 @@ export function createKernelQueue(options: KernelQueueOptions): KernelQueue {
   const readiness = sourceReadiness(clock, log, undefined, random);
   const stopped = new AbortController();
   const drained = new Set<QueueFetcher>();
+  const optionsOf = new Map<QueueFetcher, WorkerOptions>();
   let settled = 0;
   let started = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -201,9 +206,6 @@ export function createKernelQueue(options: KernelQueueOptions): KernelQueue {
     }
   };
 
-  const unsupported = (what: string, wp: string): KeelwerkError =>
-    errors.not_implemented(`${what} of the kernel queue arrives with ${wp}.`);
-
   const probe = {
     wake: () => {
       readiness.recheck();
@@ -278,6 +280,7 @@ export function createKernelQueue(options: KernelQueueOptions): KernelQueue {
         },
       });
       fetchers.push(fetcher);
+      optionsOf.set(fetcher, workerOptions);
       if (!started) {
         started = true;
         follow();
@@ -303,22 +306,35 @@ export function createKernelQueue(options: KernelQueueOptions): KernelQueue {
           'Schedules are declared with defineSchedule; the kernel queue registers none at run time.',
         ),
       ),
-    explain: () => Promise.reject(unsupported('Explaining a job', 'WP-83')),
+    explain: async (id) => {
+      const { source, record } = await resolveJobReference(sources, { id });
+      const own = [...optionsOf]
+        .filter(([fetcher]) => fetcher.queue === record?.queue && !drained.has(fetcher))
+        .map(([, entry]) => entry);
+      return explainJob({
+        record,
+        namespaceId: source.namespace.id,
+        pauses: record === undefined ? [] : await options.pauses.list(record.queue),
+        workers:
+          own.length === 0
+            ? {}
+            : {
+                capabilitySets: [...new Set(own.flatMap((entry) => entry.capabilitySets))],
+                revision: Math.max(...own.map((entry) => entry.revision)),
+              },
+        now: clock.now(),
+      });
+    },
     stats: async (selector) => {
-      if (selector.backendId !== undefined) {
-        throw unsupported('Statistics per backend', 'WP-83');
-      }
-      const perSource = await Promise.all(
-        sources.map((source) =>
-          source.handle.adapter.unit(
-            source.namespace,
-            { level: 'namespace', reason: 'stats' },
-            (unit) => unit.jobs.stats(selector.queue),
-            { readOnly: true },
-          ),
-        ),
-      );
-      return perSource.flat() satisfies readonly WorkClassStats[];
+      const scopeIds =
+        selector.backendId === undefined
+          ? undefined
+          : await options.backendScopes(selector.backendId);
+      const perSource = await jobStatsOf(sources, {
+        ...(selector.queue === undefined ? {} : { queue: selector.queue }),
+        ...(scopeIds === undefined ? {} : { scopeIds }),
+      });
+      return perSource.flatMap((entry) => entry.stats);
     },
   };
 }
