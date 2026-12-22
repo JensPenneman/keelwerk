@@ -17,7 +17,9 @@ import { compositionReport } from '../surface/composition-report.ts';
 import { deriveSurface } from '../surface/derive-surface.ts';
 import { answerApiUsage } from './answer-api-usage.ts';
 import { answerCapabilities } from './answer-capabilities.ts';
+import { answerJobQueries } from './answer-job-queries.ts';
 import { answerMe } from './answer-me.ts';
+import { jobQueries } from './job-queries.ts';
 import { relationReach } from './relation-reach.ts';
 import { runtimeAnswered } from './runtime-answered.ts';
 import type { ServedApp } from './served-app.ts';
@@ -35,11 +37,14 @@ async function introspectionOf(store: ControlStore, backendId: string): Promise<
 }
 
 /**
- * Wraps the invoker so `core.introspect`, `core.composition`, `core.me`, `core.capabilities` and `core.flag.evaluate` are answered from the app the
- * session runs in (16.2.5, 16.2.6; a deployment-scope session answers from the one app only when the process serves exactly one): the pipeline authorises them as any query, the handler is a
- * placeholder, and the answer replaces its output. The backend setting `config.core.introspection`
- * makes the surface `public` (anonymous callers too) or `operator` only; without it the rule of
- * the core module decides (any signed-in principal).
+ * Wraps the invoker so `core.introspect`, `core.composition`, `core.me`, `core.capabilities`,
+ * `core.flag.evaluate`, `core.apiUsage` and the four job queries (`core.jobStats`, `core.jobLanes`,
+ * `core.jobList`, `core.jobExplanation`) are answered from the app the session runs in (16.2.5,
+ * 16.2.6; a deployment-scope session answers from the one app only when the process serves exactly
+ * one): the pipeline authorises them as any query, the handler is a placeholder, and the answer
+ * replaces its output. The backend setting `config.core.introspection` makes the surface `public`
+ * (anonymous callers too) or `operator` only; without it the rule of the core module decides (any
+ * signed-in principal).
  */
 export function answerRuntimeQueries(
   inner: Invoker,
@@ -64,16 +69,26 @@ export function answerRuntimeQueries(
           : ({ ok: true, value: inv.session } as const);
       if (!opened.ok) return opened;
       const session = opened.value;
-      if (inv.action === 'core.apiUsage') {
+      // The raw `inv.input` is read, not the input after validation and version translation: a
+      // later API version that renames a member of such an action's input needs the translated
+      // input here, or the older name is silently ignored.
+      const answer =
+        inv.action === 'core.apiUsage'
+          ? (input: unknown) => answerApiUsage(store, input, utcDayOf(clock.now()))
+          : jobQueries.has(inv.action)
+            ? (input: unknown) =>
+                answerJobQueries(inv.action, input, {
+                  store,
+                  served,
+                  placement: options.placement,
+                  clock,
+                })
+            : undefined;
+      if (answer !== undefined) {
         const outcome = await inner.invoke<I, O>({ ...inv, session });
         if (!outcome.ok) return outcome;
-        const today = utcDayOf(clock.now());
         try {
-          // Reads the raw `inv.input`, not the input after validation and version translation: a
-          // later API version that renames a member of this action's input needs the translated
-          // input here, or the older name is silently ignored.
-          const value = await answerApiUsage(store, inv.input, today);
-          return { ...outcome, value: value as O };
+          return { ...outcome, value: (await answer(inv.input)) as O };
         } catch (error) {
           if (error instanceof KeelwerkError) return { ok: false, error };
           throw error;
