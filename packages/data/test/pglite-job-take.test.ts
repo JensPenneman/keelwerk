@@ -268,6 +268,7 @@ describe('statistics', () => {
       running: 0,
       // The job due now and the one scheduled ten minutes on; the finished one is not queued.
       queued: 2,
+      dead: 0,
       nextDueAt: stamp,
       sloSeconds: 0,
     });

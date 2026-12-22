@@ -15,9 +15,11 @@ import { sqlJobCancel } from './sql-job-cancel.ts';
 import { sqlJobComplete } from './sql-job-complete.ts';
 import { sqlJobGroup } from './sql-job-group.ts';
 import { sqlJobHeartbeat } from './sql-job-heartbeat.ts';
+import { sqlJobInspect } from './sql-job-inspect.ts';
 import { sqlJobKeyLock } from './sql-job-key-lock.ts';
 import { sqlJobKeyed } from './sql-job-keyed.ts';
 import { sqlJobLane } from './sql-job-lane.ts';
+import { sqlJobLanes } from './sql-job-lanes.ts';
 import { sqlJobPromote } from './sql-job-promote.ts';
 import { sqlJobPurge } from './sql-job-purge.ts';
 import { sqlJobPurgeHistory } from './sql-job-purge-history.ts';
@@ -52,7 +54,9 @@ export interface SqlJobStore
     | 'complete'
     | 'enqueue'
     | 'heartbeat'
+    | 'inspect'
     | 'keyed'
+    | 'lanes'
     | 'promote'
     | 'purgeForPrincipals'
     | 'purgeHistory'
@@ -251,7 +255,9 @@ returning id::text as id`,
       ctx.writable();
       return sqlGuard(async () => sqlJobComplete(ctx, buffer, attempt, worker, outcome));
     },
-    stats: async (queue) => sqlGuard(async () => sqlJobStats(ctx, queue)),
+    stats: async (queue, scopeIds) => sqlGuard(async () => sqlJobStats(ctx, queue, scopeIds)),
+    inspect: async (query) => sqlGuard(async () => sqlJobInspect(ctx, query)),
+    lanes: async (query) => sqlGuard(async () => sqlJobLanes(ctx, query)),
     queued: async (queue, limit) => sqlGuard(async () => sqlJobQueued(ctx, queue, limit)),
     keyed: async (queue, key) => sqlGuard(async () => sqlJobKeyed(ctx, queue, key)),
     schedules: () => sqlScheduleStore(ctx),
