@@ -7,15 +7,33 @@ import type { Id } from '../ids/id.ts';
 import type { CapabilitiesDocument } from '../invoker/capabilities-document.ts';
 import type { JobReference } from '../jobs/job-reference.ts';
 import type { ErasureReason } from '../ledger/erasure-reasons.ts';
-import type { ActionPart, PartTypes, RowOutput } from '../model/action-part.ts';
-import type { InstanceInput } from '../model/instance-input.ts';
+import type { RowOutput } from '../model/action-part.ts';
 import type { ModuleOf } from '../model/module-of.ts';
-import type { Prettify } from '../model/prettify.ts';
 import type { ApiSurface } from '../surface/api-surface.ts';
 import type { CompositionReportDocument } from '../surface/composition-report-document.ts';
 import type { Empty } from '../types/empty.ts';
 import type { ApiUsageDocument } from './api-usage-document.ts';
 import type { ApiVersionRetirement } from './api-version-retirement.ts';
+import type {
+  ApiUsageInput,
+  AsyncCommand,
+  BackendCreate,
+  CoreCommand,
+  CoreInputQuery,
+  CoreQuery,
+  CoreSubscription,
+  EffectStatusInput,
+  EffectStatusWatchInput,
+  FlagCommand,
+  FlagCreate,
+  FlagQuery,
+  OperatorsRule,
+  QuotaCreate,
+  TenantCommand,
+  TenantCreate,
+  TokenCommand,
+  TokenCreate,
+} from './core-action-aliases-type.ts';
 import type { CoreBase } from './core-base-type.ts';
 import type { JobExplanationDocument } from './job-explanation-document.ts';
 import type { JobLanesDocument } from './job-lanes-document.ts';
@@ -25,127 +43,6 @@ import type { JobStatsDocument } from './job-stats-document.ts';
 import type { MeDocument } from './me-document.ts';
 import type { QueuePauseDocument } from './queue-pause-document.ts';
 import type { PauseQueueInput, ResumeQueueInput } from './queue-pause-inputs.ts';
-
-type CoreQuery<Out = unknown> = ActionPart<
-  'query',
-  CoreBase,
-  null,
-  'sync',
-  PartTypes<Prettify<Empty>, Out, never, never>
->;
-type TenantCommand<In> = ActionPart<
-  'command',
-  CoreBase,
-  'tenant',
-  'sync',
-  PartTypes<
-    Prettify<Prettify<In & {}> & InstanceInput<'core.tenant'>>,
-    RowOutput<'core.tenant'>,
-    never,
-    never
-  >
->;
-type AsyncCommand<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  null,
-  'async',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type BackendCreate<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  'backend',
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type TenantCreate<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  'tenant',
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type FlagCreate<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  'flag',
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type QuotaCreate<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  'quota',
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type FlagCommand<In> = ActionPart<
-  'command',
-  CoreBase,
-  'flag',
-  'sync',
-  PartTypes<
-    Prettify<Prettify<In & {}> & InstanceInput<'core.flag'>>,
-    RowOutput<'core.flag'>,
-    never,
-    never
-  >
->;
-type FlagQuery<In, Out> = ActionPart<
-  'query',
-  CoreBase,
-  'flag',
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type TokenCreate<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  'operatorToken',
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type TokenCommand<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  'operatorToken',
-  'sync',
-  PartTypes<Prettify<Prettify<In & {}> & InstanceInput<'core.operatorToken'>>, Out, never, never>
->;
-
-type CoreInputQuery<In, Out> = ActionPart<
-  'query',
-  CoreBase,
-  null,
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type CoreCommand<In, Out> = ActionPart<
-  'command',
-  CoreBase,
-  null,
-  'sync',
-  PartTypes<Prettify<In & {}>, Out, never, never>
->;
-type OperatorsRule<Action> = { readonly operators: RulePart<CoreBase, Action, readonly []> };
-type ApiUsageInput = {
-  readonly since?: string | undefined;
-  readonly until?: string | undefined;
-  readonly backendId?: string | undefined;
-  readonly apiVersion?: string | undefined;
-  readonly item?: string | undefined;
-};
-
-type EffectStatusInput = { readonly id: Id<'core.effect'> };
-type EffectStatusWatchInput = { readonly ids: readonly Id<'core.effect'>[] };
-type CoreSubscription<In, Ev> = ActionPart<
-  'subscription',
-  CoreBase,
-  null,
-  'sync',
-  PartTypes<Prettify<In & {}>, Ev, never, Ev>
->;
 
 /** The module literal of the core: the parts the core mounts (S-26, section 3.1). */
 export interface CoreLiteral {
