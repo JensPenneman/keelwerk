@@ -5439,7 +5439,7 @@ by `keelwerk db introspect --check`.
 |---|---|---|
 | TypeScript | 7.0.2 (builds and checks; still the latest on 2026-10-28, with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.0.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
 | Node.js | 26 (26.13.0, checked on 2026-11-04) | runs `.ts` sources directly through type stripping; ships `Temporal` natively, so no polyfill (decision 19b); `node:crypto` provides Argon2id and AES-256-GCM |
-| `@types/node` | 26.6.12 (2026-12-22, checked 2026-12-22) | the Node 26 declarations that `"types": ["node"]` loads |
+| `@types/node` | 26.6.12 (moved and checked 2026-12-22) | the Node 26 declarations that `"types": ["node"]` loads |
 | pnpm | 12.23.0 locally | workspace |
 | Biome | 2.6.11 | the only formatter and linter |
 | Vitest | 5.1.2 with `--typecheck`; expect-type 1.4.0 | unit, integration and type tests |
@@ -6838,7 +6838,7 @@ always admitted.
 | Adapter | Package | Substrate (checked) | Change feed | Tenant backstop | Naming default | Placements | Milestone |
 |---|---|---|---|---|---|---|---|
 | PostgreSQL | `adapter-postgres` | Kysely 0.29.10 `PostgresDialect`, `pg` 8.23.1; PostgreSQL 18 or newer | `notify` | forced row-level security | schema per app, prefixed tables | all three | M1 |
-| PGlite | `@keelwerk/data` (tests, `keelwerk dev`) | Kysely's PostgreSQL dialect over an own PGlite driver, `@electric-sql/pglite` 0.6.2 (PostgreSQL 18.3) | `notify`, in-process | row-level security | as PostgreSQL | shared-tables | M1 |
+| PGlite | `@keelwerk/data` (tests, `keelwerk dev`) | Kysely's PostgreSQL dialect over an own PGlite driver, `@electric-sql/pglite` 0.6.4 (PostgreSQL 19.0) | `notify`, in-process | row-level security | as PostgreSQL | shared-tables | M1 |
 | In-memory | `@keelwerk/data` | none | in-process | the interpreter | not applicable | shared-tables | M1 |
 | MySQL | `adapter-mysql` | Kysely `MysqlDialect`, `mysql2` 3.24.5, MySQL 8.4 LTS | `poll` and in-process wake | none (scoping plugin and tests) | prefix in one database | shared-tables, database-per-tenant | M5 |
 | SQLite | `adapter-sqlite` | Kysely `SqliteDialect` over `node:sqlite` (SQLite 3.54.0 in Node 26.13.0, no experimental warning; `StatementSync` still has no `reader`); `better-sqlite3` 13.0.3 as fallback | in-process; `poll` across processes of one host | none | prefix in one file | shared-tables, database-per-tenant (a file per tenant) | M5 |
@@ -19034,8 +19034,9 @@ against the workspace's exact pins. Licences not re-checked.
 The entries of A.1, A.2, A.8 and A.9 are the records of the days they were checked; this block holds
 what the workspace pins after the dependency update of 2026-11-18 (below 1.0.0 every dependency is
 an exact pin at its newest release that pnpm's one-day install hold admits). Checked against the npm
-registry on 2026-11-18; the rows moved by the updates of 2026-11-23 and 2026-12-09 on those days.
-Licences not re-checked.
+registry on 2026-11-18; the rows moved by the updates of 2026-11-23, 2026-12-09 and 2026-12-22 on
+those days. The update of 2026-12-22 did not read publication dates: its cells say "moved
+2026-12-22", the day of the move, not the day of the release. Licences not re-checked.
 
 | Package | Version | Published | Use here |
 |---|---|---|---|
@@ -19043,16 +19044,16 @@ Licences not re-checked.
 | `graphql-yoga` | 6.1.1 (A.1: 5.24.4) | 2026-11-23 | the GraphQL server; needs Node 22.15 or later, streams its bodies, and has its own logging and request id switched off |
 | `graphql-ws` | 6.4.2 (A.1: 6.3.0) | 2026-11-10 | the WebSocket carrier of section 16.6 |
 | `@trpc/server` / `@trpc/client` | 11.31.3 (A.1: 11.19.0) | 2026-11-24 | `@keelwerk/transport-trpc` |
-| `@orpc/server` / `@orpc/client` / `@orpc/openapi` | 1.17.4 (A.8: 1.16.1) | 2026-12-22 | `@keelwerk/transport-orpc` |
-| `@types/node` | 26.6.12 (A.8: 26.6.5) | 2026-12-22 | the Node 26 declarations |
+| `@orpc/server` / `@orpc/client` / `@orpc/openapi` | 1.17.4 (A.8: 1.16.1) | moved 2026-12-22 | `@keelwerk/transport-orpc` |
+| `@types/node` | 26.6.12 (A.8: 26.6.5) | moved 2026-12-22 | the Node 26 declarations |
 | `vitest` | 5.1.2 (A.9: 5.0.5) | 2026-11-25 | tests; the peer of `@keelwerk/testing` is `>=5.0.5 <6.0.0` |
-| `@biomejs/biome` | 2.6.11 (A.1: 2.5.15) | 2026-12-22 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
-| `knip` | 6.57.0 | 2026-12-22 | unused files, exports and dependencies (section 23.12) |
-| `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.2.0 | 2026-12-22 | tracing and metrics (section 11) |
-| `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.303.0 | 2026-12-22 | the OTLP exporters |
-| `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.34 / 0.29.38 | 2026-12-22 / 2026-12-22 | the API reference page and the document check of section 16.5 |
-| `hono` / `@hono/node-server` / `ws` | 4.13.24 / 2.1.13 / 8.23.4 | 2026-12-08 / 2026-12-22 / 2026-12-22 | the HTTP host |
-| `kysely` / `@electric-sql/pglite` | 0.29.10 / 0.6.4 | 2026-12-22 / 2026-12-22 | the SQL family substrate and the embedded database |
+| `@biomejs/biome` | 2.6.11 (A.1: 2.5.15) | moved 2026-12-22 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
+| `knip` | 6.57.0 | moved 2026-12-22 | unused files, exports and dependencies (section 23.12) |
+| `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.2.0 | moved 2026-12-22 | tracing and metrics (section 11) |
+| `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.303.0 | moved 2026-12-22 | the OTLP exporters |
+| `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.34 / 0.29.38 | moved 2026-12-22 / moved 2026-12-22 | the API reference page and the document check of section 16.5 |
+| `hono` / `@hono/node-server` / `ws` | 4.13.24 / 2.1.13 / 8.23.4 | 2026-12-08 / moved 2026-12-22 / moved 2026-12-22 | the HTTP host |
+| `kysely` / `@electric-sql/pglite` | 0.29.10 / 0.6.4 | moved 2026-12-22 / moved 2026-12-22 | the SQL family substrate and the embedded database |
 | `eventsource` | 5.1.7 | 2026-12-01 | the server-sent events client of the tests |
 | pnpm | 12.23.0 (the `packageManager` pin) | 2026-11-22 | the workspace |
 | npm | 11.21.3 (release workflow) | 2026-11-18 | the release job that stages packages |
