@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.5.0](https://github.com/JensPenneman/keelwerk/compare/v0.4.1...v0.5.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** KernelQueueOptions gains the required member backendScopes; a caller of createKernelQueue passes it.
+* **core:** JobStore gains the required members inspect and lanes, stats takes an optional scopeIds, and WorkClassStats gains the required member dead (14.3.9, 21.4); a custom job store implements them.
+
+### Features
+
+* **core:** add the job explanation, reference and scope helpers ([30341f7](https://github.com/JensPenneman/keelwerk/commit/30341f76326bc830bb8eb4c4b75a7b665320bffb))
+* **core:** add the job record, lane and reference contracts to storage ([8a86730](https://github.com/JensPenneman/keelwerk/commit/8a867303de403bb1be1fd6f227153e8b2d881656))
+* **core:** explain and count jobs through the kernel queue ([2f39f06](https://github.com/JensPenneman/keelwerk/commit/2f39f06c1aadfca452b1c14be18125f75bea1f54))
+* **data:** answer inspect, lanes and stats in the memory job store ([b2d1c9d](https://github.com/JensPenneman/keelwerk/commit/b2d1c9d863c3a8f44e97fb70f0756e4fdeab7ebb))
+* **data:** answer inspect, lanes and stats in the SQL job store ([72312b2](https://github.com/JensPenneman/keelwerk/commit/72312b26747e644436e138e98a20dec30f19ec5d))
+
+
+### Bug Fixes
+
+* **cli:** fail the surface check on a missing base file and on a git error ([50ee8c1](https://github.com/JensPenneman/keelwerk/commit/50ee8c1af150d8357a51eb05852e04f9d4f53582))
+
 ## [0.4.1](https://github.com/JensPenneman/keelwerk/compare/v0.4.0...v0.4.1) (2026-12-22)
 
 
