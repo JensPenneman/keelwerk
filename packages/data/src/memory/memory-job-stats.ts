@@ -17,9 +17,19 @@ export function memoryJobStats(
   const now = ctx.clock.now();
   const minuteAgo = now.subtract({ seconds: 60 }).epochMilliseconds;
   const classes = new Map<string, WorkClassStats>();
-  for (const tables of memoryJobScopes(ctx)) {
-    if (scopeIds !== undefined && !scopeIds.includes(tables.scopeId)) continue;
-    const histories = [...tables.history().values()];
+  const scopes = memoryJobScopes(ctx).filter(
+    (tables) => scopeIds === undefined || scopeIds.includes(tables.scopeId),
+  );
+  const runs = new Map<string, { total: number; count: number }>();
+  for (const tables of scopes)
+    for (const row of tables.history().values()) {
+      if (row.startedAt === null) continue;
+      const seconds = (row.finishedAt.epochMilliseconds - row.startedAt.epochMilliseconds) / 1000;
+      const run = runs.get(row.queue) ?? { total: 0, count: 0 };
+      runs.set(row.queue, { total: run.total + seconds, count: run.count + 1 });
+    }
+  const meanByQueue = new Map([...runs].map(([name, run]) => [name, run.total / run.count]));
+  for (const tables of scopes) {
     for (const lane of tables.lanes().values()) {
       if (queue !== undefined && lane.queue !== queue) continue;
       const key = `${lane.queue}\u0000${lane.capabilitySet}`;
@@ -30,16 +40,6 @@ export function memoryJobStats(
       const due = jobs.filter(
         (job) => job.state === 'available' && Temporal.Instant.compare(job.runAt, now) <= 0,
       );
-      const ran = histories.filter((row) => row.queue === lane.queue && row.startedAt !== null);
-      const meanRunSeconds =
-        ran.length === 0
-          ? 0
-          : ran.reduce(
-              (total, row) =>
-                total +
-                (row.finishedAt.epochMilliseconds - (row.startedAt?.epochMilliseconds ?? 0)) / 1000,
-              0,
-            ) / ran.length;
       const waits = due.map((job) => (now.epochMilliseconds - job.runAt.epochMilliseconds) / 1000);
       const upcoming = jobs
         .filter((job) => job.state === 'scheduled' || job.state === 'available')
@@ -55,7 +55,7 @@ export function memoryJobStats(
         due: (before?.due ?? 0) + due.length,
         oldestDueSeconds: Math.max(before?.oldestDueSeconds ?? 0, ...waits),
         arrivalsPerSecond: (before?.arrivalsPerSecond ?? 0) + arrivals / 60,
-        meanRunSeconds: Math.max(before?.meanRunSeconds ?? 0, meanRunSeconds),
+        meanRunSeconds: meanByQueue.get(lane.queue) ?? 0,
         running: (before?.running ?? 0) + (lane.taken - lane.done),
         queued: (before?.queued ?? 0) + jobs.filter(memoryJobIsQueued).length,
         dead: (before?.dead ?? 0) + jobs.filter((job) => job.state === 'dead').length,

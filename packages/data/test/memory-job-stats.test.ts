@@ -1,0 +1,61 @@
+import type { Scope, StorageScope } from '@keelwerk/core';
+import { describe, expect, test } from 'vitest';
+import { jobSpec } from './support/job-spec.ts';
+import type { MemoryFixture } from './support/memory-fixture.ts';
+import { openMemory } from './support/memory-fixture.ts';
+import { namespaceScope } from './support/namespace-scope.ts';
+import { tenantScope } from './support/tenant-scope.ts';
+import { tenantTwo } from './support/tenant-two.ts';
+
+const request = {
+  limit: 10,
+  capabilitySets: [''],
+  maxRevision: 100,
+  leaseMs: 3_600_000,
+};
+
+/** Enqueues one job in the scope, runs it for the given seconds and completes it. */
+async function runFor(
+  memory: MemoryFixture,
+  scope: StorageScope,
+  queue: string,
+  seconds: number,
+): Promise<void> {
+  await memory.run(scope, (unit) => unit.jobs.enqueue(jobSpec({ queue, scope: scope as Scope })));
+  const { jobs } = await memory.run(namespaceScope, (unit) => unit.jobs.take(queue, 'w1', request));
+  memory.clock.advance(seconds * 1000);
+  const attempt = jobs[0]?.attempt ?? { jobId: '', attempt: 0 };
+  await memory.run(namespaceScope, (unit) =>
+    unit.jobs.complete(attempt, 'w1', { kind: 'succeeded' }),
+  );
+}
+
+const stats = (memory: MemoryFixture, queue?: string, scopeIds?: readonly string[]) =>
+  memory.read(namespaceScope, (unit) => unit.jobs.stats(queue, scopeIds));
+
+// The mean equals the postgres statement's per-queue average (job-stats-statement.ts, `ran`).
+describe('memory job stats mean run time', () => {
+  test('two scopes with runs of 10 s and 30 s on one queue give 20 s, not 30 s', async () => {
+    const memory = openMemory();
+    await runFor(memory, tenantScope, 'commands', 10);
+    await runFor(memory, tenantTwo, 'commands', 30);
+    const rows = await stats(memory, 'commands');
+    expect(rows.map((row) => row.meanRunSeconds)).toEqual([20]);
+  });
+
+  test('a scope id filter keeps only the histories of those scopes', async () => {
+    const memory = openMemory();
+    await runFor(memory, tenantScope, 'commands', 10);
+    await runFor(memory, tenantTwo, 'commands', 30);
+    const rows = await stats(memory, 'commands', [tenantTwo.tenantId ?? '']);
+    expect(rows.map((row) => row.meanRunSeconds)).toEqual([30]);
+  });
+
+  test('a queue without history gives 0', async () => {
+    const memory = openMemory();
+    await runFor(memory, tenantScope, 'commands', 10);
+    await memory.run(tenantScope, (unit) => unit.jobs.enqueue(jobSpec({ queue: 'timers' })));
+    const rows = await stats(memory, 'timers');
+    expect(rows.map((row) => row.meanRunSeconds)).toEqual([0]);
+  });
+});
