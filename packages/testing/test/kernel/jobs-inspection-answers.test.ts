@@ -96,4 +96,17 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
       expect(listed.items.map((item) => item.namespace)).toEqual([namespace]);
     }
   });
+
+  test('core.jobStats, core.jobLanes and core.jobList with a queue answer that queue only', async () => {
+    const { enqueue, ok } = await setup();
+    const queue = 'answers-queue';
+    await enqueue('app', { queue });
+    await enqueue('app', { queue: 'answers-other' });
+    const queuesOf = (answer: Items) => new Set(answer.items.map((item) => item.queue));
+    expect(queuesOf(await ok('core.jobStats', { queue }))).toEqual(new Set([queue]));
+    expect(queuesOf(await ok('core.jobLanes', { queue }))).toEqual(new Set([queue]));
+    expect(queuesOf(await ok('core.jobList', { queue, state: 'available' }))).toEqual(
+      new Set([queue]),
+    );
+  });
 });
