@@ -169,6 +169,27 @@ describe('jobs stats, lanes, list and explain (21.9)', () => {
     expect(run.code).toBe(2);
     expect(bodies).toEqual([]);
   });
+
+  test.each(['stats', 'lanes', 'explain 7'])(
+    'jobs %s --tenant exits 2 and sends nothing',
+    async (command) => {
+      const { fake, bodies } = setup({ items: [] });
+      const run = await runCliWith(['jobs', ...command.split(' '), '--tenant', 'acme'], fake.host);
+      expect(run.code).toBe(2);
+      expect(bodies).toEqual([]);
+    },
+  );
+
+  test('a cut answer without --limit notes the default cut: 20 lanes, 100 jobs', async () => {
+    const lanes = setup({ items: [], truncated: true });
+    const runLanes = await runCliWith(['jobs', 'lanes', '--output', 'json'], lanes.fake.host);
+    expect(lanes.bodies[0]?.input).toEqual({});
+    expect(runLanes.stderr).toContain('the list is cut at 20 rows');
+    const list = setup({ items: [], truncated: true });
+    const runList = await runCliWith(['jobs', 'list', '--output', 'json'], list.fake.host);
+    expect(list.bodies[0]?.input).toEqual({});
+    expect(runList.stderr).toContain('the list is cut at 100 rows');
+  });
 });
 
 describe('over the operator socket', () => {
