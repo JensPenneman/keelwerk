@@ -1,17 +1,17 @@
 {
-  "basis": "the 25+live row is the 25-module synthetic app with the real live module composed and the kind, the input (with ids and a filter) and the events (the row of a changed item included) of the generated watch of the last module's entity consumed, measured on 2026-11-12 by WP-121 (fold 178,755; whole program 1,598,474 instantiations, against 1,598,976 for the same 25 modules without live; consuming the filter and the row added 167 to the whole program and 246 to the fold of the shallower consumption of the kind, the ids and the event type, which measured 1,598,307 and 178,509: the per-entity watch types are shared with the query's, so they cost little) plus 15 %, rounded up to the next hundred; synthetic whole-program budgets were raised on 2026-11-11 by WP-78 to the figures measured with every M2 form in every synthetic module (a stream, a boolean flag, a quota, a process that invokes an action with an error mapping, an observer with an exception, a topic, a version change, a configuration access level and ctx.flags in touch; 25 modules 1,579,647 and 40 modules 2,396,472 instantiations) plus 15 %, rounded up to the next hundred; measured with the same cut in and the generator of 2026-11-10 (no M2 form) the whole program is 1,264,913 and 1,959,878, so the forms' own cost is +314,734 (+24.9 %) and +436,594 (+22.3 %), against 1,293,289 and 2,005,864 before the cut (-2.2 % and -2.3 %); the fold is 169,451 and 286,226 both with and without the forms (the forms add nothing to the fold), down from 196,693 and 330,148 because the execution-override check no longer walks the action tree when an app sets none, so the fold limits stay; before that, the synthetic budgets are the figures measured on 2026-11-10 (fold 196,693 and 330,148; whole program 1,293,289 and 2,005,864 instantiations) after the app field checks skipped own fields (WP-68), plus 15 %, rounded up to the next hundred; before that, on 2026-11-05, after the contributions of a module are filtered once per module instead of once per entity (fold 213,162 and 357,867; whole program 1,303,360 and 2,023,465 instantiations; 2026-11-04 had fold 510,100 and 1,098,895, whole program 1,599,176 and 2,762,051) plus 15 %; the spike figures are the M0 reference measurements",
+  "basis": "on 2026-12-22 WP-147 moved every count to one checker (--checkers 1), because under TypeScript 7's default checkers a count depended on how files fell to checkers (WP-115: the same router type read 290,485 and 205,173 with default checkers and 187,261 with one checker); every line is its one-checker figure plus 15 %, rounded up to the next hundred (25 modules fold 91,433 whole program 432,084; 25+live fold 96,937 whole program 437,426; 40 modules fold 154,613 whole program 661,239); before that, the 25+live row is the 25-module synthetic app with the real live module composed and the kind, the input (with ids and a filter) and the events (the row of a changed item included) of the generated watch of the last module's entity consumed, measured on 2026-11-12 by WP-121 (fold 178,755; whole program 1,598,474 instantiations, against 1,598,976 for the same 25 modules without live; consuming the filter and the row added 167 to the whole program and 246 to the fold of the shallower consumption of the kind, the ids and the event type, which measured 1,598,307 and 178,509: the per-entity watch types are shared with the query's, so they cost little) plus 15 %, rounded up to the next hundred; synthetic whole-program budgets were raised on 2026-11-11 by WP-78 to the figures measured with every M2 form in every synthetic module (a stream, a boolean flag, a quota, a process that invokes an action with an error mapping, an observer with an exception, a topic, a version change, a configuration access level and ctx.flags in touch; 25 modules 1,579,647 and 40 modules 2,396,472 instantiations) plus 15 %, rounded up to the next hundred; measured with the same cut in and the generator of 2026-11-10 (no M2 form) the whole program is 1,264,913 and 1,959,878, so the forms' own cost is +314,734 (+24.9 %) and +436,594 (+22.3 %), against 1,293,289 and 2,005,864 before the cut (-2.2 % and -2.3 %); the fold is 169,451 and 286,226 both with and without the forms (the forms add nothing to the fold), down from 196,693 and 330,148 because the execution-override check no longer walks the action tree when an app sets none, so the fold limits stay; before that, the synthetic budgets are the figures measured on 2026-11-10 (fold 196,693 and 330,148; whole program 1,293,289 and 2,005,864 instantiations) after the app field checks skipped own fields (WP-68), plus 15 %, rounded up to the next hundred; before that, on 2026-11-05, after the contributions of a module are filtered once per module instead of once per entity (fold 213,162 and 357,867; whole program 1,303,360 and 2,023,465 instantiations; 2026-11-04 had fold 510,100 and 1,098,895, whole program 1,599,176 and 2,762,051) plus 15 %; the spike figures are the M0 reference measurements",
   "synthetic": {
     "25": {
-      "fold": 226200,
-      "wholeProgram": 1816600
+      "fold": 105200,
+      "wholeProgram": 496900
     },
     "25+live": {
-      "fold": 205600,
-      "wholeProgram": 1838300
+      "fold": 111500,
+      "wholeProgram": 503100
     },
     "40": {
-      "fold": 379700,
-      "wholeProgram": 2756000
+      "fold": 177900,
+      "wholeProgram": 760500
     }
   },
   "spike": {
@@ -70,39 +70,67 @@
         "examples/portal/apps/portal/src/app.ts",
         "examples/portal/apps/portal/src/keelwerk.generated.ts"
       ],
-      "recorded": 45708,
-      "budget": 52600,
-      "reason": "the portal app (accounts, auth, rest) and its generated file measured on 2026-11-10 after the app field checks skipped own fields (WP-68), plus 15 %, rounded up to the next hundred"
+      "recorded": 27706,
+      "budget": 31900,
+      "reason": "re-based on 2026-12-22 by WP-147 to one checker (--checkers 1): measured 27,706, default checkers before (recorded 45,708), plus 15 %, rounded up to the next hundred; before that, the portal app (accounts, auth, rest) and its generated file measured on 2026-11-10 after the app field checks skipped own fields (WP-68), plus 15 %, rounded up to the next hundred"
     },
     "conformance": {
       "include": [
         "packages/testing/src/fixtures/apps/conformance/src/app.ts",
         "packages/testing/src/fixtures/apps/conformance/src/keelwerk.generated.ts"
       ],
-      "recorded": 288261,
-      "budget": 331600,
-      "reason": "the conformance fixture app and its generated file measured on 2026-11-10 after the app field checks skipped own fields (WP-68), plus 15 %, rounded up to the next hundred"
+      "recorded": 88756,
+      "budget": 102100,
+      "reason": "re-based on 2026-12-22 by WP-147 to one checker (--checkers 1): measured 88,756, default checkers before (recorded 288,261), plus 15 %, rounded up to the next hundred; before that, the conformance fixture app and its generated file measured on 2026-11-10 after the app field checks skipped own fields (WP-68), plus 15 %, rounded up to the next hundred"
     },
     "trpc-conformance": {
       "include": [
         "packages/transport-trpc/test/support/trpc-conformance-router.ts",
         "packages/transport-trpc/test/support/trpc-client-calls.ts"
       ],
-      "recorded": 73800,
-      "budget": 84900,
-      "reason": "the tRPC conformance app, its router type TrpcRouterOf<App> and the client calls of one query, one command and one subscription, measured on 2026-11-19 by WP-115 after the router type stopped checking the whole record against TRPCRouterRecord at each use and after the subscription frame envelope, plus 15 %, rounded up to the next hundred (lead approval)"
+      "recorded": 45854,
+      "budget": 52800,
+      "reason": "re-based on 2026-12-22 by WP-147 to one checker (--checkers 1): measured 45,854, default checkers before (recorded 73,800), plus 15 %, rounded up to the next hundred; before that, the tRPC conformance app, its router type TrpcRouterOf<App> and the client calls of one query, one command and one subscription, measured on 2026-11-19 by WP-115 after the router type stopped checking the whole record against TRPCRouterRecord at each use and after the subscription frame envelope, plus 15 %, rounded up to the next hundred (lead approval)"
     },
     "trpc-router-25": {
       "include": [],
-      "recorded": 12767,
-      "budget": 14700,
-      "reason": "the instantiations that createTRPCClient<TrpcRouterOf<SyntheticApp>> with one query, one mutation and one subscription add to the fold of the 25-module synthetic app with the live module (scripts/type-budgets/measure-trpc-router.ts), measured on 2026-11-19 by WP-115 after the router type stopped checking the whole record against TRPCRouterRecord at each use and after the subscription frame envelope, plus 15 %, rounded up to the next hundred (lead approval). The default-checker figure reads about 85,400 more when the client file falls to a checker that has not used core's action tree (98,018 in an earlier run of the same type); the one-checker figure is 10,178, and such a shift is re-based with this reason"
+      "recorded": 10230,
+      "budget": 11800,
+      "reason": "re-based on 2026-12-22 by WP-147 to one checker (--checkers 1): measured 10,230, default checkers before (recorded 12,767), plus 15 %, rounded up to the next hundred; before that, the instantiations that createTRPCClient<TrpcRouterOf<SyntheticApp>> with one query, one mutation and one subscription add to the fold of the 25-module synthetic app with the live module (scripts/type-budgets/measure-trpc-router.ts), measured on 2026-11-19 by WP-115 after the router type stopped checking the whole record against TRPCRouterRecord at each use and after the subscription frame envelope, plus 15 %, rounded up to the next hundred (lead approval). The default-checker figure reads about 85,400 more when the client file falls to a checker that has not used core's action tree (98,018 in an earlier run of the same type); the one-checker figure is 10,178, and such a shift is re-based with this reason"
     },
     "orpc-client": {
       "include": ["packages/transport-orpc/test/orpc-client-cost.ts"],
-      "recorded": 96452,
-      "budget": 111000,
-      "reason": "the oRPC client type over the oRPC conformance app (OrpcRouterOf, one call of each kind) measured on 2026-11-20 on main 94abb1f with WP-108 and WP-181 under it plus 15 %, rounded up to the next hundred (approved)"
+      "recorded": 68900,
+      "budget": 79300,
+      "reason": "re-based on 2026-12-22 by WP-147 to one checker (--checkers 1): measured 68,900, default checkers before (recorded 96,452), plus 15 %, rounded up to the next hundred; before that, the oRPC client type over the oRPC conformance app (OrpcRouterOf, one call of each kind) measured on 2026-11-20 on main 94abb1f with WP-108 and WP-181 under it plus 15 %, rounded up to the next hundred (approved)"
+    },
+    "compose-app-3": {
+      "include": ["packages/type-budgets/test/compose-app-3.ts"],
+      "without": ["packages/type-budgets/test/compose-modules.ts"],
+      "recorded": 5441,
+      "budget": 6300,
+      "reason": "what defineApp over three modules adds to the program of the 25 bench modules (packages/type-budgets/test/compose-modules.ts), measured with one checker on 2026-12-22 by WP-147, plus 15 %, rounded up to the next hundred; it replaces the attest bench 'defineApp over 3 modules' (TypeScript 6.0.3, baseline 5,390, fail above 15 %), whose count does not compare: attest ran on TypeScript 6 and forced the result type"
+    },
+    "compose-app-25": {
+      "include": ["packages/type-budgets/test/compose-app-25.ts"],
+      "without": ["packages/type-budgets/test/compose-modules.ts"],
+      "recorded": 27074,
+      "budget": 31200,
+      "reason": "what defineApp over 25 modules adds to the program of the 25 bench modules (packages/type-budgets/test/compose-modules.ts), measured with one checker on 2026-12-22 by WP-147, plus 15 %, rounded up to the next hundred; it replaces the attest bench 'defineApp over 25 modules' (TypeScript 6.0.3, baseline 31,520, fail above 15 %), whose count does not compare: attest ran on TypeScript 6 and forced the result type"
+    },
+    "compose-app-3-override": {
+      "include": ["packages/type-budgets/test/compose-app-3-override.ts"],
+      "without": ["packages/type-budgets/test/compose-modules.ts"],
+      "recorded": 10548,
+      "budget": 12200,
+      "reason": "what defineApp over three modules, with an execution override, adds to the program of the 25 bench modules (packages/type-budgets/test/compose-modules.ts), measured with one checker on 2026-12-22 by WP-147, plus 15 %, rounded up to the next hundred; it replaces the attest bench 'defineApp over 3 modules with an execution override' (TypeScript 6.0.3, baseline 9,735, fail above 15 %), whose count does not compare: attest ran on TypeScript 6 and forced the result type"
+    },
+    "compose-app-25-override": {
+      "include": ["packages/type-budgets/test/compose-app-25-override.ts"],
+      "without": ["packages/type-budgets/test/compose-modules.ts"],
+      "recorded": 47625,
+      "budget": 54800,
+      "reason": "what defineApp over 25 modules, with an execution override, adds to the program of the 25 bench modules (packages/type-budgets/test/compose-modules.ts), measured with one checker on 2026-12-22 by WP-147, plus 15 %, rounded up to the next hundred; it replaces the attest bench 'defineApp over 25 modules with an execution override' (TypeScript 6.0.3, baseline 50,935, fail above 15 %), whose count does not compare: attest ran on TypeScript 6 and forced the result type"
     }
   }
 }

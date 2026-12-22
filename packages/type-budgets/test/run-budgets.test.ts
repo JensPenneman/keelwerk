@@ -13,7 +13,13 @@ const recorded = JSON.parse(
     fileURLToPath(new URL('../../../scripts/type-budgets/budgets.json', import.meta.url)),
     'utf8',
   ),
-) as { readonly apps: Readonly<Record<string, unknown>> };
+) as {
+  readonly apps: Readonly<Record<string, unknown>>;
+  readonly synthetic: Readonly<
+    Record<'25' | '25+live' | '40', { readonly fold: number; readonly wholeProgram: number }>
+  >;
+};
+const { synthetic: budgets } = recorded;
 
 const size = {
   name: 'm01',
@@ -24,13 +30,25 @@ const size = {
 };
 const clean = {
   synthetic: [
-    { modules: 25, fold: 200000, wholeProgram: 1000000, sizes: [size], portability: [] },
-    { modules: 40, fold: 300000, wholeProgram: 1800000, sizes: [size], portability: [] },
+    {
+      modules: 25,
+      fold: budgets['25'].fold,
+      wholeProgram: budgets['25'].wholeProgram,
+      sizes: [size],
+      portability: [],
+    },
+    {
+      modules: 40,
+      fold: budgets['40'].fold,
+      wholeProgram: budgets['40'].wholeProgram,
+      sizes: [size],
+      portability: [],
+    },
     {
       modules: 25,
       live: true,
-      fold: 200000,
-      wholeProgram: 1000000,
+      fold: budgets['25+live'].fold,
+      wholeProgram: budgets['25+live'].wholeProgram,
       sizes: [size],
       portability: [],
     },
@@ -64,10 +82,15 @@ test('exits 0 when every count is within its budget', () => {
 test('exits 1 for an injected over-budget count', () => {
   const run = gate({
     ...clean,
-    synthetic: [{ ...clean.synthetic[0], fold: 226201 }, ...clean.synthetic.slice(1)],
+    synthetic: [
+      { ...clean.synthetic[0], fold: budgets['25'].fold + 1 },
+      ...clean.synthetic.slice(1),
+    ],
   });
   expect(run.status).toBe(1);
-  expect(run.stderr).toContain('fold 226,201 instantiations, over 226,200');
+  expect(run.stderr).toContain(
+    `fold ${(budgets['25'].fold + 1).toLocaleString('en-US')} instantiations, over ${budgets['25'].fold.toLocaleString('en-US')}`,
+  );
 });
 
 test('exits 1 for an injected TS2883', () => {
