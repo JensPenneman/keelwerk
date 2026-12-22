@@ -18,7 +18,7 @@ function specOf(run: JobSpec['run'], scope: JobSpec['scope'] = tenant): JobSpec 
     queue: 'q',
     run,
     scope,
-    principal: { kind: 'system' } as JobSpec['principal'],
+    principal: { kind: 'system' } as unknown as JobSpec['principal'],
     causation: {},
     build: { id: 'b', revision: 1 },
   };

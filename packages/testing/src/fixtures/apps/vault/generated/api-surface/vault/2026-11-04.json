@@ -12925,6 +12925,12 @@
       "retryable": false
     },
     {
+      "code": "core.depth_bound",
+      "kind": "internal",
+      "message": "A chain of asynchronous reactions reached its depth bound.",
+      "retryable": false
+    },
+    {
       "code": "core.effect_deadline",
       "kind": "unavailable",
       "message": "The external effect failed at its deadline.",
@@ -12982,6 +12988,12 @@
       "code": "core.internal",
       "kind": "internal",
       "message": "An internal error occurred.",
+      "retryable": false
+    },
+    {
+      "code": "core.job_discarded",
+      "kind": "unavailable",
+      "message": "An operator discarded the job.",
       "retryable": false
     },
     {
@@ -13452,7 +13464,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-wL3bdfdIcebOLjcNsHxF99ilusZS-Zcz6CSGVvrzphw",
+  "hash": "sha256-kX9M4YGtHblV7-QF9xVNb8Hi-XKN4JzV2jfgpXHENA8",
   "modules": [
     {
       "id": "core",

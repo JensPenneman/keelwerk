@@ -18388,7 +18388,7 @@
   },
   "info": {
     "title": "versioned",
-    "version": "sha256-rnleV1zu6OorvCEioefIIxj77w1aYwF-ovCULg2o8EE"
+    "version": "sha256-iKz1eregX5obSLbfj57OamoiM5YPfZ3FGX069PelIJs"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -28302,6 +28302,6 @@
     "apiVersion": "2026-11-11",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-rnleV1zu6OorvCEioefIIxj77w1aYwF-ovCULg2o8EE"
+    "surface": "sha256-iKz1eregX5obSLbfj57OamoiM5YPfZ3FGX069PelIJs"
   }
 }

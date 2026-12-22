@@ -28217,7 +28217,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-dxnJE3ACCwSE5Z3vFstOyW9aIdh9WtZYsjOupMA-j7M"
+    "version": "sha256-xJEUxBjFB7xsB3Zkr3NphkbWzaRu1cfc8XuzLNaJZds"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -43956,6 +43956,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-dxnJE3ACCwSE5Z3vFstOyW9aIdh9WtZYsjOupMA-j7M"
+    "surface": "sha256-xJEUxBjFB7xsB3Zkr3NphkbWzaRu1cfc8XuzLNaJZds"
   }
 }
