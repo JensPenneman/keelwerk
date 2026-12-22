@@ -1,4 +1,5 @@
 import type { WorkClassStats } from '@keelwerk/core';
+import { jobCapabilities } from '../sql/job-capabilities.ts';
 import { memoryJobIsQueued } from './memory-job-is-queued.ts';
 import { memoryJobScopes } from './memory-job-scopes.ts';
 import type { MemoryUnitContext } from './memory-unit-context.ts';
@@ -8,11 +9,16 @@ import type { MemoryUnitContext } from './memory-unit-context.ts';
  * created in the last minute over sixty seconds; the mean run time comes from the history of
  * the queue; the SLO is the queue's configuration, which the store does not hold, so it is 0.
  */
-export function memoryJobStats(ctx: MemoryUnitContext, queue?: string): readonly WorkClassStats[] {
+export function memoryJobStats(
+  ctx: MemoryUnitContext,
+  queue?: string,
+  scopeIds?: readonly string[],
+): readonly WorkClassStats[] {
   const now = ctx.clock.now();
   const minuteAgo = now.subtract({ seconds: 60 }).epochMilliseconds;
   const classes = new Map<string, WorkClassStats>();
   for (const tables of memoryJobScopes(ctx)) {
+    if (scopeIds !== undefined && !scopeIds.includes(tables.scopeId)) continue;
     const histories = [...tables.history().values()];
     for (const lane of tables.lanes().values()) {
       if (queue !== undefined && lane.queue !== queue) continue;
@@ -45,13 +51,14 @@ export function memoryJobStats(ctx: MemoryUnitContext, queue?: string): readonly
       ).length;
       classes.set(key, {
         queue: lane.queue,
-        capabilities: lane.capabilitySet === '' ? [] : lane.capabilitySet.split(','),
+        capabilities: jobCapabilities(lane.capabilitySet),
         due: (before?.due ?? 0) + due.length,
         oldestDueSeconds: Math.max(before?.oldestDueSeconds ?? 0, ...waits),
         arrivalsPerSecond: (before?.arrivalsPerSecond ?? 0) + arrivals / 60,
         meanRunSeconds: Math.max(before?.meanRunSeconds ?? 0, meanRunSeconds),
         running: (before?.running ?? 0) + (lane.taken - lane.done),
         queued: (before?.queued ?? 0) + jobs.filter(memoryJobIsQueued).length,
+        dead: (before?.dead ?? 0) + jobs.filter((job) => job.state === 'dead').length,
         nextDueAt:
           before?.nextDueAt == null ||
           (upcoming !== undefined && Temporal.Instant.compare(upcoming, before.nextDueAt) < 0)
