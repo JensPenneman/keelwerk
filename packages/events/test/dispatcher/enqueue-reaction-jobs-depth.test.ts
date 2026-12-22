@@ -4,6 +4,7 @@ import type {
   Logger,
   Meter,
   QuotaView,
+  Registry,
   StoredJobSpec,
   Unit,
 } from '@keelwerk/core';
@@ -24,6 +25,7 @@ function run(
   events: Parameters<typeof enqueueReactionJobs>[0]['events'],
   bound = maxDepth,
   limits?: QuotaView,
+  reactions: Registry = registry,
 ) {
   const specs: JobSpec[] = [];
   const buried: { job: StoredJobSpec; error: unknown }[] = [];
@@ -59,7 +61,7 @@ function run(
   } as unknown as Meter;
   return enqueueReactionJobs({
     unit,
-    registry,
+    registry: reactions,
     events,
     queue,
     keySecret: new Uint8Array(32).fill(9),
@@ -109,6 +111,23 @@ describe('the depth bound of the reaction dispatcher', () => {
     expect(buried.map(({ job }) => ('action' in job.run ? job.run.action : '')).sort()).toEqual(
       listening,
     );
+  });
+
+  test('the buried job of a process reaction carries its instance, as the job queued below the bound', async () => {
+    const process = dispatchRegistry({ process: 'plain' });
+    const archived = (depth: number) =>
+      eventOf('trace.note.archived', { lineage: { depth, origin } });
+    const below = await run([archived(maxDepth - 1)], maxDepth, undefined, process);
+    const at = await run([archived(maxDepth)], maxDepth, undefined, process);
+    expect(at.specs).toEqual([]);
+    const streamOf = (jobs: readonly (JobSpec | StoredJobSpec)[]) => {
+      const tally = jobs.find((job) => 'action' in job.run && job.run.action === 'trace.tally');
+      return (tally?.run as { input?: { processStream?: string } } | undefined)?.input
+        ?.processStream;
+    };
+    const queued = streamOf(below.specs);
+    expect(queued).toEqual(expect.any(String));
+    expect(streamOf(at.buried.map(({ job }) => job))).toBe(queued);
   });
 
   test('the warn line and the depth_bound count stay', async () => {

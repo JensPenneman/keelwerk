@@ -21,7 +21,7 @@ Runtime workers that read the event log: `consumers()` delivers events to consum
 - A parked stream replays in chunks, each chunk moving the start of the parked row on.
 - An event at the depth bound queues no reaction; each refused reaction is logged, counted and kept as a dead letter.
 
-<!-- src: packages/events/test/consumers/consumers-worker-halt.test.ts:10, packages/events/test/consumers/consumer-runner.test.ts:136, packages/events/test/consumers/consumer-runner-replay.test.ts:49, packages/events/test/dispatcher/enqueue-reaction-jobs-depth.test.ts:91, packages/events/test/dispatcher/enqueue-reaction-jobs-depth.test.ts:114 -->
+<!-- src: packages/events/test/consumers/consumers-worker-halt.test.ts:10, packages/events/test/consumers/consumer-runner.test.ts:136, packages/events/test/consumers/consumer-runner-replay.test.ts:49, packages/events/test/dispatcher/enqueue-reaction-jobs-depth.test.ts:93, packages/events/test/dispatcher/enqueue-reaction-jobs-depth.test.ts:133 -->
 
 ## What it adds
 
