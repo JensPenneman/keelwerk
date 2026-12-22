@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.1](https://github.com/JensPenneman/keelwerk/compare/v0.4.0...v0.4.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **cli:** let doctor open the control store when the probe adapter refuses to close ([146758c](https://github.com/JensPenneman/keelwerk/commit/146758c34a79908a60dabfa06eeea10f5fdc7fd5))
+* **cli:** refuse what the text parsers and the dev key read used to swallow ([03723da](https://github.com/JensPenneman/keelwerk/commit/03723dabf331a13ca840ba793c105b0aca1883f3))
+* **data:** key large integers as bigint digits, surface directory errors, settle timing tests ([4dc0ce1](https://github.com/JensPenneman/keelwerk/commit/4dc0ce1755fd67118dcb043ba7fd29a2d9faf2d7))
+* **live:** stop a pokes stream that ended before its join from being set live ([47b98c7](https://github.com/JensPenneman/keelwerk/commit/47b98c7b7a3330673d40ec7560a9b1e983c92e3e))
+* **module-auth:** stream revoked only for a session that carries revokedAt ([9fec921](https://github.com/JensPenneman/keelwerk/commit/9fec921186c69bb733b3ca0011d35ea62e58f30b))
+
 ## [0.4.0](https://github.com/JensPenneman/keelwerk/compare/v0.3.5...v0.4.0) (2026-12-10)
 
 
