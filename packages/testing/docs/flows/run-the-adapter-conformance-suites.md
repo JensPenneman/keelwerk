@@ -4,7 +4,7 @@
 
 A test file registers the shared suites for one data adapter; each case runs against that adapter and fails when it breaks the contract.
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:54-60, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:121-165 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:55-61, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:122-167 -->
 
 Reached from: [Testing flows](README.md), [@keelwerk/testing](../../README.md).
 
@@ -58,16 +58,16 @@ flowchart TD
 
 | End | Result              | When                                                                                         | The caller receives                                                                             | Proved by                                                                                              |
 | --- | ------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| E1  | `passed through`    | The factory or the first `connect` rejects, in the hook that runs once before the cases.     | The rejection, unchanged: the hook fails and so do the cases of the suite.                      | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:67-71`                       |
-| E2  | `passed through`    | `reset` or a `connect` of a changed adapter rejects, in the hook that runs before each case. | The rejection, unchanged: the hook fails and its case does not run.                             | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:72-79`                       |
-| E3  | `refused at set-up` | A case reads the target while none is open.                                                  | An `Error`: "the conformance target is used outside a case".                                    | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:63-66`                       |
-| E4  | `refused at set-up` | A case reads the capabilities before the adapter connected.                                  | An `Error`: "the adapter is not connected".                                                     | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:105-108`                     |
-| E5  | `refused at set-up` | A case ends connections and the target gives no `endConnections`.                            | An `Error`: "a networked conformance target provides endConnections".                           | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:109-115`                     |
-| E6  | `refused at set-up` | An assertion of a case fails: the adapter breaks the contract that the case states.          | The assertion error of the case, with the case in its group `describe` named after the adapter. | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:120-163`                     |
-| E7  | `passed through`    | `close` of the target rejects, in the hook that runs once after the cases.                   | The rejection, unchanged: the hook fails.                                                       | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:80-82`                       |
+| E1  | `passed through`    | The factory or the first `connect` rejects, in the hook that runs once before the cases.     | The rejection, unchanged: the hook fails and so do the cases of the suite.                      | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:68-72`                       |
+| E2  | `passed through`    | `reset` or a `connect` of a changed adapter rejects, in the hook that runs before each case. | The rejection, unchanged: the hook fails and its case does not run.                             | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:73-80`                       |
+| E3  | `refused at set-up` | A case reads the target while none is open.                                                  | An `Error`: "the conformance target is used outside a case".                                    | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:64-67`                       |
+| E4  | `refused at set-up` | A case reads the capabilities before the adapter connected.                                  | An `Error`: "the adapter is not connected".                                                     | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:106-109`                     |
+| E5  | `refused at set-up` | A case ends connections and the target gives no `endConnections`.                            | An `Error`: "a networked conformance target provides endConnections".                           | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:110-116`                     |
+| E6  | `refused at set-up` | An assertion of a case fails: the adapter breaks the contract that the case states.          | The assertion error of the case, with the case in its group `describe` named after the adapter. | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:121-165`                     |
+| E7  | `passed through`    | `close` of the target rejects, in the hook that runs once after the cases.                   | The rejection, unchanged: the hook fails.                                                       | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:81-83`                       |
 | E8  | `ok`                | Every hook and every case passes.                                                            | The suite reports every case passed under `adapter conformance:` and the adapter name.          | `packages/data/test/pglite-conformance.test.ts:18`; `packages/data/test/memory-conformance.test.ts:25` |
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:64-67, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:68-83, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:106-116, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:121-165, packages/data/test/pglite-conformance.test.ts:18, packages/data/test/memory-conformance.test.ts:25 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:65-68, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:69-84, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:107-117, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:122-167, packages/data/test/pglite-conformance.test.ts:18, packages/data/test/memory-conformance.test.ts:25 -->
 
 ## Steps
 
@@ -81,14 +81,14 @@ flowchart TD
 - **S8** `close` of the target runs once after all cases; the hook may take 60000 milliseconds.
   The case groups `apiUsageCases`, `consumerCases`, `jobStoreCases`, `queueScenarioCases`, `receiptStoreCases`, `scheduleCases` and `streamRecordCases` are also exported, so one suite can run on its own.
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:59-60, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:68-83, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:85-119, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:121-165, packages/testing/src/index.ts:1-17 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:60-61, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:69-84, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:86-120, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:122-167, packages/testing/src/index.ts:1-17 -->
 
 ## Settings and limits
 
 - `networked`: option, true or false, no default; the cases that need real connections run only when it is true.
 - The hook before the cases takes at most `180000` milliseconds; the hooks before each case and after all cases at most `60000` milliseconds each.
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:14-15, packages/testing/src/conformance/adapter/adapter-conformance-options.ts:14-15, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:72, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:80, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:83 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:14-15, packages/testing/src/conformance/adapter/adapter-conformance-options.ts:14-15, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:73, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:81, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:84 -->
 
 ## Where to go next
 
