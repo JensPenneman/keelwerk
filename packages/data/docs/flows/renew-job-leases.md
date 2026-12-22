@@ -4,7 +4,7 @@
 
 A worker extends the leases of the attempts it holds; the call answers the attempts whose lease still holds.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:250-253, packages/data/src/sql/sql-job-heartbeat.ts:9-29 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:98-101, packages/data/src/sql/sql-job-heartbeat.ts:9-29 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Complete a job](complete-a-job.md).
 
@@ -38,11 +38,11 @@ flowchart TD
 
 | End | Result          | When                                       | The caller receives                                                                                                                  | Proved by                                                                                                                                        |
 | --- | --------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| E1  | `core.internal` | The unit is read-only.                     | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write".                                                          | `packages/data/src/sql/sql-job-store.ts:247`, `packages/data/src/sql/sql-unit-context.ts:114-116`                                                |
+| E1  | `core.internal` | The unit is read-only.                     | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write".                                                          | `packages/data/src/sql/sql-job-store.ts:99`, `packages/data/src/sql/sql-unit-context.ts:114-116`                                                 |
 | E2  | `ok`            | No attempt has a job id written in digits. | An empty list; nothing is written.                                                                                                   | `packages/data/src/sql/sql-job-heartbeat.ts:15-16`                                                                                               |
 | E3  | `ok`            | The renewal statement ran.                 | The attempts whose row came back, that is those the worker still holds; the lease ends `leaseMs` milliseconds after the unit's time. | [pglite-job-complete.test.ts](../../test/pglite-job-complete.test.ts): "a heartbeat renews only the attempts the worker holds, in one statement" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:251, packages/data/src/sql/sql-job-heartbeat.ts:15-16, packages/data/src/sql/sql-job-heartbeat.ts:17-28, packages/data/test/pglite-job-complete.test.ts:154 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:99, packages/data/src/sql/sql-job-heartbeat.ts:15-16, packages/data/src/sql/sql-job-heartbeat.ts:17-28, packages/data/test/pglite-job-complete.test.ts:154 -->
 
 ## Steps
 

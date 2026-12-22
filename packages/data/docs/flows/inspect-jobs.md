@@ -4,7 +4,7 @@
 
 A caller reads the lanes of a unit's reach, busiest first, or the kept and finished records of its jobs, never a job's input.
 
-<!-- src: packages/data/src/sql/sql-job-lanes.ts:13-22, packages/data/src/sql/sql-job-inspect.ts:70-79, packages/data/src/sql/sql-job-store.ts:259-260 -->
+<!-- src: packages/data/src/sql/sql-job-lanes.ts:13-22, packages/data/src/sql/sql-job-inspect.ts:70-79, packages/data/src/sql/sql-job-store.ts:107-108 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -68,7 +68,7 @@ flowchart TD
 - **S6** The history row of the `id`, filtered by `queue`, is read in the same reach; the record carries no kept row.
 - **S7** One history row ends the read as a finished job; none ends it with an empty list.
 
-<!-- src: packages/data/src/sql/check-inspect-query.ts:5-11, packages/data/src/sql/sql-job-store.ts:259-260, packages/data/src/sql/sql-job-lanes.ts:25-37, packages/data/src/sql/sql-job-inspect.ts:82-97, packages/data/src/sql/sql-job-inspect.ts:116-134, packages/core/src/storage/job-store.ts:165-180 -->
+<!-- src: packages/data/src/sql/check-inspect-query.ts:5-11, packages/data/src/sql/sql-job-store.ts:107-108, packages/data/src/sql/sql-job-lanes.ts:25-37, packages/data/src/sql/sql-job-inspect.ts:82-97, packages/data/src/sql/sql-job-inspect.ts:116-134, packages/core/src/storage/job-store.ts:165-180 -->
 
 ## Settings and limits
 

@@ -4931,8 +4931,10 @@ and `core.rollout_not_finalized` (`conflict`). The shape-stage row check fails w
 `core.row_outside_plan` (`internal`, section 8.4), and an `asOf` read before a stream's compaction
 horizon with `core.history_compacted` (`not_found`, section 14.7.1). The job queue adds
 `core.queue_full` (`rate_limited` with `retryAfter`, section 9.5.5), `core.job_lease_lost` (an
-attempt counted as `unavailable`, section 9.5.4) and `core.capability_unplaceable` (`unsupported`,
-section 21.2); queries over encrypted personal fields add `core.personal_operator`,
+attempt counted as `unavailable`, section 9.5.4), `core.job_discarded` (an operator discarded the
+job; `unavailable`, not retried, section 9.5.4), `core.depth_bound` (a reaction job past the depth
+bound, kept as a dead letter; `internal`, section 7.7) and `core.capability_unplaceable`
+(`unsupported`, section 21.2); queries over encrypted personal fields add `core.personal_operator`,
 `core.personal_needle_short` and `core.scan_limit` (all `unsupported`, section 14.7.9). The effect
 interpreter adds `core.effect_in_unit` (an inline effect requested inside the unit),
 `core.reaction_depth` (inline reactions nested deeper than 8) and `core.request_not_allowed` (a
@@ -4985,6 +4987,7 @@ kind unless the column says otherwise. The prose above stays the description of 
 | `core.rollout_in_progress` | `unavailable` | kind | a process that does not know the request during a rollout | 18.8, 19.2 |
 | `core.feature_suspended` | `unavailable` | kind | a suspended feature | 18.8, 20.6 |
 | `core.job_lease_lost` | `unavailable` | kind | a job attempt whose lease was lost | 9.5.4 |
+| `core.job_discarded` | `unavailable` | no | a job an operator discarded | 9.5.4 |
 | `core.effect_outcome_unknown` | `unavailable` | no | an effect settled as `abandoned` | 7.9.5 |
 | `core.effect_deadline` | `unavailable` | no | an external effect failed at its deadline | 7.9.5 |
 | `core.unsupported` | `unsupported` | kind | the kind-level code; a method an endpoint does not take, create items of `set` when the generated `create` is off (entry 416) | 6.7, 16.4.6 |
@@ -5000,6 +5003,7 @@ kind unless the column says otherwise. The prose above stays the description of 
 | `core.version_change_failed` | `internal` | kind | a version transform failed | 18.2, 18.8 |
 | `core.effect_in_unit` | `internal` | kind | `perform` yielded by `decide` | 7.9.4 |
 | `core.reaction_depth` | `internal` | kind | inline reactions nested deeper than 8 | 7.9.4 |
+| `core.depth_bound` | `internal` | kind | a reaction job past the depth bound, kept as a dead letter | 7.7 |
 | `core.request_not_allowed` | `internal` | kind | a request a part may not make or the release does not answer; `perform` in `prepare`, history loads and cross-scope effects in M1; a quantifier at the shape stage (entries 333, 345, 347) | 7.9.3 |
 
 The M1 modules declare their own codes: `accounts.email_taken` (`conflict`);
@@ -7117,6 +7121,19 @@ export interface JobStore {
   /** The lanes of the unit's reach, busiest first: due, then running, then queued descending, then lane id; at most
       `limit` (as `inspect`). */
   lanes(query: { readonly queue?: string; readonly limit: number }): Promise<readonly JobLane[]>
+  /** Puts the dead job `id` of the unit's reach back to work (section 9.5.4): `available` at the unit's now, or `waiting`
+      while another job of its FIFO key that is not dead is kept in its lane; attempt 0, lost leases 0, no worker, lease or
+      start; input, causation and lineage kept; its history row removed. An `available` replay counts in its lane and readies
+      its queue. No key policy, no queued cap. False when the reach holds no dead job `id`; a read-only unit throws. */
+  replay(id: JobId): Promise<boolean>
+  /** Removes the dead job `id` of the unit's reach (section 9.5.4). Its `dead` history row stays; when retention removed it,
+      one is written with `error`. No lane count and no key release (death did both). False when the reach holds no dead
+      job `id`; a read-only unit throws. */
+  discard(id: JobId, error: WireError): Promise<boolean>
+  /** Keeps `job` as a dead letter without queueing it (section 7.7): state `dead`, attempt 0, its lane and group written as
+      `enqueue` writes them, no key policy, no follower, no queued cap, no lane move, and a `dead` history row with `error`
+      (attempts 0, no start). Refused as `enqueue` refuses. */
+  bury(job: StoredJobSpec, error: WireError): Promise<JobId>
   /** Retention (section 14.7.1, added 2026-11-18): deletes `kw_job_history` rows of the unit's scope finished before `before`,
       lowest job id first, at most `limit`; answers `{ removed, more }` (`PurgeBatch`, section 15.1.11). */
   purgeHistory(before: Temporal.Instant, limit: number): Promise<PurgeBatch>

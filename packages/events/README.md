@@ -21,7 +21,7 @@ Runtime workers that read the event log: `consumers()` delivers events to consum
 - A parked stream replays in chunks, each chunk moving the start of the parked row on.
 - An event at the depth bound queues no reaction; each refused reaction is logged, counted and kept as a dead letter.
 
-<!-- src: packages/events/test/consumers/consumers-worker-halt.test.ts:10, packages/events/test/consumers/consumer-runner.test.ts:136, packages/events/test/consumers/consumer-runner-replay.test.ts:49, packages/events/test/dispatcher/enqueue-reaction-jobs-depth.test.ts:70 -->
+<!-- src: packages/events/test/consumers/consumers-worker-halt.test.ts:10, packages/events/test/consumers/consumer-runner.test.ts:136, packages/events/test/consumers/consumer-runner-replay.test.ts:49, packages/events/test/dispatcher/enqueue-reaction-jobs-depth.test.ts:91, packages/events/test/dispatcher/enqueue-reaction-jobs-depth.test.ts:114 -->
 
 ## What it adds
 
@@ -122,7 +122,7 @@ This package declares no error codes of its own; it answers with keelwerk's core
 | `streamTickets`     | duration                      | a duration                | `P1D`     | `retention()`: how long expired stream tickets are kept; not run at deployment scope.     |
 | `window`            | `{ start, end }` with `HH:MM` | start and end differ      | none      | `retention()`: the daily window, in UTC, in which scheduled passes start.                 |
 
-<!-- src: packages/events/src/consumers/consumers.ts:9-11, packages/events/src/dispatcher/reaction-dispatcher.ts:9-11, packages/events/src/erasure/erasure.ts:34-35, packages/events/src/retention/create-retention.ts:18-21, packages/events/src/retention/create-retention.ts:92-110 -->
+<!-- src: packages/events/src/consumers/consumers.ts:9-11, packages/events/src/dispatcher/reaction-dispatcher.ts:24-26, packages/events/src/erasure/erasure.ts:34-35, packages/events/src/retention/create-retention.ts:18-21, packages/events/src/retention/create-retention.ts:92-110 -->
 
 <!-- table:end -->
 

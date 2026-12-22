@@ -4,7 +4,7 @@
 
 A caller asks whether a queue holds a live job with a given key in the unit's reach.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:262, packages/data/src/sql/sql-job-keyed.ts:7-17 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:110, packages/data/src/sql/sql-job-keyed.ts:7-17 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 

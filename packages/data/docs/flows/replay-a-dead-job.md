@@ -1,0 +1,88 @@
+# Replay a dead job
+
+<!-- page: template=flow-page/1 head=e09f745c -->
+
+A unit puts a dead job back to work with no attempt run; the unit answers whether it did.
+
+<!-- src: packages/data/src/sql/sql-job-store.ts:83, packages/data/src/sql/sql-job-replay.ts:10-60 -->
+
+Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Bury a job](bury-a-job.md).
+
+## Diagram
+
+```mermaid
+flowchart TD
+  START(["A unit replays a dead job"])
+  S1{"Unit is writable?"}
+  S2{"Job id is all digits?"}
+  S3{"Dead job in the unit's reach?"}
+  S4{"Live job holds its FIFO key?"}
+  S5["Replay it as waiting"]
+  S6["Replay it as available"]
+  S7{"The update changed a row?"}
+  S8["Remove its history row"]
+  E1(["E1: core.internal 500"])
+  E2(["E2: ok 200"])
+  E3(["E3: ok 200"])
+  E4(["E4: ok 200"])
+  E5(["E5: ok 200"])
+  START --> S1
+  S1 -->|"no"| E1
+  S1 -->|"yes"| S2
+  S2 -->|"no"| E2
+  S2 -->|"yes"| S3
+  S3 -->|"no"| E3
+  S3 -->|"yes"| S4
+  S4 -->|"yes"| S5
+  S4 -->|"no"| S6
+  S5 --> S7
+  S6 --> S7
+  S7 -->|"no"| E4
+  S7 -->|"yes"| S8
+  S8 --> E5
+  classDef neutral fill:#eeeeee,stroke:#555555,color:#000000
+  classDef ok fill:#d8f3dc,stroke:#1b7a3d,color:#000000
+  classDef err fill:#fde2e1,stroke:#b42318,color:#000000
+  classDef link fill:#e0ecff,stroke:#1d4ed8,color:#000000
+  class START neutral
+  class E2,E3,E4,E5 ok
+  class E1 err
+```
+
+## Endings
+
+| End | Result          | When                                                                                    | The caller receives                                                                                          | Proved by                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --- | --------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| E1  | `core.internal` | The unit is read-only.                                                                  | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write". Nothing is changed.              | [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "in a read-only unit replay, discard and bury throw"                                                                                                                                                                                                                                                                                  |
+| E2  | `ok`            | The job id is not written in digits.                                                    | `false`; nothing is changed.                                                                                 | [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "replay and discard answer false for an id that is no number"                                                                                                                                                                                                                                                                         |
+| E3  | `ok`            | No job of that id is dead in the unit's reach: it is unknown, live or of another scope. | `false`; nothing is changed.                                                                                 | [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "replay answers false for an unknown id, a running job and a second time"; [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "replay and discard reach the dead jobs of the unit scope only, a namespace unit reaches every scope"                                                       |
+| E4  | `ok`            | The job stopped being dead before the update.                                           | `false`; nothing is changed.                                                                                 | `packages/data/src/sql/sql-job-replay.ts:50`                                                                                                                                                                                                                                                                                                                                                                                         |
+| E5  | `ok`            | The job is replayed.                                                                    | `true`; the job is `available`, or `waiting` behind a live job of its FIFO key, and its history row is gone. | [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "replay makes a dead job available with attempt 0 and lost leases 0, keeps its input, causation and lineage, and removes its history"; [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "replay of a FIFO dead job waits while a live job of its key is kept, and is released after it" |
+
+<!-- src: packages/data/src/sql/sql-job-replay.ts:22, packages/data/src/sql/sql-job-replay.ts:23, packages/data/src/sql/sql-job-replay.ts:26-31, packages/data/src/sql/sql-job-replay.ts:43-59, packages/data/src/sql/sql-unit-context.ts:114-116, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:82, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:109, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:136, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:250, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:264, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:269 -->
+
+## Steps
+
+- **S1** The write check comes first.
+- **S2** An id that is not all digits answers `false` at once.
+- **S3** One read finds the job where its state is `dead`. A tenant or backend unit reaches its own scope; a namespace-scope unit reaches every scope.
+- **S4** Only a job with `fifo-per-key` ordering and a key looks. The advisory lock of its lane and key is taken first, as an enqueue takes it. Another job of the key that is not `dead` makes the replay wait.
+- **S5** The job becomes `waiting`. It is released when the live job of its key ends.
+- **S6** The job becomes `available`, whatever run time its spec held.
+- **S7** The update sets `attempt` and `lost_leases` to 0, the run time to the unit's now, and clears worker, lease and start. It writes only where the state is still `dead`.
+- **S8** The job's history row is deleted, so a live job has no finished record. An `available` replay counts on its lane and marks its queue takeable; a `waiting` one does neither.
+
+<!-- src: packages/data/src/sql/sql-job-replay.ts:22-23, packages/data/src/sql/sql-job-replay.ts:24-31, packages/data/src/sql/sql-job-replay.ts:33-41, packages/data/src/sql/sql-job-replay.ts:42-50, packages/data/src/sql/sql-job-replay.ts:51-58, packages/data/src/sql/sql-job-key-lock.ts:1-20, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:123, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:234, packages/testing/src/conformance/adapter/job-wake-cases.ts:282-287, packages/testing/src/conformance/adapter/queue-scenario-dead-letter-cases.ts:48 -->
+
+## Settings and limits
+
+No setting or fixed limit shapes this flow.
+
+<!-- src: packages/data/src/sql/sql-job-replay.ts:17-60 -->
+
+## Where to go next
+
+- [Take jobs](take-jobs.md): a worker takes the replayed job once it is available.
+- [Discard a dead job](discard-a-dead-job.md): the other way an operator ends a dead job.
+- [Data flows](README.md): every flow of this package.
+- [@keelwerk/data](../../README.md): what the package adds and how to use it.

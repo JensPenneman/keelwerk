@@ -23,6 +23,7 @@ flowchart LR
   F13[["Create a memory adapter"]]
   F14[["Poll the change feed"]]
   F15[["Wake a job reader"]]
+  F16[["Replay a dead job"]]
   F4 --> F3
   F4 --> F5
   F4 --> F6
@@ -38,6 +39,7 @@ flowchart LR
   F12 --> F1
   F13 --> F12
   F15 --> F3
+  F16 --> F3
   click F1 href "run-a-unit-of-work.md"
   click F2 href "decode-a-cursor.md"
   click F3 href "take-jobs.md"
@@ -53,12 +55,13 @@ flowchart LR
   click F13 href "create-a-memory-adapter.md"
   click F14 href "poll-the-change-feed.md"
   click F15 href "wake-a-job-reader.md"
+  click F16 href "replay-a-dead-job.md"
   classDef link fill:#e0ecff,stroke:#1d4ed8,color:#000000
   classDef outside fill:#ffffff,stroke:#555555,stroke-dasharray:4 3,color:#000000
-  class F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12,F13,F14,F15 link
+  class F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12,F13,F14,F15,F16 link
 ```
 
-Links in the map: [Run a unit of work](run-a-unit-of-work.md), [Decode a cursor](decode-a-cursor.md), [Take jobs](take-jobs.md), [Enqueue a job](enqueue-a-job.md), [Complete a job](complete-a-job.md), [Cancel jobs by key](cancel-jobs-by-key.md), [Compile a row query](compile-a-row-query.md), [Provision a namespace](provision-a-namespace.md), [Apply a migration file](apply-a-migration-file.md), [Apply pending migrations](apply-pending-migrations.md), [Plan a track](plan-a-track.md), [Run a memory unit](run-a-memory-unit.md), [Create a memory adapter](create-a-memory-adapter.md), [Poll the change feed](poll-the-change-feed.md), [Wake a job reader](wake-a-job-reader.md).
+Links in the map: [Run a unit of work](run-a-unit-of-work.md), [Decode a cursor](decode-a-cursor.md), [Take jobs](take-jobs.md), [Enqueue a job](enqueue-a-job.md), [Complete a job](complete-a-job.md), [Cancel jobs by key](cancel-jobs-by-key.md), [Compile a row query](compile-a-row-query.md), [Provision a namespace](provision-a-namespace.md), [Apply a migration file](apply-a-migration-file.md), [Apply pending migrations](apply-pending-migrations.md), [Plan a track](plan-a-track.md), [Run a memory unit](run-a-memory-unit.md), [Create a memory adapter](create-a-memory-adapter.md), [Poll the change feed](poll-the-change-feed.md), [Wake a job reader](wake-a-job-reader.md), [Replay a dead job](replay-a-dead-job.md).
 
 ## Flows
 
@@ -84,6 +87,9 @@ Links in the map: [Run a unit of work](run-a-unit-of-work.md), [Decode a cursor]
 | [Check a job key](check-a-job-key.md)                       | A caller checks a job key                | 2: 2 ok                     |
 | [Read queue stats](read-queue-stats.md)                     | A caller reads queue stats               | 1: 1 ok                     |
 | [Inspect jobs](inspect-jobs.md)                             | A caller inspects jobs or lanes          | 5: 4 ok, 1 refused          |
+| [Bury a job](bury-a-job.md)                                 | A unit buries a job                      | 6: 1 ok, 4 refused, 1 other |
+| [Replay a dead job](replay-a-dead-job.md)                   | A unit replays a dead job                | 5: 4 ok, 1 refused          |
+| [Discard a dead job](discard-a-dead-job.md)                 | A unit discards a dead job               | 4: 3 ok, 1 refused          |
 | [Compile a row query](compile-a-row-query.md)               | An adapter compiles a row query          | 8: 1 ok, 6 refused, 1 other |
 | [Read a row page](read-a-row-page.md)                       | An adapter reads the raw rows            | 2: 1 ok, 1 refused          |
 | [Apply a migration file](apply-a-migration-file.md)         | A planner applies a migration file       | 7: 3 refused, 4 other       |

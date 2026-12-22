@@ -4,7 +4,7 @@
 
 A caller reads the load of a queue, or of every queue, per capability set, in the whole reach or in chosen scopes: due, running, queued and dead jobs, waits and run times.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:258, packages/data/src/sql/sql-job-stats.ts:11-39 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:106, packages/data/src/sql/sql-job-stats.ts:11-39 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
