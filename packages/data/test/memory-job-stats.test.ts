@@ -45,6 +45,15 @@ describe('memory job stats mean run time', () => {
     expect(rows.map((row) => row.meanRunSeconds)).toEqual([20]);
   });
 
+  test('the mean weighs every run, not every scope: 10 s, 10 s and 40 s give 20 s, not 25 s', async () => {
+    const memory = openMemory();
+    await runFor(memory, tenantScope, 'commands', 10);
+    await runFor(memory, tenantScope, 'commands', 10);
+    await runFor(memory, tenantTwo, 'commands', 40);
+    const rows = await stats(memory, 'commands');
+    expect(rows.map((row) => row.meanRunSeconds)).toEqual([20]);
+  });
+
   test('a scope id filter keeps only the histories of those scopes', async () => {
     const memory = openMemory();
     await runFor(memory, tenantScope, 'commands', 10);
