@@ -6,6 +6,7 @@ import type { SyntheticMeasurement } from './evaluate-budgets.ts';
 import { generateSyntheticApps } from './generate-synthetic-apps.ts';
 import { parseExtendedDiagnostics } from './parse-extended-diagnostics.ts';
 import { portabilityCodes } from './portability-codes.ts';
+import { runCountedTsc } from './run-counted-tsc.ts';
 import { runTsc } from './run-tsc.ts';
 import type { SyntheticOptions } from './synthetic-options.ts';
 import { throwOnCompileErrors } from './throw-on-compile-errors.ts';
@@ -25,18 +26,15 @@ function measureRaw(
 ): Raw {
   generateSyntheticApps(root, modules, repo, options);
   const label = `synthetic workspace of ${modules} modules${options.live === true ? ' with live' : ''}`;
-  const wholeOutput = runTsc(repo, ['-p', 'tsconfig.mono.json', '--extendedDiagnostics'], root);
-  throwOnCompileErrors(`${label}, whole program`, wholeOutput, []);
-  const whole = parseExtendedDiagnostics(wholeOutput);
+  // The build comes first: the whole program reads core and live from the declarations it emits.
   const build = runTsc(repo, ['-b', 'tsconfig.json'], root);
   throwOnCompileErrors(`${label}, tsc -b`, build, portabilityCodes);
+  const wholeOutput = runCountedTsc(repo, ['-p', 'tsconfig.mono.json'], root);
+  throwOnCompileErrors(`${label}, whole program`, wholeOutput, []);
+  const whole = parseExtendedDiagnostics(wholeOutput);
   // The app's own build info would let the second run skip the check.
   rmSync(join(root, 'app', 'tsconfig.tsbuildinfo'), { force: true });
-  const foldOutput = runTsc(
-    repo,
-    ['-p', join('app', 'tsconfig.json'), '--extendedDiagnostics'],
-    root,
-  );
+  const foldOutput = runCountedTsc(repo, ['-p', join('app', 'tsconfig.json')], root);
   throwOnCompileErrors(`${label}, fold`, foldOutput, []);
   const fold = parseExtendedDiagnostics(foldOutput);
   const sizes = Array.from({ length: modules }, (_, index) => {

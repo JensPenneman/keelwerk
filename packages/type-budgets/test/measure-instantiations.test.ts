@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { measureInstantiations } from '../../../scripts/type-budgets/measure-instantiations.ts';
-import { runTsc } from '../../../scripts/type-budgets/run-tsc.ts';
 import { throwOnCompileErrors } from '../../../scripts/type-budgets/throw-on-compile-errors.ts';
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url));
@@ -12,7 +11,6 @@ const repo = fileURLToPath(new URL('../../..', import.meta.url));
 test('a three-module workspace compiles with no error in the whole program, the build and the fold', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'measure-instantiations-test-'));
   try {
-    throwOnCompileErrors('packages/core', runTsc(repo, ['-b', 'packages/core'], repo), []);
     // measureInstantiations throws on any compiler error other than a portability one.
     const [row] = measureInstantiations([3], repo, scratch);
     expect(row?.modules).toBe(3);

@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseExtendedDiagnostics } from './parse-extended-diagnostics.ts';
-import { runTsc } from './run-tsc.ts';
+import { runCountedTsc } from './run-counted-tsc.ts';
 
 /**
  * Instantiations of a program made of `include` (paths relative to the repository), no emit. The
@@ -29,7 +29,7 @@ export function measureProgram(repo: string, include: readonly string[], scratch
       files: include.map((path) => join(repo, path)),
     }),
   );
-  const output = runTsc(repo, ['-p', config, '--extendedDiagnostics'], repo);
+  const output = runCountedTsc(repo, ['-p', config], repo);
   const parsed = parseExtendedDiagnostics(output);
   if (parsed.errors.length > 0) {
     throw new Error(

@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSy
 import { dirname, join } from 'node:path';
 import { generateSyntheticApps } from './generate-synthetic-apps.ts';
 import { parseExtendedDiagnostics } from './parse-extended-diagnostics.ts';
+import { runCountedTsc } from './run-counted-tsc.ts';
 import { runTsc } from './run-tsc.ts';
 import { throwOnCompileErrors } from './throw-on-compile-errors.ts';
 
@@ -30,7 +31,7 @@ function linkPackage(from: string, to: string): void {
 /** The fold of the app project: the count of `tsc -p app/tsconfig.json` with a fresh build info. */
 function foldOf(repo: string, root: string, label: string): number {
   rmSync(join(root, 'app', 'tsconfig.tsbuildinfo'), { force: true });
-  const output = runTsc(repo, ['-p', join('app', 'tsconfig.json'), '--extendedDiagnostics'], root);
+  const output = runCountedTsc(repo, ['-p', join('app', 'tsconfig.json')], root);
   throwOnCompileErrors(label, output, []);
   return parseExtendedDiagnostics(output).instantiations;
 }
