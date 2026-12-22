@@ -1,7 +1,13 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { EntityDescriptor, InfrastructureEntry, Runtime } from '@keelwerk/core';
+import type {
+  DataAdapter,
+  DataAdapterFactory,
+  EntityDescriptor,
+  InfrastructureEntry,
+  Runtime,
+} from '@keelwerk/core';
 import { secret, startRuntime } from '@keelwerk/core';
 import { memoryAdapter, schemaPlanner } from '@keelwerk/data';
 import type { TestApp } from '@keelwerk/testing';
@@ -20,6 +26,8 @@ export const operatorHost = 'ops.example.test';
 export interface FixtureDeployment {
   readonly runtime: Runtime;
   readonly socket: string;
+  /** The adapters the runtime opened, by placement id (`main`, `control`). */
+  readonly adapters: ReadonlyMap<string, DataAdapter>;
   /** Routes what the CLI sends: the socket to the real socket, a URL to the host's dispatch. */
   readonly handler: FakeHandler;
   stop(): Promise<void>;
@@ -30,16 +38,22 @@ export async function startFixtureDeployment(options: FixtureOptions): Promise<F
   const entities = new Map<string, EntityDescriptor>(
     [...options.app.registry.entities].map(([ref, entry]) => [ref, entry.descriptor] as const),
   );
+  const adapters = new Map<string, DataAdapter>();
+  const inner = memoryAdapter({ entities: (ref) => entities.get(ref) });
+  const factory: DataAdapterFactory = {
+    ...inner,
+    create: (placement, env) => {
+      const adapter = inner.create(placement, env);
+      adapters.set(placement.id, adapter);
+      return adapter;
+    },
+  };
   const directory = await mkdtemp(join(tmpdir(), 'kw-cli-'));
   const socket = join(directory, 'op.sock');
   const runtime = await startRuntime(
     {
       apps: [options.app],
-      infrastructure: [
-        memoryAdapter({ entities: (ref) => entities.get(ref) }),
-        schemaPlanner(),
-        options.host,
-      ],
+      infrastructure: [factory, schemaPlanner(), options.host],
       control: { adapter: 'memory' },
       placements: { main: { adapter: 'memory', strategy: 'shared-tables' } },
       operator: { socket, hosts: [operatorHost] },
@@ -58,6 +72,7 @@ export async function startFixtureDeployment(options: FixtureOptions): Promise<F
   return {
     runtime,
     socket,
+    adapters,
     handler: ({ url, socketPath, request }) =>
       socketPath !== undefined
         ? fetchSocket(socketPath, url, request)
