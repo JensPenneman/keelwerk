@@ -2,9 +2,9 @@
 
 <!-- page: template=flow-page/1 head=a1eff492 -->
 
-A caller reads the load of a queue, or of every queue, per capability set: due, running and queued jobs, waits and run times.
+A caller reads the load of a queue, or of every queue, per capability set, in the whole reach or in chosen scopes: due, running, queued and dead jobs, waits and run times.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:254, packages/data/src/sql/sql-job-stats.ts:10-35 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:258, packages/data/src/sql/sql-job-stats.ts:11-39 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -29,27 +29,28 @@ flowchart TD
 
 ## Endings
 
-| End | Result | When          | The caller receives                                                                                                                                                                | Proved by                                                                                                                                 |
-| --- | ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| E1  | `ok`   | The read ran. | A list with one entry per queue and capability set: `due`, `oldestDueSeconds`, `arrivalsPerSecond`, `meanRunSeconds`, `running`, `queued`, `nextDueAt`; empty when no lane exists. | [pglite-job-take.test.ts](../../test/pglite-job-take.test.ts): "due jobs, the oldest wait, arrivals, the next time and the mean run time" |
+| End | Result | When          | The caller receives                                                                                                                                                                                               | Proved by                                                                                                                                                                                                                                                                                                               |
+| --- | ------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | `ok`   | The read ran. | A list with one entry per queue and capability set: `due`, `oldestDueSeconds`, `arrivalsPerSecond`, `meanRunSeconds`, `running`, `queued`, `dead`, `nextDueAt`; empty when no lane exists or `scopeIds` is empty. | [pglite-job-take.test.ts](../../test/pglite-job-take.test.ts): "due jobs, the oldest wait, arrivals, the next time and the mean run time"; [job-inspect-cases.ts](../../../testing/src/conformance/adapter/job-inspect-cases.ts): "stats count dead letters, and scopeIds keep only those scopes (an empty list: none)" |
 
-<!-- src: packages/data/src/sql/sql-job-stats.ts:14-34, packages/data/test/pglite-job-take.test.ts:250 -->
+<!-- src: packages/data/src/sql/sql-job-stats.ts:16-38, packages/data/src/sql/postgres/job-stats-statement.ts:27-48, packages/data/test/pglite-job-take.test.ts:250, packages/testing/src/conformance/adapter/job-inspect-cases.ts:272 -->
 
 ## Steps
 
-- **S1** One statement reads the lane tables for the queue, or for every queue when none is given, at the unit's time and in its reach.
-- **S2** `capabilities` is the capability set split at commas, `[]` when empty. `arrivalsPerSecond` is the arrivals count divided by 60. `sloSeconds` is always `0`.
+- **S1** One statement reads the lane tables for the queue, or for every queue when none is given, at the unit's time and in its reach. With `scopeIds`, only the lanes, jobs and history rows of those scopes count; an empty list keeps none.
+- **S2** `capabilities` is the capability set split at commas, `[]` when empty. `dead` counts the jobs in state `dead`. `arrivalsPerSecond` is the arrivals count divided by 60. `sloSeconds` is always `0`.
 
-<!-- src: packages/data/src/sql/sql-job-stats.ts:14-34 -->
+<!-- src: packages/data/src/sql/sql-job-stats.ts:16-38, packages/data/src/sql/postgres/job-stats-statement.ts:5-12, packages/data/src/sql/postgres/job-stats-statement.ts:24-48 -->
 
 ## Settings and limits
 
 No setting or fixed limit shapes this flow.
 
-<!-- src: packages/data/src/sql/sql-job-stats.ts:14-34 -->
+<!-- src: packages/data/src/sql/sql-job-stats.ts:16-38 -->
 
 ## Where to go next
 
 - [Take jobs](take-jobs.md): a take reads the same lanes to serve them fairly.
+- [Inspect jobs](inspect-jobs.md): the lanes and the records of single jobs.
 - [Data flows](README.md): every flow of this package.
 - [@keelwerk/data](../../README.md): what the package adds and how to use it.

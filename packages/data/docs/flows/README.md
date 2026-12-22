@@ -83,6 +83,7 @@ Links in the map: [Run a unit of work](run-a-unit-of-work.md), [Decode a cursor]
 | [Count queued jobs](count-queued-jobs.md)                   | A caller counts queued jobs              | 2: 1 ok, 1 refused          |
 | [Check a job key](check-a-job-key.md)                       | A caller checks a job key                | 2: 2 ok                     |
 | [Read queue stats](read-queue-stats.md)                     | A caller reads queue stats               | 1: 1 ok                     |
+| [Inspect jobs](inspect-jobs.md)                             | A caller inspects jobs or lanes          | 5: 4 ok, 1 refused          |
 | [Compile a row query](compile-a-row-query.md)               | An adapter compiles a row query          | 8: 1 ok, 6 refused, 1 other |
 | [Read a row page](read-a-row-page.md)                       | An adapter reads the raw rows            | 2: 1 ok, 1 refused          |
 | [Apply a migration file](apply-a-migration-file.md)         | A planner applies a migration file       | 7: 3 refused, 4 other       |

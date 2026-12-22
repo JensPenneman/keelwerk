@@ -4,7 +4,7 @@
 
 A unit adds a job to a queue; the job is stored `available`, `scheduled` or `waiting`, and the unit answers its id.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:100-232 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:104-236 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Apply the key of a job](apply-the-key-of-a-job.md), [Cancel jobs by key](cancel-jobs-by-key.md), [Count queued jobs](count-queued-jobs.md), [Promote scheduled jobs](promote-scheduled-jobs.md), [Resolve the group of a job](resolve-the-group-of-a-job.md).
 
@@ -71,7 +71,7 @@ Links in the diagram: [Apply the key of a job](apply-the-key-of-a-job.md), [Reso
 | E6  | `core.internal`    | The insert returns no row.                                                          | 500, a `KeelwerkError` of kind `internal`: "the job insert answered nothing".                                                                                                      | `packages/data/src/sql/sql-job-store.ts:223`                                                                                                                                                                                                                                    |
 | E7  | `ok`               | The job is inserted.                                                                | The new job's id, as a string; the job is `available` when due, `scheduled` when its run time has not come and `waiting` behind a job of its key.                                  | [job-enqueue.test.ts](../../test/job-enqueue.test.ts): "a due job is available and counted at the tail; a later one is scheduled and not counted"; [job-enqueue.test.ts](../../test/job-enqueue.test.ts): "every column of the spec is stored, the input and principal as JSON" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:101, packages/data/src/sql/sql-job-store.ts:103-112, packages/data/src/sql/sql-job-store.ts:223, packages/data/src/sql/sql-job-store.ts:230, packages/data/src/sql/sql-job-lane.ts:69-71, packages/data/src/sql/sql-unit-context.ts:98-105, packages/data/src/sql/sql-unit-context.ts:114-116, packages/data/test/job-enqueue.test.ts:40, packages/data/test/job-enqueue.test.ts:93, packages/data/test/job-enqueue.test.ts:223, packages/data/test/job-keys.test.ts:35, packages/data/test/job-keys.test.ts:88 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:105, packages/data/src/sql/sql-job-store.ts:107-116, packages/data/src/sql/sql-job-store.ts:227, packages/data/src/sql/sql-job-store.ts:234, packages/data/src/sql/sql-job-lane.ts:69-71, packages/data/src/sql/sql-unit-context.ts:98-105, packages/data/src/sql/sql-unit-context.ts:114-116, packages/data/test/job-enqueue.test.ts:40, packages/data/test/job-enqueue.test.ts:93, packages/data/test/job-enqueue.test.ts:223, packages/data/test/job-keys.test.ts:35, packages/data/test/job-keys.test.ts:88 -->
 
 ## Steps
 
@@ -85,7 +85,7 @@ Links in the diagram: [Apply the key of a job](apply-the-key-of-a-job.md), [Reso
 - **S8** A job with `ordering` `fifo-per-key` and a job of its key that is not `dead` waits. Otherwise a job whose run time has come is `available`; any other is `scheduled`. The insert stores 23 columns.
 - **S9** With a `queuedCap`, the commit tail counts the queue against it. An `available` job counts on its lane and the queue is marked takeable.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:101-103, packages/data/src/sql/sql-job-store.ts:115-125, packages/data/src/sql/sql-job-store.ts:174-230, packages/data/src/sql/sql-job-lane.ts:37-81 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:105-107, packages/data/src/sql/sql-job-store.ts:119-129, packages/data/src/sql/sql-job-store.ts:178-234, packages/data/src/sql/sql-job-lane.ts:37-81 -->
 
 ## Settings and limits
 
@@ -93,7 +93,7 @@ Links in the diagram: [Apply the key of a job](apply-the-key-of-a-job.md), [Reso
 - `heartbeatSeconds`: member of the job, default `10`; `cost`: default `1`; `ordering`: default `none`.
 - `queuedCap`: member of the job; the commit tail refuses the queue above it.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:119-120, packages/data/src/sql/sql-job-store.ts:209-225, packages/data/src/sql/sql-job-lane.ts:66 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:123-124, packages/data/src/sql/sql-job-store.ts:213-229, packages/data/src/sql/sql-job-lane.ts:66 -->
 
 ## Where to go next
 

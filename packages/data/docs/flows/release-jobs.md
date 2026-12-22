@@ -4,7 +4,7 @@
 
 A worker gives its running attempts back; the jobs become `available` again and the call answers the attempts that moved.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:242-245, packages/data/src/sql/sql-job-release-attempts.ts:20-57 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:246-249, packages/data/src/sql/sql-job-release-attempts.ts:20-57 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -49,7 +49,7 @@ flowchart TD
 | E3  | `ok`            | The worker holds none of the attempts.     | An empty list.                                                              | `packages/data/src/sql/sql-job-release-attempts.ts:32`                                            |
 | E4  | `ok`            | At least one attempt moved.                | The attempts that moved back to `available`.                                | `packages/data/src/sql/sql-job-release-attempts.ts:55-56`                                         |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:243, packages/data/src/sql/sql-job-release-attempts.ts:26-32, packages/data/src/sql/sql-job-release-attempts.ts:55-56 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:247, packages/data/src/sql/sql-job-release-attempts.ts:26-32, packages/data/src/sql/sql-job-release-attempts.ts:55-56 -->
 
 ## Steps
 

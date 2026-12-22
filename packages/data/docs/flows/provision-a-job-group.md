@@ -4,7 +4,7 @@
 
 A namespace-scope unit creates or re-limits the row of a job group that spans the namespace.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:94-98, packages/data/src/sql/provision-job-group.ts:11-17 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:98-102, packages/data/src/sql/provision-job-group.ts:11-17 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Resolve the group of a job](resolve-the-group-of-a-job.md).
 
@@ -47,7 +47,7 @@ flowchart TD
 | E3  | `core.malformed_request` | The rate is not `<count>/<number><ms                                              | s                                                                                                                 | m                                                                                                                                                                                                              | h   | d>`, or the count or period is not positive. | 400, a `KeelwerkError` of kind `validation`, as in Resolve the group of a job. | `packages/data/src/sql/parse-group-rate.ts:16-24` |
 | E4  | `ok`                     | The row is inserted or re-limited.                                                | Nothing; every queue is marked takeable at the commit, since new limits can free waiting jobs.                    | [pglite-provision-job-groups.test.ts](../../test/pglite-provision-job-groups.test.ts): "provisioning with a namespace group lets a tenant unit enqueue into it, re-limits it and skips groups of other scopes" |
 
-<!-- src: packages/data/src/sql/provision-job-group.ts:12-16, packages/data/src/sql/parse-group-rate.ts:16-24, packages/data/src/sql/sql-job-store.ts:94-98, packages/data/test/job-enqueue.test.ts:174, packages/data/test/pglite-provision-job-groups.test.ts:13 -->
+<!-- src: packages/data/src/sql/provision-job-group.ts:12-16, packages/data/src/sql/parse-group-rate.ts:16-24, packages/data/src/sql/sql-job-store.ts:98-102, packages/data/test/job-enqueue.test.ts:174, packages/data/test/pglite-provision-job-groups.test.ts:13 -->
 
 ## Steps
 
@@ -56,7 +56,7 @@ flowchart TD
 - **S3** The rate check is the one of Resolve the group of a job.
 - **S4** The row has no scope id. A new row starts with a full token bucket; an existing row takes other limits only when they differ.
 
-<!-- src: packages/data/src/sql/provision-job-group.ts:12-16, packages/data/src/sql/upsert-job-group.ts:28-50, packages/data/src/sql/sql-job-store.ts:94-98 -->
+<!-- src: packages/data/src/sql/provision-job-group.ts:12-16, packages/data/src/sql/upsert-job-group.ts:28-50, packages/data/src/sql/sql-job-store.ts:98-102 -->
 
 ## Settings and limits
 

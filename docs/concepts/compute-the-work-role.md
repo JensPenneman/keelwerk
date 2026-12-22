@@ -68,7 +68,7 @@ flowchart TD
 - `work.capabilities`: option, list of names, default none; at most 10 distinct values.
 - `work.drainSeconds`: option, default `60`; the time the services take to stop.
 
-<!-- src: packages/core/src/runtime/work-role.ts:6, packages/core/src/runtime/work-role.ts:45, packages/core/src/executors/capability-sets-of.ts:4, packages/core/src/runtime/start-runtime-services.ts:12, packages/core/src/runtime/start-runtime-services.ts:173-176, packages/core/src/runtime/work-options.ts:5-7 -->
+<!-- src: packages/core/src/runtime/work-role.ts:6, packages/core/src/runtime/work-role.ts:45, packages/core/src/executors/capability-sets-of.ts:4, packages/core/src/runtime/start-runtime-services.ts:13, packages/core/src/runtime/start-runtime-services.ts:175-178, packages/core/src/runtime/work-options.ts:5-7 -->
 
 ## Where to go next
 

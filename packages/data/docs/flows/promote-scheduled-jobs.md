@@ -4,7 +4,7 @@
 
 A caller turns due `scheduled` jobs of a queue into `available` jobs, up to a limit, and learns how many it promoted.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:234-237, packages/data/src/sql/sql-job-promote.ts:15-34 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:238-241, packages/data/src/sql/sql-job-promote.ts:15-34 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -42,7 +42,7 @@ flowchart TD
 | E2  | `ok`            | No due job was promoted, or its lane row was held by another unit. | The count `0`.                                                              | `packages/data/src/sql/sql-job-promote.ts:31`                                                                                            |
 | E3  | `ok`            | At least one job is promoted.                                      | The count of promoted jobs; the queue is marked takeable.                   | [pglite-job-take.test.ts](../../test/pglite-job-take.test.ts): "promotion counts jobs on their lane and honours the limit and the queue" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:235, packages/data/src/sql/sql-job-promote.ts:31-33, packages/data/test/pglite-job-take.test.ts:96 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:239, packages/data/src/sql/sql-job-promote.ts:31-33, packages/data/test/pglite-job-take.test.ts:96 -->
 
 ## Steps
 

@@ -4,7 +4,7 @@
 
 A test file registers the shared suites for one data adapter; each case runs against that adapter and fails when it breaks the contract.
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:53-59, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:120-163 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:54-60, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:121-165 -->
 
 Reached from: [Testing flows](README.md), [@keelwerk/testing](../../README.md).
 
@@ -67,7 +67,7 @@ flowchart TD
 | E7  | `passed through`    | `close` of the target rejects, in the hook that runs once after the cases.                   | The rejection, unchanged: the hook fails.                                                       | `packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:80-82`                       |
 | E8  | `ok`                | Every hook and every case passes.                                                            | The suite reports every case passed under `adapter conformance:` and the adapter name.          | `packages/data/test/pglite-conformance.test.ts:18`; `packages/data/test/memory-conformance.test.ts:25` |
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:63-66, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:67-82, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:105-115, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:120-163, packages/data/test/pglite-conformance.test.ts:18, packages/data/test/memory-conformance.test.ts:25 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:64-67, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:68-83, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:106-116, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:121-165, packages/data/test/pglite-conformance.test.ts:18, packages/data/test/memory-conformance.test.ts:25 -->
 
 ## Steps
 
@@ -81,14 +81,14 @@ flowchart TD
 - **S8** `close` of the target runs once after all cases; the hook may take 60000 milliseconds.
   The case groups `apiUsageCases`, `consumerCases`, `jobStoreCases`, `queueScenarioCases`, `receiptStoreCases`, `scheduleCases` and `streamRecordCases` are also exported, so one suite can run on its own.
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:58-59, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:67-82, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:84-118, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:120-163, packages/testing/src/index.ts:1-17 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:59-60, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:68-83, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:85-119, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:121-165, packages/testing/src/index.ts:1-17 -->
 
 ## Settings and limits
 
 - `networked`: option, true or false, no default; the cases that need real connections run only when it is true.
 - The hook before the cases takes at most `180000` milliseconds; the hooks before each case and after all cases at most `60000` milliseconds each.
 
-<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:14-15, packages/testing/src/conformance/adapter/adapter-conformance-options.ts:14-15, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:71, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:79, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:82 -->
+<!-- src: packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:14-15, packages/testing/src/conformance/adapter/adapter-conformance-options.ts:14-15, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:72, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:80, packages/testing/src/conformance/adapter/describe-adapter-conformance.ts:83 -->
 
 ## Where to go next
 

@@ -4,7 +4,7 @@
 
 A worker ends an attempt of a job it holds the lease of; the job is removed, rescheduled or kept as a dead letter, and the call answers whether the lease held.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:250-253, packages/data/src/sql/sql-job-complete.ts:27-93 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:254-257, packages/data/src/sql/sql-job-complete.ts:27-93 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Cancel jobs by key](cancel-jobs-by-key.md), [Enqueue a job](enqueue-a-job.md), [Purge job history](purge-job-history.md), [Release jobs](release-jobs.md), [Renew job leases](renew-job-leases.md).
 
@@ -54,7 +54,7 @@ flowchart TD
 | E3  | `ok`            | No running row matches the attempt and worker: the lease was lost or the job is of another tenant. | `false`; nothing is written.                                                                                                                                    | [pglite-job-complete.test.ts](../../test/pglite-job-complete.test.ts): "a completion in the tenant unit of the job works; a unit of another tenant finds no lease"                                                                                                                                                                   |
 | E4  | `ok`            | The attempt is completed.                                                                          | `true`. Success or failure removes the job and writes a history row; a retry sets the next run time and keeps the attempt count; a dead letter keeps the input. | [pglite-job-complete.test.ts](../../test/pglite-job-complete.test.ts): "success removes the job and writes history without input; the done counter moves at the commit"; [pglite-job-complete.test.ts](../../test/pglite-job-complete.test.ts): "retry reschedules at the given time, clears the worker and keeps the attempt count" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:251, packages/data/src/sql/sql-job-complete.ts:34, packages/data/src/sql/sql-job-complete.ts:59, packages/data/src/sql/sql-job-complete.ts:92, packages/data/test/pglite-job-complete.test.ts:35, packages/data/test/pglite-job-complete.test.ts:73, packages/data/test/pglite-job-complete.test.ts:89 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:255, packages/data/src/sql/sql-job-complete.ts:34, packages/data/src/sql/sql-job-complete.ts:59, packages/data/src/sql/sql-job-complete.ts:92, packages/data/test/pglite-job-complete.test.ts:35, packages/data/test/pglite-job-complete.test.ts:73, packages/data/test/pglite-job-complete.test.ts:89 -->
 
 ## Steps
 

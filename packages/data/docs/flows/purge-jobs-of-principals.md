@@ -4,7 +4,7 @@
 
 An erasure removes the queued action jobs of given principals from given queues; each leaves a `cancelled` history row and the call answers what the jobs ran.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:259-264, packages/data/src/sql/sql-job-purge.ts:37-101 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:265-270, packages/data/src/sql/sql-job-purge.ts:37-101 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -46,7 +46,7 @@ flowchart TD
 | E2  | `ok`            | The list of principals or the list of queues is empty. | An empty list; nothing is written.                                                                               | `packages/data/src/sql/sql-job-store.ts:261`                                                                                                                                                                                                                                                                             |
 | E3  | `ok`            | The delete ran.                                        | The purged jobs, each as its queue and what it ran. A dead job is deleted and keeps only its `dead` history row. | [pglite-job-purge.test.ts](../../test/pglite-job-purge.test.ts): "a queued, a scheduled and a waiting job each leave one `cancelled` row without input or error"; [pglite-job-purge.test.ts](../../test/pglite-job-purge.test.ts): "a dead job of the principal is deleted and keeps only the `dead` row it already had" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:260-263, packages/data/src/sql/sql-job-purge.ts:45-100, packages/data/test/pglite-job-purge.test.ts:31, packages/data/test/pglite-job-purge.test.ts:58 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:266-269, packages/data/src/sql/sql-job-purge.ts:45-100, packages/data/test/pglite-job-purge.test.ts:31, packages/data/test/pglite-job-purge.test.ts:58 -->
 
 ## Steps
 

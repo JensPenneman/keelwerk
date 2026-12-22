@@ -337,6 +337,7 @@ Every package in the map is linked in the table below.
 | [Data](../../packages/data/docs/flows/README.md) | [Count queued jobs](../../packages/data/docs/flows/count-queued-jobs.md) | A caller counts queued jobs | 2: 1 ok, 1 refused |
 | [Data](../../packages/data/docs/flows/README.md) | [Check a job key](../../packages/data/docs/flows/check-a-job-key.md) | A caller checks a job key | 2: 2 ok |
 | [Data](../../packages/data/docs/flows/README.md) | [Read queue stats](../../packages/data/docs/flows/read-queue-stats.md) | A caller reads queue stats | 1: 1 ok |
+| [Data](../../packages/data/docs/flows/README.md) | [Inspect jobs](../../packages/data/docs/flows/inspect-jobs.md) | A caller inspects jobs or lanes | 5: 4 ok, 1 refused |
 | [Data](../../packages/data/docs/flows/README.md) | [Compile a row query](../../packages/data/docs/flows/compile-a-row-query.md) | An adapter compiles a row query | 8: 1 ok, 6 refused, 1 other |
 | [Data](../../packages/data/docs/flows/README.md) | [Read a row page](../../packages/data/docs/flows/read-a-row-page.md) | An adapter reads the raw rows | 2: 1 ok, 1 refused |
 | [Data](../../packages/data/docs/flows/README.md) | [Apply a migration file](../../packages/data/docs/flows/apply-a-migration-file.md) | A planner applies a migration file | 7: 3 refused, 4 other |

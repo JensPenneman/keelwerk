@@ -4,7 +4,7 @@
 
 A test asks the workers' probe for a tick and waits until nothing runs, so the jobs that are due have settled before the test goes on.
 
-<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/workers-probe.ts:2-22, packages/core/src/worker/create-kernel-queue.ts:161-232 -->
+<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/workers-probe.ts:2-22, packages/core/src/worker/create-kernel-queue.ts:166-234 -->
 
 Reached from: [Take and run a job batch](take-and-run-a-job-batch.md).
 
@@ -52,7 +52,7 @@ Links in the diagram: [Check source readiness](check-source-readiness.md).
 | E1 | `core.internal` | The test runtime was started without `workers`, so no probe exists. | 500: "The test runtime runs no workers: start it with `workers`." | none |
 | E2 | `continues` | No attended run, renewal, wake, sweep or running job is left. | The number of attempts settled since the last drain: completed, given up, retried or lost. | [create-kernel-queue.test.ts](../../packages/core/src/worker/create-kernel-queue.test.ts): "probe.wake sweeps each fetcher once, after the attended runs"; [due-job-drain.test.ts](../../packages/testing/test/kernel/due-job-drain.test.ts): "takes the job that a promotion makes due in the drain that promotes it" |
 
-<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/workers-probe.ts:2-22, packages/core/src/worker/create-kernel-queue.ts:80-86, packages/core/src/worker/create-kernel-queue.test.ts:97, packages/testing/test/kernel/due-job-drain.test.ts:18 -->
+<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/workers-probe.ts:2-22, packages/core/src/worker/create-kernel-queue.ts:85-91, packages/core/src/worker/create-kernel-queue.test.ts:98, packages/testing/test/kernel/due-job-drain.test.ts:18 -->
 
 ## Steps
 
@@ -64,7 +64,7 @@ Links in the diagram: [Check source readiness](check-source-readiness.md).
 - **S6** A fetcher is left out only when its last sweep of every namespace came to rest at the clock's reading and every source is one process whose feed notifies. All others sweep once; a queue with a pause is never at rest, so its fetcher always sweeps.
 - **S7** `probe.idle()` settles when no attended run, probe sweep or renewal is under way, no fetcher has a wake pending or a sweep running, and no slot runs a job.
 
-<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/create-kernel-queue.ts:80-86, packages/core/src/worker/create-kernel-queue.ts:94-134, packages/core/src/worker/create-kernel-queue.ts:154-200, packages/core/src/worker/create-kernel-queue.ts:203-231, packages/core/src/worker/workers-probe.ts:3-18, packages/core/src/worker/queue-fetcher.ts:225-226, packages/core/src/worker/queue-fetcher.ts:262 -->
+<!-- src: packages/testing/src/harness/drain-jobs.ts:5-19, packages/core/src/worker/create-kernel-queue.ts:85-91, packages/core/src/worker/create-kernel-queue.ts:99-139, packages/core/src/worker/create-kernel-queue.ts:159-205, packages/core/src/worker/create-kernel-queue.ts:208-233, packages/core/src/worker/workers-probe.ts:3-18, packages/core/src/worker/queue-fetcher.ts:225-226, packages/core/src/worker/queue-fetcher.ts:262 -->
 
 ## Settings and limits
 

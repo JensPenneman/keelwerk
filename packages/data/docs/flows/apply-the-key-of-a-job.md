@@ -4,7 +4,7 @@
 
 An enqueue with a key finds the queued job of that key and keeps it, merges into it, replaces it or lets the new job follow it.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:128-173 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:132-177 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Enqueue a job](enqueue-a-job.md), [Check a job key](check-a-job-key.md).
 
@@ -56,7 +56,7 @@ flowchart TD
 | E3  | `ok`        | The key rule is `coalesce`.                                                                                   | The id of the queued job, which keeps the earlier run time of the two; it turns `available` when that time is due. | [job-keys.test.ts](../../test/job-keys.test.ts): "coalesce keeps one job and moves its time to the earliest, counting it when it falls due"           |
 | E4  | `ok`        | The queue is the reaction queue and the queued job is at the same log position as the new job or ahead of it. | The id of the queued job, as a string.                                                                             | `packages/data/src/sql/sql-job-store.ts:161-167`                                                                                                      |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:132-134, packages/data/src/sql/sql-job-store.ts:141-172, packages/data/test/job-keys.test.ts:35, packages/data/test/job-keys.test.ts:46, packages/data/test/job-keys.test.ts:88 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:136-138, packages/data/src/sql/sql-job-store.ts:145-176, packages/data/test/job-keys.test.ts:35, packages/data/test/job-keys.test.ts:46, packages/data/test/job-keys.test.ts:88 -->
 
 ## Steps
 
@@ -69,13 +69,13 @@ flowchart TD
 - **S7** Only a reaction job holds a position of the log; the check needs both positions.
 - **S8** Any other rule replaces: the found job is cancelled; when it was not `waiting` and the queue orders by key, the next job of the key is released.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:129-172, packages/data/src/sql/sql-job-cancel.ts:47-141, packages/data/src/sql/sql-job-release.ts:20-41 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:133-176, packages/data/src/sql/sql-job-cancel.ts:47-141, packages/data/src/sql/sql-job-release.ts:20-41 -->
 
 ## Settings and limits
 
 No setting or fixed limit shapes this flow.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:129-172, packages/data/src/sql/sql-job-cancel.ts:47-141, packages/data/src/sql/sql-job-release.ts:20-41 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:133-176, packages/data/src/sql/sql-job-cancel.ts:47-141, packages/data/src/sql/sql-job-release.ts:20-41 -->
 
 ## Where to go next
 

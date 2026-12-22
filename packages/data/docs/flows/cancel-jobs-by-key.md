@@ -4,7 +4,7 @@
 
 A caller cancels the queued jobs of a key in a queue and learns how many it cancelled; each leaves a `cancelled` history row.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:266-270, packages/data/src/sql/sql-job-cancel.ts:47-141 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:272-276, packages/data/src/sql/sql-job-cancel.ts:47-141 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Apply the key of a job](apply-the-key-of-a-job.md), [Enqueue a job](enqueue-a-job.md), [Purge jobs of principals](purge-jobs-of-principals.md).
 
@@ -46,7 +46,7 @@ flowchart TD
 | E2  | `ok`            | No queued job holds the key in the unit's reach. | The count `0`; nothing is changed.                                                                                                     | `packages/data/src/sql/sql-job-store.ts:268-269`                                                                                                                                                                        |
 | E3  | `ok`            | At least one job is cancelled.                   | The count of cancelled jobs. Their history rows hold no input; a running job is left to finish, except in the timers and hooks queues. | [job-keys.test.ts](../../test/job-keys.test.ts): "cancel removes the pending jobs of a key, counts them, and leaves history"; [job-keys.test.ts](../../test/job-keys.test.ts): "a namespace unit cancels across scopes" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:267-269, packages/data/src/sql/sql-job-cancel.ts:54-141, packages/data/test/job-keys.test.ts:166, packages/data/test/job-keys.test.ts:198 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:273-275, packages/data/src/sql/sql-job-cancel.ts:54-141, packages/data/test/job-keys.test.ts:166, packages/data/test/job-keys.test.ts:198 -->
 
 ## Steps
 
@@ -56,13 +56,13 @@ flowchart TD
 - **S4** An `available` job leaves its lane's `enqueued` count. A deleted running job gives back its lane `done` slot and its group slot at the commit, and its worker's completion answers a lost lease.
 - **S5** The store answers the number of deleted jobs.
 
-<!-- src: packages/data/src/sql/sql-job-cancel.ts:54-141, packages/data/src/sql/sql-job-delete-under-key-locks.ts:13-29, packages/data/src/sql/sql-job-store.ts:268-269 -->
+<!-- src: packages/data/src/sql/sql-job-cancel.ts:54-141, packages/data/src/sql/sql-job-delete-under-key-locks.ts:13-29, packages/data/src/sql/sql-job-store.ts:274-275 -->
 
 ## Settings and limits
 
 No setting or fixed limit shapes this flow.
 
-<!-- src: packages/data/src/sql/sql-job-cancel.ts:54-141, packages/data/src/sql/sql-job-delete-under-key-locks.ts:13-29, packages/data/src/sql/sql-job-store.ts:268-269 -->
+<!-- src: packages/data/src/sql/sql-job-cancel.ts:54-141, packages/data/src/sql/sql-job-delete-under-key-locks.ts:13-29, packages/data/src/sql/sql-job-store.ts:274-275 -->
 
 ## Where to go next
 

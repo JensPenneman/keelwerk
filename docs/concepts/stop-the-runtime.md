@@ -79,7 +79,7 @@ flowchart TD
 - `work.drainSeconds`: option of a process with the work role, default `60`; bounds how long the services take to stop.
 - The give-back of services and a start chain still running at the deadline wait at most 5 seconds more.
 
-<!-- src: packages/core/src/runtime/stop-phase.ts:44-52, packages/core/src/runtime/start-runtime-services.ts:12, packages/core/src/runtime/start-runtime-services.ts:20, packages/core/src/runtime/start-runtime-services.ts:164-196 -->
+<!-- src: packages/core/src/runtime/stop-phase.ts:44-52, packages/core/src/runtime/start-runtime-services.ts:13, packages/core/src/runtime/start-runtime-services.ts:21, packages/core/src/runtime/start-runtime-services.ts:166-198 -->
 
 ## Where to go next
 

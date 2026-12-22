@@ -4,7 +4,7 @@
 
 A worker takes up to the requested number of jobs from a queue inside a unit; each taken job is marked running for that worker, with a lease.
 
-<!-- src: packages/data/src/sql/sql-job-take.ts:93-187, packages/data/src/sql/sql-job-store.ts:240 -->
+<!-- src: packages/data/src/sql/sql-job-take.ts:93-187, packages/data/src/sql/sql-job-store.ts:244 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Complete a job](complete-a-job.md), [Enqueue a job](enqueue-a-job.md), [Poll the job wakes](poll-the-job-wakes.md), [Promote scheduled jobs](promote-scheduled-jobs.md), [Read queue stats](read-queue-stats.md), [Release jobs](release-jobs.md), [Renew job leases](renew-job-leases.md), [Wake a job reader](wake-a-job-reader.md).
 
@@ -77,7 +77,7 @@ flowchart TD
 - `leaseMs`: request member, the lease of each taken job in milliseconds.
 - `pausedScopes`: request member, optional, the scope ids whose lanes the take leaves out, however many; absent or empty pauses nothing. A paused lane is not taken, not counted in `skippedLanes` and does not set the virtual-time floor.
 
-<!-- src: packages/data/src/sql/sql-job-take.ts:70-77, packages/data/src/sql/sql-job-take.ts:113, packages/data/src/sql/sql-job-take.ts:133-135, packages/data/src/sql/sql-job-take.ts:169-178, packages/core/src/storage/job-store.ts:84-89, packages/data/src/sql/sql-job-take.ts:78, packages/data/src/sql/sql-job-take.ts:106, packages/data/src/memory/memory-job-take.ts:55 -->
+<!-- src: packages/data/src/sql/sql-job-take.ts:70-77, packages/data/src/sql/sql-job-take.ts:113, packages/data/src/sql/sql-job-take.ts:133-135, packages/data/src/sql/sql-job-take.ts:169-178, packages/core/src/storage/job-store.ts:86-91, packages/data/src/sql/sql-job-take.ts:78, packages/data/src/sql/sql-job-take.ts:106, packages/data/src/memory/memory-job-take.ts:55 -->
 
 ## Where to go next
 
