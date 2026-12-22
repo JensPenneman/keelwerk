@@ -254,8 +254,9 @@ by tenant, backend and deployment sessions each in its own scope (entry 399). A 
 receipt's own principal `get` it (`principalResolver` and `principalId` equal to the caller's
 `ref`), so the 202 `Location` is followable by the submitter (entry 396); no core rule lets anyone
 read `core.effect` through the API, and an operator reads a tenant's effects through
-`keelwerk explain --trace` and `keelwerk jobs`, after `core.tenant.enter` (section 7.9.5, amended
-2026-11-12).
+`keelwerk explain --trace`, after `core.tenant.enter` (section 7.9.5, amended 2026-11-12);
+`keelwerk jobs` shows the metadata of every tenant's jobs at deployment level without entry, and
+never a job's input, its principal or the actor of its cause (section 21.9, amended 2026-12-22).
 
 Everything else is a module or an infrastructure entry in its own package. The two proof apps are
 compositions of such packages (section 17).
@@ -3096,8 +3097,10 @@ interface ExecutorContext<M> {
   (one id) and `core.effectStatusWatch` (ids), which show id, type, status, `requestedAt`, `runAt`,
   `deadline`, `settledAt` and, for a failed or abandoned effect, the error's kind and code; any
   effect not the caller's answers like an unknown one. A module that shows an outcome stores it in
-  an entity of its own. An operator reads a tenant's effects through `keelwerk explain --trace` and
-  `keelwerk jobs`, after `core.tenant.enter`.
+  an entity of its own. An operator reads a tenant's effect records through
+  `keelwerk explain --trace`, after `core.tenant.enter`. `keelwerk jobs` shows job metadata at
+  deployment level without entry, and never a job's input, its principal or the actor of its cause
+  (section 21.9, amended 2026-12-22).
 - An effect with `performer: 'external'` has no executor: a program outside keelwerk holds a
   subscription over `ctx.live.effects(effect, { where })` (its pending effects, resumable), performs
   them, and calls an action of the owning module whose decision returns `settle(...)`; `deadline`
