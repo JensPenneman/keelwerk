@@ -5439,11 +5439,11 @@ by `keelwerk db introspect --check`.
 |---|---|---|
 | TypeScript | 7.0.2 (builds and checks; still the latest on 2026-10-28, with `lib.es2025` and `lib.esnext.temporal` bundled); 6.0.3 pinned only for the CLI, which imports the compiler API as `typescript-6` (the alias `npm:typescript@6.0.3`), so the workspace's `tsc` stays 7.0.2; 5.9.3 used for cross-checks | `tsc -b` with project references |
 | Node.js | 26 (26.13.0, checked on 2026-11-04) | runs `.ts` sources directly through type stripping; ships `Temporal` natively, so no polyfill (decision 19b); `node:crypto` provides Argon2id and AES-256-GCM |
-| `@types/node` | 26.6.11 (2026-11-26, checked 2026-11-27) | the Node 26 declarations that `"types": ["node"]` loads |
+| `@types/node` | 26.6.12 (2026-12-22, checked 2026-12-22) | the Node 26 declarations that `"types": ["node"]` loads |
 | pnpm | 12.23.0 locally | workspace |
 | Biome | 2.6.10 | the only formatter and linter |
 | Vitest | 5.1.2 with `--typecheck`; expect-type 1.4.0 | unit, integration and type tests |
-| OpenTelemetry | api 1.10.0, SDK 3.1.2 | section 11 |
+| OpenTelemetry | api 1.10.0, SDK 3.2.0 | section 11 |
 
 Compiler options are in section 13.3. Consequences the DSL respects: no enums, no namespaces, no
 parameter properties, no decorators; relative imports carry `.ts`.
@@ -6837,7 +6837,7 @@ always admitted.
 
 | Adapter | Package | Substrate (checked) | Change feed | Tenant backstop | Naming default | Placements | Milestone |
 |---|---|---|---|---|---|---|---|
-| PostgreSQL | `adapter-postgres` | Kysely 0.29.9 `PostgresDialect`, `pg` 8.23.1; PostgreSQL 18 or newer | `notify` | forced row-level security | schema per app, prefixed tables | all three | M1 |
+| PostgreSQL | `adapter-postgres` | Kysely 0.29.10 `PostgresDialect`, `pg` 8.23.1; PostgreSQL 18 or newer | `notify` | forced row-level security | schema per app, prefixed tables | all three | M1 |
 | PGlite | `@keelwerk/data` (tests, `keelwerk dev`) | Kysely's PostgreSQL dialect over an own PGlite driver, `@electric-sql/pglite` 0.6.2 (PostgreSQL 18.3) | `notify`, in-process | row-level security | as PostgreSQL | shared-tables | M1 |
 | In-memory | `@keelwerk/data` | none | in-process | the interpreter | not applicable | shared-tables | M1 |
 | MySQL | `adapter-mysql` | Kysely `MysqlDialect`, `mysql2` 3.24.5, MySQL 8.4 LTS | `poll` and in-process wake | none (scoping plugin and tests) | prefix in one database | shared-tables, database-per-tenant | M5 |
@@ -9219,7 +9219,7 @@ rename; the disclosure rule never reports an id that was never readable (a model
 random rows and policies). Erasure tests search a dump of the test database for marker values of the
 erased subject, credential tests search it for former password hashes and secret values, and a dump
 test asserts that no plaintext personal marker value appears in state tables or indexes. CI runs
-PostgreSQL and MySQL through testcontainers 12.2.2
+PostgreSQL and MySQL through testcontainers 12.2.3
 (`@testcontainers/postgresql`, `@testcontainers/mysql`); local runs use PGlite and SQLite; the proof
 apps are the integration suites (section 22).
 
@@ -11417,7 +11417,7 @@ deployment-level `httpHost` extension point (mode `single`) and provides `contra
 which every HTTP transport module requires (section 5.6). It is the only package that listens on
 HTTP, and it serves the invocation protocol (section 16.8) for every app of the catalogue, so the
 CLI reaches every backend whether or not its app selects any ecosystem transport. It uses Hono
-4.13.24 for routing, `@hono/node-server` 2.1.11 for the Node server and `ws` 8.23.1 for WebSocket
+4.13.24 for routing, `@hono/node-server` 2.1.13 for the Node server and `ws` 8.23.4 for WebSocket
 upgrades. The contract it offers transports is web-standard
 (`Request`, `Response`), so Hono stays an implementation detail of the host and of the transports
 that choose to use it internally.
@@ -12340,7 +12340,7 @@ document needs no bound runtime (added 2026-11-05, register entry 444).
 #### 16.5.6 Reference page
 
 In development, and outside it when the backend's `docs` setting is on, the REST mount serves an API
-reference page at `{basePath}/docs` with `@scalar/hono-api-reference` 0.12.30, reading the
+reference page at `{basePath}/docs` with `@scalar/hono-api-reference` 0.12.34, reading the
 backend's `{basePath}/openapi.json`.
 
 #### 16.5.7 What is generated when
@@ -19043,16 +19043,16 @@ Licences not re-checked.
 | `graphql-yoga` | 6.1.1 (A.1: 5.24.4) | 2026-11-23 | the GraphQL server; needs Node 22.15 or later, streams its bodies, and has its own logging and request id switched off |
 | `graphql-ws` | 6.4.2 (A.1: 6.3.0) | 2026-11-10 | the WebSocket carrier of section 16.6 |
 | `@trpc/server` / `@trpc/client` | 11.31.3 (A.1: 11.19.0) | 2026-11-24 | `@keelwerk/transport-trpc` |
-| `@orpc/server` / `@orpc/client` / `@orpc/openapi` | 1.17.3 (A.8: 1.16.1) | 2026-12-01 | `@keelwerk/transport-orpc` |
-| `@types/node` | 26.6.11 (A.8: 26.6.5) | 2026-11-26 | the Node 26 declarations |
+| `@orpc/server` / `@orpc/client` / `@orpc/openapi` | 1.17.4 (A.8: 1.16.1) | 2026-12-22 | `@keelwerk/transport-orpc` |
+| `@types/node` | 26.6.12 (A.8: 26.6.5) | 2026-12-22 | the Node 26 declarations |
 | `vitest` | 5.1.2 (A.9: 5.0.5) | 2026-11-25 | tests; the peer of `@keelwerk/testing` is `>=5.0.5 <6.0.0` |
 | `@biomejs/biome` | 2.6.10 (A.1: 2.5.15) | 2026-12-03 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
 | `knip` | 6.57.0 | 2026-12-22 | unused files, exports and dependencies (section 23.12) |
-| `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.1.2 | 2026-12-02 | tracing and metrics (section 11) |
-| `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.302.0 | 2026-12-02 | the OTLP exporters |
-| `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.30 / 0.29.34 | 2026-12-04 / 2026-12-08 | the API reference page and the document check of section 16.5 |
-| `hono` / `@hono/node-server` / `ws` | 4.13.24 / 2.1.11 / 8.23.1 | 2026-12-08 / 2026-11-20 / 2026-11-27 | the HTTP host |
-| `kysely` / `@electric-sql/pglite` | 0.29.9 / 0.6.2 | 2026-11-12 / 2026-12-07 | the SQL family substrate and the embedded database |
+| `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.2.0 | 2026-12-22 | tracing and metrics (section 11) |
+| `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.303.0 | 2026-12-22 | the OTLP exporters |
+| `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.34 / 0.29.38 | 2026-12-22 / 2026-12-22 | the API reference page and the document check of section 16.5 |
+| `hono` / `@hono/node-server` / `ws` | 4.13.24 / 2.1.13 / 8.23.4 | 2026-12-08 / 2026-12-22 / 2026-12-22 | the HTTP host |
+| `kysely` / `@electric-sql/pglite` | 0.29.10 / 0.6.4 | 2026-12-22 / 2026-12-22 | the SQL family substrate and the embedded database |
 | `eventsource` | 5.1.7 | 2026-12-01 | the server-sent events client of the tests |
 | pnpm | 12.23.0 (the `packageManager` pin) | 2026-11-22 | the workspace |
 | npm | 11.21.3 (release workflow) | 2026-11-18 | the release job that stages packages |
