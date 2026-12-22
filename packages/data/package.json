@@ -47,7 +47,7 @@
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
     "@keelwerk/core": "workspace:*",
-    "kysely": "0.29.9"
+    "kysely": "0.29.10"
   },
   "devDependencies": {
     "@keelwerk/testing": "workspace:*",
