@@ -158,8 +158,7 @@ type ModuleActionNames<Ms extends readonly AnyModule[], I extends string> = AllK
 > &
   string;
 type EntityActionNames<Ms extends readonly AnyModule[], I extends string, E extends string> =
-  | GeneratedActionNames<Ms, I, E>
-  | (AllKeys<EntityActionDefs<Ms, I, E>> & string);
+  GeneratedActionNames<Ms, I, E> | (AllKeys<EntityActionDefs<Ms, I, E>> & string);
 type EntityActionDef<
   Ms extends readonly AnyModule[],
   I extends string,

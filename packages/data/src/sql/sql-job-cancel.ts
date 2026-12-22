@@ -15,8 +15,7 @@ import type { SqlUnitContext } from './sql-unit-context.ts';
 
 /** Which pending jobs to cancel: those of a queue with a key, or those with these ids. */
 export type SqlJobCancelTarget =
-  | { readonly queue: string; readonly key: string }
-  | { readonly ids: readonly string[] };
+  { readonly queue: string; readonly key: string } | { readonly ids: readonly string[] };
 
 /** A job that was cancelled. */
 export interface SqlCancelledJob {

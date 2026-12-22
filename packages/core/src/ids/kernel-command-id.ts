@@ -2,13 +2,7 @@ import { kernelCommandIdPrefix } from './kernel-command-id-prefix.ts';
 
 /** The jobs the kernel runs as commands on its own behalf. */
 export type KernelCommandKind =
-  | 'reaction'
-  | 'continuation'
-  | 'effect'
-  | 'schedule'
-  | 'timer'
-  | 'erasure'
-  | 'hook';
+  'reaction' | 'continuation' | 'effect' | 'schedule' | 'timer' | 'erasure' | 'hook';
 
 /**
  * The command id of a command the kernel makes itself (final): `kernel:<kind>:<part>[:<part>]`, one

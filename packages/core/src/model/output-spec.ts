@@ -5,7 +5,4 @@ import type { TypedOutput } from './typed-output.ts';
 
 /** What `output` accepts. */
 export type OutputSpec =
-  | Shape
-  | EntityOutputSpec<'page' | 'row', object>
-  | NoOutput
-  | TypedOutput<unknown>;
+  Shape | EntityOutputSpec<'page' | 'row', object> | NoOutput | TypedOutput<unknown>;

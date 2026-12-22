@@ -2,11 +2,7 @@ import type { ConditionInput } from '../conditions/condition-input.ts';
 
 /** A served value as the operator typed it: JSON only, never code (20.4). */
 export type FlagValue =
-  | boolean
-  | string
-  | number
-  | readonly unknown[]
-  | { readonly [key: string]: unknown };
+  boolean | string | number | readonly unknown[] | { readonly [key: string]: unknown };
 
 /** One served value; `variant` is required for an object or array value, else it defaults to String(value). */
 export interface FlagVariant {

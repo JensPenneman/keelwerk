@@ -18,8 +18,7 @@ function goneReason(
 
 /** One step of a replay: an item to send, or the end of the stream with `reset` `resync`. */
 export type ReplayStep =
-  | { readonly kind: 'item'; readonly event: EntityChange<unknown> }
-  | { readonly kind: 'reset' };
+  { readonly kind: 'item'; readonly event: EntityChange<unknown> } | { readonly kind: 'reset' };
 
 /** What a replay is read with. */
 export interface DisclosureReplayInput {

@@ -1,13 +1,6 @@
 /** The sections of the site, in the order of its navigation. */
 export type SiteSection =
-  | 'overview'
-  | 'concepts'
-  | 'packages'
-  | 'flows'
-  | 'reference'
-  | 'guides'
-  | 'examples'
-  | 'roadmap';
+  'overview' | 'concepts' | 'packages' | 'flows' | 'reference' | 'guides' | 'examples' | 'roadmap';
 
 /** One Markdown file that the site shows as a page. */
 export interface SitePage {

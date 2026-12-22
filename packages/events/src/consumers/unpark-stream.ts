@@ -15,8 +15,7 @@ import { withinDeadline } from './within-deadline.ts';
 
 /** How one chunk of a replay ended. */
 type Chunk =
-  | { readonly kind: 'absent' }
-  | { readonly kind: 'more' | 'done'; readonly from: Position };
+  { readonly kind: 'absent' } | { readonly kind: 'more' | 'done'; readonly from: Position };
 
 /** The consumer's selector narrowed to one stream; `undefined` when the selector never reaches it. */
 function selectorOf(selector: EventSelector, stream: StreamRef): EventSelector | undefined {

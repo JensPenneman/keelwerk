@@ -8,8 +8,7 @@ type KeyOf<Ds, D> = {
 }[keyof Ds] &
   string;
 type DeclarationOfBase<B> =
-  | ContributionsOf<B>[keyof ContributionsOf<B>]
-  | ConditionsOf<B>[keyof ConditionsOf<B>];
+  ContributionsOf<B>[keyof ContributionsOf<B>] | ConditionsOf<B>[keyof ConditionsOf<B>];
 
 /** Which declaration list of the base a `within` narrowing names. */
 export type DeclarationSection = 'contributions' | 'conditions';

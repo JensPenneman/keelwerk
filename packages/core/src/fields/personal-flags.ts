@@ -2,13 +2,7 @@ import type { PersonalQuery } from '../storage/personal-query.ts';
 
 /** What the indexes of a personal field reveal (section 14.7.9.4). */
 export type PersonalLeak =
-  | 'presence'
-  | 'length'
-  | 'equality'
-  | 'prefixes'
-  | 'ngrams'
-  | 'order'
-  | 'tokens';
+  'presence' | 'length' | 'equality' | 'prefixes' | 'ngrams' | 'order' | 'tokens';
 
 /** The leak a query capability adds. */
 export type LeakOf<Q extends PersonalQuery> = Q extends 'eq'

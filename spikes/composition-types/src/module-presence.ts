@@ -27,8 +27,7 @@ export type ModuleById<U, I> = Extract<U, { readonly id: I }>;
 
 /** App-level contracts typed as present: required, or in `W`. */
 export type PresentContracts<B, W> =
-  | ContractsIn<ListOf<B, 'requires'>, 'app'>
-  | ContractsIn<W, 'app'>;
+  ContractsIn<ListOf<B, 'requires'>, 'app'> | ContractsIn<W, 'app'>;
 
 /** App-level contracts listed as `optional` and not present through `W`. */
 export type OptionalContracts<B, W> = Exclude<

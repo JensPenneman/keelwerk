@@ -15,9 +15,7 @@ type TenantName = 'acme' | 'globex';
 
 /** Where a local portal is stored. */
 export type PortalStorage =
-  | 'memory'
-  | 'pglite'
-  | { readonly factory: DataAdapterFactory; readonly url: string };
+  'memory' | 'pglite' | { readonly factory: DataAdapterFactory; readonly url: string };
 
 /** A portal booted in process on a clock a test moves, and the ways to reach its tenants. */
 export interface LocalPortal {

@@ -27,8 +27,7 @@ type ExternalTarget = NonNullable<TestRuntimeOptions<'acme' | 'globex'>['externa
 
 /** Where the cases run: an embedded adapter, or an external database that is created when the cases start. */
 type Target =
-  | { readonly adapter: 'memory' | 'pglite' }
-  | { readonly external: () => Promise<ExternalTarget> };
+  { readonly adapter: 'memory' | 'pglite' } | { readonly external: () => Promise<ExternalTarget> };
 
 /** The cache records of an instance, as the adapter's unit reads them: the stored form is unwrapped (below the sealing layer). */
 const cacheOf = (kit: ReactionsKit, scope: Scope, streamId: string) =>

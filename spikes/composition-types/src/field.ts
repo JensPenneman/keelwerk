@@ -119,14 +119,7 @@ export type FieldKind =
 
 /** Merge types of offline sync (section 15.3.4). */
 export type MergeType =
-  | 'lww'
-  | 'exclusive'
-  | 'counter'
-  | 'max'
-  | 'min'
-  | 'set'
-  | 'sequence'
-  | 'richText';
+  'lww' | 'exclusive' | 'counter' | 'max' | 'min' | 'set' | 'sequence' | 'richText';
 
 /** Query capabilities of a personal field (section 14.7.9). */
 export type PersonalQuery = 'eq' | 'prefix' | 'contains' | 'order';

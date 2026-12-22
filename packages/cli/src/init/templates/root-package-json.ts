@@ -22,7 +22,7 @@ export function rootPackageJson(names: InitNames): unknown {
     },
     // The versions are copies of the root package.json of keelwerk, written by `pnpm pins`.
     devDependencies: {
-      '@biomejs/biome': '2.6.10',
+      '@biomejs/biome': '2.6.11',
       '@keelwerk/biome-config': version,
       '@keelwerk/cli': version,
       '@types/node': '26.6.12',

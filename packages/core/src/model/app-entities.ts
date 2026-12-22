@@ -54,9 +54,7 @@ type RowAt<Ms extends readonly AnyModule[], I extends string, E extends string> 
 
 /** Every source of fields of one entity: own, active conditional parts, active contributions. */
 export type FieldSources<Ms extends readonly AnyModule[], I extends string, E extends string> =
-  | OwnSource<Ms, I, E>
-  | ConditionalSources<Ms, I, E>
-  | ContributedSources<Ms, I, E>;
+  OwnSource<Ms, I, E> | ConditionalSources<Ms, I, E> | ContributedSources<Ms, I, E>;
 
 /** The fields of one entity in a selection, own references resolved. */
 export type EntityFields<

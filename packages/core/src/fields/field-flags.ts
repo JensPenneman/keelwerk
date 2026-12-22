@@ -2,14 +2,7 @@ import type { PersonalFlags } from './personal-flags.ts';
 
 /** Merge types of offline sync (section 15.3.4). */
 export type MergeType =
-  | 'lww'
-  | 'exclusive'
-  | 'counter'
-  | 'max'
-  | 'min'
-  | 'set'
-  | 'sequence'
-  | 'richText';
+  'lww' | 'exclusive' | 'counter' | 'max' | 'min' | 'set' | 'sequence' | 'richText';
 
 /** The flags of a fresh field. */
 export interface NoFlags {

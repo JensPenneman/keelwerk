@@ -13,16 +13,7 @@ export type Gen<T> = Generator<Pending, T, unknown>;
 
 /** Request kinds the interpreter answers (section 7.9.3). */
 export type RequestKind =
-  | 'load'
-  | 'maybe'
-  | 'ask'
-  | 'all'
-  | 'flag'
-  | 'id'
-  | 'random'
-  | 'secret'
-  | 'compute'
-  | 'perform';
+  'load' | 'maybe' | 'ask' | 'all' | 'flag' | 'id' | 'random' | 'secret' | 'compute' | 'perform';
 
 /** A plain value the kernel answers; `yield*` delegates to its one-step iterator and types the answer. */
 export interface Request<T> {
