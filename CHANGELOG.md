@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.1](https://github.com/JensPenneman/keelwerk/compare/v0.5.0...v0.5.1) (2026-12-22)
+
+
+### Features
+
+* **cli:** add jobs stats, lanes, list and explain ([83cd238](https://github.com/JensPenneman/keelwerk/commit/83cd238282dea96596d7ec374ecc826324ae3eac))
+* **core:** add the operator-only job actions to the core module ([8173e7a](https://github.com/JensPenneman/keelwerk/commit/8173e7aaa97285f145136ee1fbf8b2947bd096f4))
+* **core:** answer the job queries from the runtime ([4129db7](https://github.com/JensPenneman/keelwerk/commit/4129db734ec3c57307bd606f7280e430691097fe))
+
+
+### Bug Fixes
+
+* **core:** judge the revision of a job by the live work processes only ([f762ef2](https://github.com/JensPenneman/keelwerk/commit/f762ef2db1d990b1bc62ece540c507ac972f9555))
+* **data:** give the memory job stats one mean run time per queue ([710e8fa](https://github.com/JensPenneman/keelwerk/commit/710e8fabfb5b8f30bf58aa5cb949d1cccf137f39))
+
 ## [0.5.0](https://github.com/JensPenneman/keelwerk/compare/v0.4.1...v0.5.0) (2026-12-22)
 
 
