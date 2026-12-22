@@ -1,6 +1,7 @@
 import { backendScopeIds } from '../control/backend-scope-ids.ts';
 import type { ControlStore } from '../control/control-store.ts';
 import { findControlRows } from '../control/find-control-rows.ts';
+import { presumedGoneAfterMs } from '../control/presumed-gone-after-ms.ts';
 import type { JobLanesDocument } from '../core-module/job-lanes-document.ts';
 import type { JobListDocument } from '../core-module/job-list-document.ts';
 import type { JobStatsDocument } from '../core-module/job-stats-document.ts';
@@ -29,11 +30,23 @@ type Input = {
   readonly id?: string | undefined;
 };
 
-/** The highest revision of the processes that are ready and work; undefined when none is. */
-async function workerRevision(store: ControlStore): Promise<number | undefined> {
+/**
+ * The highest revision of the live processes that are ready and work; undefined when none is. A
+ * process silent for `presumedGoneAfterMs` is presumed gone (19.1); a row without an instant
+ * heartbeat counts as live, the rule of the connect phase.
+ */
+async function workerRevision(
+  store: ControlStore,
+  now: Temporal.Instant,
+): Promise<number | undefined> {
   const rows = await findControlRows(store, 'core.process', { state: 'ready' });
+  const live = (beat: unknown) =>
+    !(beat instanceof Temporal.Instant) ||
+    now.epochMilliseconds - beat.epochMilliseconds < presumedGoneAfterMs;
   const revisions = rows
-    .filter((row) => Array.isArray(row.roles) && row.roles.includes('work'))
+    .filter(
+      (row) => Array.isArray(row.roles) && row.roles.includes('work') && live(row.heartbeatAt),
+    )
     .map((row) => Number(row.revision));
   return revisions.length === 0 ? undefined : Math.max(...revisions);
 }
@@ -48,8 +61,9 @@ function numeric(a: string, b: string): number {
  * jobLanes and jobList: `lanes`/`inspect` per source with `limit + 1`, merged (lanes busiest first,
  * jobs in source order then id), cut at `limit`, `truncated` when more. jobExplanation:
  * `resolveJobReference`, `explainJob` with the pauses of the job's queue (none when the queue keeps
- * no row) and `workers.revision` the highest revision of the `core.process` rows in state `ready` with role `work` (absent when none);
- * capabilities are not judged (D5). `internal` for any other action.
+ * no row) and `workers.revision` the highest revision of the live `core.process` rows in state
+ * `ready` with role `work` (`workerRevision`; absent when none); capabilities are not judged (D5).
+ * `internal` for any other action.
  */
 export async function answerJobQueries(
   action: string,
@@ -163,13 +177,14 @@ export async function answerJobQueries(
         namespace: query.namespace,
         id,
       });
-      const revision = await workerRevision(store);
+      const now = clock.now();
+      const revision = await workerRevision(store, now);
       const explanation = explainJob({
         record,
         namespaceId: source.namespace.id,
         pauses: record === undefined ? [] : await store.pauses.list(record.queue),
         workers: revision === undefined ? {} : { revision },
-        now: clock.now(),
+        now,
       });
       return jobExplanationDocumentOf(explanation, record, id, source.namespace.id);
     }

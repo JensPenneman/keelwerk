@@ -78,7 +78,7 @@ Links in the diagram: [Inspect the queues](../../../../docs/concepts/inspect-the
 - `--limit` of `jobs lanes`: 20 rows by default, at most 1000.
 - `--limit` of `jobs list`: 100 rows by default, at most 1000.
 
-<!-- src: packages/cli/src/commands/jobs/lanes.ts:23, packages/cli/src/commands/jobs/list.ts:31, packages/core/src/core-module/actions/job-lanes.ts:20, packages/core/src/core-module/actions/job-list.ts:22, packages/core/src/runtime/answer-job-queries.ts:20-21 -->
+<!-- src: packages/cli/src/commands/jobs/lanes.ts:23, packages/cli/src/commands/jobs/list.ts:31, packages/core/src/core-module/actions/job-lanes.ts:20, packages/core/src/core-module/actions/job-list.ts:22, packages/core/src/runtime/answer-job-queries.ts:21-22 -->
 
 ## Where to go next
 
