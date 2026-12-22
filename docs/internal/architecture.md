@@ -4562,8 +4562,8 @@ with `skip locked` (section 9.5.2).
 - Dead letters are a metric and an alert (section 13.12 says whether `keelwerk doctor` lists
   them); `keelwerk jobs
   replay|discard` handles them. Added 2026-11-19: dead jobs are to show in the job statistics
-  (`keelwerk jobs stats`), so that none waits unseen; `WorkClassStats` (section 21.4) has no member
-  for them yet. A dead job's receipt stays `accepted` until a discard completes it as `failed`; a
+  (`keelwerk jobs stats`), so that none waits unseen; `WorkClassStats` (section 21.4) counts them as
+  `dead`. A dead job's receipt stays `accepted` until a discard completes it as `failed`; a
   replay leaves it `accepted` until the job ends (section 7.5).
 - Added 2026-11-19: a reaction refused for its causation depth (section 7.7) becomes a dead letter
   through the job store's `bury`, with a reason of its own (not retries used up) and its causation
@@ -7105,7 +7105,18 @@ export interface JobStore {
   heartbeat(attempts: readonly JobAttempt[], worker: string, leaseMs: number): Promise<readonly JobAttempt[]>
   /** Conditional on (worker, attempt): succeeded (history written), retry at a time, or dead letter; false when the lease was lost. */
   complete(attempt: JobAttempt, worker: string, outcome: JobOutcome): Promise<boolean>
-  stats(queue?: string): Promise<readonly WorkClassStats[]>  // per queue and capability set, from the lane tables (section 21.4)
+  /** Per queue and capability set, from the lane tables (section 21.4). With `scopeIds`, only the lanes, jobs and history
+      rows of those scopes (an empty list: none). */
+  stats(queue?: string, scopeIds?: readonly string[]): Promise<readonly WorkClassStats[]>
+  /** Operator reads (section 21.9) in the unit's reach, read-only units included; never a job's input. With `id`: that
+      job's kept row and history row, whichever exist (a one-element answer), else []. With `id`, `queue` and `states`
+      still filter; with `states`, no history row is read. Otherwise the kept rows of `queue` (every queue when absent)
+      in `states` (every state when absent), lowest id first, at most `limit`. `validation` (`core.malformed_request`)
+      for a limit that is no whole number from 1 to 10000, or an `id` that is no job id (`isJobId`). */
+  inspect(query: { readonly id?: JobId; readonly queue?: string; readonly states?: readonly KeptJob['state'][]; readonly limit: number }): Promise<readonly JobRecord[]>
+  /** The lanes of the unit's reach, busiest first: due, then running, then queued descending, then lane id; at most
+      `limit` (as `inspect`). */
+  lanes(query: { readonly queue?: string; readonly limit: number }): Promise<readonly JobLane[]>
   /** Retention (section 14.7.1, added 2026-11-18): deletes `kw_job_history` rows of the unit's scope finished before `before`,
       lowest job id first, at most `limit`; answers `{ removed, more }` (`PurgeBatch`, section 15.1.11). */
   purgeHistory(before: Temporal.Instant, limit: number): Promise<PurgeBatch>
