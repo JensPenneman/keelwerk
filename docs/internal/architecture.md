@@ -18006,7 +18006,7 @@ layout pass.
 | `no-module-state.grit` | top-level `let` and `var`, mutation of a top-level binding | module sources |
 | `noNodejsModules` (correctness) and the executor override of `noRestrictedImports` | `node:*`, adapters, drivers, `kysely`, HTTP and SMTP clients in module packages | module sources minus `src/executors/` |
 | `noProcessEnv` (style), `noProcessGlobal` (correctness), `noGlobalAssign` (suspicious) | environment and process reads, global assignment | everywhere except the deployment file (`.launchway/deployment.ts` or `keelwerk.config.ts`) |
-| knip 6.53.0 | unused files (a forgotten mount), unused exports and types, unused or unlisted dependencies, duplicate exports | CI after `biome ci`; `keelwerk init` writes `knip.json` with the entry files |
+| knip 6.57.0 | unused files (a forgotten mount), unused exports and types, unused or unlisted dependencies, duplicate exports | CI after `biome ci`; `keelwerk init` writes `knip.json` with the entry files |
 | `keelwerk generate --check` | the module manifests against the directories, and every artefact of section 13.7 | CI and `keelwerk build` |
 | layout pass | conventions that need paths and several files | `keelwerk doctor`, `build`, CI, and `dev`'s status line |
 
@@ -19047,7 +19047,7 @@ Licences not re-checked.
 | `@types/node` | 26.6.11 (A.8: 26.6.5) | 2026-11-26 | the Node 26 declarations |
 | `vitest` | 5.1.2 (A.9: 5.0.5) | 2026-11-25 | tests; the peer of `@keelwerk/testing` is `>=5.0.5 <6.0.0` |
 | `@biomejs/biome` | 2.6.10 (A.1: 2.5.15) | 2026-12-03 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
-| `knip` | 6.53.0 | 2026-12-06 | unused files, exports and dependencies (section 23.12) |
+| `knip` | 6.57.0 | 2026-12-22 | unused files, exports and dependencies (section 23.12) |
 | `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.1.2 | 2026-12-02 | tracing and metrics (section 11) |
 | `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.302.0 | 2026-12-02 | the OTLP exporters |
 | `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.30 / 0.29.34 | 2026-12-04 / 2026-12-08 | the API reference page and the document check of section 16.5 |
