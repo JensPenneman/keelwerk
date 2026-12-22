@@ -1,83 +1,17 @@
-import type { JobOutcome, JobRecord, StoredJobSpec, WireError } from '@keelwerk/core';
+import type { JobOutcome } from '@keelwerk/core';
 import { conformanceScopes } from '@keelwerk/data/conformance';
 import { expect, test } from 'vitest';
-import type { ConformanceSubject } from './conformance-subject.ts';
-import { conformanceWait } from './conformance-wait.ts';
-import { jobStoreHelpers } from './job-store-helpers.ts';
+import type { JobDeadLetterKit, JobDeadLetterSubject } from './job-dead-letter-kit.ts';
+import { jobDeadLetterKit } from './job-dead-letter-kit.ts';
 import { storedJob } from './stored-job.ts';
 
 const { tenantA, tenantB } = conformanceScopes;
 const namespaceScope = { level: 'namespace', reason: 'conformance' } as const;
-const failure = (code: string): WireError => ({
-  kind: 'unavailable',
-  code: 'core.unavailable',
-  message: code,
-  retryable: true,
-  requestId: 'r',
-});
-const buriedError = failure('buried');
-const dead: JobOutcome = { kind: 'dead', error: failure('died') };
 const lineage = { depth: 2, origin: 'e0' };
 
-type Subject = Pick<ConformanceSubject, 'run' | 'read' | 'clock'>;
-type Kit = ReturnType<typeof deadLetterKit>;
-
-function deadLetterKit(subject: Subject) {
-  const wait = conformanceWait(subject);
-  const now = (): Temporal.Instant => subject.clock?.now() ?? Temporal.Now.instant();
-  const helpers = jobStoreHelpers(subject);
-  const { take, enqueue, only } = helpers;
-  const bury = (spec: StoredJobSpec = storedJob(), error = buriedError) =>
-    subject.run(tenantA, (unit) => unit.jobs.bury(spec, error));
-  const replay = (id: string) => subject.run(tenantA, (unit) => unit.jobs.replay(id));
-  const discard = (id: string, error = failure('discarded')) =>
-    subject.run(tenantA, (unit) => unit.jobs.discard(id, error));
-  const recordOf = async (id: string): Promise<JobRecord> => {
-    const [record] = await subject.read(tenantA, (unit) => unit.jobs.inspect({ id, limit: 1 }));
-    if (record === undefined) throw new Error(`no record of job ${id}`);
-    return record;
-  };
-  const stateOf = async (id: string) => (await recordOf(id)).kept?.state;
-  const laneOf = async () => {
-    const lanes = await subject.read(tenantA, (unit) => unit.jobs.lanes({ limit: 10 }));
-    return lanes.find((lane) => lane.queue === 'commands');
-  };
-  /** Three lost leases make a dead letter that has run three attempts. */
-  const killed = async (spec: StoredJobSpec): Promise<string> => {
-    const [id] = await enqueue([spec]);
-    if (id === undefined) throw new Error('no id');
-    for (const worker of ['w1', 'w2', 'w3']) {
-      only(await take(worker, { leaseMs: 1 }));
-      await wait(25);
-    }
-    expect(await take('w4')).toEqual([]);
-    expect(await stateOf(id)).toBe('dead');
-    return id;
-  };
-  const fifo = (n: number, over: Partial<StoredJobSpec> = {}) =>
-    storedJob({
-      run: { action: 'a', input: n },
-      key: { value: 'k', onConflict: 'append' },
-      ordering: 'fifo-per-key',
-      ...over,
-    });
-  return {
-    ...helpers,
-    wait,
-    now,
-    bury,
-    replay,
-    discard,
-    recordOf,
-    stateOf,
-    laneOf,
-    killed,
-    fifo,
-  };
-}
-
-function replayCases(k: Kit): void {
+function replayCases(k: JobDeadLetterKit): void {
   const { enqueue, take, finish, only, inputs, bury, replay, recordOf, stateOf, killed, fifo } = k;
+  const dead: JobOutcome = { kind: 'dead', error: k.failure('died') };
 
   test('replay makes a dead job available with attempt 0 and lost leases 0, keeps its input, causation and lineage, and removes its history', async () => {
     const causation = { eventId: 'e1', commandId: 'c1', lineage };
@@ -133,6 +67,37 @@ function replayCases(k: Kit): void {
     expect(inputs(await take('w2'))).toEqual([1]);
   });
 
+  test('replay of a FIFO dead job waits while a running job of its key holds it', async () => {
+    const [head] = await enqueue([fifo(1)]);
+    if (head === undefined) throw new Error('no id');
+    only(await take('w1'));
+    expect(await stateOf(head)).toBe('running');
+    const id = await bury(fifo(2));
+    expect(await replay(id)).toBe(true);
+    expect(await stateOf(id)).toBe('waiting');
+    expect(await take('w2')).toEqual([]);
+  });
+
+  test('replay of a FIFO dead job waits while a scheduled job of its key is kept', async () => {
+    const [head] = await enqueue([fifo(1, { runAt: k.now().add({ hours: 1 }) })]);
+    if (head === undefined) throw new Error('no id');
+    expect(await stateOf(head)).toBe('scheduled');
+    const id = await bury(fifo(2));
+    expect(await replay(id)).toBe(true);
+    expect(await stateOf(id)).toBe('waiting');
+    expect(await take('w1')).toEqual([]);
+  });
+
+  test('replay of a keyed job that is not FIFO is available beside a live job of its key', async () => {
+    const append = { value: 'k', onConflict: 'append' } as const;
+    const [live] = await enqueue([storedJob({ key: append })]);
+    if (live === undefined) throw new Error('no id');
+    const id = await bury(storedJob({ key: append }));
+    expect(await replay(id)).toBe(true);
+    expect(await stateOf(id)).toBe('available');
+    expect(await stateOf(live)).toBe('available');
+  });
+
   test('replay answers false for an unknown id, a running job and a second time', async () => {
     expect(await replay('999999')).toBe(false);
     const [live] = await enqueue([storedJob()]);
@@ -146,8 +111,10 @@ function replayCases(k: Kit): void {
   });
 }
 
-function discardAndBuryCases(subject: Subject, k: Kit): void {
+function discardAndBuryCases(subject: JobDeadLetterSubject, k: JobDeadLetterKit): void {
   const {
+    failure,
+    buriedError,
     enqueue,
     take,
     finish,
@@ -296,8 +263,8 @@ function discardAndBuryCases(subject: Subject, k: Kit): void {
  * letter put back to work (waiting behind a live job of its FIFO key), removed with its history row
  * kept, or kept without ever being queued.
  */
-export function jobDeadLetterCases(subject: Subject): void {
-  const kit = deadLetterKit(subject);
+export function jobDeadLetterCases(subject: JobDeadLetterSubject): void {
+  const kit = jobDeadLetterKit(subject);
   replayCases(kit);
   discardAndBuryCases(subject, kit);
 }
