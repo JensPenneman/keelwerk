@@ -1,7 +1,9 @@
 import type { JobGroup } from '../jobs/job-group.ts';
 import type { JobAttempt } from './job-attempt.ts';
 import type { JobId } from './job-id.ts';
+import type { JobLane } from './job-lane.ts';
 import type { JobOutcome } from './job-outcome.ts';
+import type { JobRecord, KeptJob } from './job-record.ts';
 import type { PurgeBatch } from './purge-batch.ts';
 import type { PurgedJob } from './purged-job.ts';
 import type { ScheduleStore } from './schedule-store.ts';
@@ -110,8 +112,11 @@ export interface JobStore {
     principalIds: readonly string[],
     queues: readonly string[],
   ): Promise<readonly PurgedJob[]>;
-  /** Per queue and capability set, from the lane tables (section 21.4). */
-  stats(queue?: string): Promise<readonly WorkClassStats[]>;
+  /**
+   * Per queue and capability set, from the lane tables (section 21.4). With `scopeIds`, only the
+   * lanes, jobs and history rows of those scopes (an empty list: none).
+   */
+  stats(queue?: string, scopeIds?: readonly string[]): Promise<readonly WorkClassStats[]>;
   /**
    * Whether the unit's reach holds a job of `queue` with `key` that is alive: scheduled, available,
    * waiting or running (a finished or dead job does not count). The restore check asks it before it
@@ -157,4 +162,19 @@ export interface JobStore {
    * job is in a group, whose slot another queue may wait for.
    */
   release(attempts: readonly JobAttempt[], worker: string): Promise<readonly JobAttempt[]>;
+  /**
+   * Operator reads (21.9) in the unit's reach, read-only units included; never a job's input. With
+   * `id`: that job's kept row and history row, whichever exist (a one-element answer), else [].
+   * Otherwise the kept rows of `queue` (every queue when absent) in `states` (every state when
+   * absent), lowest id first, at most `limit`. `validation` (`core.malformed_request`) for a limit
+   * that is no whole number from 1 to 10000, or an `id` that is no job id (`isJobId`).
+   */
+  inspect(query: {
+    readonly id?: JobId;
+    readonly queue?: string;
+    readonly states?: readonly KeptJob['state'][];
+    readonly limit: number;
+  }): Promise<readonly JobRecord[]>;
+  /** The lanes of the unit's reach, busiest first: due, then running, then queued descending, then lane id; at most `limit` (as `inspect`). */
+  lanes(query: { readonly queue?: string; readonly limit: number }): Promise<readonly JobLane[]>;
 }

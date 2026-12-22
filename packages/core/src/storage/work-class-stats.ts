@@ -11,6 +11,8 @@ export interface WorkClassStats {
   readonly running: number;
   /** Available, scheduled and waiting jobs (no running or dead job), in the unit's reach. */
   readonly queued: number;
+  /** Dead letters: jobs in state dead (none waits unseen). */
+  readonly dead: number;
   readonly nextDueAt: Temporal.Instant | null;
   /** `queues.<q>.slo` in seconds: target wait from due to start. */
   readonly sloSeconds: number;
