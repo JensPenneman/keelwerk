@@ -88,7 +88,7 @@ describe('the kernel queue inspects its own jobs', () => {
     }
   });
 
-  test("the kernel queue explains with the pauses of the job's queue: whole, of its scope, of another namespace", async () => {
+  test("the kernel queue explains with the pauses of the job's queue: whole, of its scope, of its namespace, of another namespace", async () => {
     const { runtime } = await startWatched();
     try {
       const tenantId = runtime.tenants.acme.id;
@@ -115,8 +115,71 @@ describe('the kernel queue inspects its own jobs', () => {
         waitingFor: 'paused',
         detail: `the queue "smtpq" is paused for the scope ${tenantId}`,
       });
+      pauses = [pauseOf({ namespaceId: runtime.namespace.id })];
+      expect(await explain()).toEqual({
+        state: 'available',
+        waitingFor: 'paused',
+        detail: 'the queue "smtpq" is paused',
+      });
       pauses = [pauseOf({ namespaceId: 'another-namespace' })];
       expect(await explain()).toMatchObject({ state: 'available', waitingFor: 'slot' });
+    } finally {
+      await runtime.stop();
+    }
+  });
+
+  test('the kernel queue judges only the workers of the job queue', async () => {
+    const { runtime } = await startWatched();
+    try {
+      const queue = ownQueue(runtime, { pauses: { list: async () => [] } });
+      const other = await queue.work('otherq', async () => undefined, {
+        slots: 1,
+        capabilitySets: [''],
+        revision: 1,
+      });
+      await enqueueAll(runtime, queue, [
+        jobSpecOf(runtime, { queue: 'smtpq', capability: ['smtp-out'] }),
+      ]);
+      const [job] = await runtime.adapter.unit(
+        runtime.namespace,
+        namespaceScope,
+        (unit) => unit.jobs.inspect({ queue: 'smtpq', limit: 10 }),
+        { readOnly: true },
+      );
+      expect(await queue.explain(job?.id ?? '')).toMatchObject({
+        state: 'available',
+        waitingFor: 'slot',
+      });
+      await other.drain(runtime.clock.now());
+    } finally {
+      await runtime.stop();
+    }
+  });
+
+  test('a job above the revision of the queue workers explains as revision', async () => {
+    const { runtime } = await startWatched();
+    try {
+      const queue = ownQueue(runtime, { pauses: { list: async () => [] } });
+      const handle = await queue.work('smtpq', async () => undefined, {
+        slots: 1,
+        capabilitySets: [''],
+        revision: 1,
+      });
+      await enqueueAll(runtime, queue, [
+        jobSpecOf(runtime, { queue: 'smtpq', build: { id: 'test-build', revision: 5 } }),
+      ]);
+      const [job] = await runtime.adapter.unit(
+        runtime.namespace,
+        namespaceScope,
+        (unit) => unit.jobs.inspect({ queue: 'smtpq', limit: 10 }),
+        { readOnly: true },
+      );
+      expect(await queue.explain(job?.id ?? '')).toEqual({
+        state: 'available',
+        waitingFor: 'revision',
+        detail: 'enqueued at revision 5; the workers run up to 1',
+      });
+      await handle.drain(runtime.clock.now());
     } finally {
       await runtime.stop();
     }
