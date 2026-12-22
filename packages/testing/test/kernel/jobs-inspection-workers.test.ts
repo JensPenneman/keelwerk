@@ -1,6 +1,6 @@
-import type { QueuePause } from '@keelwerk/core';
+import type { EventWorker, QueuePause, RuntimeServiceContext } from '@keelwerk/core';
 import { describe, expect, test } from 'vitest';
-import { enqueueAll, jobSpecOf, ownQueue, startWatched } from './support/worker-kit.ts';
+import { acmeScope, enqueueAll, jobSpecOf, ownQueue, startWatched } from './support/worker-kit.ts';
 
 const namespaceScope = { level: 'namespace', reason: 'test' } as const;
 
@@ -117,6 +117,40 @@ describe('the kernel queue inspects its own jobs', () => {
       });
       pauses = [pauseOf({ namespaceId: 'another-namespace' })];
       expect(await explain()).toMatchObject({ state: 'available', waitingFor: 'slot' });
+    } finally {
+      await runtime.stop();
+    }
+  });
+});
+
+describe("the runtime's kernel queue", () => {
+  test('counts per backend over the control store: the backend and its tenants, not_found for an unknown backend', async () => {
+    let given: RuntimeServiceContext | undefined;
+    const spy: EventWorker = {
+      id: 'test.contextSpy',
+      roles: ['work'],
+      kind: 'eventWorker',
+      provides: [],
+      runs: [],
+      start: async (context) => {
+        given = context;
+      },
+      stop: async () => undefined,
+    };
+    const { runtime } = await startWatched({ eventWorkers: [spy] });
+    try {
+      if (given === undefined) throw new Error('the services were not given their context');
+      const { queue } = given;
+      const spec = jobSpecOf(runtime, { queue: 'smtpq', capability: ['smtp-out'] });
+      await runtime.adapter.unit(runtime.namespace, acmeScope(runtime), (unit) =>
+        queue.enqueue(spec, unit),
+      );
+      expect(await queue.stats({ queue: 'smtpq', backendId: runtime.backendId })).toMatchObject([
+        { queue: 'smtpq', capabilities: ['smtp-out'], queued: 1 },
+      ]);
+      await expect(
+        queue.stats({ queue: 'smtpq', backendId: crypto.randomUUID() }),
+      ).rejects.toMatchObject({ kind: 'not_found' });
     } finally {
       await runtime.stop();
     }
