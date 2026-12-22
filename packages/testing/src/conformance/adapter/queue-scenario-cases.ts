@@ -1,6 +1,7 @@
 import { afterEach } from 'vitest';
 import type { ConformanceSubject } from './conformance-subject.ts';
 import { jobStoreReleaseCases } from './job-store-release-cases.ts';
+import { queueScenarioDeadLetterCases } from './queue-scenario-dead-letter-cases.ts';
 import { queueScenarioKeyCases } from './queue-scenario-key-cases.ts';
 import type { QueueScenarioKit } from './queue-scenario-kit.ts';
 import { queueScenarioKit } from './queue-scenario-kit.ts';
@@ -26,5 +27,6 @@ export function queueScenarioCases(subject: ConformanceSubject): void {
   queueScenarioRetryCases(kit, subject);
   queueScenarioLeaseCases(kit, subject);
   queueScenarioReceiptCases(kit, subject);
+  queueScenarioDeadLetterCases(kit, subject);
   jobStoreReleaseCases(subject);
 }

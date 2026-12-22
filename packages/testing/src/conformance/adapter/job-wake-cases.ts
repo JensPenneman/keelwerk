@@ -278,4 +278,11 @@ export function jobWakeCases(
       await reading;
     }
   });
+
+  test("replay readies the job's queue", async () => {
+    await enqueue([inA(1)]);
+    const job = only(await take('w1', { queue: 'a' }));
+    await finish(job, 'w1', { kind: 'dead', error: unavailable });
+    expect(await readiedBy(tenantA, (unit) => unit.jobs.replay(job.id))).toEqual(['a']);
+  });
 }
