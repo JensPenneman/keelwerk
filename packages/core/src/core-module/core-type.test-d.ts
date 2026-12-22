@@ -19,6 +19,10 @@ import { evaluate as evaluateFlag } from './actions/flag/evaluate.ts';
 import { restoreRules } from './actions/flag/restore-rules.ts';
 import { set as setFlag } from './actions/flag/set.ts';
 import { introspect } from './actions/introspect.ts';
+import { jobExplanation } from './actions/job-explanation.ts';
+import { jobLanes } from './actions/job-lanes.ts';
+import { jobList } from './actions/job-list.ts';
+import { jobStats } from './actions/job-stats.ts';
 import { me } from './actions/me.ts';
 import { issue } from './actions/operator-token/issue.ts';
 import { revoke } from './actions/operator-token/revoke.ts';
@@ -43,6 +47,10 @@ import { signedIn as effectStatusWatchSignedIn } from './policies/effect-status-
 import { operators as subjectOperators } from './policies/erase-subject/operators.ts';
 import { operators as flagOperators } from './policies/flag/operators.ts';
 import { signedIn as introspectSignedIn } from './policies/introspect/signed-in.ts';
+import { operators as jobExplanationOperators } from './policies/job-explanation/operators.ts';
+import { operators as jobLanesOperators } from './policies/job-lanes/operators.ts';
+import { operators as jobListOperators } from './policies/job-list/operators.ts';
+import { operators as jobStatsOperators } from './policies/job-stats/operators.ts';
 import { operators as operatorTokenOperators } from './policies/operator-token/operators.ts';
 import { operators as pauseQueueOperators } from './policies/pause-queue/operators.ts';
 import { operators as quotaOperators } from './policies/quota/operators.ts';
@@ -60,6 +68,10 @@ const derivedCore = defineModule(coreBase, {
     me,
     capabilities,
     apiUsage,
+    jobStats,
+    jobLanes,
+    jobList,
+    jobExplanation,
     retireApiVersion,
     pauseQueue,
     resumeQueue,
@@ -78,6 +90,10 @@ const derivedCore = defineModule(coreBase, {
     introspect: { signedIn: introspectSignedIn },
     composition: { operators: compositionOperators },
     apiUsage: { operators: apiUsageOperators },
+    jobStats: { operators: jobStatsOperators },
+    jobLanes: { operators: jobLanesOperators },
+    jobList: { operators: jobListOperators },
+    jobExplanation: { operators: jobExplanationOperators },
     retireApiVersion: { operators: retireOperators },
     pauseQueue: { operators: pauseQueueOperators },
     resumeQueue: { operators: resumeQueueOperators },
@@ -164,6 +180,10 @@ describe('the hand-written core module types (decision 104, S-11, S-26)', () => 
       | 'core.me'
       | 'core.capabilities'
       | 'core.apiUsage'
+      | 'core.jobStats'
+      | 'core.jobLanes'
+      | 'core.jobList'
+      | 'core.jobExplanation'
       | 'core.retireApiVersion'
       | 'core.pauseQueue'
       | 'core.resumeQueue'

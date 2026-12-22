@@ -5,6 +5,7 @@ import type { ClientFlagDocument } from '../flags/client-flag-document.ts';
 import type { FlagTargeting } from '../flags/flag-targeting.ts';
 import type { Id } from '../ids/id.ts';
 import type { CapabilitiesDocument } from '../invoker/capabilities-document.ts';
+import type { JobReference } from '../jobs/job-reference.ts';
 import type { ErasureReason } from '../ledger/erasure-reasons.ts';
 import type { ActionPart, PartTypes, RowOutput } from '../model/action-part.ts';
 import type { InstanceInput } from '../model/instance-input.ts';
@@ -16,6 +17,11 @@ import type { Empty } from '../types/empty.ts';
 import type { ApiUsageDocument } from './api-usage-document.ts';
 import type { ApiVersionRetirement } from './api-version-retirement.ts';
 import type { CoreBase } from './core-base-type.ts';
+import type { JobExplanationDocument } from './job-explanation-document.ts';
+import type { JobLanesDocument } from './job-lanes-document.ts';
+import type { JobListDocument } from './job-list-document.ts';
+import type { JobLanesInput, JobListInput, JobStatsInput } from './job-query-inputs.ts';
+import type { JobStatsDocument } from './job-stats-document.ts';
 import type { MeDocument } from './me-document.ts';
 import type { QueuePauseDocument } from './queue-pause-document.ts';
 import type { PauseQueueInput, ResumeQueueInput } from './queue-pause-inputs.ts';
@@ -122,6 +128,7 @@ type CoreCommand<In, Out> = ActionPart<
   'sync',
   PartTypes<Prettify<In & {}>, Out, never, never>
 >;
+type OperatorsRule<Action> = { readonly operators: RulePart<CoreBase, Action, readonly []> };
 type ApiUsageInput = {
   readonly since?: string | undefined;
   readonly until?: string | undefined;
@@ -148,6 +155,10 @@ export interface CoreLiteral {
     readonly me: CoreQuery<MeDocument>;
     readonly capabilities: CoreQuery<CapabilitiesDocument>;
     readonly apiUsage: CoreInputQuery<ApiUsageInput, ApiUsageDocument>;
+    readonly jobStats: CoreInputQuery<JobStatsInput, JobStatsDocument>;
+    readonly jobLanes: CoreInputQuery<JobLanesInput, JobLanesDocument>;
+    readonly jobList: CoreInputQuery<JobListInput, JobListDocument>;
+    readonly jobExplanation: CoreInputQuery<JobReference, JobExplanationDocument>;
     readonly retireApiVersion: CoreCommand<
       { readonly app: string; readonly version: string },
       ApiVersionRetirement
@@ -165,37 +176,19 @@ export interface CoreLiteral {
     readonly introspect: {
       readonly signedIn: RulePart<CoreBase, CoreQuery<ApiSurface>, readonly []>;
     };
-    readonly composition: {
-      readonly operators: RulePart<CoreBase, CoreQuery<CompositionReportDocument>, readonly []>;
-    };
-    readonly apiUsage: {
-      readonly operators: RulePart<
-        CoreBase,
-        CoreInputQuery<ApiUsageInput, ApiUsageDocument>,
-        readonly []
-      >;
-    };
-    readonly retireApiVersion: {
-      readonly operators: RulePart<
-        CoreBase,
-        CoreCommand<{ readonly app: string; readonly version: string }, ApiVersionRetirement>,
-        readonly []
-      >;
-    };
-    readonly pauseQueue: {
-      readonly operators: RulePart<
-        CoreBase,
-        CoreCommand<PauseQueueInput, QueuePauseDocument>,
-        readonly []
-      >;
-    };
-    readonly resumeQueue: {
-      readonly operators: RulePart<
-        CoreBase,
-        CoreCommand<ResumeQueueInput, { readonly resumed: boolean }>,
-        readonly []
-      >;
-    };
+    readonly composition: OperatorsRule<CoreQuery<CompositionReportDocument>>;
+    readonly apiUsage: OperatorsRule<CoreInputQuery<ApiUsageInput, ApiUsageDocument>>;
+    readonly jobStats: OperatorsRule<CoreInputQuery<JobStatsInput, JobStatsDocument>>;
+    readonly jobLanes: OperatorsRule<CoreInputQuery<JobLanesInput, JobLanesDocument>>;
+    readonly jobList: OperatorsRule<CoreInputQuery<JobListInput, JobListDocument>>;
+    readonly jobExplanation: OperatorsRule<CoreInputQuery<JobReference, JobExplanationDocument>>;
+    readonly retireApiVersion: OperatorsRule<
+      CoreCommand<{ readonly app: string; readonly version: string }, ApiVersionRetirement>
+    >;
+    readonly pauseQueue: OperatorsRule<CoreCommand<PauseQueueInput, QueuePauseDocument>>;
+    readonly resumeQueue: OperatorsRule<
+      CoreCommand<ResumeQueueInput, { readonly resumed: boolean }>
+    >;
     readonly operatorToken: {
       readonly operators: RulePart<CoreBase, 'operatorToken', readonly ['*']>;
     };
@@ -221,16 +214,12 @@ export interface CoreLiteral {
         readonly []
       >;
     };
-    readonly eraseSubject: {
-      readonly operators: RulePart<
-        CoreBase,
-        AsyncCommand<
-          { readonly subjectId: string; readonly reason: ErasureReason },
-          { readonly streams: number }
-        >,
-        readonly []
-      >;
-    };
+    readonly eraseSubject: OperatorsRule<
+      AsyncCommand<
+        { readonly subjectId: string; readonly reason: ErasureReason },
+        { readonly streams: number }
+      >
+    >;
   };
   readonly reactions: {
     readonly syncDomains: ReactionPart<CoreBase>;
