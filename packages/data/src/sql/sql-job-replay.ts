@@ -1,4 +1,5 @@
 import type { JobId } from '@keelwerk/core';
+import { isJobId } from '@keelwerk/core';
 import { encodeInstant } from './encode-instant.ts';
 import { jobUnitScopeId } from './job-unit-scope-id.ts';
 import { quoteIdentifier } from './postgres/quote-identifier.ts';
@@ -20,7 +21,7 @@ export async function sqlJobReplay(
   id: JobId,
 ): Promise<boolean> {
   ctx.writable();
-  if (!/^\d+$/.test(id)) return false;
+  if (!isJobId(id)) return false;
   const root = quoteIdentifier(ctx.namespace.root);
   const scopeId = jobUnitScopeId(ctx);
   const [dead] = await runSql(ctx.db, {

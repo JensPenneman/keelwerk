@@ -1,4 +1,5 @@
 import type { JobId, WireError } from '@keelwerk/core';
+import { isJobId } from '@keelwerk/core';
 import { jobUnitScopeId } from './job-unit-scope-id.ts';
 import { discardJobStatement } from './postgres/discard-job-statement.ts';
 import { runSql } from './run-sql.ts';
@@ -15,7 +16,7 @@ export async function sqlJobDiscard(
   error: WireError,
 ): Promise<boolean> {
   ctx.writable();
-  if (!/^\d+$/.test(id)) return false;
+  if (!isJobId(id)) return false;
   const rows = await runSql(
     ctx.db,
     discardJobStatement({

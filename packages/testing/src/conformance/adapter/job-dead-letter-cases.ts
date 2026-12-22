@@ -277,6 +277,18 @@ function discardAndBuryCases(subject: Subject, k: Kit): void {
     ).rejects.toThrow();
     expect(await stateOf(id)).toBe('dead');
   });
+
+  test('replay and discard answer false for an id with a leading zero', async () => {
+    const id = await bury();
+    expect(await replay(`0${id}`)).toBe(false);
+    expect(await discard(`0${id}`)).toBe(false);
+    expect(await stateOf(id)).toBe('dead');
+  });
+
+  test('replay and discard answer false for an id past the bigint range', async () => {
+    expect(await replay('9223372036854775808')).toBe(false);
+    expect(await discard('9223372036854775808')).toBe(false);
+  });
 }
 
 /**
