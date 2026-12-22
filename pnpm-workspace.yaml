@@ -33,3 +33,6 @@ allowBuilds:
 overrides:
   "glob@>=9.0.0 <14.0.6": 14.0.9
   "minimatch@<11.0.10": 11.0.12
+  # unhead (through @rspress/core) pins parse5 ^7.3.0, which the parse5 advisory covers (7.0.0 up to
+  # 8.1.1); no unhead 2.x or @rspress/core release moves it. Drop once unhead requires parse5 8.1.1 or later.
+  "unhead>parse5": 8.1.1
