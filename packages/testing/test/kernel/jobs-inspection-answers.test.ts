@@ -1,10 +1,17 @@
-import type { Carrier, StoredJobSpec } from '@keelwerk/core';
+import type { Carrier, StoredJobSpec, WireError } from '@keelwerk/core';
 import { afterAll, describe, expect, test } from 'vitest';
 import { conformanceApp } from '../../src/fixtures/index.ts';
 import { startTestRuntime } from '../../src/harness/start-test-runtime.ts';
 import { acmeScope, jobOf } from './support/worker-kit.ts';
 
 const operator: Carrier = { transport: 'test', local: { inProcess: true } };
+const unavailable: WireError = {
+  kind: 'unavailable',
+  code: 'core.unavailable',
+  message: 'down',
+  retryable: true,
+  requestId: 'r',
+};
 
 type Items = { readonly items: readonly Record<string, unknown>[]; readonly truncated?: boolean };
 
@@ -30,6 +37,26 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
         unit.jobs.enqueue(jobOf(runtime, { scope: scope as StoredJobSpec['scope'], ...over })),
       );
     };
+    /** Enqueues a job in the app namespace, takes it with `capabilitySets` and makes it a dead letter. */
+    const kill = async (
+      over: Partial<StoredJobSpec> & { readonly queue: string },
+      capabilitySets: readonly string[],
+    ): Promise<string> => {
+      const id = await enqueue('app', over);
+      const { adapter, namespace } = targets.app;
+      await adapter.unit(namespace, { level: 'namespace', reason: 'test' }, async (unit) => {
+        const taken = await unit.jobs.take(over.queue, 'w1', {
+          limit: 100,
+          capabilitySets,
+          maxRevision: 100,
+          leaseMs: 60_000,
+        });
+        const mine = taken.jobs.find((entry) => entry.id === id);
+        if (mine === undefined) throw new Error('the job was not taken');
+        await unit.jobs.complete(mine.attempt, 'w1', { kind: 'dead', error: unavailable });
+      });
+      return id;
+    };
     const ok = async <T = Items>(action: string, input: unknown = {}): Promise<T> => {
       const outcome = await runtime.invoker.invoke<unknown, Record<string, unknown>>({
         action,
@@ -41,7 +68,14 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
       if (!outcome.ok) throw outcome.error;
       return outcome.value as T;
     };
-    return { appNs: runtime.namespace.id, controlNs: runtime.control.namespace.id, enqueue, ok };
+    return {
+      appNs: runtime.namespace.id,
+      appScope: targets.app.scope,
+      controlNs: runtime.control.namespace.id,
+      enqueue,
+      kill,
+      ok,
+    };
   }
 
   test('without a ready work process the revision is not judged: a serving process does not count', async () => {
@@ -108,5 +142,43 @@ describe.each(['memory', 'pglite'] as const)('the answers of the job queries on 
     expect(queuesOf(await ok('core.jobList', { queue, state: 'available' }))).toEqual(
       new Set([queue]),
     );
+  });
+
+  test('a dead job lists and explains with its history error and its stored metadata', async () => {
+    const { appNs, appScope, kill, ok } = await setup();
+    const queue = 'answers-dead';
+    const id = await kill(
+      { queue, build: { id: 'test-build', revision: 7 }, capability: ['smtp-out'] },
+      ['smtp-out'],
+    );
+    const listed = await ok('core.jobList', { queue });
+    expect(listed.items).toHaveLength(1);
+    expect(listed.items[0]).toMatchObject({
+      id,
+      namespace: appNs,
+      state: 'dead',
+      kind: 'action',
+      runs: 'loans.closeAll',
+      effectId: null,
+      revision: 7,
+      capabilities: ['smtp-out'],
+      priority: 'normal',
+      group: null,
+      deadLetter: null,
+      lineage: null,
+      scope: appScope,
+      error: { kind: 'unavailable', code: 'core.unavailable', message: 'down' },
+    });
+    const explained = await ok<Record<string, unknown>>('core.jobExplanation', {
+      id,
+      namespace: appNs,
+    });
+    expect(explained).toMatchObject({
+      state: 'dead',
+      detail: 'dead: down',
+      outcome: 'dead',
+      error: { kind: 'unavailable', code: 'core.unavailable', message: 'down' },
+      job: { id, state: 'dead', revision: 7, error: { message: 'down' } },
+    });
   });
 });
