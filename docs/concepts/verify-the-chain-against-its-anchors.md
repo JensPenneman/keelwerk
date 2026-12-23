@@ -2,9 +2,9 @@
 
 <!-- page: template=flow-page/1 head=a1eff492 -->
 
-A tool compares each anchored position of the ledger sinks with the event chain of its scope. It names a chain that was rewritten, cut or restored from an older copy.
+A tool compares the newest anchor of each anchored stream in the ledger sinks with the event chain of its scope. It names a chain that was rewritten, cut or restored from an older copy.
 
-<!-- src: packages/core/src/anchors/verify-anchors.ts:22-96, packages/core/src/anchors/anchor-finding.ts:1-23 -->
+<!-- src: packages/core/src/anchors/verify-anchors.ts:16-88, packages/core/src/anchors/verify-newest-anchor.ts:5-38, packages/core/src/anchors/anchor-finding.ts:1-23 -->
 
 Reached from: [Find the scopes behind their anchors](find-the-scopes-behind-their-anchors.md), [Verify ledger anchors](../../packages/cli/docs/flows/verify-ledger-anchors.md), [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -15,8 +15,8 @@ flowchart TD
   START(["A tool calls verifyAnchors"])
   S1{"Sinks readable?"}
   S2{"Scope of the anchor resolves?"}
-  S3{"Event exists at the anchored position?"}
-  S4{"Hash and stream equal the anchor?"}
+  S3{"Event exists at the newest anchored position?"}
+  S4{"Hash and stream equal the newest anchor?"}
   S5{"Head at or past the newest anchor?"}
   E1(["E1: ok"])
   E2(["E2: ok"])
@@ -48,30 +48,32 @@ flowchart TD
 
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
-| E1 | `ok` | Every anchored position matches and every head is at or past its newest anchor, or the sinks hold no anchor. | A verdict with no finding and the count of anchored positions checked. | [anchors-restore.test.ts](../../packages/testing/test/kernel/anchors-restore.test.ts): "connect and verification name the rewound scope" |
-| E2 | `ok` | No event sits at an anchored position. | A finding `missing` with the scope id and the position: the chain was rewound or events were removed. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a chain with its anchors verifies; a forged hash, a missing position and a head behind the anchor are named" |
-| E3 | `ok` | The event at an anchored position has another hash or another stream. | A finding `mismatch` with the anchored hash and the hash found: the chain was rewritten. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a chain with its anchors verifies; a forged hash, a missing position and a head behind the anchor are named" |
-| E4 | `ok` | The head of the scope lies below its newest anchor. | A finding `behind` with the head, or null for an empty scope, and the newest anchored position: the database was restored from an older copy. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a chain with its anchors verifies; a forged hash, a missing position and a head behind the anchor are named" |
-| E5 | `ok` | The lookup does not answer a scope that has anchors. | The scope id in `unresolved`: the scope is deleted or not served here. Its anchors are not compared. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a chain with its anchors verifies; a forged hash, a missing position and a head behind the anchor are named" |
-| E6 | `passed through` | A sink cannot be read, the lookup fails or a read of events fails. | The error of the failed part, unchanged. | `packages/core/src/anchors/verify-anchors.ts:39-48,60-68,82-92` |
+| E1 | `ok` | The newest anchor of every anchored stream matches and every head is at or past its newest anchor, or the sinks hold no anchor. | A verdict with no finding and the count of anchors compared: one per anchored stream. | [anchors-restore.test.ts](../../packages/testing/test/kernel/anchors-restore.test.ts): "connect and verification name the rewound scope"; [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a chain with its newest anchor verifies, and a scope the lookup does not answer is unresolved"; "each anchored stream's newest anchor is read once, and an older anchor of a stream is not" |
+| E2 | `ok` | No event sits at the newest anchored position of a stream: the first event at or after it lies past it, or none does. | A finding `missing` with the scope id and the position: the chain was rewound, a stream was removed or events were removed. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a newest anchor past the head is missing and behind"; "a whole anchored stream that was deleted is missing"; [verify-newest-anchor.test.ts](../../packages/core/src/anchors/verify-newest-anchor.test.ts): "a first event past the position is missing"; "no event at or after the position is missing, and the head is not read" |
+| E3 | `ok` | The event at the newest anchored position of a stream has another hash or another stream. | A finding `mismatch` with the anchored hash and the hash found: the chain was rewritten. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a forged hash at the newest anchored position is a mismatch"; "a rewritten stream that does not hold the scope newest anchor is a mismatch"; [verify-newest-anchor.test.ts](../../packages/core/src/anchors/verify-newest-anchor.test.ts): "another hash is a mismatch"; "another stream is a mismatch" |
+| E4 | `ok` | The scope's newest anchor is missing and the head of the scope lies below it. | A finding `behind` with the head, or null for an empty scope, and the newest anchored position: the database was restored from an older copy. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a newest anchor past the head is missing and behind" |
+| E5 | `ok` | The lookup does not answer a scope that has anchors. | The scope id in `unresolved`: the scope is deleted or not served here. Its anchors are not compared. | [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a chain with its newest anchor verifies, and a scope the lookup does not answer is unresolved" |
+| E6 | `passed through` | A sink cannot be read, the lookup fails or a read of events fails. | The error of the failed part, unchanged. | `packages/core/src/anchors/verify-anchors.ts:30,47,61-85` |
 
-<!-- src: packages/core/src/anchors/verify-anchors.ts:26-37, packages/core/src/anchors/verify-anchors.ts:39-48, packages/core/src/anchors/verify-anchors.ts:60-68, packages/core/src/anchors/verify-anchors.ts:69-80, packages/core/src/anchors/verify-anchors.ts:82-92, packages/core/src/anchors/verify-anchors.ts:95, packages/core/src/anchors/anchor-finding.ts:1-23, packages/testing/test/kernel/anchors-verify.test.ts:7, packages/testing/test/kernel/anchors-restore.test.ts:65 -->
+<!-- src: packages/core/src/anchors/verify-anchors.ts:28-45, packages/core/src/anchors/verify-anchors.ts:46-47, packages/core/src/anchors/verify-anchors.ts:61-70, packages/core/src/anchors/verify-newest-anchor.ts:15-23, packages/core/src/anchors/verify-newest-anchor.ts:24-36, packages/core/src/anchors/verify-anchors.ts:71-82, packages/core/src/anchors/verify-anchors.ts:53-56, packages/core/src/anchors/verify-anchors.ts:30, packages/core/src/anchors/verify-anchors.ts:47, packages/core/src/anchors/verify-anchors.ts:61-85, packages/core/src/anchors/anchor-finding.ts:1-23, packages/testing/test/kernel/anchors-verify.test.ts:63, packages/testing/test/kernel/anchors-verify.test.ts:84, packages/testing/test/kernel/anchors-verify.test.ts:93, packages/testing/test/kernel/anchors-verify.test.ts:109, packages/testing/test/kernel/anchors-verify.test.ts:118, packages/testing/test/kernel/anchors-verify.test.ts:133, packages/testing/test/kernel/anchors-restore.test.ts:65, packages/core/src/anchors/verify-newest-anchor.test.ts:35, packages/core/src/anchors/verify-newest-anchor.test.ts:47, packages/core/src/anchors/verify-newest-anchor.test.ts:59, packages/core/src/anchors/verify-newest-anchor.test.ts:64, packages/core/src/anchors/verify-newest-anchor.test.ts:73 -->
 
 ## Steps
 
-- **S1** Every anchor record of every sink is collected per scope. An anchor that appears in several sinks counts once.
+- **S1** Every anchor record of every sink is read, and per scope the newest anchor of each anchored stream is held; an older anchor of the same stream is dropped. Where sinks hold different hashes at the same newest position of a stream, each distinct hash is kept and compared once.
 - **S2** Scopes the lookup answers are compared; the others are listed as unresolved.
-- **S3** Anchors are taken in position order. One read-only unit per scope reads the event at each position, transient records included.
-- **S4** The hash and the stream type and id of the event must equal the anchor's.
-- **S5** The head must be at or past the newest anchor, so a chain rewound inside the placement is found even when its links are consistent. One scope can give several findings.
+- **S3** Anchors are taken in position order. One read-only unit per scope makes one read per anchor: the first event at or after the anchored position, transient records included.
+- **S4** That event must sit at the anchored position, and its hash and stream type and id must equal the anchor's.
+- **S5** When the scope's newest anchor is missing, the head is read and must be at or past that anchor, so a chain rewound inside the placement is found even when its links are consistent. The head is read only then. One scope can give several findings.
 
-<!-- src: packages/core/src/anchors/verify-anchors.ts:26-37, packages/core/src/anchors/verify-anchors.ts:39-58, packages/core/src/anchors/verify-anchors.ts:60-80, packages/core/src/anchors/verify-anchors.ts:82-92, packages/core/src/anchors/verify-anchors.ts:12-21 -->
+<!-- src: packages/core/src/anchors/verify-anchors.ts:28-45, packages/core/src/anchors/verify-anchors.ts:46-56, packages/core/src/anchors/verify-anchors.ts:57-70, packages/core/src/anchors/verify-newest-anchor.ts:15-36, packages/core/src/anchors/verify-anchors.ts:71-82, packages/core/src/anchors/verify-anchors.ts:8-14 -->
 
 ## Settings and limits
 
-No setting or fixed limit shapes this flow.
+- No setting shapes this flow.
+- An anchor older than its stream's newest is not compared (decision 454): an older event changed while the links after it were left broken is found only by recomputing the chain, which `keelwerk db verify` does not do yet, and a change after a stream's newest anchor is not found. The count of reads is bounded by the number of anchored streams, not by uptime.
+- Every call reads the ledger whole, every generation of each file sink.
 
-<!-- src: packages/core/src/anchors/verify-anchors.ts:22-96 -->
+<!-- src: packages/core/src/anchors/verify-anchors.ts:16-23, packages/core/src/anchors/verify-anchors.ts:28-45, packages/core/src/ledger/read-ledger.ts:65-88 -->
 
 ## Where to go next
 

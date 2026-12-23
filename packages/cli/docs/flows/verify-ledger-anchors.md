@@ -15,7 +15,7 @@ flowchart TD
   START(["A developer runs db verify"])
   S1[["Open the deployment"]]
   S2["Resolve scopes and read sinks"]
-  S3{"Chains match every anchor?"}
+  S3{"Chains match each stream's newest anchor?"}
   E1(["E1: failed exit 1"])
   E2(["E2: ok exit 0"])
   START --> S1
@@ -49,7 +49,7 @@ Links in the diagram: [Open the deployment](open-the-deployment.md).
 
 - **S1** The deployment file is found and opened as for every deployment command.
 - **S2** Ledger sinks are the infrastructure entries that append and read. Each scope id resolves to the deployment, a backend or a tenant; an unknown id is listed as unresolved.
-- **S3** Each anchored event must exist with its hash, and the scope head must reach its newest anchor.
+- **S3** For each anchored stream, the event at its newest anchored position must exist with its hash and stream, and the scope head must reach its newest anchor.
 
 <!-- src: packages/cli/src/commands/db/verify.ts:1-62, packages/cli/src/db/scope-targets-of.ts:1-77, packages/cli/src/db/ledger-sinks-of.ts:1-16 -->
 

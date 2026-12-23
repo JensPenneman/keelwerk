@@ -4,7 +4,7 @@
 
 The key service holds one random key for the deployment, each backend and each tenant, wrapped under the master key, and a file ledger keeps the erasure records.
 
-<!-- src: packages/core/src/keys/create-key-service.ts:190-199, packages/core/src/ledger/ledger-file.ts:22-29 -->
+<!-- src: packages/core/src/keys/create-key-service.ts:190-199, packages/core/src/ledger/ledger-file.ts:70-76 -->
 
 Reached from: [Hold and record the replay ledger](hold-and-record-the-replay-ledger.md), [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -49,7 +49,7 @@ Links in the diagram: [Issue and verify a token](issue-and-verify-a-token.md), [
 |---|---|---|---|---|
 | E1 | `ok` | The part page of the chosen need ends. | No HTTP answer. The endings of each need are on its page. | none |
 
-<!-- src: packages/core/src/keys/create-key-service.ts:156-187, packages/core/src/keys/shred-subject.ts:16-39, packages/core/src/ledger/ledger-file.ts:55-69 -->
+<!-- src: packages/core/src/keys/create-key-service.ts:156-187, packages/core/src/keys/shred-subject.ts:16-39, packages/core/src/ledger/ledger-file.ts:77-134 -->
 
 ## Steps
 

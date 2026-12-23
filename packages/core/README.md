@@ -358,7 +358,7 @@ export const shipped = defineApp({
 | [Issue and verify a token](../../docs/concepts/issue-and-verify-a-token.md)                                           | A caller asks the key service                       | 7: 4 ok, 2 refused, 1 other |
 | [Reveal a secret](../../docs/concepts/reveal-a-secret.md)                                                             | A caller reveals a secret reference                 | 4: 2 ok, 2 refused          |
 | [Shred the keys of a subject](../../docs/concepts/shred-the-keys-of-a-subject.md)                                     | An erasure calls shredStep                          | 4: 1 ok, 2 refused, 1 other |
-| [Write and read the ledger file](../../docs/concepts/write-and-read-the-ledger-file.md)                               | A caller uses the ledger file                       | 6: 4 ok, 2 other            |
+| [Write and read the ledger file](../../docs/concepts/write-and-read-the-ledger-file.md)                               | A caller uses the ledger file                       | 9: 4 ok, 5 other            |
 | [Start the session of a call](../../docs/concepts/start-the-session-of-a-call.md)                                     | A request reaches the session open                  | 6: 5 refused, 1 other       |
 | [Build the scope of a backend or tenant](../../docs/concepts/build-the-scope-of-a-backend-or-tenant.md)               | A backend or tenant is resolved                     | 5: 4 refused, 1 other       |
 | [Resolve the credentials of a call](../../docs/concepts/resolve-the-credentials-of-a-call.md)                         | A call's open resolves its principal                | 3: 2 refused, 1 other       |

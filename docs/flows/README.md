@@ -320,7 +320,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Verify a secret token](../concepts/verify-a-secret-token.md) | A handler yields a verify | 4: 1 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Verify the chain against its anchors](../concepts/verify-the-chain-against-its-anchors.md) | A tool calls verifyAnchors | 6: 5 ok, 1 other |
 | [Core](../../packages/core/README.md) | [Watch an action for a result](../concepts/watch-an-action-for-a-result.md) | A live kernel needs a watch action | 2: 2 ok |
-| [Core](../../packages/core/README.md) | [Write and read the ledger file](../concepts/write-and-read-the-ledger-file.md) | A caller uses the ledger file | 6: 4 ok, 2 other |
+| [Core](../../packages/core/README.md) | [Write and read the ledger file](../concepts/write-and-read-the-ledger-file.md) | A caller uses the ledger file | 9: 4 ok, 5 other |
 | [Core](../../packages/core/README.md) | [Write the deprecation and sunset headers](../concepts/write-the-deprecation-and-sunset-headers.md) | A transport or the CLI handles a declared date | 5: 5 ok |
 | [Core](../../packages/core/README.md) | [Write the manifest file](../concepts/write-the-manifest-file.md) | A tool writes a manifest file | 4: 2 ok, 2 other |
 | [Data](../../packages/data/docs/flows/README.md) | [Run a unit of work](../../packages/data/docs/flows/run-a-unit-of-work.md) | A caller runs a unit on a PGlite adapter | 6: 1 ok, 1 refused, 4 other |

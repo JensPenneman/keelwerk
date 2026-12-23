@@ -2437,10 +2437,18 @@ Open points raised by the same packages, for their owners:
      `driveDecision` call `action.handler` and refuse commands with a generated handler or a `prepare`
      (`not_implemented`); replaying the generated handlers is M2. Status: open, for M2 (concerns
      section 7.9.6).
-454. **Ledger rotation and anchor verification** (WP-51, S-88). The ledger file has no rotation, and
-     `verifyAnchors` keeps every anchor in memory with one query per anchored position (up to 86,400
-     per active scope per day at the default cadence); rotation and a newest-anchor-per-scope sweep are
-     an M2 design item. Status: open, for M2 (concerns section 15.1.8).
+454. **Ledger rotation and anchor verification** (WP-51, S-88; WP-81). Past an opt-in `maxBytes`
+     the ledger file continues in numbered generations `<file>.<n>`, each written once and starting
+     with a link line to the one before; a generation is published by linking a finished temporary
+     file to its name, which fails when another process published it first, so several processes may
+     share one file on a local file system with no lock, and no name is ever replaced. Every write
+     starts with a write mark, a write holds at most 524,288 bytes, and a reader refuses a broken
+     line that is not the torn end of a write. `verifyAnchors` compares the newest anchor of each
+     anchored stream (one read each, bounded by the number of streams, not by uptime) and the
+     scope's head with its newest anchor. Given up against comparing every anchor: an anchor older
+     than its stream's newest is not compared, so an older event changed while the links after it
+     were left broken is found only by a chain recompute (entry 497). Status: decided by the lead
+     2026-12-10 (WP-81). Applied in: sections 14.7.6, 15.1.8.
 455. **Step 3 of the disclosure rule** (S-92). Step 3 lets the rule evaluate quantifiers with the
      reconstructed keys instead of answering `cannotCalculateChanges` on a changed own key; that needs
      an in-kernel quantifier evaluator. Status: open, for M2 (concerns section 15.2.6).
@@ -2692,8 +2700,8 @@ of the entries below, into architecture.md and this register.
 
 On 2026-11-19 documentation pass 1 (WP-173) applied the specification follow-ups that the work
 packages had recorded and that raised no question; an entry of an earlier section that a follow-up
-changes carries a dated amendment. The follow-ups below needed an entry of their own; entry 495 is
-an open point for its owner.
+changes carries a dated amendment. The follow-ups below needed an entry of their own; entries 495 and
+497 are open points for their owners.
 
 494. **Every release is staged** (WP-66). Every release is staged (`npm stage publish`, with
      provenance) and approved by Jens with his second factor. The first release is staged with a
@@ -2714,3 +2722,9 @@ an open point for its owner.
      entities grow without bound until before-images (M5) exist. Jens accepts the unbounded growth
      ("Accept unboundedness"); nothing is brought forward. Status: decided by Jens 2026-11-19.
      Applied in: section 15.1.10 (S-129).
+497. **`db verify` recomputes no chain** (WP-81). `keelwerk db verify` compares the chain with the
+     anchors only; it does not recompute each stream's chain, so a stream whose stored content no
+     longer hashes to its stored hash, or whose links are broken, is found when its scope is rebuilt
+     (`control.rebuild` refuses such a stream), not by `db verify`. Recomputing every stream of every
+     scope in pages, with `--scope` and `--anchors-only`, is a work package of its own. Status: open,
+     for the lead after WP-81 (concerns section 15.1.8).

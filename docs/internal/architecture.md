@@ -8417,8 +8417,12 @@ positions from before and after the restore. Three mechanisms keep both true:
   storage with retention lock). The same sinks receive the chain anchors of section 15.1.8 from M1
   (decision 35b). The file sink of `@keelwerk/core/ledger` writes JSON lines, each one record in
   RFC 8785 canonical JSON with a `type` (`anchor` from M1; `erasure` and `keyTombstone` from M2),
-  only appends, and syncs the file to disk once per batch; readers skip types they do not know, so
-  a new record type needs no format change. At `connect`, and after any restore, the kernel
+  only appends, and syncs the file to disk once per batch; past an opt-in size it continues in
+  numbered generations `<file>.<n>`, each written once, starting with a link line to the one before
+  and published with an exclusive link, so the processes of a deployment may share one file on a
+  local file system (not on a network file system, where appends of two hosts can overwrite each
+  other); readers read every generation and refuse a missing one; readers skip types they do not
+  know, so a new record type needs no format change. At `connect`, and after any restore, the kernel
   replays the union:
   before the namespace serves traffic it shreds the keys of every unfinished erasure and destroys
   the value keys of the tombstones in every tenant or backend scope a restore touched (amended 2026-11-18, below; a restore of a backend scope that does not rewind its tenants destroys the principals' keys there again from their tombstones, but nothing purges the rest of what the purge removed there again: a receipt of an erased row's principal that the restore brings back stays readable),
@@ -9757,7 +9761,9 @@ open point 456). This settles register open point 322.
 - Retention compaction writes a `snapshot` event whose `anchor` is the hash of the last removed
   event, and verification starts there. Operator redaction (section 14.7.7) keeps the stored hash, so
   links hold while that event's content no longer matches, and the redaction ledger explains why.
-- `keelwerk db verify [--stream <ref>]` recomputes the chain. It could gain a state check that
+- `keelwerk db verify` does not recompute the chain yet (open point 497): a stream whose stored
+  content no longer hashes to its stored hash, or whose links are broken, is found when its scope is
+  rebuilt (`runtime.control.rebuild`, which refuses such a stream), not by `db verify`. It could gain a state check that
   compares sealed state values with the fold of the chain, because an older ciphertext put back into
   a state column is invisible in the state table (section 14.7.9.1).
 - **Anchors** (decision 35b, 2026-10-27). From M1 the kernel appends each scope's chain head to every
@@ -9765,9 +9771,14 @@ open point 456). This settles register open point 322.
   of the scope id, the position and hash of the scope's latest event, the recorded time and the
   writer (process and build). The cadence is a setting of `defineDeployment({ anchors: { every } })`:
   by default every commit batch of the notifier, at most once per second per scope (section 4.6).
-  `keelwerk db verify` compares the chain with the anchors: the event at each anchored position
-  must exist with the anchored hash, and the scope's head must be at or past its newest anchor, so a
-  chain rewritten or rewound inside the placement is found even when its links are consistent;
+  `keelwerk db verify` compares the chain with the anchors: for each stream the ledger holds an
+  anchor of, the event at that stream's newest anchored position must exist with the anchored hash
+  and stream, and the scope's head must be at or past the scope's newest anchor. A stream's hash
+  covers every earlier version of the stream, so a stream rewritten up to its newest anchored
+  version, a stream removed and a scope rewound are found even when the links are consistent, with
+  one read per anchored stream; an anchor older than its stream's newest is not compared, so an
+  older event changed while the links after it were left broken is found only by recomputing the
+  chain, and a change after a stream's newest anchor is not found (decision 454);
   `connect` reads the newest anchor as one more rewind signal (section 14.7.6), and a doctor
   warning when a scope's newest anchor is older than its cadence, which means a sink is
   missing or failing, is meant (section 13.12 says what doctor checks as built). An anchor pins the stream that held the scope's head at that
@@ -9776,7 +9787,7 @@ open point 456). This settles register open point 322.
 - Always on for chain entities: one SHA-256 per event is negligible next to the write itself.
   Transient records carry no hash.
 
-The bytes, as built in M1 (added 2026-11-05; register entries 340 to 344 and 378, open point 454;
+The bytes, as built in M1 (added 2026-11-05; register entries 340 to 344, 378 and 454, open point 497;
 stored formats final from M1):
 
 - The hash input is the UTF-8 text of the previous hash's hex (empty for a stream's first event)
@@ -9791,10 +9802,14 @@ stored formats final from M1):
   events counts as a missing event. `writer.build` is the build id of section 19.1.
 - An anchor pins the scope's newest chained event, skipping transient records at the head; the
   writer seeds its known anchors at start, so a transient head is not re-anchored; `recordedAt`
-  floors to milliseconds with three digits; readers skip a torn or unknown last ledger line; the
-  ledger sink counts the appends it refused. The ledger file has no rotation, and `verifyAnchors`
-  keeps every anchor in memory with one query per anchored position; rotation and a
-  newest-anchor-per-scope sweep are an M2 design item.
+  floors to milliseconds with three digits; readers skip a line cut off by a write that failed, which
+  the next write's mark ends or which is the file's last line, and a type they do not know; any
+  other broken line after a file's first write mark refuses the read; the ledger sink counts the
+  appends it refused. Past an opt-in size the ledger file continues in numbered generations, each
+  written once and starting with a link line to the one before, published with an exclusive link so
+  the processes of a deployment may share one file on a local file system; readers read every
+  generation and refuse a missing one. `verifyAnchors` holds the newest anchor of each anchored
+  stream and reads one event per such anchor (decision 454, WP-81).
 
 #### 15.1.9 Upcasting and schema evolution of events
 
