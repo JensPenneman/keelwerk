@@ -2730,9 +2730,11 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      for the lead after WP-81 (concerns section 15.1.8).
 498. **Tenant configuration** (WP-89, G10). A module whose base declares `configAccess` and a config
      shape gains the tenant-level entity `config` and the generated kinds `configGet` and
-     `configSet` (`<module>.config.get` and `<module>.config.set`), decided at the gate by rules
-     that hold for every row (an allow with a row condition or fields counts for nothing); an own
-     entity `config` beside `configAccess` is refused as `configEntityTaken`. A tenant's override
+     `configSet` (`<module>.config.get` and `<module>.config.set`), decided by the rules as for any
+     row: a get reads the tenant's notice row and a set updates it (the stored row or, before a
+     first set, its start row: `fields` empty, `revision` 0), judged at the gate, before the store
+     and again in the notice unit; an own entity `config` beside `configAccess` is refused as
+     `configEntityTaken`. A tenant's override
      lives in the core entity `core.tenantConfig`, one row per module, backend and tenant, and a
      tenant's secret is the 8-part text
      `kwc1.<backend>.<tenant>.<module>.<field>.<keyVersion>.<nonce>.<ct>`, sealed under the tenant's

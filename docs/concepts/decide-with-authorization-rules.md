@@ -77,7 +77,7 @@ flowchart TD
 - **S2** A rule covers a call when it is enabled, its target (an entity, a module's own actions or a selector) and its action names match, and its principal kinds and transports include the caller's. A deny with a transport list applies when the transport is unknown. A `when` that is absent holds. Rules go in id order.
 - **S3** Only a `when` that is exactly `true` selects its rule; a rule whose `when` is false is left out.
 - **S4** For an entity action, `where` and `check` run per caller. `true` is every row, `false` no row, an object a condition; a missing `where` is every row. A create is judged by `check ?? where`.
-- **S5** A deny stops the call when its `where` covers every row, it has no `check` unless the call is a create, and it lists no fields. A deny with a field list hides those fields and never denies the row.
+- **S5** A deny with fields denies no row. One without stops a create when `check ?? where` covers every row, other calls when `where` does without a `check`.
 - **S6** A public action needs no allow. Otherwise an allow that is not `never` is needed; for a module-level action, an allow whose `when` holds. A refusal lists the allows that would have had to hold.
 - **S7** An anonymous caller of a non-public action gets `core.unauthenticated`, so a client knows to sign in. Every other refusal is `core.forbidden`.
 - **S8** The plan's `where` is some allow's `where` and not any deny's `where`. `negate` turns always into never and never into always, and drops a double `not`. With no allow the plan is `never`.

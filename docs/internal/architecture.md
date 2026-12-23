@@ -2071,10 +2071,12 @@ As built in M2 (added 2026-12-23, register entry 498). A base that declares `con
 config shape gains the tenant-level entity `config` (prefix `cfg_` and the module id, one notice row
 per tenant, every generated action off), and `defineModuleBase` refuses an own entity of that name
 with `configEntityTaken`. The registry mounts `<module>.config.get` as a tenant query and
-`<module>.config.set` as a tenant command, both decided at the gate by the rules on that entity;
-`core` has neither. Neither action tests a row condition after the gate, so an allow counts only
-when its condition (for `set`, its `check` if it has one) holds for every row and it lists no
-fields, and a deny refuses unless it holds for no row. A set first stores the given members in
+`<module>.config.set` as a tenant command, both decided by the rules as for any row of an entity;
+`core` has neither. A set is an update of the tenant's notice row: of the stored row, or before a
+first set of its start row (`configStartRow`: the tenant's id, `fields` empty, `revision` 0, no
+version and no times). `where` tests that row, `check` the row the set leaves, and field lists
+compare the two. This runs before the store, in the unit that reads the receipt, and in the notice
+unit. `config.get` reads the stored row or the start row. A set first stores the given members in
 `core.tenantConfig`, one row per module, backend and tenant, through the control command
 `tenantConfig.put`: a member the shape lacks, a secret that is not a text and merged values (the
 backend's, the row's, the given ones) that the shape rejects are `validation`; each secret member is
