@@ -51,7 +51,7 @@ flowchart TD
 - **S1** Receipts of `commandIds` are purged when they have no principal or one among `ids`, in pages of 500. A receipt of `core.eraseSubject` is never purged.
 - **S2** The keys in `commandRequestKeys` are handed to `onValueKeys` first, then destroyed.
 - **S3** Receipts by `principalId` are purged. A kept erasure receipt of an erased requester loses its principal document, remote address and user agent. Rows of `live.streamTicket` are purged when the app has them.
-- **S4** Command jobs and timers the principals run as are purged; one that is running is kept. A job another principal runs is kept, and so are reaction and effect jobs. The value keys of the secret members of the purged jobs and of the principals' jobs that stay after the purge are destroyed.
+- **S4** Command jobs and timers the principals run as are purged; one that is running is kept. A job another principal runs is kept, and so are reaction and effect jobs. The value keys of the secret members of the purged jobs are destroyed. So are those of the principals' command jobs and timers that stay after the purge: one that runs, or one a commit left there since.
 - **S5** The long-lived value key of each id, under which its request records are sealed, is destroyed.
 - **S6** The rate buckets named in `rateBuckets` are deleted, so no bucket dates the subject's last request.
 

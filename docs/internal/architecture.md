@@ -8365,9 +8365,9 @@ Added 2026-11-12: the purge. Before it completes the receipt, the worker purges,
 (after step 5, before step 6), the receipts, jobs, timers and stream tickets of the subject and of
 the rows it owns as principals. Of the jobs it removes only the command jobs and timers whose
 principal is the subject or a row it owns: a job another principal runs is kept, whoever caused
-it. It destroys the value keys of the secret members of the purged jobs, and of the jobs of those
-principals that stay after the purge (`JobStore.keptForPrincipals`, read after the purge), in the
-same unit, after recording a `keyTombstone` for each (section 14.7.6) before the unit that destroys them commits. A receipt the erasure keeps holds a failure
+it. It destroys the value keys of the secret members of the purged jobs, and of the command jobs
+and timers of those principals that stay after the purge (`JobStore.keptForPrincipals`, read after
+the purge), in the same unit, after recording a `keyTombstone` for each (section 14.7.6) before the unit that destroys them commits. A receipt the erasure keeps holds a failure
 only in its closed form (section 15.1.7).
 
 Added 2026-11-27: the purge in the backend scope. A principal whose id is the id of a row the
