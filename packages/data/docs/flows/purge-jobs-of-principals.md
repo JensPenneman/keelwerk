@@ -4,7 +4,7 @@
 
 An erasure removes the queued action jobs of given principals from given queues; each leaves a `cancelled` history row and the call answers what the jobs ran.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:113-118, packages/data/src/sql/sql-job-purge.ts:37-101 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:115-120, packages/data/src/sql/sql-job-purge.ts:37-101 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -42,11 +42,11 @@ flowchart TD
 
 | End | Result          | When                                                   | The caller receives                                                                                              | Proved by                                                                                                                                                                                                                                                                                                                |
 | --- | --------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| E1  | `core.internal` | The unit is read-only.                                 | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write".                                      | `packages/data/src/sql/sql-job-store.ts:114`, `packages/data/src/sql/sql-unit-context.ts:114-116`                                                                                                                                                                                                                        |
-| E2  | `ok`            | The list of principals or the list of queues is empty. | An empty list; nothing is written.                                                                               | `packages/data/src/sql/sql-job-store.ts:115`                                                                                                                                                                                                                                                                             |
+| E1  | `core.internal` | The unit is read-only.                                 | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write".                                      | `packages/data/src/sql/sql-job-store.ts:116`, `packages/data/src/sql/sql-unit-context.ts:114-116`                                                                                                                                                                                                                        |
+| E2  | `ok`            | The list of principals or the list of queues is empty. | An empty list; nothing is written.                                                                               | `packages/data/src/sql/sql-job-store.ts:117`                                                                                                                                                                                                                                                                             |
 | E3  | `ok`            | The delete ran.                                        | The purged jobs, each as its queue and what it ran. A dead job is deleted and keeps only its `dead` history row. | [pglite-job-purge.test.ts](../../test/pglite-job-purge.test.ts): "a queued, a scheduled and a waiting job each leave one `cancelled` row without input or error"; [pglite-job-purge.test.ts](../../test/pglite-job-purge.test.ts): "a dead job of the principal is deleted and keeps only the `dead` row it already had" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:114-117, packages/data/src/sql/sql-job-purge.ts:45-100, packages/data/test/pglite-job-purge.test.ts:31, packages/data/test/pglite-job-purge.test.ts:58 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:116-119, packages/data/src/sql/sql-job-purge.ts:45-100, packages/data/test/pglite-job-purge.test.ts:31, packages/data/test/pglite-job-purge.test.ts:58 -->
 
 ## Steps
 
@@ -67,5 +67,6 @@ No setting or fixed limit shapes this flow.
 ## Where to go next
 
 - [Cancel jobs by key](cancel-jobs-by-key.md): another way to remove queued jobs.
+- [Read the kept jobs of principals](read-the-kept-jobs-of-principals.md): the read that follows the purge in the same unit.
 - [Data flows](README.md): every flow of this package.
 - [@keelwerk/data](../../README.md): what the package adds and how to use it.

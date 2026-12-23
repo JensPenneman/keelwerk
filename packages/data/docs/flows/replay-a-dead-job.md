@@ -4,7 +4,7 @@
 
 A unit puts a dead job back to work with no attempt run; the unit answers whether it did.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:83, packages/data/src/sql/sql-job-replay.ts:11-61 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:85, packages/data/src/sql/sql-job-replay.ts:11-61 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Bury a job](bury-a-job.md).
 

@@ -336,6 +336,7 @@ Every package in the map is linked in the table below.
 | [Data](../../packages/data/docs/flows/README.md) | [Promote scheduled jobs](../../packages/data/docs/flows/promote-scheduled-jobs.md) | A caller promotes due jobs | 3: 2 ok, 1 refused |
 | [Data](../../packages/data/docs/flows/README.md) | [Cancel jobs by key](../../packages/data/docs/flows/cancel-jobs-by-key.md) | A caller cancels jobs by key | 3: 2 ok, 1 refused |
 | [Data](../../packages/data/docs/flows/README.md) | [Purge jobs of principals](../../packages/data/docs/flows/purge-jobs-of-principals.md) | An erasure purges jobs of principals | 3: 2 ok, 1 refused |
+| [Data](../../packages/data/docs/flows/README.md) | [Read the kept jobs of principals](../../packages/data/docs/flows/read-the-kept-jobs-of-principals.md) | An erasure reads the jobs its purge kept | 1: 1 ok |
 | [Data](../../packages/data/docs/flows/README.md) | [Purge job history](../../packages/data/docs/flows/purge-job-history.md) | A retention pass purges job history | 4: 1 ok, 3 refused |
 | [Data](../../packages/data/docs/flows/README.md) | [Count queued jobs](../../packages/data/docs/flows/count-queued-jobs.md) | A caller counts queued jobs | 2: 1 ok, 1 refused |
 | [Data](../../packages/data/docs/flows/README.md) | [Check a job key](../../packages/data/docs/flows/check-a-job-key.md) | A caller checks a job key | 2: 2 ok |

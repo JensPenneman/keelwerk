@@ -4,13 +4,13 @@
 
 The receipts, jobs, tickets, value keys and rate buckets of the principals the subject owns are purged.
 
-<!-- src: packages/core/src/subjects/erase-principals.ts:108-129 -->
+<!-- src: packages/core/src/subjects/erase-principals.ts:108-130 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Erase a subject](erase-a-subject.md).
 
 A principal is who was calling. `ids` are the subject id and the ids of the rows the subject owns, never the ids of rows that only hold one of its values. The function runs in one writing tenant unit and answers how many rows, jobs and buckets it purged; a second call finds none.
 
-<!-- src: packages/core/src/subjects/erase-principals.ts:108-128 -->
+<!-- src: packages/core/src/subjects/erase-principals.ts:108-129 -->
 
 ## Diagram
 
@@ -20,7 +20,7 @@ flowchart TD
   S1["Purge receipts of the given commands"]
   S2["Destroy the request keys of commands"]
   S3["Purge receipts and tickets by principal"]
-  S4["Purge jobs, destroy their value keys"]
+  S4["Purge jobs, destroy the keys of purged and kept jobs"]
   S5["Destroy the long-lived keys of the ids"]
   S6["Delete the rate buckets"]
   E1(["E1: continues"])
@@ -42,20 +42,20 @@ flowchart TD
 
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
-| E1 | `continues` | Every purge has run. | No answer is sent here; the function returns the number of rows, jobs and buckets purged. | `packages/core/src/subjects/erase-principals.ts:178` |
+| E1 | `continues` | Every purge has run. | No answer is sent here; the function returns the number of rows, jobs and buckets purged. | `packages/core/src/subjects/erase-principals.ts:181` |
 
-<!-- src: packages/core/src/subjects/erase-principals.ts:136-179 -->
+<!-- src: packages/core/src/subjects/erase-principals.ts:137-182 -->
 
 ## Steps
 
 - **S1** Receipts of `commandIds` are purged when they have no principal or one among `ids`, in pages of 500. A receipt of `core.eraseSubject` is never purged.
 - **S2** The keys in `commandRequestKeys` are handed to `onValueKeys` first, then destroyed.
 - **S3** Receipts by `principalId` are purged. A kept erasure receipt of an erased requester loses its principal document, remote address and user agent. Rows of `live.streamTicket` are purged when the app has them.
-- **S4** Command jobs and timers the principals run as are purged. A job another principal runs is kept, and so are reaction and effect jobs. The value keys of the secret members of the purged jobs are destroyed.
+- **S4** Command jobs and timers the principals run as are purged; one that is running is kept. A job another principal runs is kept, and so are reaction and effect jobs. The value keys of the secret members of the purged jobs and of the principals' jobs that stay after the purge are destroyed.
 - **S5** The long-lived value key of each id, under which its request records are sealed, is destroyed.
 - **S6** The rate buckets named in `rateBuckets` are deleted, so no bucket dates the subject's last request.
 
-<!-- src: packages/core/src/subjects/erase-principals.ts:140-153, packages/core/src/subjects/erase-principals.ts:154, packages/core/src/subjects/erase-principals.ts:23-30, packages/core/src/subjects/erase-principals.ts:155-169, packages/core/src/subjects/erase-principals.ts:170-172, packages/core/src/subjects/erase-principals.ts:173-175, packages/core/src/subjects/erase-principals.ts:177 -->
+<!-- src: packages/core/src/subjects/erase-principals.ts:141-154, packages/core/src/subjects/erase-principals.ts:155, packages/core/src/subjects/erase-principals.ts:23-30, packages/core/src/subjects/erase-principals.ts:156-170, packages/core/src/subjects/erase-principals.ts:171-175, packages/core/src/subjects/erase-principals.ts:176-178, packages/core/src/subjects/erase-principals.ts:180 -->
 
 ## Settings and limits
 

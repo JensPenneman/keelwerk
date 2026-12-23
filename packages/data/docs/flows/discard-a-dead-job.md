@@ -4,7 +4,7 @@
 
 A unit removes a dead job and keeps its history row; the unit answers whether it did.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:84, packages/data/src/sql/sql-job-discard.ts:8-31, packages/data/src/sql/postgres/discard-job-statement.ts:16-35 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:86, packages/data/src/sql/sql-job-discard.ts:8-31, packages/data/src/sql/postgres/discard-job-statement.ts:16-35 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Bury a job](bury-a-job.md).
 

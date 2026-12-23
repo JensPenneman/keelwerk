@@ -67,50 +67,51 @@ Links in the map: [Run a unit of work](run-a-unit-of-work.md), [Decode a cursor]
 
 <!-- table:flows package=data (written by pnpm docs:tables) -->
 
-| Flow                                                        | Starts when                              | Endings                     |
-| ----------------------------------------------------------- | ---------------------------------------- | --------------------------- |
-| [Run a unit of work](run-a-unit-of-work.md)                 | A caller runs `unit` on a PGlite adapter | 6: 1 ok, 1 refused, 4 other |
-| [Decode a cursor](decode-a-cursor.md)                       | A caller decodes a page cursor           | 7: 1 ok, 6 refused          |
-| [Take jobs](take-jobs.md)                                   | A worker takes jobs from a queue         | 5: 3 ok, 2 refused          |
-| [Enqueue a job](enqueue-a-job.md)                           | A unit enqueues a job                    | 7: 2 ok, 4 refused, 1 other |
-| [Apply the key of a job](apply-the-key-of-a-job.md)         | An enqueue with a job key                | 4: 3 ok, 1 other            |
-| [Resolve the group of a job](resolve-the-group-of-a-job.md) | An enqueue names a job group             | 4: 2 ok, 2 refused          |
-| [Provision a job group](provision-a-job-group.md)           | A unit provisions a job group            | 4: 1 ok, 3 refused          |
-| [Complete a job](complete-a-job.md)                         | A worker completes a job attempt         | 4: 3 ok, 1 refused          |
-| [Renew job leases](renew-job-leases.md)                     | A worker renews job leases               | 3: 2 ok, 1 refused          |
-| [Release jobs](release-jobs.md)                             | A worker releases job attempts           | 4: 3 ok, 1 refused          |
-| [Promote scheduled jobs](promote-scheduled-jobs.md)         | A caller promotes due jobs               | 3: 2 ok, 1 refused          |
-| [Cancel jobs by key](cancel-jobs-by-key.md)                 | A caller cancels jobs by key             | 3: 2 ok, 1 refused          |
-| [Purge jobs of principals](purge-jobs-of-principals.md)     | An erasure purges jobs of principals     | 3: 2 ok, 1 refused          |
-| [Purge job history](purge-job-history.md)                   | A retention pass purges job history      | 4: 1 ok, 3 refused          |
-| [Count queued jobs](count-queued-jobs.md)                   | A caller counts queued jobs              | 2: 1 ok, 1 refused          |
-| [Check a job key](check-a-job-key.md)                       | A caller checks a job key                | 2: 2 ok                     |
-| [Read queue stats](read-queue-stats.md)                     | A caller reads queue stats               | 1: 1 ok                     |
-| [Inspect jobs](inspect-jobs.md)                             | A caller inspects jobs or lanes          | 5: 4 ok, 1 refused          |
-| [Bury a job](bury-a-job.md)                                 | A unit buries a job                      | 6: 1 ok, 4 refused, 1 other |
-| [Replay a dead job](replay-a-dead-job.md)                   | A unit replays a dead job                | 5: 4 ok, 1 refused          |
-| [Discard a dead job](discard-a-dead-job.md)                 | A unit discards a dead job               | 4: 3 ok, 1 refused          |
-| [Compile a row query](compile-a-row-query.md)               | An adapter compiles a row query          | 8: 1 ok, 6 refused, 1 other |
-| [Read a row page](read-a-row-page.md)                       | An adapter reads the raw rows            | 2: 1 ok, 1 refused          |
-| [Apply a migration file](apply-a-migration-file.md)         | A planner applies a migration file       | 7: 3 refused, 4 other       |
-| [Provision a namespace](provision-a-namespace.md)           | A caller provisions a namespace          | 3: 3 other                  |
-| [Apply framework steps](apply-framework-steps.md)           | A provision applies the framework track  | 4: 1 ok, 2 refused, 1 other |
-| [Introspect a catalogue](introspect-a-catalogue.md)         | A caller introspects a database          | 4: 2 ok, 2 other            |
-| [Compare a catalogue](compare-a-catalogue.md)               | A check compares a catalogue             | 1: 1 ok                     |
-| [Load migrations](load-migrations.md)                       | A tool loads module migrations           | 5: 2 ok, 2 refused, 1 other |
-| [Order tracks](order-tracks.md)                             | A tool orders tracks                     | 3: 1 ok, 2 other            |
-| [Diff two snapshots](diff-two-snapshots.md)                 | A planner diffs two snapshots            | 2: 1 ok, 1 refused          |
-| [Plan a track](plan-a-track.md)                             | A planner plans a track                  | 3: 2 ok, 1 other            |
-| [Apply pending migrations](apply-pending-migrations.md)     | A tool applies pending migrations        | 4: 1 ok, 2 refused, 1 other |
-| [Check migration history](check-migration-history.md)       | A planner checks the history             | 2: 2 ok                     |
-| [Create a memory adapter](create-a-memory-adapter.md)       | A deployment creates a memory adapter    | 2: 1 ok, 1 refused          |
-| [Run a memory unit](run-a-memory-unit.md)                   | A caller runs a memory unit              | 5: 1 ok, 2 refused, 2 other |
-| [Take the next serial](take-the-next-serial.md)             | A unit takes serial values               | 5: 1 ok, 4 refused          |
-| [Append stream records](append-stream-records.md)           | A unit appends stream records            | 4: 1 ok, 3 refused          |
-| [Wake from the memory feed](wake-from-the-memory-feed.md)   | A reader reads the memory feed           | 1: 1 other                  |
-| [Poll the change feed](poll-the-change-feed.md)             | A reader waits for change wakes          | 1: 1 other                  |
-| [Poll the job wakes](poll-the-job-wakes.md)                 | A worker polls for job wakes             | 1: 1 other                  |
-| [Wake a job reader](wake-a-job-reader.md)                   | A job reader listens for wakes           | 1: 1 other                  |
+| Flow                                                                    | Starts when                              | Endings                     |
+| ----------------------------------------------------------------------- | ---------------------------------------- | --------------------------- |
+| [Run a unit of work](run-a-unit-of-work.md)                             | A caller runs `unit` on a PGlite adapter | 6: 1 ok, 1 refused, 4 other |
+| [Decode a cursor](decode-a-cursor.md)                                   | A caller decodes a page cursor           | 7: 1 ok, 6 refused          |
+| [Take jobs](take-jobs.md)                                               | A worker takes jobs from a queue         | 5: 3 ok, 2 refused          |
+| [Enqueue a job](enqueue-a-job.md)                                       | A unit enqueues a job                    | 7: 2 ok, 4 refused, 1 other |
+| [Apply the key of a job](apply-the-key-of-a-job.md)                     | An enqueue with a job key                | 4: 3 ok, 1 other            |
+| [Resolve the group of a job](resolve-the-group-of-a-job.md)             | An enqueue names a job group             | 4: 2 ok, 2 refused          |
+| [Provision a job group](provision-a-job-group.md)                       | A unit provisions a job group            | 4: 1 ok, 3 refused          |
+| [Complete a job](complete-a-job.md)                                     | A worker completes a job attempt         | 4: 3 ok, 1 refused          |
+| [Renew job leases](renew-job-leases.md)                                 | A worker renews job leases               | 3: 2 ok, 1 refused          |
+| [Release jobs](release-jobs.md)                                         | A worker releases job attempts           | 4: 3 ok, 1 refused          |
+| [Promote scheduled jobs](promote-scheduled-jobs.md)                     | A caller promotes due jobs               | 3: 2 ok, 1 refused          |
+| [Cancel jobs by key](cancel-jobs-by-key.md)                             | A caller cancels jobs by key             | 3: 2 ok, 1 refused          |
+| [Purge jobs of principals](purge-jobs-of-principals.md)                 | An erasure purges jobs of principals     | 3: 2 ok, 1 refused          |
+| [Read the kept jobs of principals](read-the-kept-jobs-of-principals.md) | An erasure reads the jobs its purge kept | 1: 1 ok                     |
+| [Purge job history](purge-job-history.md)                               | A retention pass purges job history      | 4: 1 ok, 3 refused          |
+| [Count queued jobs](count-queued-jobs.md)                               | A caller counts queued jobs              | 2: 1 ok, 1 refused          |
+| [Check a job key](check-a-job-key.md)                                   | A caller checks a job key                | 2: 2 ok                     |
+| [Read queue stats](read-queue-stats.md)                                 | A caller reads queue stats               | 1: 1 ok                     |
+| [Inspect jobs](inspect-jobs.md)                                         | A caller inspects jobs or lanes          | 5: 4 ok, 1 refused          |
+| [Bury a job](bury-a-job.md)                                             | A unit buries a job                      | 6: 1 ok, 4 refused, 1 other |
+| [Replay a dead job](replay-a-dead-job.md)                               | A unit replays a dead job                | 5: 4 ok, 1 refused          |
+| [Discard a dead job](discard-a-dead-job.md)                             | A unit discards a dead job               | 4: 3 ok, 1 refused          |
+| [Compile a row query](compile-a-row-query.md)                           | An adapter compiles a row query          | 8: 1 ok, 6 refused, 1 other |
+| [Read a row page](read-a-row-page.md)                                   | An adapter reads the raw rows            | 2: 1 ok, 1 refused          |
+| [Apply a migration file](apply-a-migration-file.md)                     | A planner applies a migration file       | 7: 3 refused, 4 other       |
+| [Provision a namespace](provision-a-namespace.md)                       | A caller provisions a namespace          | 3: 3 other                  |
+| [Apply framework steps](apply-framework-steps.md)                       | A provision applies the framework track  | 4: 1 ok, 2 refused, 1 other |
+| [Introspect a catalogue](introspect-a-catalogue.md)                     | A caller introspects a database          | 4: 2 ok, 2 other            |
+| [Compare a catalogue](compare-a-catalogue.md)                           | A check compares a catalogue             | 1: 1 ok                     |
+| [Load migrations](load-migrations.md)                                   | A tool loads module migrations           | 5: 2 ok, 2 refused, 1 other |
+| [Order tracks](order-tracks.md)                                         | A tool orders tracks                     | 3: 1 ok, 2 other            |
+| [Diff two snapshots](diff-two-snapshots.md)                             | A planner diffs two snapshots            | 2: 1 ok, 1 refused          |
+| [Plan a track](plan-a-track.md)                                         | A planner plans a track                  | 3: 2 ok, 1 other            |
+| [Apply pending migrations](apply-pending-migrations.md)                 | A tool applies pending migrations        | 4: 1 ok, 2 refused, 1 other |
+| [Check migration history](check-migration-history.md)                   | A planner checks the history             | 2: 2 ok                     |
+| [Create a memory adapter](create-a-memory-adapter.md)                   | A deployment creates a memory adapter    | 2: 1 ok, 1 refused          |
+| [Run a memory unit](run-a-memory-unit.md)                               | A caller runs a memory unit              | 5: 1 ok, 2 refused, 2 other |
+| [Take the next serial](take-the-next-serial.md)                         | A unit takes serial values               | 5: 1 ok, 4 refused          |
+| [Append stream records](append-stream-records.md)                       | A unit appends stream records            | 4: 1 ok, 3 refused          |
+| [Wake from the memory feed](wake-from-the-memory-feed.md)               | A reader reads the memory feed           | 1: 1 other                  |
+| [Poll the change feed](poll-the-change-feed.md)                         | A reader waits for change wakes          | 1: 1 other                  |
+| [Poll the job wakes](poll-the-job-wakes.md)                             | A worker polls for job wakes             | 1: 1 other                  |
+| [Wake a job reader](wake-a-job-reader.md)                               | A job reader listens for wakes           | 1: 1 other                  |
 
 <!-- table:end -->
 

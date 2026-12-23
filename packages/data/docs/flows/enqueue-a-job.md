@@ -4,7 +4,7 @@
 
 A unit adds a job to a queue; the job is stored `available`, `scheduled` or `waiting`, and the unit answers its id.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:81, packages/data/src/sql/sql-job-enqueue.ts:42-195 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:83, packages/data/src/sql/sql-job-enqueue.ts:42-195 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Apply the key of a job](apply-the-key-of-a-job.md), [Cancel jobs by key](cancel-jobs-by-key.md), [Count queued jobs](count-queued-jobs.md), [Promote scheduled jobs](promote-scheduled-jobs.md), [Resolve the group of a job](resolve-the-group-of-a-job.md).
 

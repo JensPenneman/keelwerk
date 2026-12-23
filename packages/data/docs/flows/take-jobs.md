@@ -4,7 +4,7 @@
 
 A worker takes up to the requested number of jobs from a queue inside a unit; each taken job is marked running for that worker, with a lease.
 
-<!-- src: packages/data/src/sql/sql-job-take.ts:93-187, packages/data/src/sql/sql-job-store.ts:92 -->
+<!-- src: packages/data/src/sql/sql-job-take.ts:93-187, packages/data/src/sql/sql-job-store.ts:94 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Complete a job](complete-a-job.md), [Enqueue a job](enqueue-a-job.md), [Poll the job wakes](poll-the-job-wakes.md), [Promote scheduled jobs](promote-scheduled-jobs.md), [Read queue stats](read-queue-stats.md), [Release jobs](release-jobs.md), [Renew job leases](renew-job-leases.md), [Wake a job reader](wake-a-job-reader.md).
 

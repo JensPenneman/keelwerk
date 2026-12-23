@@ -4,7 +4,7 @@
 
 A unit keeps a job as a dead letter with the error it died of; the reaction dispatcher does so at the depth bound.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:82, packages/data/src/sql/sql-job-enqueue.ts:36-47, packages/events/src/dispatcher/enqueue-reaction-jobs.ts:136-148 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:84, packages/data/src/sql/sql-job-enqueue.ts:36-47, packages/events/src/dispatcher/enqueue-reaction-jobs.ts:136-148 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md), [Enqueue reaction jobs](../../../events/docs/flows/enqueue-reaction-jobs.md).
 

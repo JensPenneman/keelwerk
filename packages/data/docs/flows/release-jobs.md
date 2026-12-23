@@ -4,7 +4,7 @@
 
 A worker gives its running attempts back; the jobs become `available` again and the call answers the attempts that moved.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:94-97, packages/data/src/sql/sql-job-release-attempts.ts:20-57 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:96-99, packages/data/src/sql/sql-job-release-attempts.ts:20-57 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -44,12 +44,12 @@ flowchart TD
 
 | End | Result          | When                                       | The caller receives                                                         | Proved by                                                                                        |
 | --- | --------------- | ------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| E1  | `core.internal` | The unit is read-only.                     | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write". | `packages/data/src/sql/sql-job-store.ts:95`, `packages/data/src/sql/sql-unit-context.ts:114-116` |
+| E1  | `core.internal` | The unit is read-only.                     | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write". | `packages/data/src/sql/sql-job-store.ts:97`, `packages/data/src/sql/sql-unit-context.ts:114-116` |
 | E2  | `ok`            | No attempt has a job id written in digits. | An empty list; nothing is written.                                          | `packages/data/src/sql/sql-job-release-attempts.ts:26-27`                                        |
 | E3  | `ok`            | The worker holds none of the attempts.     | An empty list.                                                              | `packages/data/src/sql/sql-job-release-attempts.ts:32`                                           |
 | E4  | `ok`            | At least one attempt moved.                | The attempts that moved back to `available`.                                | `packages/data/src/sql/sql-job-release-attempts.ts:55-56`                                        |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:95, packages/data/src/sql/sql-job-release-attempts.ts:26-32, packages/data/src/sql/sql-job-release-attempts.ts:55-56 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:97, packages/data/src/sql/sql-job-release-attempts.ts:26-32, packages/data/src/sql/sql-job-release-attempts.ts:55-56 -->
 
 ## Steps
 

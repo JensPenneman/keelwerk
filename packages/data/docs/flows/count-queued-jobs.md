@@ -4,7 +4,7 @@
 
 A caller counts the queued jobs of a queue in the unit's reach, up to a limit.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:109, packages/data/src/sql/sql-job-queued.ts:11-22 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:111, packages/data/src/sql/sql-job-queued.ts:11-22 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 

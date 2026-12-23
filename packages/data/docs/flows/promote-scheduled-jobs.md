@@ -4,7 +4,7 @@
 
 A caller turns due `scheduled` jobs of a queue into `available` jobs, up to a limit, and learns how many it promoted.
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:86-89, packages/data/src/sql/sql-job-promote.ts:15-34 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:88-91, packages/data/src/sql/sql-job-promote.ts:15-34 -->
 
 Reached from: [Data flows](README.md), [@keelwerk/data](../../README.md).
 
@@ -38,11 +38,11 @@ flowchart TD
 
 | End | Result          | When                                                               | The caller receives                                                         | Proved by                                                                                                                                |
 | --- | --------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| E1  | `core.internal` | The unit is read-only.                                             | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write". | `packages/data/src/sql/sql-job-store.ts:87`, `packages/data/src/sql/sql-unit-context.ts:114-116`                                         |
+| E1  | `core.internal` | The unit is read-only.                                             | 500, a `KeelwerkError` of kind `internal`: "a read-only unit cannot write". | `packages/data/src/sql/sql-job-store.ts:89`, `packages/data/src/sql/sql-unit-context.ts:114-116`                                         |
 | E2  | `ok`            | No due job was promoted, or its lane row was held by another unit. | The count `0`.                                                              | `packages/data/src/sql/sql-job-promote.ts:31`                                                                                            |
 | E3  | `ok`            | At least one job is promoted.                                      | The count of promoted jobs; the queue is marked takeable.                   | [pglite-job-take.test.ts](../../test/pglite-job-take.test.ts): "promotion counts jobs on their lane and honours the limit and the queue" |
 
-<!-- src: packages/data/src/sql/sql-job-store.ts:87, packages/data/src/sql/sql-job-promote.ts:31-33, packages/data/test/pglite-job-take.test.ts:96 -->
+<!-- src: packages/data/src/sql/sql-job-store.ts:89, packages/data/src/sql/sql-job-promote.ts:31-33, packages/data/test/pglite-job-take.test.ts:96 -->
 
 ## Steps
 
