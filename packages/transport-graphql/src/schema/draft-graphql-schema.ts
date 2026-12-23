@@ -23,7 +23,6 @@ import { nodesResolver } from '../resolve/nodes-resolver.ts';
 import { isSubscribed } from '../subscriptions/is-subscribed.ts';
 import { subscriptionFieldOf } from '../subscriptions/subscription-field-of.ts';
 import type { BuildEnv } from './build-env.ts';
-import { entityTypeOf } from './entity-type-of.ts';
 import { fixedTypesOf } from './fixed-types-of.ts';
 import { fixedTypesSubject } from './fixed-types-subject.ts';
 import type { GraphqlMember } from './graphql-member.ts';
@@ -59,12 +58,12 @@ function resolveThunks(types: ReturnType<typeof typeTableOf>): void {
 
 /**
  * Builds the GraphQL schema of a surface and reports what the build met: an object type per
- * entity, a root field per query and command, `node` and `nodes`, and the fixed types (section
- * 16.6.1). It never throws for a name that clashes: the clash is a problem of the draft. Pure: the
- * same surface gives the same schema. `new GraphQLSchema` resolves every field, argument and enum
- * thunk of the types the schema reaches and `resolveThunks` those of the types a second identity
- * built, so the problems are complete once it returns. `inspectGraphqlSurface` runs it after the
- * cheaper checks and `buildGraphqlSchema` serves it.
+ * entity that a field returns, a root field per query and command, `node` and `nodes`, and the
+ * fixed types (section 16.6.1). It never throws for a name that clashes: the clash is a problem of
+ * the draft. Pure: the same surface gives the same schema. `new GraphQLSchema` resolves every
+ * field, argument and enum thunk of the types the schema reaches and `resolveThunks` those of the
+ * types a second identity built, so the problems are complete once it returns.
+ * `inspectGraphqlSurface` runs it after the cheaper checks and `buildGraphqlSchema` serves it.
  */
 export function draftGraphqlSchema(surface: ApiSurface): GraphqlSchemaDraft {
   const types = typeTableOf();
@@ -152,7 +151,6 @@ export function draftGraphqlSchema(surface: ApiSurface): GraphqlSchemaDraft {
     ...Object.values(keelwerkScalars),
   ];
   for (const type of fixedTypes) types.of(fixedTypesSubject).named(type.name, 'fixed', () => type);
-  for (const entity of surface.entities) entityTypeOf(env, entity);
   for (const action of projected) {
     if (action.kind === 'query') {
       queryFields.push(...queryFieldsOf(env, action));

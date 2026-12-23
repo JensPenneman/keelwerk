@@ -1912,21 +1912,6 @@ type CoreTenantChangesOutput {
   oldState: String
 }
 
-type CoreTenantConfig implements Node {
-  """The fields a rule hides from the caller on this row."""
-  _masked: [String!]!
-  archivedAt: Instant
-  backend: CoreBackend
-  backendId: ID
-  createdAt: Instant
-  id: ID!
-  module: String
-  slot: String
-  updatedAt: Instant
-  values: JSON
-  version: SafeInt!
-}
-
 type CoreTenantConnection {
   nodes: [CoreTenant!]!
   pageInfo: PageInfo!
@@ -2619,27 +2604,6 @@ type LivePokesItem {
   """The state of the stream after this item."""
   state: String
   upto: String
-}
-
-type LiveStreamTicket implements Node {
-  """The fields a rule hides from the caller on this row."""
-  _masked: [String!]!
-  action: String
-  archivedAt: Instant
-  createdAt: Instant
-  endpoint: LiveStreamTicketEndpoint
-  expiresAt: Instant
-  id: ID!
-  principalId: String
-  principalResolver: String
-  publicId: String
-  updatedAt: Instant
-  usedAt: Instant
-  version: SafeInt!
-}
-
-enum LiveStreamTicketEndpoint {
-  SUBSCRIBE
 }
 
 input LiveTicketInput {

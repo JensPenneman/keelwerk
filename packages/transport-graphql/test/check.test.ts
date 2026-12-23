@@ -77,13 +77,20 @@ describe('the GraphQL surface check', () => {
     const loan = surface.entities.find((candidate) => candidate.ref === 'loans.loan');
     if (loan === undefined) throw new Error('fixture changed');
     const clash = { ...loan, ref: 'loans.loanState', prefix: 'loanstate' };
-    await expect(
-      mountedGraphql({ ...surface, entities: [...surface.entities, clash] }, respond),
-    ).rejects.toThrow(/^nameCollision: .*LoansLoanState/);
-    expect(collidingSubjects({ ...surface, entities: [...surface.entities, clash] })).toEqual([
-      'loans.loan',
-      'loans.loanState',
-    ]);
+    // A get of its own returns the clash's rows, so the schema holds its type.
+    const get = { ...findAction(surface, 'loans.loan.get'), ref: 'loans.loanState.get' };
+    const entities = [...surface.entities, clash];
+    const served = {
+      ...surface,
+      entities,
+      actions: [...surface.actions, { ...get, entity: clash.ref }],
+    };
+    await expect(mountedGraphql(served, respond)).rejects.toThrow(
+      /^nameCollision: .*LoansLoanState/,
+    );
+    expect(collidingSubjects(served)).toEqual(['loans.loan', 'loans.loanState']);
+    // An entity that no field returns has no type, so it takes no name.
+    expect(collidingSubjects({ ...surface, entities })).toEqual([]);
   });
 
   test('a nested member type that another command takes by name is a name collision', async () => {
