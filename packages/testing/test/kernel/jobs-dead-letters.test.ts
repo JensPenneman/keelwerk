@@ -275,4 +275,43 @@ describe('core.replayJob and core.discardJob (9.5.4)', () => {
       expect(await fresh(inApp(id))).toMatchObject({ ok: true, value: { [answer]: false } });
     },
   );
+
+  test('a discard moves the expiry of the receipt it fails to a day after the discard', async () => {
+    const commandId = '00000000-0000-7000-8000-000000000084';
+    const id = await deadCommandJob(commandId);
+    const accepted = await receiptOf(commandId);
+    await step(3_600_000);
+    const expected = runtime.clock.now().add({ hours: 24 });
+    expect(accepted?.expiresAt.epochMilliseconds).toBeLessThan(expected.epochMilliseconds);
+    expect(await discard(inApp(id))).toMatchObject({ ok: true, value: { discarded: true } });
+    const failed = await receiptOf(commandId);
+    expect(failed?.status).toBe('failed');
+    expect(failed?.expiresAt.toString()).toBe(expected.toString());
+  });
+
+  test.each([
+    ['the namespace holds no job of that id', async (): Promise<string> => '9223372036854775806'],
+    [
+      'the job has only its history row',
+      async () => {
+        const id = await kill('q-replay-gone');
+        expect(await discard(inApp(id))).toMatchObject({ ok: true, value: { discarded: true } });
+        return id;
+      },
+    ],
+    [
+      'the job is not dead',
+      async () => {
+        const id = await kill('q-replay-live');
+        expect(await replay(inApp(id))).toMatchObject({ ok: true, value: { replayed: true } });
+        await step(1000);
+        return id;
+      },
+    ],
+  ] as const)('a replay answers false and changes nothing when %s', async (_, made) => {
+    const id = await made();
+    const before = await recordOf(id);
+    expect(await replay(inApp(id))).toMatchObject({ ok: true, value: { replayed: false } });
+    expect(await recordOf(id)).toEqual(before);
+  });
 });

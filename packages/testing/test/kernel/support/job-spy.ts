@@ -55,8 +55,8 @@ function spied(unit: Unit, spy: JobSpy, pending: StoredJobSpec[]): Unit {
         spy.beforeReceiptClaim?.(receipt.commandId);
         return unit.receipts.claim(receipt);
       },
-      complete: async (commandId, outcome) => {
-        await unit.receipts.complete(commandId, outcome);
+      complete: async (commandId, outcome, expiresAt) => {
+        await unit.receipts.complete(commandId, outcome, expiresAt);
         await spy.afterReceiptComplete?.();
       },
     },
