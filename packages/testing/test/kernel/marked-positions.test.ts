@@ -125,4 +125,18 @@ describe('every kind at every position at every site', () => {
       expect(await protectionFindings(site, accepted)).toEqual([]);
     },
   );
+
+  // Full jitter includes zero (9.5.4): a retry of mp.run drawn at zero is due at the pinned instant,
+  // and the drains of a settle then run its every attempt. Every draw the process makes here is zero.
+  test('what composes at commandInput is protected when every draw is zero', {
+    timeout: 300_000,
+  }, async () => {
+    const saved = Math.random;
+    Math.random = () => 0;
+    try {
+      expect(await protectionFindings('commandInput', acceptedAt('commandInput'))).toEqual([]);
+    } finally {
+      Math.random = saved;
+    }
+  });
 });

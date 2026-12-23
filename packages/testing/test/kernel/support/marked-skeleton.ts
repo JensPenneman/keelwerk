@@ -156,7 +156,8 @@ function skeletonModule(site: Site, members: Members) {
     } as never,
   );
   const jobInput = shape({ owner: field.subject(), ...own('commandInput') });
-  // A job that fails for a reason a retry may mend stays queued (the clock of the run is pinned, so the retry never falls due).
+  // A job that fails for a reason a retry may mend stays queued: the clock of the run is pinned and
+  // the driver holds the draws in [0.5, 1), so no retry is drawn at zero and none falls due.
   const run = defineCommand(
     base as never,
     {

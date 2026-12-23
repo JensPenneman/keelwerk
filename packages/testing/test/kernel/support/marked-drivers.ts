@@ -6,6 +6,7 @@ import { testOperator } from '../../../src/harness/test-operator.ts';
 import { pgliteQuery } from './dump-sections.ts';
 import { dumpAll } from './erasure-dump-tools.ts';
 import { formsFoundIn } from './erasure-forms.ts';
+import { holdUpperDraws } from './hold-upper-draws.ts';
 import { type Combo, markerOf, memberOf, type Site } from './marked-grid.ts';
 import { type Readable, readViews, settledFindings, type View } from './marked-readers.ts';
 import { feed, otherAt, personalAt, skeletonModule } from './marked-skeleton.ts';
@@ -91,6 +92,10 @@ async function protectionFindings(site: Site, combos: readonly Combo[]): Promise
   const app = defineApp({ id: 'mp-app', modules: [skeletonModule(site, members)] as never });
   const worker = erasure({ pollMs: 3_600_000 });
   const dispatcher = consumers({ consumers: [reactionDispatcher()], runs: ['asyncReactions'] });
+  // Full jitter draws zero now and then (9.5.4): at the pinned clock a retry of mp.run would then be
+  // due at once, and a settle would run its every attempt. The draws are held in [0.5, 1) from before
+  // the runtime starts (its queue fetchers capture their source then) until it stops.
+  const releaseDraws = holdUpperDraws();
   const runtime = (await startTestRuntime(
     app as never,
     {
@@ -101,7 +106,10 @@ async function protectionFindings(site: Site, combos: readonly Combo[]): Promise
       eventWorkers: [dispatcher, worker],
       ...(site === 'configuration' ? { config: { mp: valuesOf(site, combos, 'A') } } : {}),
     } as never,
-  )) as never as Runtime;
+  ).catch((error: unknown) => {
+    releaseDraws();
+    throw error;
+  })) as never as Runtime;
   try {
     const operator = createLocalClient(runtime as never, {
       principal: testOperator(),
@@ -231,7 +239,7 @@ async function protectionFindings(site: Site, combos: readonly Combo[]): Promise
       inClear(await dumpAll(queries), 'stored after erasure');
     }
   } finally {
-    await runtime.stop();
+    await runtime.stop().finally(releaseDraws);
   }
   return found;
 }
