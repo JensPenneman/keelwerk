@@ -2,7 +2,7 @@
 
 <!-- page: template=flow-page/1 head=a1eff492 -->
 
-Each entity becomes one object type that implements `Node` and holds its readable fields, `_masked`, an object beside each reference and a connection for each to-many relation.
+An entity that a field returns becomes one object type that implements `Node`. It holds the readable fields, `_masked`, an object beside each reference and a connection for each to-many relation.
 
 <!-- src: packages/transport-graphql/src/schema/entity-type-of.ts:27-34 -->
 
@@ -65,7 +65,7 @@ Links in the diagram: [Read a referenced row](read-a-referenced-row.md), [Read a
 | E4  | `refused at set-up` | A member name starts with two underscores.                                     | A problem with the code `reservedName`; the member is left out.                                            | `packages/transport-graphql/src/schema/type-table-of.ts:33-40`                                                                                                                                                                               |
 | E5  | `refused at set-up` | A member name is no GraphQL name.                                              | A problem with the code `unsupportedShape`; the member is left out.                                        | [check-member-names.test.ts](../../test/check-member-names.test.ts): "an entity field that is no GraphQL name is reported, never a crash"                                                                                                    |
 
-<!-- src: packages/transport-graphql/src/schema/type-table-of.ts:76-91, packages/transport-graphql/src/schema/entity-type-of.ts:119, packages/transport-graphql/src/schema/type-table-of.ts:93-126, packages/transport-graphql/test/schema.test.ts:62, packages/transport-graphql/test/check.test.ts:139, packages/transport-graphql/test/check-names.test.ts:156, packages/transport-graphql/test/check-member-names.test.ts:94 -->
+<!-- src: packages/transport-graphql/src/schema/type-table-of.ts:76-91, packages/transport-graphql/src/schema/entity-type-of.ts:119, packages/transport-graphql/src/schema/type-table-of.ts:93-126, packages/transport-graphql/test/schema.test.ts:62, packages/transport-graphql/test/check.test.ts:146, packages/transport-graphql/test/check-names.test.ts:156, packages/transport-graphql/test/check-member-names.test.ts:94 -->
 
 ## Steps
 

@@ -53,7 +53,7 @@ Links in the diagram: [Check a surface for GraphQL](check-a-surface-for-graphql.
 | E3  | `refused at set-up` | The built schema fails the schema validation of the GraphQL library. | The start fails: "The GraphQL schema of this surface is invalid: <messages>".                   | `packages/transport-graphql/src/schema/assert-valid-schema.ts:9-14`                                                                                               |
 | E4  | `ok`                | Every version passes.                                                | The route and the upgrade are registered on the path; the handle closes the endpoint.           | [graphql-ws-gate.test.ts](../../test/graphql-ws-gate.test.ts): "registers graphql-transport-ws on the path of the route, and refuses a backend without websocket" |
 
-<!-- src: packages/transport-graphql/src/mount/graphql-version-mounts.ts:24-30, packages/transport-graphql/src/mount/graphql-version-mounts.ts:31-34, packages/transport-graphql/src/schema/assert-valid-schema.ts:8-14, packages/transport-graphql/src/mount/mount-graphql.ts:61-66, packages/transport-graphql/test/check.test.ts:176, packages/transport-graphql/test/graphql-ws-gate.test.ts:122 -->
+<!-- src: packages/transport-graphql/src/mount/graphql-version-mounts.ts:24-30, packages/transport-graphql/src/mount/graphql-version-mounts.ts:31-34, packages/transport-graphql/src/schema/assert-valid-schema.ts:8-14, packages/transport-graphql/src/mount/mount-graphql.ts:61-66, packages/transport-graphql/test/check.test.ts:183, packages/transport-graphql/test/graphql-ws-gate.test.ts:122 -->
 
 ## Steps
 

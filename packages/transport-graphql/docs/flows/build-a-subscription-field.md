@@ -46,7 +46,7 @@ flowchart TD
 | E2  | `ok`                | The event is a shape.                                             | A field answering `<Name>Event!`, with `after` among its arguments.                                                                    | [subscription-schema.test.ts](../../test/subscription-schema.test.ts): "every subscription is a Subscription field answering <Name>Event!"; [subscription-schema.test.ts](../../test/subscription-schema.test.ts): "the event union is the item, StreamHead, StreamReset and StreamGap, and every item has state" |
 | E3  | `refused at set-up` | A type of the subscription takes the name of a fixed stream type. | A problem with the code `nameCollision`.                                                                                               | [subscription-schema.test.ts](../../test/subscription-schema.test.ts): "a module type named StreamHead is a nameCollision"                                                                                                                                                                                        |
 
-<!-- src: packages/transport-graphql/src/check/graphql-unsupported-shapes.ts:30-37, packages/transport-graphql/src/schema/draft-graphql-schema.ts:116-119, packages/transport-graphql/src/subscriptions/subscription-field-of.ts:15-30, packages/transport-graphql/src/schema/draft-graphql-schema.ts:128-154, packages/transport-graphql/test/subscription-schema.test.ts:57, packages/transport-graphql/test/subscription-schema.test.ts:23, packages/transport-graphql/test/subscription-schema.test.ts:37, packages/transport-graphql/test/subscription-schema.test.ts:77 -->
+<!-- src: packages/transport-graphql/src/check/graphql-unsupported-shapes.ts:30-37, packages/transport-graphql/src/schema/draft-graphql-schema.ts:115-118, packages/transport-graphql/src/subscriptions/subscription-field-of.ts:15-30, packages/transport-graphql/src/schema/draft-graphql-schema.ts:127-153, packages/transport-graphql/test/subscription-schema.test.ts:57, packages/transport-graphql/test/subscription-schema.test.ts:23, packages/transport-graphql/test/subscription-schema.test.ts:37, packages/transport-graphql/test/subscription-schema.test.ts:77 -->
 
 ## Steps
 
@@ -56,7 +56,7 @@ flowchart TD
 - **S4** `after` resumes the stream from a state token. It replaces an input member of that name, so the field never has two.
 - **S5** `subscribe` is the resolver that Stream a subscription describes. `resolve` throws a failure that ended the stream, so it answers as an error result.
 
-<!-- src: packages/transport-graphql/src/schema/draft-graphql-schema.ts:116-119, packages/transport-graphql/src/subscriptions/event-type-of.ts:14-64, packages/transport-graphql/src/schema/action-args-of.ts:27-70, packages/transport-graphql/src/subscriptions/subscription-field-of.ts:17-23, packages/transport-graphql/src/schema/action-args-of.ts:40-41, packages/transport-graphql/src/subscriptions/subscription-field-of.ts:24-29 -->
+<!-- src: packages/transport-graphql/src/schema/draft-graphql-schema.ts:115-118, packages/transport-graphql/src/subscriptions/event-type-of.ts:14-64, packages/transport-graphql/src/schema/action-args-of.ts:27-70, packages/transport-graphql/src/subscriptions/subscription-field-of.ts:17-23, packages/transport-graphql/src/schema/action-args-of.ts:40-41, packages/transport-graphql/src/subscriptions/subscription-field-of.ts:24-29 -->
 
 ## Settings and limits
 

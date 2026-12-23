@@ -12491,11 +12491,16 @@ the transport); that buffering is the only way Yoga 6 changes the wire.
 
 #### 16.6.1 Schema derivation
 
-- Object types: one per entity (`AccountsProfile implements Node`), with the readable fields of the
-  surface, `_masked`, to-one reference objects next to the id field (`profileId: ID` and
-  `profile: AccountsProfile`), and one connection field per to-many relation. Contributed fields and
-  relations appear because the surface contains them; removing `auth` removes
-  `AccountsProfile.lastLoginAt` from the schema at the same moment it disappears from the types.
+- Object types: one per entity that a field of the schema returns (`AccountsProfile implements
+  Node`), with the readable fields of the surface, `_masked`, to-one reference objects next to the
+  id field (`profileId: ID` and `profile: AccountsProfile`), and one connection field per to-many
+  relation. Contributed fields and relations appear because the surface contains them; removing
+  `auth` removes `AccountsProfile.lastLoginAt` from the schema at the same moment it disappears from
+  the types. Amended 2026-12-23: an entity that no field returns (as a root field's result, a
+  reference object or a relation's connection) has no type, because a type that implements `Node`
+  tells a client that `node` can return its rows, and `node` reads only an entity whose `get` the
+  schema serves. So `core.tenantConfig` and the `config` notice entity of a module have none: a
+  tenant's configuration is read and set through `<module>.config.get` and `.set` only.
 - Input types: `<Type>CreateInput`, `<Type>Patch`, `<Type>Filter`, `<Type>Sort`, and one
   `<Action>Input` per command.
 - Enums: one per enum field (`AuthCredentialKind`), plus `SortDirection`, `ExecutionPreference`
