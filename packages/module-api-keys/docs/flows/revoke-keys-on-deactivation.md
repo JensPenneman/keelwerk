@@ -51,7 +51,7 @@ flowchart TD
 | E3  | `retry`     | An attempt fails with `unavailable`, `rate_limited` or a retryable `conflict`, and attempts remain. | No HTTP answer; the next attempt is scheduled after a delay that doubles from 1 second, up to 10 minutes. | none                                                                                                                                     |
 | E4  | `failed`    | An attempt fails with any other error, or the 3 attempts are used.                                  | No HTTP answer; the job has no dead letter target, so its history keeps the error a caller would see.     | none                                                                                                                                     |
 
-<!-- src: packages/module-api-keys/src/actions/revoke-subject.ts:16-35, packages/core/src/worker/job-outcome-of-error.ts:11-21, packages/core/src/worker/job-outcome-of-error.ts:42, packages/core/src/worker/job-outcome-of-error.ts:49-55, packages/core/src/worker/retry-delay.ts:5, packages/core/src/worker/retry-delay.ts:12-13, packages/core/src/jobs/default-job-retry.ts:2-4, packages/core/src/worker/run-action-job.ts:33-36, packages/module-api-keys/test/deactivation.test.ts:133 -->
+<!-- src: packages/module-api-keys/src/actions/revoke-subject.ts:16-35, packages/core/src/worker/job-outcome-of-error.ts:11-21, packages/core/src/worker/job-outcome-of-error.ts:42, packages/core/src/worker/job-outcome-of-error.ts:49-55, packages/core/src/worker/retry-delay.ts:5, packages/core/src/worker/retry-delay.ts:12-13, packages/core/src/jobs/default-job-retry.ts:2-4, packages/core/src/worker/run-action-job.ts:35-38, packages/module-api-keys/test/deactivation.test.ts:133 -->
 
 ## Steps
 

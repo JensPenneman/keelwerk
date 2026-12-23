@@ -88,7 +88,7 @@ Links in the diagram: [Take the receipt of a command](take-the-receipt-of-a-comm
 - **S8** The commit tail compares each queue the unit added to with its smallest cap.
 - **S9** A serialization failure or deadlock repeats the whole unit, up to 3 times after the first run, with growing waits.
 
-<!-- src: packages/core/src/effects/accept-async-command.ts:75-120, packages/core/src/write-path/assert-same-request.ts:17-25, packages/core/src/write-path/replay-receipt.ts:36-72, packages/core/src/subjects/check-erasure-grant.ts:27-43, packages/core/src/subjects/erasure-retry.ts:9-13, packages/data/src/sql/sql-commit-tail.ts:94-128, packages/core/src/write-path/retry-unit.ts:28-57 -->
+<!-- src: packages/core/src/effects/accept-async-command.ts:75-120, packages/core/src/write-path/assert-same-request.ts:17-25, packages/core/src/write-path/replay-receipt.ts:37-73, packages/core/src/subjects/check-erasure-grant.ts:27-43, packages/core/src/subjects/erasure-retry.ts:9-13, packages/data/src/sql/sql-commit-tail.ts:94-128, packages/core/src/write-path/retry-unit.ts:28-57 -->
 
 ## Settings and limits
 

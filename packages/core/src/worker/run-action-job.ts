@@ -1,6 +1,7 @@
 import { hookQueue } from '../control/hook-queue.ts';
 import { RestoreHoldRefusal } from '../control/restore-hold-refusal.ts';
 import { timerQueue } from '../effects/timer-queue.ts';
+import { toWire } from '../errors/to-wire.ts';
 import { declaredErrorCodesOf } from '../executors/declared-error-codes-of.ts';
 import { newUuidV7 } from '../ids/new-uuid-v7.ts';
 import { refuseRequest } from '../interpreter/refuse-request.ts';
@@ -13,6 +14,7 @@ import { scheduleQueue } from '../schedules/schedule-queue.ts';
 import { erasureAction } from '../subjects/erasure-action.ts';
 import { startErasure } from '../subjects/start-erasure.ts';
 import { PersonalKeyDestroyed } from '../write-path/personal-key-destroyed.ts';
+import { ReplayedJobFailure } from '../write-path/replayed-job-failure.ts';
 import { commandJobError } from './command-job-error.ts';
 import { endJobAfterErasure } from './end-job-after-erasure.ts';
 import { isCrossScopeJob } from './is-cross-scope-job.ts';
@@ -33,10 +35,10 @@ import { settleJobAttempt } from './settle-job-attempt.ts';
  * (`endJobAfterErasure`). A command that succeeds completes the attempt in its own unit; only the
  * command of a tenant's job that runs in that tenant's backend unit (`isCrossScopeJob`) cannot, and
  * the attempt is then settled `succeeded` here, in a unit of the job's own scope
- * (`settleJobAttempt`). A failure is
- * judged by the error taxonomy: a lost lease completes nothing; a retry or a given-up attempt is
- * completed in one unit of the job's scope, which also fails the job's own `accepted` receipt (and
- * appends its change record) when the job gives up (D5).
+ * (`settleJobAttempt`). A failure is judged by the error taxonomy: a lost lease completes nothing;
+ * the recorded error of the job's own receipt answered again (`ReplayedJobFailure`) ends the job
+ * `failed`; a retry or a given-up attempt is completed in one unit of the job's scope, which also
+ * fails the job's own `accepted` receipt (and appends its change record) when the job gives up (D5).
  */
 export async function runActionJob(job: Job, context: RunJobContext): Promise<void> {
   const { stored } = job;
@@ -165,7 +167,12 @@ export async function runActionJob(job: Job, context: RunJobContext): Promise<vo
               context.source.registry.actions.get(action)?.module,
             ),
           );
-  const next = jobOutcomeOfError(failure, stored, context.clock.now(), context.random);
+  // The recorded error of the job's own receipt, answered again, ends the job `failed` at once: its
+  // command did not run, and every later attempt would answer the same (7.5).
+  const next =
+    outcome.error instanceof ReplayedJobFailure
+      ? ({ kind: 'failed', error: { ...toWire(failure, 'public'), requestId: '' } } as const)
+      : jobOutcomeOfError(failure, stored, context.clock.now(), context.random);
   if (next === undefined) return;
   await settleJobAttempt(context, stored, next);
   // `hookFailed` is recorded for `keelwerk doctor` at the first attempt that fails and again at
