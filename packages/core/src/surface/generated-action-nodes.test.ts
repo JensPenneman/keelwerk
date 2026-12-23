@@ -66,3 +66,21 @@ describe('the surface nodes of the generated writes', () => {
     });
   });
 });
+
+describe('the surface nodes of the config actions', () => {
+  test('configGet has no input and answers values; configSet takes values and answers the field names', () => {
+    const get = generatedNodes('configGet', entity);
+    expect(membersOf(get.input)).toEqual({});
+    expect(Object.keys(membersOf(get.output))).toEqual(['values']);
+    const set = generatedNodes('configSet', entity);
+    expect(Object.keys(membersOf(set.input))).toEqual(['values']);
+    expect(membersOf(set.output).fields).toMatchObject({ kind: 'list', item: { kind: 'string' } });
+    expect(membersOf(set.input).values).toMatchObject({
+      kind: 'json',
+      optional: false,
+      schema: { type: 'object' },
+      input: { type: 'object' },
+      output: { type: 'object' },
+    });
+  });
+});

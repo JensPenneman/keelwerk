@@ -65,3 +65,34 @@ describe('the entry of a generated action', () => {
     ).toBe(coreApiVersions.dates[0]);
   });
 });
+
+describe('the entry of a config action', () => {
+  const own = entryOf(without, 'shelf.item');
+  const schemas = { input: permissiveSchema(), output: permissiveSchema() };
+
+  test('configGet is the query `get` and configSet the command `set`, the ref built from the name', () => {
+    const get = generatedActionEntry(own, 'configGet', { schemas, api: null, execution: {} });
+    const set = generatedActionEntry(own, 'configSet', { schemas, api: null, execution: {} });
+    expect(get).toMatchObject({
+      ref: 'shelf.item.get',
+      name: 'get',
+      kind: 'query',
+      generated: 'configGet',
+    });
+    expect(set).toMatchObject({
+      ref: 'shelf.item.set',
+      name: 'set',
+      kind: 'command',
+      generated: 'configSet',
+    });
+  });
+
+  test('the execution override of configSet is looked up by the mapped ref', () => {
+    const set = generatedActionEntry(own, 'configSet', {
+      schemas,
+      api: null,
+      execution: { 'shelf.item.set': 'async' },
+    });
+    expect(set.execution).toBe('async');
+  });
+});

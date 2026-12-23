@@ -14,7 +14,13 @@ const commandKinds: ReadonlySet<GeneratedActionKind> = new Set([
   'archive',
   'restore',
   'set',
+  'configSet',
 ]);
+/** The wire name of a kind whose action is not named after it. */
+const wireNames: Readonly<Partial<Record<GeneratedActionKind, string>>> = {
+  configGet: 'get',
+  configSet: 'set',
+};
 const instanceKinds: ReadonlySet<GeneratedActionKind> = new Set(['update', 'archive', 'restore']);
 const rowKinds: ReadonlySet<GeneratedActionKind> = new Set([
   'create',
@@ -46,13 +52,14 @@ export function generatedActionEntry(
     (entry.module === 'core'
       ? coreApiVersions.dates
       : (context.api?.dates ?? coreApiVersions.dates))[0] ?? coreApiVersions.head;
-  const ref = `${entry.ref}.${kind}`;
+  const name = wireNames[kind] ?? kind;
+  const ref = `${entry.ref}.${name}`;
   const command = commandKinds.has(kind);
   return {
     ref,
     module: entry.module,
     entity: entry.ref,
-    name: kind,
+    name,
     mount: 'entity',
     kind: command ? 'command' : kind === 'watch' ? 'subscription' : 'query',
     generated: kind,

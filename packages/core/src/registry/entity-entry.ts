@@ -1,3 +1,4 @@
+import type { Shape } from '../fields/shape.ts';
 import type { StandardSchemaV1 } from '../fields/standard-schema-v1.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { EntityBehaviour } from '../write-path/entity-behaviour.ts';
@@ -30,6 +31,8 @@ export interface EntityEntry {
   readonly fieldTracks?: Readonly<Record<string, string>>;
   /** The author's `evolve`, invariant and the defaults of every active source, which the write path reads (F-10 change note, WP-43). */
   readonly behaviour?: EntityBehaviour;
+  /** The module's config shape, on the `config` entity of a module with a tenant-editable configuration (G10). */
+  readonly config?: Shape;
   /** Domain events by name, with the schema of their data. */
   readonly events: Readonly<Record<string, StandardSchemaV1 | null>>;
   readonly description?: string;

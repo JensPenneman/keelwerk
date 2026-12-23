@@ -1,4 +1,5 @@
 import type { GeneratedActionKind } from '../registry/generated-action-kind.ts';
+import { configNodes } from './config-action-nodes.ts';
 import type { FieldNode } from './field-node.ts';
 import { patchMemberOf } from './patch-member-of.ts';
 import type { SurfaceEntity } from './surface-entity.ts';
@@ -86,6 +87,7 @@ export interface GeneratedNodes {
  * place its members (section 16.5.2).
  */
 export function generatedNodes(kind: GeneratedActionKind, entity: SurfaceEntity): GeneratedNodes {
+  if (kind === 'configGet' || kind === 'configSet') return configNodes(kind);
   const row = shapeOf(entity.fields);
   const ids = list(idOf(entity));
   const selection = list(scalar('string'), true);

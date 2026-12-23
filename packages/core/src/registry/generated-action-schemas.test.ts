@@ -32,3 +32,30 @@ describe('the registered schemas of a generated update and create', () => {
     });
   });
 });
+
+describe('the registered schemas of the config actions', () => {
+  const validateConfig = (
+    kind: 'configGet' | 'configSet',
+    side: 'input' | 'output',
+    value: unknown,
+  ) => generatedActionSchemas(kind, {}, 'config')[side]['~standard'].validate(value);
+
+  test('configGet takes no input and answers values', async () => {
+    expect(await validateConfig('configGet', 'input', {})).toEqual({ value: {} });
+    expect(await validateConfig('configGet', 'output', { values: { a: 1 } })).toEqual({
+      value: { values: { a: 1 } },
+    });
+    expect((await validateConfig('configGet', 'output', {})).issues).toBeDefined();
+  });
+
+  test('configSet takes values and answers the field names', async () => {
+    expect(await validateConfig('configSet', 'input', { values: { a: 1 } })).toEqual({
+      value: { values: { a: 1 } },
+    });
+    expect((await validateConfig('configSet', 'input', { values: [] })).issues).toBeDefined();
+    expect(await validateConfig('configSet', 'output', { fields: ['a'] })).toEqual({
+      value: { fields: ['a'] },
+    });
+    expect((await validateConfig('configSet', 'output', { fields: [1] })).issues).toBeDefined();
+  });
+});

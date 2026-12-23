@@ -1,4 +1,6 @@
 import type { GeneratedActionKind } from '../registry/generated-action-kind.ts';
+import { configGet } from './config-get.ts';
+import { configSet } from './config-set.ts';
 import { generatedArchive } from './generated-archive.ts';
 import { generatedChanges } from './generated-changes.ts';
 import { generatedCreate } from './generated-create.ts';
@@ -28,12 +30,14 @@ export function registerGeneratedActions(): GeneratedActions {
       changes: generatedChanges,
       queryChanges: generatedQueryChanges,
       history: generatedHistory,
+      configGet,
     },
     handlers: {
       create: generatedCreate,
       update: generatedUpdate,
       archive: generatedArchive,
       restore: generatedRestore,
+      configSet,
     },
   };
 }

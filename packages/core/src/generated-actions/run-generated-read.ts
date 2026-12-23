@@ -34,6 +34,8 @@ export interface RunGeneratedReadInput {
   readonly flags?: FlagSnapshot | undefined;
   /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. Absent: `null`. */
   readonly transport?: string | null;
+  /** The scope's `ctx.config` (section 3.4), for `config.get`. */
+  readonly config?: (module: string) => unknown;
   readonly signal?: AbortSignal;
 }
 
@@ -86,6 +88,7 @@ export async function runGeneratedRead(input: RunGeneratedReadInput): Promise<un
         transport,
         scope: unit.scope,
         input: input.input,
+        ...(input.config === undefined ? {} : { config: input.config }),
         head,
       });
     },

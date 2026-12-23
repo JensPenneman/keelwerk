@@ -10,4 +10,6 @@ export type GeneratedActionKind =
   | 'restore'
   | 'set'
   | 'watch'
-  | 'history';
+  | 'history'
+  | 'configGet'
+  | 'configSet';

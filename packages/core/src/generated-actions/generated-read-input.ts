@@ -23,6 +23,8 @@ export interface GeneratedReadInput {
   readonly input: unknown;
   /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
   readonly transport: string | null;
+  /** The scope's `ctx.config`: the stored configuration of a module, `undefined` for one without; only `config.get` reads it. */
+  readonly config?: (module: string) => unknown;
   /** The highest committed position of the scope, read before anything else; 0 for a scope that never appended. */
   readonly head: Position;
 }

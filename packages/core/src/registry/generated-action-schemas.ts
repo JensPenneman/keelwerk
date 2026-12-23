@@ -1,3 +1,4 @@
+import { configSchema } from '../fields/config-schema.ts';
 import { field } from '../fields/field.ts';
 import type { AnyField } from '../fields/field-def.ts';
 import { patchShape } from '../fields/patch-shape.ts';
@@ -47,6 +48,13 @@ export function generatedActionSchemas(
           includeArchived: field.boolean().optional(),
         }),
         output: permissiveSchema(),
+      };
+    case 'configGet':
+      return { input: shape({}), output: shape({ values: field.json(configSchema) }) };
+    case 'configSet':
+      return {
+        input: shape({ values: field.json(configSchema) }),
+        output: shape({ fields: field.list(field.string()) }),
       };
     case 'history':
       return {

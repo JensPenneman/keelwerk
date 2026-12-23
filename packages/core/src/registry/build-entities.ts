@@ -1,8 +1,10 @@
+import { isConfigEntity } from '../dsl/is-config-entity.ts';
 import type { AnyField } from '../fields/field-def.ts';
 import type { EntityBehaviour } from '../write-path/entity-behaviour.ts';
 import type { AppSelection } from './app-selection.ts';
 import type { AppliedPart } from './applied-part.ts';
 import { buildEntityDescriptor } from './build-entity-descriptor.ts';
+import { configActionKinds } from './config-action-kinds.ts';
 import type { EntityModel } from './entity-model.ts';
 import { entityPage } from './entity-page.ts';
 import { entitySources } from './entity-sources.ts';
@@ -42,6 +44,7 @@ export function buildEntities(
           if (def.defaultValue !== undefined) defaults[fieldName] = def.defaultValue;
         }
       }
+      const config = isConfigEntity(entity) ? entity.config : undefined;
       const behaviour: EntityBehaviour = {
         defaults,
         evolve: entity.evolve,
@@ -55,7 +58,9 @@ export function buildEntities(
           prefix: entity.prefix,
           descriptor,
           tracks: tracksOf(descriptor.ref, descriptor.shape),
-          generated: generatedActionsOf(entity, generators),
+          generated:
+            config === undefined ? generatedActionsOf(entity, generators) : configActionKinds,
+          ...(config === undefined ? {} : { config }),
           origin,
           fieldTracks,
           behaviour,
