@@ -12503,13 +12503,14 @@ the transport); that buffering is the only way Yoga 6 changes the wire.
   tenant's configuration is read and set through `<module>.config.get` and `.set` only.
 - Input types: `<Type>CreateInput`, `<Type>Patch`, `<Type>Filter`, `<Type>Sort`, and one
   `<Action>Input` per command.
-- Enums: one per enum field (`AuthCredentialKind`), plus `SortDirection`, `ExecutionPreference`
-  and `ArchivedFilter` (`EXCLUDE`, `INCLUDE`, `ONLY`). The exception (added 2026-11-17): the enum
-  type of a top-level output enum member named by `TransportHints.graphql.enums`; members that name
-  one type with the same values share it. Amended 2026-11-11: enum values are upper case with
-  underscores on the wire, through one mapping for every enum of the schema (`shared-tables` is
-  `SHARED_TABLES`, `inProgress` is `IN_PROGRESS`); two values of one enum with one name, a name
-  starting with `__` and a name that is no GraphQL name are refused at check time.
+- Enums: one per enum field of a type the schema holds (`AuthCredentialKind`), plus `SortDirection`,
+  `ExecutionPreference` and `ArchivedFilter` (`EXCLUDE`, `INCLUDE`, `ONLY`). The exception (added
+  2026-11-17): the enum type of a top-level output enum member named by
+  `TransportHints.graphql.enums`; members that name one type with the same values share it. Amended
+  2026-11-11: enum values are upper case with underscores on the wire, through one mapping for
+  every enum of the schema (`shared-tables` is `SHARED_TABLES`, `inProgress` is `IN_PROGRESS`); two
+  values of one enum with one name, a name starting with `__` and a name that is no GraphQL name
+  are refused at check time.
 - Scalars: `ID` for TypeIDs, `Instant` (`@specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc3339")`),
   `LocalDate`, `TimeZone`, `SafeInt` (integers up to 2^53 − 1), `BigInt`, `Decimal` (exact decimal
   strings), `Base64URL`, `RichText`
