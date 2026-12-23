@@ -4,7 +4,7 @@
 
 An operator removes the pause of one queue, namespace and scope, so workers take from it again.
 
-<!-- src: packages/core/src/core-module/actions/resume-queue.ts:9-33, packages/core/src/runtime/answer-queue-pauses.ts:77-86 -->
+<!-- src: packages/core/src/core-module/actions/resume-queue.ts:9-33, packages/core/src/runtime/answer-queue-pauses.ts:67-76 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Life of an action call](life-of-an-action-call.md), [Resume a queue](../../packages/cli/docs/flows/resume-a-queue.md).
 
@@ -58,7 +58,7 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md).
 | E4 | `ok` | A pause of exactly this queue, namespace and scope was stored and is removed. | 200 with `resumed` true; a repeat with the same command id gets the same answer. | [queue-pauses.test.ts](../../packages/testing/test/kernel/queue-pauses.test.ts): "core.pauseQueue and core.resumeQueue answer over the operator carrier" |
 | E5 | `ok` | No pause of exactly this key is stored, which includes a namespace the deployment does not know. | 200 with `resumed` false. Nothing changes. | [queue-pauses.test.ts](../../packages/testing/test/kernel/queue-pauses.test.ts): "core.pauseQueue and core.resumeQueue answer over the operator carrier" |
 
-<!-- src: packages/core/src/core-module/actions/resume-queue.ts:24-29, packages/core/src/core-module/policies/resume-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:77-86, packages/core/src/control/create-control-pauses.ts:7-12, packages/data/src/sql/sql-queue-pauses.ts:66-75, packages/data/src/memory/memory-queue-pauses.ts:29-32, packages/testing/test/kernel/queue-pauses.test.ts:20, packages/testing/test/kernel/queue-pauses.test.ts:78 -->
+<!-- src: packages/core/src/core-module/actions/resume-queue.ts:24-29, packages/core/src/core-module/policies/resume-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:67-76, packages/core/src/control/create-control-pauses.ts:7-12, packages/data/src/sql/sql-queue-pauses.ts:66-75, packages/data/src/memory/memory-queue-pauses.ts:29-32, packages/testing/test/kernel/queue-pauses.test.ts:20, packages/testing/test/kernel/queue-pauses.test.ts:78 -->
 
 ## Steps
 

@@ -4,7 +4,7 @@
 
 A failed job attempt is reduced to a closed error, then judged: it ends with no outcome, `retry`, `dead` or `failed`.
 
-<!-- src: packages/core/src/worker/job-outcome-of-error.ts:31-56, packages/core/src/worker/command-job-error.ts:12-20, packages/core/src/worker/kernel-job-error.ts:12-26 -->
+<!-- src: packages/core/src/worker/job-outcome-of-error.ts:31-56, packages/core/src/worker/command-job-error.ts:12-20, packages/core/src/worker/kernel-job-error.ts:12-25 -->
 
 Reached from: [Take and run a job batch](take-and-run-a-job-batch.md).
 
@@ -68,7 +68,7 @@ flowchart TD
 - **S6** `giveUpAfter`, counted from the job's creation, ends the retries by time; it leaves the count open when `limit` is absent.
 - **S7** A job with a `deadLetter` ends `dead`; one without ends `failed` and keeps only its history. A job whose leases were lost too often ends `dead` with kind `unavailable`, code `core.job_lease_lost`.
 
-<!-- src: packages/core/src/worker/command-job-error.ts:12-20, packages/core/src/worker/kernel-job-error.ts:12-26, packages/core/src/worker/job-outcome-of-error.ts:12-22, packages/core/src/worker/job-outcome-of-error.ts:36-56, packages/core/src/worker/job-lease-lost.ts:8-13, packages/core/src/worker/retry-delay.ts:15-32, packages/core/src/worker/settle-job-attempt.ts:23-61, packages/core/src/worker/lost-lease-wire-error.ts:8-14, packages/core/src/worker/settle-exhausted-job.ts:14-23 -->
+<!-- src: packages/core/src/worker/command-job-error.ts:12-20, packages/core/src/worker/kernel-job-error.ts:12-25, packages/core/src/worker/job-outcome-of-error.ts:12-22, packages/core/src/worker/job-outcome-of-error.ts:36-56, packages/core/src/worker/job-lease-lost.ts:8-13, packages/core/src/worker/retry-delay.ts:15-32, packages/core/src/worker/settle-job-attempt.ts:21-53, packages/core/src/worker/lost-lease-wire-error.ts:8-14, packages/core/src/worker/settle-exhausted-job.ts:14-23 -->
 
 ## Settings and limits
 

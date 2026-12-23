@@ -2717,8 +2717,8 @@ Added 2026-11-17: a chain of asynchronous reactions is bounded by its causation 
 dispatcher's `maxDepth`). The bound covers chains through event reactions only; a command that
 enqueues itself is held by its lane's rate and cap (section 9.5.5). A reaction refused at the bound
 becomes a dead letter through the job store's `bury` (amended 2026-11-19), with a reason of its own
-(not retries used up) and its causation lineage kept; a replay of it runs under the same bound and
-is buried again unless `maxDepth` was raised.
+(not retries used up) and its causation lineage kept; a replay of it runs the reaction once, and
+the reactions it causes meet the bound as any chain does.
 
 Added 2026-11-11: a process's state stream belongs to no entity. The kernel appends it with
 `StreamAppend.tenancy: 'tenant'`, so the store checks the tenancy against the unit's scope without
@@ -4567,8 +4567,8 @@ with `skip locked` (section 9.5.2).
   replay leaves it `accepted` until the job ends (section 7.5).
 - Added 2026-11-19: a reaction refused for its causation depth (section 7.7) becomes a dead letter
   through the job store's `bury`, with a reason of its own (not retries used up) and its causation
-  lineage kept. A replay of it runs under the same bound, so it is buried again unless `maxDepth` was
-  raised.
+  lineage kept. A replay of it runs the reaction once, and the reactions it causes meet the bound as
+  any chain does.
 
 #### 9.5.5 Limits, priorities and backpressure
 
@@ -12732,11 +12732,11 @@ a module an app may leave out.
   table below. `transport-rest` keeps its own emitter; the comparison is information for Jens, not
   a switch.
 
-| orpc-conformance at 2026-11-11, 119 actions | `@keelwerk/transport-rest` | `@orpc/openapi` |
+| orpc-conformance at 2026-11-11, 121 actions | `@keelwerk/transport-rest` | `@orpc/openapi` |
 |---|---|---|
 | openapi | `"3.1.1"` | `"3.1.1"` |
-| operations | `145` | `119` |
-| schemas | `290` | `0` |
+| operations | `147` | `121` |
+| schemas | `294` | `0` |
 | problemDetails.errorMediaTypes | `["application/problem+json"]` | `["application/json"]` |
 | problemDetails.operationsWithDeclaredErrors | `3` | `3` |
 | problemDetails.declaredCodesDocumented | `2` | `2` |
@@ -12744,7 +12744,7 @@ a module an app may leave out.
 | pagination.linkHeader | `true` | `false` |
 | executionModes.acceptedResponses | `3` | `0` |
 | executionModes.preferHeader | `1` | `0` |
-| executionModes.idempotencyKeyHeader | `33` | `0` |
+| executionModes.idempotencyKeyHeader | `35` | `0` |
 | executionModes.receiptSchema | `true` | `false` |
 | versionHeaders.responseHeaders | `["keelwerk-version","link"]` | `[]` |
 
@@ -13131,7 +13131,7 @@ status is 1.
 | `keelwerk generate [--watch] [--check] [--only <producer>]` | project | writes or checks every artefact of section 13.7 |
 | `keelwerk migrate` | project or operator socket | applies pending migration files (an alias of `db apply`) |
 | `keelwerk db plan\|generate\|apply\|status\|check\|introspect\|retire\|rebuild\|verify\|restore\|reindex` | project or operator socket | the data layer's commands, with the semantics of sections 14.6.4, 15.2.4, 14.7.6, 14.7.9.7 and 14.8.4; `verify` also compares the chain heads with the anchors in the ledger sinks (section 15.1.8) |
-| `keelwerk consumers list\|unpark`, `keelwerk jobs stats\|lanes\|list\|explain\|replay\|discard\|pause\|resume`, `keelwerk keys rotate [--index]`, `keelwerk tenant move` | operator socket | consumers and parked streams (section 15.2.3); statistics per queue and capability set, the busiest lanes, why a job waits, dead-letter jobs (`jobs list` shows dead letters by default; added 2026-11-19) and pausing a queue (sections 9.5 and 21.9); key rotation, with `--index` a reindex (sections 14.7.4 and 14.7.9.7); tenant moves (section 14.4.5) |
+| `keelwerk consumers list\|unpark`, `keelwerk jobs stats\|lanes\|list\|explain\|replay\|discard\|pause\|resume`, `keelwerk keys rotate [--index]`, `keelwerk tenant move` | operator socket | consumers and parked streams (section 15.2.3); statistics per queue and capability set, the busiest lanes, why a job waits, dead-letter jobs (`jobs list` shows dead letters by default; added 2026-11-19), replaying or discarding one dead job (`jobs replay|discard <id> [--namespace <id>]`; added 2026-12-23) and pausing a queue (sections 9.5 and 21.9); key rotation, with `--index` a reindex (sections 14.7.4 and 14.7.9.7); tenant moves (section 14.4.5) |
 | `keelwerk fleet [list\|show\|watch]`, `fleet cordon\|uncordon\|drain\|probe\|forget`, `fleet scale status\|explain\|history\|set\|pause\|resume` | operator socket or remote operator | nodes and processes with roles, capabilities, revision, state, slots and heartbeat; placement on nodes, drains with a deadline and probes; the scaler's plans, decisions and runtime limits within the deployment's (section 21.9) |
 | `keelwerk operator token issue\|revoke\|list` | operator socket | short-lived operator tokens for remote operator profiles (section 3.5) |
 | `keelwerk introspect [modules\|actions\|entity <ref>\|policies\|extensions\|diff]` | any | the surface and the composition report as a tree or JSON; `introspect diff` is an alias of `surface diff` |
@@ -17202,7 +17202,7 @@ and anchoring stops within it.
 | `keelwerk fleet [list\|show\|watch]` | nodes and processes with roles, capabilities, revision, state, slots and heartbeat |
 | `keelwerk fleet cordon\|uncordon\|drain\|probe\|forget` | stop placing on a node, drain with `--deadline`, rerun probes, remove a gone node |
 | `keelwerk fleet scale status\|explain\|history\|set\|pause\|resume` | desired and current per named process, the last plan, decisions, runtime limits within the deployment's |
-| `keelwerk jobs stats\|lanes\|list\|explain\|replay\|discard\|pause\|resume` | statistics per queue and capability set, the busiest lanes, why a job waits, dead letters (`jobs list` shows dead letters by default; added 2026-11-19), pausing a queue |
+| `keelwerk jobs stats\|lanes\|list\|explain\|replay\|discard\|pause\|resume` | statistics per queue and capability set, the busiest lanes, why a job waits, dead letters (`jobs list` shows dead letters by default; added 2026-11-19), putting a dead job back to work or removing it (added 2026-12-23), pausing a queue |
 
 `fleet` is the name of the framework's command group (decision 62a); because action commands sit
 under `keelwerk call` (decision 16b), it reserves no module id, and Launchway's `nodes` module
@@ -17226,6 +17226,14 @@ for operators only, and no document carries a job's input. `keelwerk jobs stats 
 [--namespace] [--limit]` the busiest lanes (default 20, at most 1000); `jobs list [--queue] [--namespace]
 [--state] [--limit]` the jobs in one state (default `dead`, limit default 100, at most 1000); and
 `jobs explain <id> [--namespace <id>]` why one job waits. A listing cut at its limit says so.
+
+Added 2026-12-23: `replayJob` and `discardJob` are answered by the runtime too, for operators only, at
+deployment scope, with the input `{ namespace?, id }` and the outputs `{ replayed }` and `{ discarded }`.
+Each call writes in one unit of the job's own namespace and scope and answers `false` when the store
+holds no dead job of that id, so a repeat is harmless. `keelwerk jobs replay <id> [--namespace <id>]`
+puts a dead job back in its queue with its attempts started again; a discard removes it, and its
+`dead` history row is kept or written. A discard also fails the job's own `accepted` receipt in the same unit, with
+`core.job_discarded`, so the submitter reads the end (section 7.5).
 
 ```
 $ keelwerk fleet scale explain worker

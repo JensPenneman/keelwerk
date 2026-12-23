@@ -185,6 +185,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Derive a surface for an older version](../concepts/derive-a-surface-for-an-older-version.md) | A surface body reaches the version step | 2: 2 ok |
 | [Core](../../packages/core/README.md) | [Derive the API surface](../concepts/derive-the-api-surface.md) | A caller derives a surface | 2: 1 ok, 1 other |
 | [Core](../../packages/core/README.md) | [Diff two surfaces for a version change](../concepts/diff-two-surfaces-for-a-version-change.md) | A tool compares two surfaces | 2: 2 ok |
+| [Core](../../packages/core/README.md) | [Discard a dead letter](../concepts/discard-a-dead-letter.md) | An operator calls core.discardJob | 6: 2 ok, 4 refused |
 | [Core](../../packages/core/README.md) | [Drive the workers with a probe](../concepts/drive-the-workers-with-a-probe.md) | A test calls drainJobs | 2: 1 refused, 1 other |
 | [Core](../../packages/core/README.md) | [End an effect attempt](../concepts/end-an-effect-attempt.md) | An attempt result is ready | 7: 2 ok, 2 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Enqueue a command job](../concepts/enqueue-a-command-job.md) | A decision returns an enqueue effect | 7: 6 refused, 1 other |
@@ -259,6 +260,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Refuse two parts for one mount](../concepts/refuse-two-parts-for-one-mount.md) | A placed part reaches the second check | 3: 3 ok |
 | [Core](../../packages/core/README.md) | [Register placements and processes](../concepts/register-placements-and-processes.md) | The runtime connects at start | 4: 1 ok, 3 refused |
 | [Core](../../packages/core/README.md) | [Render the manifest text](../concepts/render-the-manifest-text.md) | A scanned module is rendered | 2: 2 ok |
+| [Core](../../packages/core/README.md) | [Replay a dead letter](../concepts/replay-a-dead-letter.md) | An operator calls core.replayJob | 6: 2 ok, 4 refused |
 | [Core](../../packages/core/README.md) | [Replay events into rows](../concepts/replay-events-into-rows.md) | A re-decide replays a recorded command | 7: 4 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Replay the inline reactions of a command](../concepts/replay-the-inline-reactions-of-a-command.md) | A re-decide has re-decided the command | 3: 1 refused, 2 other |
 | [Core](../../packages/core/README.md) | [Request an erasure from an effect](../concepts/request-an-erasure-from-an-effect.md) | A decision returns an eraseOwnSubject effect | 7: 6 refused, 1 other |
@@ -592,6 +594,8 @@ Every package in the map is linked in the table below.
 | [CLI](../../packages/cli/docs/flows/README.md) | [Show API usage](../../packages/cli/docs/flows/show-api-usage.md) | An operator runs surface usage | 2: 1 ok, 1 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Pause a queue](../../packages/cli/docs/flows/pause-a-queue.md) | An operator runs jobs pause | 4: 1 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Resume a queue](../../packages/cli/docs/flows/resume-a-queue.md) | An operator runs jobs resume | 3: 1 ok, 2 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [Replay a dead letter](../../packages/cli/docs/flows/replay-a-dead-letter.md) | An operator runs jobs replay | 3: 1 ok, 2 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [Discard a dead letter](../../packages/cli/docs/flows/discard-a-dead-letter.md) | An operator runs jobs discard | 3: 1 ok, 2 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Inspect the queues](../../packages/cli/docs/flows/inspect-the-queues.md) | An operator inspects the queues | 5: 2 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Explain a decision](../../packages/cli/docs/flows/explain-a-decision.md) | A developer runs explain | 2: 1 ok, 1 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Check a redecide request](../../packages/cli/docs/flows/check-a-redecide-request.md) | The explain command has --redecide | 4: 4 other |

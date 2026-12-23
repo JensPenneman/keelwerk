@@ -172,6 +172,8 @@ cd my-platform && pnpm install && pnpm exec keelwerk generate && pnpm exec keelw
 | [Show API usage](docs/flows/show-api-usage.md)                                         | An operator runs surface usage        | 2: 1 ok, 1 other            |
 | [Pause a queue](docs/flows/pause-a-queue.md)                                           | An operator runs jobs pause           | 4: 1 ok, 3 other            |
 | [Resume a queue](docs/flows/resume-a-queue.md)                                         | An operator runs jobs resume          | 3: 1 ok, 2 other            |
+| [Replay a dead letter](docs/flows/replay-a-dead-letter.md)                             | An operator runs jobs replay          | 3: 1 ok, 2 other            |
+| [Discard a dead letter](docs/flows/discard-a-dead-letter.md)                           | An operator runs jobs discard         | 3: 1 ok, 2 other            |
 | [Inspect the queues](docs/flows/inspect-the-queues.md)                                 | An operator inspects the queues       | 5: 2 ok, 3 other            |
 | [Explain a decision](docs/flows/explain-a-decision.md)                                 | A developer runs explain              | 2: 1 ok, 1 other            |
 | [Check a redecide request](docs/flows/check-a-redecide-request.md)                     | The explain command has --redecide    | 4: 4 other                  |

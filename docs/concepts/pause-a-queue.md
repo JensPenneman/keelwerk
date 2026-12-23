@@ -4,7 +4,7 @@
 
 An operator pauses a queue, in one namespace or all and for one scope or all, so workers take nothing from it.
 
-<!-- src: packages/core/src/core-module/actions/pause-queue.ts:11-36, packages/core/src/runtime/answer-queue-pauses.ts:27-57 -->
+<!-- src: packages/core/src/core-module/actions/pause-queue.ts:11-36, packages/core/src/runtime/answer-queue-pauses.ts:17-47 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Life of an action call](life-of-an-action-call.md), [Pause a queue](../../packages/cli/docs/flows/pause-a-queue.md).
 
@@ -60,7 +60,7 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md).
 | E4 | `core.unsupported` | The adapter's control unit holds no queue pauses. | 422: "The control adapter has no queue pauses." | `packages/core/src/control/create-control-pauses.ts:7-12` |
 | E5 | `ok` | The pause row is stored, or replaces the row of the same key. | 200 with `namespace`, `queue`, `scopeId`, `pausedBy`, `reason` and `pausedAt`; a repeat with the same command id gets the same answer. | [queue-pauses.test.ts](../../packages/testing/test/kernel/queue-pauses.test.ts): "core.pauseQueue and core.resumeQueue answer over the operator carrier"; [queue-pauses.test.ts](../../packages/testing/test/kernel/queue-pauses.test.ts): "a pause of the control namespace and of an app namespace is stored" |
 
-<!-- src: packages/core/src/core-module/actions/pause-queue.ts:26-31, packages/core/src/core-module/policies/pause-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:34-57, packages/core/src/control/create-control-pauses.ts:7-12, packages/core/src/runtime/answer-command-twice.ts:18-35, packages/testing/test/kernel/queue-pauses.test.ts:20, packages/testing/test/kernel/queue-pauses.test.ts:57, packages/testing/test/kernel/queue-pauses.test.ts:70, packages/testing/test/kernel/queue-pauses.test.ts:78 -->
+<!-- src: packages/core/src/core-module/actions/pause-queue.ts:26-31, packages/core/src/core-module/policies/pause-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:24-47, packages/core/src/control/create-control-pauses.ts:7-12, packages/core/src/runtime/answer-command-twice.ts:18-35, packages/testing/test/kernel/queue-pauses.test.ts:20, packages/testing/test/kernel/queue-pauses.test.ts:57, packages/testing/test/kernel/queue-pauses.test.ts:70, packages/testing/test/kernel/queue-pauses.test.ts:78 -->
 
 ## Steps
 
@@ -75,7 +75,7 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md).
 - An absent `scopeId` pauses every scope. A `scopeId` pauses the lanes of exactly that scope; the id of a backend does not pause its tenants.
 - A paused job keeps its place, its attempt count and its timers. The other scopes of the namespace are still taken.
 
-<!-- src: packages/core/src/core-module/actions/pause-queue.ts:11-25, packages/core/src/core-module/actions/pause-queue.ts:26-31, packages/core/src/core-module/policies/pause-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:33-48, packages/core/src/control/create-control-pauses.ts:18-29, packages/data/src/sql/sql-queue-pauses.ts:46-65, packages/data/src/memory/memory-queue-pauses.ts:25-28, packages/core/src/worker/queue-fetcher.ts:215-240, packages/testing/test/kernel/queue-pauses-workers.test.ts:129, packages/testing/test/kernel/queue-pauses-workers.test.ts:153, packages/testing/test/kernel/queue-pauses-workers.test.ts:244 -->
+<!-- src: packages/core/src/core-module/actions/pause-queue.ts:11-25, packages/core/src/core-module/actions/pause-queue.ts:26-31, packages/core/src/core-module/policies/pause-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:23-38, packages/core/src/control/create-control-pauses.ts:18-29, packages/data/src/sql/sql-queue-pauses.ts:46-65, packages/data/src/memory/memory-queue-pauses.ts:25-28, packages/core/src/worker/queue-fetcher.ts:215-240, packages/testing/test/kernel/queue-pauses-workers.test.ts:129, packages/testing/test/kernel/queue-pauses-workers.test.ts:153, packages/testing/test/kernel/queue-pauses-workers.test.ts:244 -->
 
 ## Settings and limits
 

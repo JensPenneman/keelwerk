@@ -90,7 +90,7 @@ Links in the diagram: [Start a command](start-a-command.md), [Shape and send the
 - **S9** A client that leaves during the read ends it with `core.unavailable`.
 - **S10** The result of a command or query carries its output and `scope`. It goes on to the answer.
 
-<!-- src: packages/core/src/invoker/stages/execute.ts:55-98, packages/core/src/invoker/stages/execute.ts:99, packages/core/src/invoker/stages/execute.ts:101-177, packages/core/src/runtime/invoker-options-of.ts:77, packages/core/src/runtime/control-commands-of.ts:14-23, packages/core/src/invoker/stages/with-deadline.ts:6-9, packages/core/src/invoker/stages/with-deadline.ts:21-57 -->
+<!-- src: packages/core/src/invoker/stages/execute.ts:55-98, packages/core/src/invoker/stages/execute.ts:99, packages/core/src/invoker/stages/execute.ts:101-177, packages/core/src/runtime/invoker-options-of.ts:77, packages/core/src/runtime/control-commands-of.ts:18-48, packages/core/src/invoker/stages/with-deadline.ts:6-9, packages/core/src/invoker/stages/with-deadline.ts:21-57 -->
 
 ## Settings and limits
 
