@@ -10,9 +10,9 @@ function isUpgrade(request: Request): boolean {
 
 /**
  * The route's `RouteSpec.streams` (section 16.3.3): a request opens a stream when it asks for
- * server-sent events (a subscription) or when tRPC would answer it as JSON lines (a streaming
- * batch). The host holds a stream slot for each until the body ends. A WebSocket upgrade is the
- * host's own socket path, never a stream of this route, so it answers false, whatever else it asks.
+ * server-sent events (a subscription) or tRPC would answer it as JSON lines (a streaming batch).
+ * The host holds a stream slot for each until the body ends; a HEAD it answers 405 and holds none.
+ * A WebSocket upgrade is the host's own socket path, so it answers false, whatever else it asks.
  */
 export function trpcStreams(request: Request): boolean {
   if (isUpgrade(request)) return false;
