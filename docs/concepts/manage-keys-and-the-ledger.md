@@ -59,7 +59,7 @@ Links in the diagram: [Issue and verify a token](issue-and-verify-a-token.md), [
 - **S4** Shredding destroys a subject's data keys and answers one `keyTombstone` record for each.
 - **S5** The ledger file keeps `anchor`, `erasure`, `erasureCompleted` and `keyTombstone` records as canonical JSON lines, only appended.
 
-<!-- src: packages/core/src/keys/create-key-service.ts:196-199, packages/core/src/keys/create-key-service.ts:156-187, packages/core/src/keys/create-key-service.ts:132-141, packages/core/src/keys/create-key-service.ts:169-181, packages/core/src/keys/shred-subject.ts:30-38, packages/core/src/ledger/parse-ledger-line.ts:125-138 -->
+<!-- src: packages/core/src/keys/create-key-service.ts:196-199, packages/core/src/keys/create-key-service.ts:156-187, packages/core/src/keys/create-key-service.ts:132-141, packages/core/src/keys/create-key-service.ts:169-181, packages/core/src/keys/shred-subject.ts:30-38, packages/core/src/ledger/parse-ledger-line.ts:126-139 -->
 
 ## Settings and limits
 
