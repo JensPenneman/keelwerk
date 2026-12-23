@@ -5,12 +5,14 @@ import { afterEach, describe, expect, test } from 'vitest';
 import type { LedgerRecord } from '../kernel/ledger-record.ts';
 import { encodeLedgerRecord } from './encode-ledger-record.ts';
 import { ledgerFile } from './ledger-file.ts';
+import { ledgerWriteLimit } from './ledger-write-limit.ts';
 import { ledgerWriteMark } from './ledger-write-mark.ts';
 import { readLedger } from './read-ledger.ts';
 
-const anchor = (position: number): LedgerRecord => ({
+const scopeId = '0192f3a0-0000-7000-8000-000000000001';
+const anchor = (position: number, scope = scopeId): LedgerRecord => ({
   type: 'anchor',
-  scopeId: '0192f3a0-0000-7000-8000-000000000001',
+  scopeId: scope,
   position: String(position),
   hash: 'ab'.repeat(32),
   stream: { type: 'library.book', id: '0192f3a0-0000-7000-8000-0000000000b1' },
@@ -67,5 +69,32 @@ describe('the size limit of a generation, exactly (S-88)', () => {
     for (const n of [1, 2, 3]) await sink.append([anchor(n)]);
     expect(await readFile(`${path}.1`, 'utf8')).toBe(link('ledger.log') + mark + line(anchor(2)));
     expect(await readFile(`${path}.2`, 'utf8')).toBe(link('ledger.log.1') + mark + line(anchor(3)));
+  });
+});
+
+describe('the write limit, exactly', () => {
+  /** An anchor whose line, its line feed included, is exactly `bytes` long. */
+  const sized = (position: number, bytes: number): LedgerRecord =>
+    anchor(position, scopeId + 'x'.repeat(bytes - Buffer.byteLength(line(anchor(position)))));
+  const room = ledgerWriteLimit - Buffer.byteLength(mark);
+
+  test('a record that fills one write with the mark is written; one byte more refuses', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path });
+    const fits = sized(1, room);
+    await sink.append([fits]);
+    expect(await readFile(path, 'utf8')).toBe(mark + line(fits));
+    await expect(sink.append([sized(2, room + 1)])).rejects.toMatchObject({
+      code: 'core.internal',
+    });
+    expect(Buffer.byteLength(await readFile(path, 'utf8'))).toBe(ledgerWriteLimit);
+  });
+
+  test('a batch that fills one write exactly is one write', async () => {
+    const path = await fileIn();
+    const small = anchor(2);
+    const big = sized(1, room - Buffer.byteLength(line(small)));
+    await ledgerFile({ path }).append([big, small]);
+    expect(await readFile(path, 'utf8')).toBe(mark + line(big) + line(small));
   });
 });
