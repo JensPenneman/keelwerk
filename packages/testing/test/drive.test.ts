@@ -83,7 +83,14 @@ describe('drive: a handler run with its answers as data', () => {
     const run = drive(libraryApp, 'library.addBook', { input });
     run.expect(library.book.exists({ isbn: input.isbn })).answer(true);
     run.expect(newId(book)).answer(bookId);
-    await expect(run.throws('library.isbn_taken')).rejects.toThrow(/never made/);
+    await expect(run.throws('library.isbn_taken')).rejects.toThrow(/never made.*isbn_taken/);
+  });
+
+  test('a request other than the expected one fails with its diff while later requests are still expected', async () => {
+    const run = drive(libraryApp, 'library.addBook', { input });
+    run.expect(library.book.exists({ isbn: 'another' })).answer(false);
+    run.expect(newId(book)).answer(bookId);
+    await expect(run.returns({})).rejects.toThrow(/another request than the next one expected/);
   });
 
   test('throws still returns the error code of the failing handler when the queue is empty', async () => {

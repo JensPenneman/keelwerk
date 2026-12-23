@@ -141,7 +141,13 @@ export function drive(
       (value) => ({ value }),
       (error: unknown) => ({ error }),
     );
-    expect(queue.length, 'requests were expected and never made').toBe(0);
+    if ('error' in outcome && !isKeelwerkError(outcome.error)) throw outcome.error;
+    expect(
+      queue.length,
+      'error' in outcome && isKeelwerkError(outcome.error)
+        ? `requests were expected and never made; the handler failed with ${outcome.error.code}`
+        : 'requests were expected and never made',
+    ).toBe(0);
     if ('error' in outcome) throw outcome.error;
     return outcome.value;
   };

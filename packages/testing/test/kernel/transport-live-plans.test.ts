@@ -16,6 +16,7 @@ import {
 import { live } from '@keelwerk/live';
 import { afterAll, describe, expect, test } from 'vitest';
 import { library, loans } from '../../src/fixtures/index.ts';
+import { loanEvents } from '../../src/fixtures/modules/loans/src/conditional/when-live/actions/loan-events.ts';
 import { startTestRuntime } from '../../src/harness/start-test-runtime.ts';
 import { testCarrier } from '../../src/harness/test-carrier.ts';
 import { testOperator } from '../../src/harness/test-operator.ts';
@@ -138,11 +139,38 @@ describe('the live views of a call are issued and checked under its transport', 
     expect(text).toContain('"kind":"created"');
   });
 
-  test('a custom subscription reports a loan closed only after it was lent, as exactly two frames', async () => {
+  test('a custom subscription reports a lent loan and then its closing over Y (smoke)', async () => {
     const text = await loansOverY(true, 'loans.loanEvents', {}, true);
     expect(text.indexOf('"kind":"created"')).toBeGreaterThan(-1);
     expect(text.indexOf('"kind":"closed"')).toBeGreaterThan(text.indexOf('"kind":"created"'));
     expect(text.match(/"kind":"/g)).toHaveLength(2);
+  });
+
+  test('the loan events subscription maps only a created loan and a change into the closed state', () => {
+    const ctx = {
+      principal: { subject: bea.subject },
+      live: { entity: () => ({ kind: 'liveSource' }) },
+    };
+    const mapper = loanEvents.spec.source({}, ctx as never, undefined) as unknown as {
+      readonly map: (change: unknown) => unknown;
+    };
+    const row = (state: string) => ({ state });
+    const changes = [
+      { type: 'created', id: 'l1', row: row('open') },
+      { type: 'changed', id: 'l1', row: row('open') },
+      { type: 'changed', id: 'l1', row: row('closed') },
+      { type: 'archived', id: 'l1', row: row('closed') },
+      { type: 'restored', id: 'l1', row: row('closed') },
+      { type: 'removed', id: 'l1' },
+    ];
+    expect(changes.map(mapper.map)).toEqual([
+      { loanId: 'l1', kind: 'created' },
+      undefined,
+      { loanId: 'l1', kind: 'closed' },
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 
   const note = defineEntity({
