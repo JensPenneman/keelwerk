@@ -233,4 +233,25 @@ export type CoreBaseEntities = {
     { readonly set: false; readonly history: true },
     Empty
   >;
+  readonly tenantConfig: Entity<
+    'tcfg',
+    {
+      readonly slot: UniqueText;
+      readonly module: Text;
+      readonly backendId: OwnId<'backend'>;
+      readonly tenantId: OwnId<'tenant'>;
+      readonly values: FieldDef<Record<string, unknown>, NoFlags, null, 'json'>;
+    },
+    Empty,
+    'chain',
+    {
+      readonly get: false;
+      readonly query: false;
+      readonly changes: false;
+      readonly queryChanges: false;
+      readonly set: false;
+      readonly watch: false;
+    },
+    Empty
+  >;
 };

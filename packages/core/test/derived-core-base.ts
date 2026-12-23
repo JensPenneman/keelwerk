@@ -205,6 +205,25 @@ export const derivedCoreBase = defineModuleBase({
       tenancy: 'deployment',
       generated: { set: false, history: true },
     }),
+    tenantConfig: defineEntity({
+      prefix: 'tcfg',
+      fields: {
+        slot: field.string().unique(),
+        module: field.string(),
+        backendId: field.ref.own('backend'),
+        tenantId: field.ref.own('tenant'),
+        values: field.json(configSchema),
+      },
+      tenancy: 'deployment',
+      generated: {
+        get: false,
+        query: false,
+        changes: false,
+        queryChanges: false,
+        set: false,
+        watch: false,
+      },
+    }),
   },
   streams: { effectAttempt: derivedEffectAttempt },
   quotas: {

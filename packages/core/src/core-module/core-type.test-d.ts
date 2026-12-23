@@ -149,6 +149,7 @@ describe('the hand-written core module types (decision 104, S-11, S-26)', () => 
       | 'process'
       | 'flag'
       | 'quota'
+      | 'tenantConfig'
     >();
     expectTypeOf<Row<OnlyCore, 'core.backend'>['name']>().toEqualTypeOf<string>();
     expectTypeOf<Row<OnlyCore, 'core.backend'>['status']>().toEqualTypeOf<'active' | 'suspended'>();
@@ -225,6 +226,8 @@ describe('the hand-written core module types (decision 104, S-11, S-26)', () => 
       | 'core.flag.update'
       | 'core.quota.create'
       | 'core.quota.update'
+      | 'core.tenantConfig.get'
+      | 'core.tenantConfig.create'
     >().not.toExtend<ActionRef<OnlyCore>>();
   });
 });

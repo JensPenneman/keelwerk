@@ -19,6 +19,7 @@ describe('the core module (S-11, S-26)', () => {
     expect(core.entities.tenant.tenancy).toBe('deployment');
     expect(core.entities.domain.tenancy).toBe('deployment');
     expect(core.entities.quota.tenancy).toBe('deployment');
+    expect(core.entities.tenantConfig.tenancy).toBe('deployment');
     expect(core.entities.commandReceipt.tenancy).toBe('invocation');
     expect(core.entities.effect.tenancy).toBe('invocation');
   });
