@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0](https://github.com/JensPenneman/keelwerk/compare/v0.5.1...v0.6.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** JobStore gains the required members replay, discard and bury (14.3.9); a custom job store implements them.
+
+### Features
+
+* **core:** add dead-letter members to the job store and the stored job spec helper ([92d5589](https://github.com/JensPenneman/keelwerk/commit/92d5589735ea06adf45f3ca720e14ca88cb55db6))
+* **data:** add replay, discard and bury to the SQL job store ([8172174](https://github.com/JensPenneman/keelwerk/commit/81721749a33a346460c0b9f173a62901d1a761f7))
+* **events:** bury reaction jobs at the depth bound as dead letters ([a930d3d](https://github.com/JensPenneman/keelwerk/commit/a930d3db3787ad22e03cc7e5b73c71479f5fa040))
+
+
+### Bug Fixes
+
+* **data:** check the id of a SQL replay and discard with isJobId ([83afd87](https://github.com/JensPenneman/keelwerk/commit/83afd87f2ce13bea92fbde210a41da806f664e09))
+* **data:** map a failed statement of a SQL replay and discard ([ee97b41](https://github.com/JensPenneman/keelwerk/commit/ee97b414a176c0b32b756a8affe88a82b9d59963))
+* **testing:** let the drive's own failures through and name the handler's code ([eb83239](https://github.com/JensPenneman/keelwerk/commit/eb8323994e1dead1e0e4801040f0b74a1dc62cf5))
+* **testing:** name the refusal of the drive before the requests never made ([7a5c431](https://github.com/JensPenneman/keelwerk/commit/7a5c431de215d38e6d54652d4e88cad24ea58520))
+* **testing:** report unmade requests when a driven handler fails and tighten the fixtures ([cfbfe77](https://github.com/JensPenneman/keelwerk/commit/cfbfe7717a8a60858c7a5fec9d8a2abe375c0db3))
+
 ## [0.5.1](https://github.com/JensPenneman/keelwerk/compare/v0.5.0...v0.5.1) (2026-12-22)
 
 
