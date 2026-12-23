@@ -245,4 +245,15 @@ describe('generations (S-88)', () => {
     await rm(`${path}.2`, { recursive: true });
     expect(await recordsOf(path)).toEqual([anchor(1), anchor(3)]);
   });
+
+  test('a published generation that is gone refuses the append and is not made again', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path, maxBytes: 1 });
+    await sink.append([anchor(1)]);
+    await sink.append([anchor(2)]);
+    await rm(`${path}.1`);
+    await expect(sink.append([anchor(3)])).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(sink.refusedAppends?.()).toBe(1);
+    expect(await exists(`${path}.1`)).toBe(false);
+  });
 });
