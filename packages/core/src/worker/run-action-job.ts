@@ -37,8 +37,8 @@ import { settleJobAttempt } from './settle-job-attempt.ts';
  * the attempt is then settled `succeeded` here, in a unit of the job's own scope
  * (`settleJobAttempt`). A failure is judged by the error taxonomy: a lost lease completes nothing;
  * the recorded error of the job's own receipt answered again (`ReplayedJobFailure`) ends the job
- * `failed`; a retry or a given-up attempt is completed in one unit of the job's scope, which also
- * fails the job's own `accepted` receipt (and appends its change record) when the job gives up (D5).
+ * `failed`; a retry or a given-up attempt is completed in one unit of the job's scope, which fails
+ * the job's own `accepted` receipt, with its change record, when it ends `failed`, never `dead` (D5).
  */
 export async function runActionJob(job: Job, context: RunJobContext): Promise<void> {
   const { stored } = job;

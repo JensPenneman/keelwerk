@@ -65,7 +65,7 @@ flowchart TD
 - **S2** The entity is `core.commandReceipt`.
 - **S3** The row is read with `forUpdate`, archived rows included, before its status is read.
 - **S4** `receipts.get` reads the receipt by command id.
-- **S5** A receipt may be completed when it is of `core.eraseSubject` and is `accepted`, or failed with `core.unavailable` (a ledger sink refused at the first step) or with the lost-lease error (the job lost its lease three times after the erasure was recorded). A `completed` receipt, or one that failed for another reason, is left. An erasure that was never recorded never reaches this step.
+- **S5** A receipt may be completed when it is of `core.eraseSubject` and is `accepted`, or failed with `core.unavailable` (a ledger sink refused at the first step) or with the lost-lease error. Only a receipt stored before a dead job kept its receipt `accepted` carries that error: the job had lost its lease three times after the erasure was recorded, and today such a job ends `dead` with its receipt `accepted`. A `completed` receipt, or one that failed for another reason, is left. An erasure that was never recorded never reaches this step.
 - **S6** The outcome is `{ ok: true, value: { streams }, effects: [] }`. The expiry moves to the completion time plus the action's idempotency window. The actor of the change record is the requester of the ledger record.
 
 <!-- src: packages/core/src/subjects/complete-erasure-receipt.ts:55, packages/core/src/subjects/complete-erasure-receipt.ts:13, packages/core/src/subjects/complete-erasure-receipt.ts:58-63, packages/core/src/subjects/complete-erasure-receipt.ts:64, packages/core/src/subjects/complete-erasure-receipt.ts:15-33, packages/core/src/subjects/complete-erasure-receipt.ts:66-94 -->

@@ -70,7 +70,7 @@ export interface QueueFetcher {
  * wake that names a namespace sweeps that namespace; the poll and a wake that names none sweep them
  * all. A wake that arrives during a sweep is not lost: the sweep repeats once when it ends. An attempt
  * whose handler rejects is completed by the error taxonomy in a short unit of the job's scope,
- * which also fails the job's own accepted receipt when the job gives up (`settleJobAttempt`).
+ * which fails the job's own accepted receipt on a `failed` end, not a `dead` one (`settleJobAttempt`).
  * Each round of a sweep first reads the pauses of its queue once, so a pause is in force one round
  * after it is stored: a source paused for the whole namespace or deployment is not taken from (no
  * promotion, no take); otherwise the paused scopes go to the take in full. A failed read fails the
