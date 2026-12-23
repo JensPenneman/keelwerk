@@ -125,6 +125,15 @@ function replayCases(k: JobDeadLetterKit): void {
     await enqueue([storedJob({ run: { action: 'a', input: 3 } })]);
     expect(inputs(await take('w3', { lanes: 1 }))).toEqual([3]);
   });
+
+  test('replay of a FIFO dead job is available beside a live job of its key in another lane', async () => {
+    const id = await bury(fifo(1, { priority: 'high' }));
+    const [live] = await enqueue([fifo(2)]);
+    if (live === undefined) throw new Error('no id');
+    expect(await replay(id)).toBe(true);
+    expect(await stateOf(id)).toBe('available');
+    expect(await stateOf(live)).toBe('available');
+  });
 }
 
 function discardAndBuryCases(subject: JobDeadLetterSubject, k: JobDeadLetterKit): void {

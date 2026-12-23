@@ -65,7 +65,7 @@ Links in the diagram: [Resolve the group of a job](resolve-the-group-of-a-job.md
 | E5  | `core.internal`    | The insert returns no row.                                                  | 500, a `KeelwerkError` of kind `internal`: "the job insert answered nothing".                                                                                                      | `packages/data/src/sql/sql-job-enqueue.ts:171`                                                                                                                                                                                                                                                                                                                                                                |
 | E6  | `ok`               | The job is stored as a dead letter.                                         | The new job's id, as a string; the job is `dead` and has run no attempt.                                                                                                           | [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "bury keeps a dead row with attempt 0 and a dead history row with the error, queues nothing and takes nothing"; [job-dead-letter-cases.ts](../../../testing/src/conformance/adapter/job-dead-letter-cases.ts): "bury ignores the key: a live job of the same key stays and the buried one is not its follower" |
 
-<!-- src: packages/data/src/sql/sql-job-enqueue.ts:49-60, packages/data/src/sql/sql-job-enqueue.ts:171, packages/data/src/sql/sql-job-enqueue.ts:185, packages/data/src/sql/sql-job-lane.ts:69-71, packages/data/src/sql/sql-unit-context.ts:98-105, packages/data/src/sql/sql-unit-context.ts:114-116, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:177, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:204, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:252 -->
+<!-- src: packages/data/src/sql/sql-job-enqueue.ts:49-60, packages/data/src/sql/sql-job-enqueue.ts:171, packages/data/src/sql/sql-job-enqueue.ts:185, packages/data/src/sql/sql-job-lane.ts:69-71, packages/data/src/sql/sql-unit-context.ts:98-105, packages/data/src/sql/sql-unit-context.ts:114-116, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:186, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:213, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:261 -->
 
 ## Steps
 
@@ -78,14 +78,14 @@ Links in the diagram: [Resolve the group of a job](resolve-the-group-of-a-job.md
 - **S7** The insert stores the same 23 columns as an enqueue.
 - **S8** The history row has the outcome `dead`, no attempt, no start, the unit's time as its end and the error. No queued cap is counted, and the job itself marks no queue takeable.
 
-<!-- src: packages/data/src/sql/sql-job-enqueue.ts:49-51, packages/data/src/sql/sql-job-enqueue.ts:52-60, packages/data/src/sql/sql-job-enqueue.ts:63-73, packages/data/src/sql/sql-job-enqueue.ts:77, packages/data/src/sql/sql-job-enqueue.ts:122-128, packages/data/src/sql/sql-job-enqueue.ts:130, packages/data/src/sql/sql-job-enqueue.ts:137-185, packages/data/src/sql/postgres/insert-dead-history-statement.ts:17-30, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:177-215 -->
+<!-- src: packages/data/src/sql/sql-job-enqueue.ts:49-51, packages/data/src/sql/sql-job-enqueue.ts:52-60, packages/data/src/sql/sql-job-enqueue.ts:63-73, packages/data/src/sql/sql-job-enqueue.ts:77, packages/data/src/sql/sql-job-enqueue.ts:122-128, packages/data/src/sql/sql-job-enqueue.ts:130, packages/data/src/sql/sql-job-enqueue.ts:137-185, packages/data/src/sql/postgres/insert-dead-history-statement.ts:17-30, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:186-224 -->
 
 ## Settings and limits
 
 - `laneCap` and `laneWeight`: members of the job, the lane's cap and weight; a buried job with a new cap or weight changes the lane.
 - `queuedCap`: member of the job; a buried job does not count it.
 
-<!-- src: packages/data/src/sql/sql-job-enqueue.ts:63-73, packages/data/src/sql/sql-job-enqueue.ts:185-188, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:191-202 -->
+<!-- src: packages/data/src/sql/sql-job-enqueue.ts:63-73, packages/data/src/sql/sql-job-enqueue.ts:185-188, packages/testing/src/conformance/adapter/job-dead-letter-cases.ts:200-211 -->
 
 ## Where to go next
 
