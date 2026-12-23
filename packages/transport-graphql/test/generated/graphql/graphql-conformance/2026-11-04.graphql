@@ -481,6 +481,24 @@ enum CoreCommandReceiptWatchItemType {
   RESTORED
 }
 
+input CoreDiscardJobInput {
+  """The idempotency key of the command."""
+  commandId: String
+  id: String!
+  namespace: String
+}
+
+type CoreDiscardJobOutput {
+  discarded: Boolean
+}
+
+union CoreDiscardJobResult = CoreDiscardJobSuccess
+
+type CoreDiscardJobSuccess {
+  commandId: String!
+  result: CoreDiscardJobOutput
+}
+
 type CoreDomain implements Node {
   """The fields a rule hides from the caller on this row."""
   _masked: [String!]!
@@ -1802,6 +1820,24 @@ enum CoreQuotaWatchItemType {
   RESTORED
 }
 
+input CoreReplayJobInput {
+  """The idempotency key of the command."""
+  commandId: String
+  id: String!
+  namespace: String
+}
+
+type CoreReplayJobOutput {
+  replayed: Boolean
+}
+
+union CoreReplayJobResult = CoreReplayJobSuccess
+
+type CoreReplayJobSuccess {
+  commandId: String!
+  result: CoreReplayJobOutput
+}
+
 input CoreResumeQueueInput {
   """The idempotency key of the command."""
   commandId: String
@@ -2865,6 +2901,7 @@ type Mutation {
   coreBackendRestore(input: CoreBackendRestoreInput!): CoreBackendRestoreResult
   coreBackendSet(input: CoreBackendSetInput): CoreBackendSetResult
   coreBackendUpdate(input: CoreBackendUpdateInput!): CoreBackendUpdateResult
+  coreDiscardJob(input: CoreDiscardJobInput!): CoreDiscardJobResult
   coreEraseSubject(input: CoreEraseSubjectInput!): CoreEraseSubjectResult
   coreFlagRestoreRules(input: CoreFlagRestoreRulesInput!): CoreFlagRestoreRulesResult
   coreFlagSet(input: CoreFlagSetInput!): CoreFlagSetResult
@@ -2872,6 +2909,7 @@ type Mutation {
   coreOperatorTokenRevoke(input: CoreOperatorTokenRevokeInput!): CoreOperatorTokenRevokeResult
   corePauseQueue(input: CorePauseQueueInput!): CorePauseQueueResult
   coreQuotaSet(input: CoreQuotaSetInput!): CoreQuotaSetResult
+  coreReplayJob(input: CoreReplayJobInput!): CoreReplayJobResult
   coreResumeQueue(input: CoreResumeQueueInput!): CoreResumeQueueResult
   coreRetireApiVersion(input: CoreRetireApiVersionInput!): CoreRetireApiVersionResult
   coreTenantArchive(input: CoreTenantArchiveInput!): CoreTenantArchiveResult
