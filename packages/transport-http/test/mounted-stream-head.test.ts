@@ -39,6 +39,7 @@ describe('a HEAD request to a route that counts it as a stream', () => {
     const head = await send('HEAD');
     expect(head.status).toBe(405);
     expect(head.headers.get('allow')).toBe(allow);
+    expect([head.body, await head.text()]).toEqual([null, '']);
     expect(calls()).toBe(0);
     // The one slot of the client is free: a GET opens, and a second GET finds the slot taken.
     const first = await send('GET');
@@ -77,6 +78,7 @@ describe('a HEAD request to a route that counts it as a stream', () => {
     await head.closed;
     expect(head.received()).toMatch(/^HTTP\/1\.1 405 /);
     expect(head.received()).toMatch(/^allow: GET, POST, PUT, PATCH, DELETE, OPTIONS, QUERY\r$/im);
+    expect(head.received().endsWith('\r\n\r\n')).toBe(true);
     expect(calls()).toBe(0);
     const get = rawConnection(port, text('GET'));
     try {
@@ -113,5 +115,111 @@ describe('a HEAD request to a route that counts it as a stream', () => {
     } finally {
       await next.body?.cancel();
     }
+  });
+});
+
+/**
+ * A host with two mounted routes that count no request as a stream (no `streams`, and the requests
+ * ask for no event stream): `/files` answers a short body, `/feed` a body that stays open and counts
+ * the cancels it gets. Both count their calls and answer a status and type other than the defaults.
+ */
+function uncountedHost() {
+  const made = setup({ listen: { port: 0 } });
+  let fileCalls = 0;
+  let feedCalls = 0;
+  let cancels = 0;
+  made.host.route({ app: 'library', transport: 'files-test', prefix: '/files' }, async () => {
+    fileCalls += 1;
+    return new Response('abc', {
+      status: 203,
+      headers: { 'content-type': 'application/octet-stream', 'x-route': 'files' },
+    });
+  });
+  made.host.route({ app: 'library', transport: 'feed-test', prefix: '/feed' }, async () => {
+    feedCalls += 1;
+    const body = new ReadableStream<Uint8Array>({
+      start: (controller) => controller.enqueue(new TextEncoder().encode('first')),
+      cancel: () => {
+        cancels += 1;
+      },
+    });
+    return new Response(body, {
+      status: 202,
+      headers: { 'content-type': 'application/octet-stream', 'x-route': 'feed' },
+    });
+  });
+  const send = (method: 'GET' | 'HEAD', path: string) =>
+    made.host.fetch(new Request(`https://library.example${path}`, { method }), {
+      remoteAddress: '198.18.0.11',
+    });
+  const head = async (path: string) => {
+    const { port } = await made.host.listen();
+    if (port === undefined) throw new Error('the host listens on a TCP port');
+    const connection = rawConnection(
+      port,
+      `HEAD ${path} HTTP/1.1\r\nHost: library.example\r\nConnection: close\r\n\r\n`,
+    );
+    await connection.closed;
+    return connection.received();
+  };
+  return {
+    send,
+    head,
+    fileCalls: () => fileCalls,
+    feedCalls: () => feedCalls,
+    cancels: () => cancels,
+  };
+}
+
+describe('a HEAD request to a route that does not count it as a stream', () => {
+  test('in process: the route runs once, and the answer is its GET answer without the body', async () => {
+    const h = uncountedHost();
+    const head = await h.send('HEAD', '/files/a');
+    const answer = (response: Response) => [
+      response.status,
+      response.headers.get('content-type'),
+      response.headers.get('x-route'),
+    ];
+    expect([...answer(head), head.body, h.fileCalls()]).toEqual([
+      203,
+      'application/octet-stream',
+      'files',
+      null,
+      1,
+    ]);
+    const get = await h.send('GET', '/files/a');
+    expect([...answer(get), await get.text(), h.fileCalls()]).toEqual([...answer(head), 'abc', 2]);
+  });
+
+  test('over a socket: the route runs once, and the answer has its head and no body', async () => {
+    const h = uncountedHost();
+    const received = await h.head('/files/a');
+    expect(received).toMatch(/^HTTP\/1\.1 203 /);
+    expect(received).toMatch(/^x-route: files\r$/im);
+    expect(received).toMatch(/^content-type: application\/octet-stream\r$/im);
+    expect(received.endsWith('\r\n\r\n')).toBe(true);
+    expect(received).not.toContain('abc');
+    expect(h.fileCalls()).toBe(1);
+  });
+
+  test('in process: the body that stays open is cancelled once the answer is made', async () => {
+    const h = uncountedHost();
+    const head = await h.send('HEAD', '/feed/a');
+    expect([
+      head.status,
+      head.headers.get('x-route'),
+      head.body,
+      h.feedCalls(),
+      h.cancels(),
+    ]).toEqual([202, 'feed', null, 1, 1]);
+  });
+
+  test('over a socket: the body that stays open is cancelled before the connection closes', async () => {
+    const h = uncountedHost();
+    const received = await h.head('/feed/a');
+    expect(received).toMatch(/^HTTP\/1\.1 202 /);
+    expect(received).toMatch(/^x-route: feed\r$/im);
+    expect(received.endsWith('\r\n\r\n')).toBe(true);
+    expect([h.feedCalls(), h.cancels()]).toEqual([1, 1]);
   });
 });
