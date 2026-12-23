@@ -1,4 +1,5 @@
 import type { RowEnvironment } from '../authorization/row-environment.ts';
+import { createControlTenantConfigs } from '../control/create-control-tenant-configs.ts';
 import { latestTenantEntry } from '../control/latest-tenant-entry.ts';
 import type { RestoreHold } from '../control/restore-hold.ts';
 import type { ExplainDecisions } from '../explain/explain-decisions.ts';
@@ -69,6 +70,9 @@ export function invokerOptionsOf(input: {
     log,
     apiUsage: connected.control.apiUsage,
     quotas: input.quotas,
+    tenantConfigs: createControlTenantConfigs(connected.control, () =>
+      migrated.directory.invalidate(),
+    ),
     leases: input.leases,
     environment: input.environment,
     flagProviders: input.flagProviders,

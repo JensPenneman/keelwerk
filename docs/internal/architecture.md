@@ -12758,7 +12758,7 @@ a module an app may leave out.
 |---|---|---|
 | openapi | `"3.1.1"` | `"3.1.1"` |
 | operations | `147` | `121` |
-| schemas | `294` | `0` |
+| schemas | `298` | `0` |
 | problemDetails.errorMediaTypes | `["application/problem+json"]` | `["application/json"]` |
 | problemDetails.operationsWithDeclaredErrors | `3` | `3` |
 | problemDetails.declaredCodesDocumented | `2` | `2` |

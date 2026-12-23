@@ -1912,6 +1912,21 @@ type CoreTenantChangesOutput {
   oldState: String
 }
 
+type CoreTenantConfig implements Node {
+  """The fields a rule hides from the caller on this row."""
+  _masked: [String!]!
+  archivedAt: Instant
+  backend: CoreBackend
+  backendId: ID
+  createdAt: Instant
+  id: ID!
+  module: String
+  slot: String
+  updatedAt: Instant
+  values: JSON
+  version: SafeInt!
+}
+
 type CoreTenantConnection {
   nodes: [CoreTenant!]!
   pageInfo: PageInfo!

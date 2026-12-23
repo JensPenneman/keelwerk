@@ -555,6 +555,10 @@ export type { Carrier } from './invoker/carrier.ts';
 export type { CommandReceipt } from './invoker/command-receipt.ts';
 export type { CommandResult, CommandRun, CommandRunner } from './invoker/command-runner.ts';
 export type { Connection } from './invoker/connection.ts';
+export type {
+  ControlTenantConfigs,
+  TenantConfigChange,
+} from './invoker/control-tenant-configs.ts';
 export { createInvoker } from './invoker/create-invoker.ts';
 export type { DecisionHook, InvocationDecision, InvokerStage } from './invoker/decision-hook.ts';
 export type { Invocation } from './invoker/invocation.ts';
@@ -705,6 +709,7 @@ export type { Check } from './model/check.ts';
 export type { ConditionalFields } from './model/conditional-fields.ts';
 export type { ConditionsOf } from './model/conditions-of.ts';
 export type { ConfigOf } from './model/config-of.ts';
+export type { ConfigView } from './model/config-view.ts';
 export type { ContractsIn } from './model/contracts-in.ts';
 export type { ActiveIn, ContributedFields, ContributedMember } from './model/contributed-member.ts';
 export type { ContributionsOf } from './model/contributions-of.ts';

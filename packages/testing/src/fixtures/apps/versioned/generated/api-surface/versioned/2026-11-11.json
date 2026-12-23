@@ -13802,6 +13802,100 @@
           "kind": "instant",
           "optional": true
         },
+        "backendId": {
+          "access": "read-write",
+          "kind": "ref",
+          "optional": false,
+          "prefix": "bknd",
+          "tag": 3,
+          "target": "core.backend"
+        },
+        "createdAt": {
+          "access": "read",
+          "kind": "instant",
+          "optional": false
+        },
+        "id": {
+          "access": "read",
+          "kind": "id",
+          "optional": false,
+          "prefix": "tcfg",
+          "target": "core.tenantConfig"
+        },
+        "module": {
+          "access": "read-write",
+          "kind": "string",
+          "optional": false,
+          "tag": 2
+        },
+        "slot": {
+          "access": "read-write",
+          "kind": "string",
+          "merge": "exclusive",
+          "optional": false,
+          "tag": 1,
+          "unique": true
+        },
+        "updatedAt": {
+          "access": "read",
+          "kind": "instant",
+          "optional": false
+        },
+        "values": {
+          "access": "read-write",
+          "input": {
+            "type": "object"
+          },
+          "kind": "json",
+          "optional": false,
+          "output": {
+            "type": "object"
+          },
+          "schema": {
+            "type": "object"
+          },
+          "tag": 5
+        },
+        "version": {
+          "access": "read",
+          "kind": "integer",
+          "optional": false,
+          "wide": false
+        }
+      },
+      "generated": [],
+      "history": "chain",
+      "module": "core",
+      "name": "tenantConfig",
+      "origin": {},
+      "page": {
+        "defaultSize": 50,
+        "defaultSort": [
+          {
+            "direction": "asc",
+            "field": "id"
+          }
+        ],
+        "maxSize": 500,
+        "sortable": [
+          "createdAt",
+          "id",
+          "slot",
+          "updatedAt"
+        ]
+      },
+      "prefix": "tcfg",
+      "ref": "core.tenantConfig",
+      "relations": {},
+      "tenancy": "deployment"
+    },
+    {
+      "fields": {
+        "archivedAt": {
+          "access": "read",
+          "kind": "instant",
+          "optional": true
+        },
         "createdAt": {
           "access": "read",
           "kind": "instant",
@@ -14449,6 +14543,26 @@
       "name": "restored"
     },
     {
+      "entity": "core.tenantConfig",
+      "generated": true,
+      "name": "archived"
+    },
+    {
+      "entity": "core.tenantConfig",
+      "generated": true,
+      "name": "changed"
+    },
+    {
+      "entity": "core.tenantConfig",
+      "generated": true,
+      "name": "created"
+    },
+    {
+      "entity": "core.tenantConfig",
+      "generated": true,
+      "name": "restored"
+    },
+    {
       "entity": "roster.contact",
       "generated": true,
       "name": "archived"
@@ -14470,7 +14584,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-mnsGhS5ipZo0DhZYQmVvIdYmfvEEEwzOX5L87j-iELw",
+  "hash": "sha256-SWAqToOiC2CKdn6UJFapi0JLT_ZxGPh4FuQXmHLd3GU",
   "modules": [
     {
       "id": "core",

@@ -14172,6 +14172,643 @@
         "required": ["oldState", "newState", "hasMoreChanges", "created", "changed", "archived"],
         "type": "object"
       },
+      "CoreTenantConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "$masked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "archivedAt": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "backendId": {
+            "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^tcfg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "values": {
+            "type": "object"
+          },
+          "version": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "backendId",
+          "createdAt",
+          "id",
+          "module",
+          "slot",
+          "updatedAt",
+          "values",
+          "version"
+        ],
+        "type": "object"
+      },
+      "CoreTenantConfigCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "backendId": {
+            "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object"
+          }
+        },
+        "required": ["backendId", "module", "slot", "values"],
+        "type": "object"
+      },
+      "CoreTenantConfigFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "and": {
+            "items": {
+              "$ref": "#/components/schemas/CoreTenantConfigFilter"
+            },
+            "type": "array"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "backendId": {
+            "anyOf": [
+              {
+                "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "id": {
+            "anyOf": [
+              {
+                "pattern": "^tcfg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "pattern": "^tcfg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "pattern": "^tcfg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "pattern": "^tcfg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "pattern": "^tcfg_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "module": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "contains": {
+                    "type": "string"
+                  },
+                  "eq": {
+                    "type": "string"
+                  },
+                  "gt": {
+                    "type": "string"
+                  },
+                  "gte": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "type": "string"
+                  },
+                  "lte": {
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "startsWith": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "not": {
+            "$ref": "#/components/schemas/CoreTenantConfigFilter"
+          },
+          "or": {
+            "items": {
+              "$ref": "#/components/schemas/CoreTenantConfigFilter"
+            },
+            "type": "array"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "contains": {
+                    "type": "string"
+                  },
+                  "eq": {
+                    "type": "string"
+                  },
+                  "gt": {
+                    "type": "string"
+                  },
+                  "gte": {
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "type": "string"
+                  },
+                  "lte": {
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "startsWith": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "gte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "in": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "lte": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "format": "date-time",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "values": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "isNull": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "version": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "eq": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "gt": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "gte": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "in": {
+                    "items": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "isNull": {
+                    "type": "boolean"
+                  },
+                  "lt": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "lte": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer"
+                  },
+                  "ne": {
+                    "anyOf": [
+                      {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nin": {
+                    "items": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "CoreTenantConfigPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "backendId": {
+            "pattern": "^bknd_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "CoreTenantCreate": {
         "additionalProperties": false,
         "properties": {
@@ -17157,7 +17794,7 @@
   },
   "info": {
     "title": "versioned",
-    "version": "sha256-n1xDywHhHWM5IZszDePDGQxcm3LCrCD84l2gD7CLlqY"
+    "version": "sha256-7t9i-lPU7_WqzbQvZFOvohBnSjvyZb1hxd_FSmX4ZjE"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -26993,6 +27630,6 @@
     "apiVersion": "2026-11-11",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-n1xDywHhHWM5IZszDePDGQxcm3LCrCD84l2gD7CLlqY"
+    "surface": "sha256-7t9i-lPU7_WqzbQvZFOvohBnSjvyZb1hxd_FSmX4ZjE"
   }
 }
