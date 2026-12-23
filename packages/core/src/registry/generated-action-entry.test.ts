@@ -87,12 +87,12 @@ describe('the entry of a config action', () => {
     });
   });
 
-  test('the execution override of configSet is looked up by the mapped ref', () => {
+  test('an execution override of configSet is not applied: a configuration change runs at once', () => {
     const set = generatedActionEntry(own, 'configSet', {
       schemas,
       api: null,
       execution: { 'shelf.item.set': 'async' },
     });
-    expect(set.execution).toBe('async');
+    expect(set.execution).toBe('sync');
   });
 });

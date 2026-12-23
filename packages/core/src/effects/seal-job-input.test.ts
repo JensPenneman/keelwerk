@@ -191,4 +191,25 @@ describe('a job whose generated write would store a credential or personal value
       sealJobInput(spied, registry, commandId, unknown, { id: 'p1', patch: { password: 'x' } }),
     ).resolves.toBeDefined();
   });
+
+  test('an enqueue of a config.set is refused whatever its values', async () => {
+    seal.mockClear();
+    const configSet = {
+      ref: 'probe.config.set',
+      module: 'probe',
+      entity: 'probe.config',
+      generated: 'configSet',
+      input: shape({}),
+    } as unknown as ActionEntry;
+    const error = await sealJobInput(spied, registry, commandId, configSet, {
+      values: { signingKey: 'plain-secret-99' },
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect(seal).not.toHaveBeenCalled();
+    expect(error).toMatchObject({ kind: 'internal', code: 'core.request_not_allowed' });
+    expect(String((error as Error).message)).toContain('probe.config.set');
+    expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain('plain-secret');
+  });
 });

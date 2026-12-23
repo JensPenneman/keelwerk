@@ -58,10 +58,10 @@ flowchart TD
 | E3 | `core.validation` | The input does not fit the command's input schema. | 422 with the issues of the schema. The unit rolls back. | `packages/core/src/effects/validate-effect-input.ts:21-23` |
 | E4 | `core.validation` | `commandId` starts with `kernel:`, or is not a UUID of version 4 or 7 or a ULID. | 422 with an issue on `commandId`. The unit rolls back. | `packages/core/src/ids/check-caller-command-id.ts:14-22` |
 | E5 | `core.request_not_allowed` | A tenant unit enqueues a backend command and chooses a `commandId`. | 500: the id would name a receipt every tenant of the backend shares. The unit rolls back. | `packages/core/src/effects/run-enqueue-effect.ts:46-51` |
-| E6 | `core.request_not_allowed` | A generated create, update or set would store a credential or personal value unsealed in the job. | 500 naming the action and the member path, never a value. The unit rolls back. | `packages/core/src/effects/generated-job-refusal.ts:71-74` |
+| E6 | `core.request_not_allowed` | A generated create, update or set would store a credential or personal value unsealed in the job, or the command is a module's `config.set`. | 500 naming the action and, for a generated write, the member path, never a value. The unit rolls back. | `packages/core/src/effects/generated-job-refusal.ts:48-81` |
 | E7 | `continues` | Every check passes. | This flow sends no answer; the job commits with the unit. | `packages/core/src/effects/run-enqueue-effect.ts:54-91` |
 
-<!-- src: packages/core/src/effects/command-action-of.ts:16-22, packages/core/src/effects/check-effect-scope.ts:24-34, packages/core/src/effects/validate-effect-input.ts:21-23, packages/core/src/ids/check-caller-command-id.ts:14-22, packages/core/src/ids/refuse-reserved-command-id.ts:10-17, packages/core/src/effects/run-enqueue-effect.ts:43-51, packages/core/src/effects/generated-job-refusal.ts:71-74, packages/core/src/effects/erasure-never-an-effect.test.ts:37, packages/core/src/effects/check-effect-scope.test.ts:40 -->
+<!-- src: packages/core/src/effects/command-action-of.ts:16-22, packages/core/src/effects/check-effect-scope.ts:24-34, packages/core/src/effects/validate-effect-input.ts:21-23, packages/core/src/ids/check-caller-command-id.ts:14-22, packages/core/src/ids/refuse-reserved-command-id.ts:10-17, packages/core/src/effects/run-enqueue-effect.ts:43-51, packages/core/src/effects/generated-job-refusal.ts:48-81, packages/core/src/effects/erasure-never-an-effect.test.ts:37, packages/core/src/effects/check-effect-scope.test.ts:40 -->
 
 ## Steps
 

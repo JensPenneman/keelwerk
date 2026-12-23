@@ -37,7 +37,8 @@ function firstMember(
  * `update` or `set` whose entity is in the registry is looked at: a verifier field of a create (a
  * verifier is never sealed in a job), and in a record of an update or set a verifier, a secret or a
  * personal field. The message names the action and the member's path, never a value: an item of a
- * map is `create.*` or `update.*`, because its key is an input value.
+ * map is `create.*` or `update.*`, because its key is an input value. A `configSet` is refused
+ * whatever its input: its `values` are a json member, and it always runs at once (G10).
  */
 export function generatedJobRefusal(
   registry: Registry,
@@ -45,6 +46,12 @@ export function generatedJobRefusal(
   input: unknown,
 ): KeelwerkError | undefined {
   const { generated } = action;
+  if (generated === 'configSet') {
+    return refuseRequest(
+      `the job of "${action.ref}"`,
+      'a configuration change stores its values before its command and never runs as a job',
+    );
+  }
   if (generated !== 'create' && generated !== 'update' && generated !== 'set') return undefined;
   if (action.entity === undefined || typeof input !== 'object' || input === null) return undefined;
   const fields = registry.entities.get(action.entity)?.descriptor.fields;

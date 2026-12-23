@@ -1491,8 +1491,8 @@ the named-type pattern of section 4.1 throughout):
     `restore` and adds `history`; selecting a module that `generates: ['watch']` adds `watch` to
     every entity that is not `external`; a module that requires the `live` contract without a
     selected provider fails with `missingModules: 'live'`.
-12. An execution override for an unknown reference or for a query fails with
-    `unknownExecutionOverrides`.
+12. An execution override for an unknown reference, for a query or for a module's `config.set` fails
+    with `unknownExecutionOverrides`.
 13. A conditional part keyed on the `live` contract is present when a module providing it is
     selected and absent otherwise.
 14. `defineDeployment` fails with `missingInfrastructure: 'blobs'` when an app's module requires
@@ -1523,7 +1523,7 @@ core's suite (the cases above, and one each for the checks they do not cover):
 | `duplicateModuleIds`, `reservedModuleIds` | `defineApp` | two modules share an id, or a module uses `core` or `app` (case 8) |
 | `conflictingFields` | `defineApp` | a field has more than one source (case 6) |
 | `danglingReferences` | `defineApp` | an active reference's target module or entity is not selected (a backstop for `refsOutsideRequirements`) |
-| `unknownExecutionOverrides` | `defineApp` | an execution override names no command of the app (case 12) |
+| `unknownExecutionOverrides` | `defineApp` | an execution override names no command of the app, or a module's `config.set`, which always runs at once (case 12, section 5.7) |
 | `invalidModuleIds`, `invalidAppId` | `defineApp` | a module or app id is not lower-case words of letters and digits joined by single hyphens (`^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$`, section 5.1) |
 | `camelCaseCollisions` | `defineApp` | two module ids camel-case to the same name (section 5.1) |
 | `dependencyCycles` | `defineApp` | modules require each other in a cycle |
@@ -2086,12 +2086,13 @@ with every secret value withheld. Before the store, the execute stage reads the 
 caller's command id in the tenant: a live receipt stores nothing and runs the command with
 `replayOnly`, so the write path answers the repeat. The command then writes the tenant's notice row
 and one `config.changed` that names the members and the revision, never a value, in a unit of its
-own: a failure after the store leaves the values stored, and a repeat with the same command id and
-values finishes the call. A tenant scope reads its members over the backend's, module by module, in
-the invoker, `explain` and effect executors (`core` is never merged), and `config.get` answers that
-view with each set secret as `kw:withheld`. A backend's configuration is still set at creation only,
-a rerun of a tenant's `onTenantCreated` hook reads the backend's values only, and the REST transport
-serves no route for the two actions yet.
+own, always at once (an execution override of `config.set` is `unknownExecutionOverrides`, and a job
+of it is refused with `core.request_not_allowed`): a failure after the store leaves the values
+stored, and a repeat with the same command id and values finishes the call. A tenant scope reads its
+members over the backend's, module by module, in the invoker, `explain` and effect executors (`core`
+is never merged), and `config.get` answers that view with each set secret as `kw:withheld`. A
+backend's configuration is still set at creation only, a rerun of a tenant's `onTenantCreated` hook
+reads the backend's values only, and the REST transport serves no route for the two actions yet.
 
 ## 6. Entities
 

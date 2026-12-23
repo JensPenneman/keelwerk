@@ -70,7 +70,8 @@ export function generatedActionEntry(
     errors: [],
     auth: 'policy',
     scope: scopeOfTenancy(entry.descriptor.tenancy),
-    execution: command ? (context.execution[ref] ?? 'sync') : 'sync',
+    // A configuration change stores its values before its command (G10): it never runs as a job.
+    execution: command && kind !== 'configSet' ? (context.execution[ref] ?? 'sync') : 'sync',
     idempotent: !command,
     offline: false,
     resumable: kind === 'watch',

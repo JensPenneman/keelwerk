@@ -199,3 +199,20 @@ describe('the decide of configSet', () => {
     expect(calls).toEqual([]);
   });
 });
+
+describe('config.set runs at once (G10)', () => {
+  test.each(['async', 'either'] as const)(
+    'an execution override %s on <m>.config.set is refused at compose and not applied',
+    (execution) => {
+      const built = buildRegistry(appOf([knobs], { execution: { 'knobs.config.set': execution } }));
+      expect(built.problems).toContainEqual(
+        expect.objectContaining({
+          code: 'unknownExecutionOverrides',
+          ref: 'knobs.config.set',
+          severity: 'error',
+        }),
+      );
+      expect(built.actions.get('knobs.config.set')?.execution).toBe('sync');
+    },
+  );
+});
