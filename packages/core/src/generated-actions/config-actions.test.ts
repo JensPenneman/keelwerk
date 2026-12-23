@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { context, rule } from '../../test/authorization/fixtures.ts';
 import { appOf, makeModule } from '../../test/registry-kit.ts';
 import { field } from '../fields/field.ts';
 import { shape } from '../fields/shape.ts';
@@ -25,9 +26,15 @@ const secret = 'kwc1.made-up-backend.made-up-tenant.knobs.apiKey.1.nonce.cipher'
 function readOf(values: unknown): GeneratedReadInput {
   return {
     entry,
+    registry,
     action: registry.actions.get('knobs.config.get') as ActionEntry,
-    config: (module) => (module === 'knobs' ? values : undefined),
-  } as GeneratedReadInput;
+    rules: [rule({ id: 'knobs.config.open', effect: 'allow', entity: 'knobs.config' })],
+    principal: context().principal,
+    scope: { level: 'tenant', backendId: 'b', tenantId: 't' },
+    tokens: {},
+    transport: null,
+    config: (module: string) => (module === 'knobs' ? values : undefined),
+  } as unknown as GeneratedReadInput;
 }
 
 describe('the registry mounts the config actions (G10)', () => {
@@ -99,8 +106,8 @@ describe('configGet', () => {
       keys: { derive: async () => new Uint8Array(32) } as never,
       action: registry.actions.get('knobs.config.get') as ActionEntry,
       input: {},
-      principal: {} as never,
-      rules: [],
+      principal: context().principal,
+      rules: [rule({ id: 'knobs.config.open', effect: 'allow', entity: 'knobs.config' })],
       config: () => ({ greeting: 'from the scope' }),
     });
     expect(answer).toEqual({ values: { greeting: 'from the scope' } });

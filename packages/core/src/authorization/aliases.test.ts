@@ -97,6 +97,11 @@ describe('operationOf and itemAction', () => {
     ['update', { generated: 'update' as const }, 'transition'],
     ['archive', { generated: 'archive' as const }, 'transition'],
     ['revoke', { kind: 'command' as const, instance: true }, 'transition'],
+    [
+      'set',
+      { generated: 'configSet' as const, kind: 'command' as const, instance: false },
+      'transition',
+    ],
   ])('%s is a %s', (name, options, operation) => {
     expect(operationOf(entityAction(name, options))).toBe(operation);
   });

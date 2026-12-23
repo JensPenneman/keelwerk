@@ -4,6 +4,7 @@ import { createRowMatcher } from '../authorization/create-row-matcher.ts';
 import { forbiddenError } from '../authorization/forbidden-error.ts';
 import { itemAction } from '../authorization/item-action.ts';
 import type { NormalizedRule } from '../authorization/normalized-rule.ts';
+import { configStartRow } from '../dsl/config-start-row.ts';
 import type { FlagSnapshot } from '../flags/flag-snapshot.ts';
 import { principalContextOf } from '../interpreter/principal-context-of.ts';
 import type { Principal } from '../principals/principal.ts';
@@ -20,6 +21,16 @@ function operationOfWritten(item: WrittenRow): 'create' | 'update' | 'archive' |
   if (item.created) return 'create';
   const last = item.events.at(-1)?.name;
   return last === 'archived' ? 'archive' : last === 'restored' ? 'restore' : 'update';
+}
+
+/**
+ * The row a written row is judged from: the row the command loaded, none for a row it created. A
+ * `config.set` changes the tenant's notice row even when it creates it (G10): it is judged from
+ * the start row then.
+ */
+function preImageOf(action: ActionEntry, item: WrittenRow): StorageRow | undefined {
+  if (item.loaded !== undefined || action.generated !== 'configSet') return item.loaded;
+  return configStartRow(item.id);
 }
 
 function changedFields(
@@ -52,10 +63,10 @@ export interface CheckWrittenItemsInput {
 /**
  * The item check of section 8.4 on the post-images of the command's own entity: a created row
  * against the `create` rules, a changed row against the `transition` rules with its pre-image,
- * changed fields included. It runs after the state is written, so a rule over a relation sees the
- * new rows, and a refusal (`forbidden`) fails the unit and rolls the writes back. Commands that
- * are not mounted on an entity have no row conditions to check; rows of other entities were
- * written under the module's own authority.
+ * changed fields included; the notice row of a `config.set` is always a changed row. It runs after
+ * the state is written, so a rule over a relation sees the new rows, and a refusal (`forbidden`)
+ * fails the unit and rolls the writes back. Commands that are not mounted on an entity have no row
+ * conditions to check; rows of other entities were written under the module's own authority.
  */
 export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<void> {
   const { action } = input;
@@ -77,12 +88,13 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
   const names = Object.keys(entry.descriptor.fields);
   for (const item of own) {
     const plan = planOf(item);
-    if (item.created !== (plan.operation === 'create')) continue;
+    const pre = preImageOf(action, item);
+    if ((pre === undefined) !== (plan.operation === 'create')) continue;
     const clauses = [...plan.allows, ...plan.denies, ...plan.fieldDenies];
     const conditions = clauses.flatMap((clause) =>
       clause.check === null ? [clause.where] : [clause.where, clause.check],
     );
-    const rows = item.loaded === undefined ? [item.row] : [item.loaded, item.row];
+    const rows = pre === undefined ? [item.row] : [pre, item.row];
     const matcher = await createRowMatcher(conditions, rows, {
       entity: entry.ref,
       answerer: async (related, node, ids) => {
@@ -93,12 +105,10 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
       },
     });
     const verdict = checkItem(plan, {
-      ...(item.loaded === undefined ? {} : { pre: item.loaded }),
+      ...(pre === undefined ? {} : { pre }),
       post: item.row,
       matchers: { pre: matcher, post: matcher },
-      ...(item.loaded === undefined
-        ? {}
-        : { changed: changedFields(names, item.loaded, item.row) }),
+      ...(pre === undefined ? {} : { changed: changedFields(names, pre, item.row) }),
     });
     if (!verdict.allowed) {
       throw forbiddenError({

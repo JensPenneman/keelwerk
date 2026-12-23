@@ -1,9 +1,13 @@
 import { errors } from '../../errors/errors.ts';
 import type { Shape } from '../../fields/shape.ts';
+import type { FlagSnapshot } from '../../flags/flag-snapshot.ts';
 import { checkCallerCommandId } from '../../ids/check-caller-command-id.ts';
 import type { ActionEntry } from '../../registry/action-entry.ts';
+import type { Registry } from '../../registry/registry.ts';
+import { checkConfigNotice } from '../../write-path/check-config-notice.ts';
 import { isUnexpiredReceipt } from '../../write-path/is-unexpired-receipt.ts';
 import { maskInputMembers } from '../../write-path/mask-input-members.ts';
+import { gateTransportOf } from '../gate-transport-of.ts';
 import type { Invocation } from '../invocation.ts';
 import type { InvocationSession } from '../invocation-session.ts';
 import type { InvokerEnv } from '../invoker-env.ts';
@@ -20,7 +24,8 @@ export interface StoredTenantConfig {
 /**
  * The first step of `<module>.config.set` (G10): checks the caller's command id, then stores the
  * values in the control store unless a live receipt of that id already answers the call (a
- * repeat finishes at the write path, never storing twice). The notice is written after it.
+ * repeat finishes at the write path, never storing twice). Before the store, the rules judge the
+ * notice row the set leaves (`checkConfigNotice`). The notice is written after it.
  */
 export async function storeTenantConfig(
   env: InvokerEnv,
@@ -32,6 +37,9 @@ export async function storeTenantConfig(
     readonly target: ScopeTarget;
     /** The module's config shape (5.7). */
     readonly shape: Shape | undefined;
+    readonly registry: Registry;
+    /** The invocation's flag snapshot; absent: declared defaults. */
+    readonly flags: FlagSnapshot | undefined;
   },
 ): Promise<StoredTenantConfig> {
   const { action, invocation, session, target, shape } = call;
@@ -52,18 +60,29 @@ export async function storeTenantConfig(
   });
   const { commandId } = invocation;
   if (invocation.carrier.job === undefined) checkCallerCommandId(commandId);
-  const receipt =
-    commandId === undefined
-      ? undefined
-      : await target.handle.adapter.unit(
-          target.namespace,
-          scope,
-          (unit) => unit.receipts.get(commandId),
-          { readOnly: true },
-        );
-  if (receipt !== undefined && isUnexpiredReceipt(receipt, clock.now())) {
-    return { replayOnly: true, fingerprintMask };
-  }
+  const replayOnly = await target.handle.adapter.unit(
+    target.namespace,
+    scope,
+    async (unit) => {
+      const receipt = commandId === undefined ? undefined : await unit.receipts.get(commandId);
+      if (receipt !== undefined && isUnexpiredReceipt(receipt, clock.now())) return true;
+      await checkConfigNotice({
+        unit,
+        registry: call.registry,
+        rules: env.rulesOf(call.registry),
+        action,
+        principal: session.principal,
+        scope,
+        flags: call.flags,
+        transport: gateTransportOf(invocation.carrier),
+        fields: Object.keys(values).sort(),
+        now: clock.now(),
+      });
+      return false;
+    },
+    { readOnly: true },
+  );
+  if (replayOnly) return { replayOnly: true, fingerprintMask };
   await tenantConfigs.put({
     backendId: scope.backendId,
     tenantId: scope.tenantId,

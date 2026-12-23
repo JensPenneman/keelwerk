@@ -1,121 +1,166 @@
-import {
-  defineApp,
-  defineModule,
-  defineModuleBase,
-  defineQuery,
-  defineRule,
-  field,
-  shape,
-} from '@keelwerk/core';
-import { describe, expect, onTestFinished, test } from 'vitest';
-import { startTestRuntime } from '../../src/harness/start-test-runtime.ts';
-import { testCarrier } from '../../src/harness/test-carrier.ts';
+import { describe, expect, test } from 'vitest';
 import { type TestPrincipal, testPrincipal } from '../../src/harness/test-principal.ts';
+import {
+  bootRules,
+  getAroundSet,
+  getCases,
+  open,
+  setCases,
+  setsBy,
+  threeSets,
+} from './support/tenant-config-rules-kit.ts';
 
-/** An app whose module `knobs` has a configuration and exactly the given rules on its `config` entity. */
-function appWith(specs: Readonly<Record<string, object>>) {
-  const base = defineModuleBase({
-    id: 'knobs',
-    version: '0.1.0',
-    config: shape({ greeting: field.string().default('hello') }),
-    configAccess: { level: 'tenant', edit: 'policy' },
-  });
-  const peek = defineQuery(base, {
-    input: shape({}),
-    output: shape({ greeting: field.string() }),
-    principal: 'user',
-    read: (_input, ctx) => ({ greeting: ctx.config.greeting }),
-  });
-  const config = Object.fromEntries(
-    Object.entries(specs).map(([name, spec]) => [
-      name,
-      defineRule(base, base.entities.config, spec as never),
-    ]),
-  );
-  const knobs = defineModule(base, {
-    actions: { peek },
-    policies: {
-      peek: { open: defineRule(base, peek, { effect: 'allow', principal: 'user' }) },
-      config: config as never,
+type Ctx = {
+  readonly principal: { readonly kind: string; readonly claims: Readonly<Record<string, unknown>> };
+};
+const isAdmin = (ctx: Ctx) => ctx.principal.claims.admin === true;
+const admin = testPrincipal('ada', { claims: { admin: true } });
+const bob = testPrincipal('bob');
+const nobody = testPrincipal(null);
+const forbidden = 'core.forbidden';
+const adminsOnly = { effect: 'deny', actions: ['set'], reason: 'Admins only.' };
+
+/**
+ * Rules whose `where` tests the principal, each with who makes the sets, their answers and the
+ * setting after them: the first set is judged as every later one.
+ */
+const principalCases: readonly (readonly [
+  string,
+  Readonly<Record<string, object>>,
+  readonly TestPrincipal[],
+  readonly string[],
+  string,
+])[] = [
+  [
+    'an allow whose where tests the principal and whose check tests the row',
+    {
+      open: { ...open, actions: ['set'], where: isAdmin, check: () => ({ revision: { lt: 100 } }) },
     },
-  });
-  return defineApp({ id: 'tenant-config-rules', modules: [knobs] as const });
-}
-
-async function boot(specs: Readonly<Record<string, object>>) {
-  const runtime = await startTestRuntime(appWith(specs), { tenants: ['acme'] });
-  onTestFinished(() => runtime.stop());
-  const call = (action: string, input: unknown, principal: TestPrincipal = testPrincipal('ada')) =>
-    runtime.invoker.invoke({
-      action,
-      input,
-      carrier: testCarrier(runtime.tenants.acme, principal),
-      requestId: crypto.randomUUID(),
-      signal: new AbortController().signal,
-    });
-  const greeting = async () => {
-    const outcome = await call('knobs.peek', {});
-    if (!outcome.ok) throw outcome.error;
-    return (outcome.value as { greeting: string }).greeting;
-  };
-  return { call, greeting };
-}
-
-const open = { effect: 'allow', actions: ['get', 'set'], principal: 'user' };
-
-describe('a rule on the config entity decides on the caller alone (G10)', () => {
-  test.each([
-    [
-      'an allow whose check tests the row',
-      { open: { ...open, check: () => ({ revision: { lt: 2 } }) } },
-    ],
-    [
-      'an allow whose where tests the row',
-      { open: { ...open, where: () => ({ revision: { gt: 5 } }) } },
-    ],
-    ['an allow that lists fields', { open: { ...open, actions: ['set'], fields: ['revision'] } }],
-    [
-      'a deny whose where tests the row',
-      {
-        open,
-        shut: {
-          effect: 'deny',
-          actions: ['set'],
-          reason: 'Not now.',
-          where: () => ({ revision: { gt: 5 } }),
-        },
+    [bob, admin, bob],
+    [forbidden, 'ok', forbidden],
+    'twice',
+  ],
+  [
+    'an allow whose where tests the principal and whose check holds always',
+    { open: { ...open, actions: ['set'], where: isAdmin, check: () => true } },
+    [bob, admin, bob],
+    [forbidden, 'ok', forbidden],
+    'twice',
+  ],
+  [
+    'a deny whose where tests the principal and whose check holds always',
+    {
+      open: { ...open, actions: ['set'] },
+      shut: { ...adminsOnly, where: (ctx: Ctx) => !isAdmin(ctx), check: () => true },
+    },
+    [admin, bob, admin],
+    ['ok', forbidden, 'ok'],
+    'thrice',
+  ],
+  [
+    'a deny whose where tests the principal and whose check tests the row',
+    {
+      open: { ...open, actions: ['set'] },
+      shut: {
+        ...adminsOnly,
+        where: (ctx: Ctx) => !isAdmin(ctx),
+        check: () => ({ revision: { gte: 0 } }),
       },
-    ],
-  ])('%s refuses every set before anything is stored', async (_name, specs) => {
-    const runtime = await boot(specs);
-    for (const greeting of ['once', 'twice']) {
-      const outcome = await runtime.call('knobs.config.set', { values: { greeting } });
-      expect(outcome.ok ? 'ok' : outcome.error.code).toBe('core.forbidden');
-    }
-    expect(await runtime.greeting()).toBe('hello');
-  });
+    },
+    [admin, bob, admin],
+    ['ok', forbidden, 'ok'],
+    'thrice',
+  ],
+  [
+    'an allow without a principal list whose where admits users only',
+    {
+      users: {
+        effect: 'allow',
+        actions: ['set'],
+        where: (ctx: Ctx) => ctx.principal.kind === 'user',
+        check: () => ({ revision: { lt: 100 } }),
+      },
+    },
+    [nobody, nobody, bob],
+    ['core.unauthenticated', 'core.unauthenticated', 'ok'],
+    'thrice',
+  ],
+];
 
-  test('an allow whose where tests the row refuses the read too', async () => {
-    const runtime = await boot({ open: { ...open, where: () => ({ revision: { gt: 5 } }) } });
-    const outcome = await runtime.call('knobs.config.get', {});
-    expect(outcome.ok ? 'ok' : outcome.error.code).toBe('core.forbidden');
-  });
+describe('config.set changes the notice row: the start row, then the stored one (G10)', () => {
+  test.each(setCases)(
+    '%s: a set refused before the store stores nothing',
+    async (_name, specs, answers, greeting) => {
+      expect(await threeSets(await bootRules(specs))).toEqual({ answers, greeting });
+    },
+  );
+
+  test.each(principalCases)(
+    '%s: the first set is judged as every later one',
+    async (_name, specs, principals, answers, greeting) => {
+      expect(await setsBy(await bootRules(specs), principals)).toEqual({ answers, greeting });
+    },
+  );
 
   test('a where that decides on the principal alone allows the one it holds for', async () => {
-    const runtime = await boot({
-      open: {
-        ...open,
-        where: (ctx: { principal: { claims: Record<string, unknown> } }) =>
-          ctx.principal.claims.admin === true,
-      },
-    });
-    const admin = testPrincipal('ada', { claims: { admin: true } });
+    const runtime = await bootRules({ open: { ...open, where: isAdmin } });
     const refused = await runtime.call('knobs.config.set', { values: { greeting: 'no' } });
-    expect(refused.ok ? 'ok' : refused.error.code).toBe('core.forbidden');
+    expect(refused.ok ? 'ok' : refused.error.code).toBe(forbidden);
     const allowed = await runtime.call('knobs.config.set', { values: { greeting: 'yes' } }, admin);
     expect(allowed).toMatchObject({ ok: true, value: { fields: ['greeting'] } });
     const second = await runtime.call('knobs.config.set', { values: { greeting: 'again' } }, admin);
     expect(second.ok).toBe(true);
     expect(await runtime.greeting()).toBe('again');
+  });
+
+  test('a set refused at the notice step keeps its values, adds no notice and stays refused for its command id', async () => {
+    // Once armed, the check fails only the third time it is judged: at the gate, before the
+    // store, then in the notice step of the next set.
+    const judged = { armed: false, count: 0 };
+    const runtime = await bootRules({
+      open: {
+        ...open,
+        actions: ['set'],
+        check: () => {
+          if (judged.armed) judged.count += 1;
+          return judged.count !== 3;
+        },
+      },
+    });
+    const ada = testPrincipal('ada');
+    const id = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+    const set = async (greeting: string, n: number) => {
+      const outcome = await runtime.call('knobs.config.set', { values: { greeting } }, ada, id(n));
+      return outcome.ok ? 'ok' : outcome.error.code;
+    };
+    const first = { revision: 1, events: ['knobs.config.created', 'knobs.config.changed'] };
+    expect(await set('once', 1)).toBe('ok');
+    expect(await runtime.notice()).toEqual(first);
+    judged.armed = true;
+    expect(await set('twice', 2)).toBe(forbidden);
+    expect([await runtime.greeting(), await runtime.notice()]).toEqual(['twice', first]);
+    expect(await set('twice', 2)).toBe(forbidden);
+    expect([await runtime.greeting(), await runtime.notice()]).toEqual(['twice', first]);
+    expect(await set('twice', 3)).toBe('ok');
+    expect(await runtime.notice()).toEqual({
+      revision: 2,
+      events: [...first.events, 'knobs.config.changed'],
+    });
+  });
+
+  test('an anonymous caller whose set a deny refuses by its check is forbidden, not asked to sign in', async () => {
+    const runtime = await bootRules({
+      open: { ...open, actions: ['set'], principal: 'anonymous' },
+      shut: { effect: 'deny', actions: ['set'], check: () => true, reason: 'Not now.' },
+    });
+    const outcome = await runtime.call('knobs.config.set', { values: { greeting: 'no' } }, nobody);
+    expect(outcome.ok ? 'ok' : outcome.error.code).toBe(forbidden);
+    expect(await runtime.greeting()).toBe('hello');
+  });
+});
+
+describe('config.get reads the stored notice row, or the start row before any set (G10)', () => {
+  test.each(getCases)('%s: before a set, then after one', async (_name, specs, answers) => {
+    expect(await getAroundSet(await bootRules(specs))).toEqual(answers);
   });
 });

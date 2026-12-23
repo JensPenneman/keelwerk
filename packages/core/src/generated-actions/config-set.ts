@@ -1,3 +1,4 @@
+import { configStartRow } from '../dsl/config-start-row.ts';
 import { errors } from '../errors/errors.ts';
 import { camelFromKebab } from '../naming/camel-from-kebab.ts';
 import type { Gen } from '../protocol/gen.ts';
@@ -24,9 +25,10 @@ interface ConfigContext {
 
 /**
  * The generated `config.set` (G10): the notice row of the tenant, one per tenant under the
- * tenant's own id. The first set creates it (revision 0) and changes it at once, a later set
- * changes it; either way one `changed` event names the members and the revision, never a value.
- * The values are in the control store by then (the invoker's execute stage).
+ * tenant's own id. The first set creates it as its start row (`configStartRow`) and changes it at
+ * once, a later set changes it; either way one `changed` event names the members and the
+ * revision, never a value. The values are in the control store by then (the invoker's execute
+ * stage).
  */
 export const configSet: GeneratedHandlerFactory = (entry) =>
   function* set(input: { readonly values: Readonly<Record<string, unknown>> }, context: unknown) {
@@ -48,10 +50,11 @@ export const configSet: GeneratedHandlerFactory = (entry) =>
         result: { fields },
       };
     }
+    const start = configStartRow(id);
     return {
       events: [
-        drafts.create({ id, fields: [], revision: 0 }),
-        drafts.update(id, { fields, revision: 1 }),
+        drafts.create(start),
+        drafts.update(id, { fields, revision: Number(start.revision) + 1 }),
       ],
       result: { fields },
     };

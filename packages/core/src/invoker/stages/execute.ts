@@ -75,6 +75,8 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
             session,
             target,
             shape: configShapes?.get(action.module),
+            registry,
+            flags: input.flags,
           })
         : undefined;
     const result = await withDeadline(
