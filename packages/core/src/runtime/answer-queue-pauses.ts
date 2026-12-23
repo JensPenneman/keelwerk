@@ -4,8 +4,7 @@ import type { QueuePauseDocument } from '../core-module/queue-pause-document.ts'
 import { errors } from '../errors/errors.ts';
 import type { CommandRun, CommandRunner } from '../invoker/command-runner.ts';
 import type { Clock } from '../kernel/clock.ts';
-import { actorIdOf } from '../principals/actor-id-of.ts';
-import type { ActorRef } from '../principals/actor-ref.ts';
+import { actorOfRun } from './actor-of-run.ts';
 import { answerCommandTwice } from './answer-command-twice.ts';
 
 interface PauseInput {
@@ -13,15 +12,6 @@ interface PauseInput {
   readonly namespace?: string | undefined;
   readonly scopeId?: string | undefined;
   readonly reason: string;
-}
-
-function actorOf(run: CommandRun): ActorRef {
-  const { principal } = run.session;
-  return {
-    kind: principal.kind,
-    id: actorIdOf(principal),
-    via: principal.via,
-  };
 }
 
 async function pause(
@@ -36,7 +26,7 @@ async function pause(
     if (known.length === 0)
       throw errors.not_found(`The deployment has no namespace "${namespace}".`);
   }
-  const pausedBy = actorOf(run);
+  const pausedBy = actorOfRun(run);
   const pausedAt = clock.now();
   await store.pauses.pause({
     namespaceId: namespace,

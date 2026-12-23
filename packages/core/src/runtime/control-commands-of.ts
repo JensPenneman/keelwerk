@@ -1,6 +1,7 @@
 import type { CommandRunner } from '../invoker/command-runner.ts';
 import type { Clock } from '../kernel/clock.ts';
 import { createCommandRunner } from '../pipeline/create-command-runner.ts';
+import { answerJobCommands } from './answer-job-commands.ts';
 import { answerQueuePauses } from './answer-queue-pauses.ts';
 import { answerRetireCommand } from './answer-retire-command.ts';
 import type { Connected } from './connected.ts';
@@ -11,7 +12,8 @@ import type { ServedApp } from './served-app.ts';
 /**
  * The command runner of the invoker: the write path, with the control commands routed to the
  * control path (S-109), and `core.retireApiVersion` (18.5), `core.pauseQueue` and
- * `core.resumeQueue` (S-121) answered by the runtime.
+ * `core.resumeQueue` (S-121), `core.replayJob` and `core.discardJob` (9.5.4) answered by the
+ * runtime.
  */
 export function controlCommandsOf(input: {
   readonly connected: Connected;
@@ -20,22 +22,28 @@ export function controlCommandsOf(input: {
   readonly clock: Clock;
 }): CommandRunner {
   const { connected, controlPath, served, clock } = input;
-  return answerQueuePauses(
-    answerRetireCommand(
-      routeControlCommands(
-        createCommandRunner({
-          deploymentId: connected.control.deploymentId,
-          nodeId: connected.nodeId,
-          hybridClock: connected.hybridClock,
-          ...(connected.egress === undefined ? {} : { egress: connected.egress }),
-        }),
-        controlPath,
+  const apps = new Map(served.map((app) => [app.id, app]));
+  return answerJobCommands(
+    answerQueuePauses(
+      answerRetireCommand(
+        routeControlCommands(
+          createCommandRunner({
+            deploymentId: connected.control.deploymentId,
+            nodeId: connected.nodeId,
+            hybridClock: connected.hybridClock,
+            ...(connected.egress === undefined ? {} : { egress: connected.egress }),
+          }),
+          controlPath,
+        ),
+        connected.control,
+        apps,
+        clock,
       ),
       connected.control,
-      new Map(served.map((app) => [app.id, app])),
       clock,
     ),
-    connected.control,
+    connected,
+    apps,
     clock,
   );
 }
