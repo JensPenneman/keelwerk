@@ -151,7 +151,10 @@ describe('the live views of a call are issued and checked under its transport', 
       principal: { subject: bea.subject },
       live: { entity: () => ({ kind: 'liveSource' }) },
     };
-    const mapper = loanEvents.spec.source({}, ctx as never, undefined) as unknown as {
+    const { source } = loanEvents.spec as {
+      readonly source: (input: unknown, ctx: unknown, resume: undefined) => unknown;
+    };
+    const mapper = source({}, ctx, undefined) as {
       readonly map: (change: unknown) => unknown;
     };
     const row = (state: string) => ({ state });

@@ -145,7 +145,7 @@ export function drive(
     expect(
       queue.length,
       'error' in outcome && isKeelwerkError(outcome.error)
-        ? `requests were expected and never made; the handler failed with ${outcome.error.code}`
+        ? `the decision ended with ${outcome.error.code}: ${outcome.error.message}; requests were expected and never made`
         : 'requests were expected and never made',
     ).toBe(0);
     if ('error' in outcome) throw outcome.error;

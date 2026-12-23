@@ -13,6 +13,7 @@ import { addBook } from '../src/fixtures/modules/library/src/actions/add-book.ts
 import { book } from '../src/fixtures/modules/library/src/entities/book.ts';
 import { testPrincipal } from '../src/harness/test-principal.ts';
 import { withCommand } from './kernel/support/command-kit.ts';
+import { loanLoad } from './kernel/support/loan-load.ts';
 
 interface PreparedContext {
   readonly load: {
@@ -83,7 +84,7 @@ describe('drive: a handler run with its answers as data', () => {
     const run = drive(libraryApp, 'library.addBook', { input });
     run.expect(library.book.exists({ isbn: input.isbn })).answer(true);
     run.expect(newId(book)).answer(bookId);
-    await expect(run.throws('library.isbn_taken')).rejects.toThrow(/never made.*isbn_taken/);
+    await expect(run.throws('library.isbn_taken')).rejects.toThrow(/isbn_taken.*never made/);
   });
 
   test('a request other than the expected one fails with its diff while later requests are still expected', async () => {
@@ -122,19 +123,6 @@ describe('drive: a handler run with its answers as data', () => {
 });
 
 describe('driveDecision: a load the runtime would refuse', () => {
-  const loanLoad = {
-    kind: 'load',
-    module: 'loans',
-    entity: 'loan',
-    op: 'count',
-    args: [],
-    view: 'module',
-    forUpdate: false,
-    *[Symbol.iterator](): Generator<unknown, unknown, unknown> {
-      return yield this;
-    },
-  };
-
   test('a load outside the visible module set is refused with core.request_not_allowed', async () => {
     const { registry } = conformanceApp;
     const addBookAction = registry.actions.get('library.addBook');
