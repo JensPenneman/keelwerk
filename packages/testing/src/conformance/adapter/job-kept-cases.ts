@@ -16,9 +16,9 @@ const down: WireError = {
 
 /**
  * The erasure's read of the jobs its purge kept (14.7.5 step 5a, `keptForPrincipals`), against every
- * adapter: the running job of a principal, and one that settled after the purge read it, are
- * answered with what they run; a job of another principal, of another queue, an effect job, an
- * erasure job and a job of another scope never.
+ * adapter: a job of any principal and any queue of the two lists, running or in the state a commit
+ * after the purge left it in, is answered with what it runs, in any order; a job of another
+ * principal, of another queue, an effect job, an erasure job and a job of another scope never.
  */
 export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>): void {
   const { take, enqueue, finish, only, numbered } = jobStoreHelpers(subject);
@@ -61,6 +61,7 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
       expect((await purgeThenKept(['gone'])).purged).toEqual([]);
       const at = now().add({ hours: 1 });
       expect(await finish(running, 'w1', { kind: 'retry', at, error: down })).toBe(true);
+      expect(await statesOf()).toEqual(['scheduled']);
       expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
     });
 
@@ -69,6 +70,7 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
       const running = only(await take('w1', { limit: 1 }));
       expect((await purgeThenKept(['gone'])).purged).toEqual([]);
       expect(await finish(running, 'w1', { kind: 'dead', error: down })).toBe(true);
+      expect(await statesOf()).toEqual(['dead']);
       expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
     });
 
@@ -80,6 +82,7 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
         unit.jobs.release([running.attempt], 'w1'),
       );
       expect(back).toEqual([running.attempt]);
+      expect(await statesOf()).toEqual(['available']);
       expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
     });
 
@@ -89,10 +92,8 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
       only(await take('w1', { limit: 1 }));
       expect((await purgeThenKept(['gone'])).purged).toEqual([]);
       await enqueue([by('gone', 2, lane)]);
-      expect(await kept(['gone'])).toEqual([
-        { queue: 'commands', run: { action: 'a', input: 1 } },
-        { queue: 'commands', run: { action: 'a', input: 2 } },
-      ]);
+      expect(await statesOf()).toEqual(['running', 'waiting']);
+      expect([...inputs(await kept(['gone']))].sort()).toEqual([1, 2]);
     });
 
     test('a kept job is answered with what it runs as stored, its command id included', async () => {
@@ -102,5 +103,27 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
         { queue: 'commands', run: { action: 'a', input: 1, commandId: 'c-1' } },
       ]);
     });
+
+    test('the kept jobs of every principal of the list are answered, whatever its place in the list', async () => {
+      await enqueue([by('last', 1), by('first', 2), by('middle', 3), by('other', 4)]);
+      expect(await take('w1', { limit: 4 })).toHaveLength(4);
+      const after = await purgeThenKept(['first', 'middle', 'last']);
+      expect(after.purged).toEqual([]);
+      expect([...inputs(after.kept)].sort()).toEqual([1, 2, 3]);
+    });
+
+    test('a kept timer of the principal, a job of the second queue of the list, is answered', async () => {
+      await enqueue([by('gone', 1, { queue: 'timers' })]);
+      only(await take('w1', { limit: 1, queue: 'timers' }));
+      expect((await purgeThenKept(['gone'])).kept).toEqual([
+        { queue: 'timers', run: { action: 'a', input: 1 } },
+      ]);
+    });
   });
+
+  /** The states of the kept jobs of tenantA, lowest id first (`inspect`). */
+  async function statesOf(): Promise<readonly unknown[]> {
+    const jobs = await subject.run(tenantA, (unit) => unit.jobs.inspect({ limit: 10 }));
+    return jobs.map((job) => job.kept?.state);
+  }
 }
