@@ -205,4 +205,17 @@ describe('the sweep of the newest anchors (decision 454)', () => {
     ]);
     expect(counts).toEqual({ readAll: 2, head: 0 });
   });
+
+  test('an older anchor of a stream read after its newest is dropped', async () => {
+    const { adapter, r1, r2 } = await twoStreams();
+    const sink = arraySink();
+    sink.records.push(r1, r2, { ...r2, position: r1.position, hash: 'f'.repeat(64) });
+    const { counted, counts } = counting(adapter);
+    expect(await verifyAnchors([sink], targetsOf(counted))).toEqual({
+      checked: 2,
+      unresolved: [],
+      findings: [],
+    });
+    expect(counts).toEqual({ readAll: 2, head: 0 });
+  });
 });
