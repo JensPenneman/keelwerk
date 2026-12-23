@@ -84,7 +84,7 @@ Links in the map: [Handle a request at the host](handle-a-request-at-the-host.md
 | [Check the origin of a request](check-the-origin-of-a-request.md)                   | A request reaches the origin check            | 5: 2 refused, 3 other       |
 | [Read a request body within its limits](read-a-request-body-within-its-limits.md)   | A request with a body is read                 | 6: 2 ok, 4 refused          |
 | [Add a mount](add-a-mount.md)                                                       | A transport calls host.route                  | 4: 1 ok, 3 refused          |
-| [Hold a stream slot for a route](hold-a-stream-slot-for-a-route.md)                 | A route counted as a stream is served         | 7: 4 ok, 2 refused, 1 other |
+| [Hold a stream slot for a route](hold-a-stream-slot-for-a-route.md)                 | A route counted as a stream is served         | 8: 4 ok, 3 refused, 1 other |
 | [End a stream the host serves](end-a-stream-the-host-serves.md)                     | The host holds a wrapped stream body          | 8: 2 ok, 1 refused, 5 other |
 | [Accept a live socket](accept-a-live-socket.md)                                     | A client upgrades to keelwerk.live.v1         | 5: 1 ok, 4 refused          |
 | [Serve a live socket](serve-a-live-socket.md)                                       | A live socket is accepted                     | 8: 1 ok, 2 refused, 5 other |

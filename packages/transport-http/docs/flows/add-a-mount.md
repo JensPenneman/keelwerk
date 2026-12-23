@@ -56,7 +56,7 @@ flowchart TD
 - **S3** The prefix `/` may serve a user interface beside every other prefix. Two prefixes of one app may not be equal or contain one another.
 - **S4** A request path goes to the mount with the longest prefix that covers it; `/` covers every path. The host strips the prefix before it calls the handler.
 
-<!-- src: packages/transport-http/src/create-http-host.ts:178-185, packages/transport-http/src/create-mount-table.ts:22, packages/transport-http/src/create-mount-table.ts:25-27, packages/transport-http/src/create-mount-table.ts:29-33, packages/transport-http/src/create-mount-table.ts:67-78, packages/transport-http/src/serve-request.ts:106-110 -->
+<!-- src: packages/transport-http/src/create-http-host.ts:178-185, packages/transport-http/src/create-mount-table.ts:22, packages/transport-http/src/create-mount-table.ts:25-27, packages/transport-http/src/create-mount-table.ts:29-33, packages/transport-http/src/create-mount-table.ts:67-78, packages/transport-http/src/serve-request.ts:107-111 -->
 
 ## Settings and limits
 

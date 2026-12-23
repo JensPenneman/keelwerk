@@ -97,7 +97,7 @@ Links in the diagram: [Build the scope of a backend or tenant](build-the-scope-o
 - **S12** The tenant resolvers' backend or tenant is built into a scope. A tenant reached by path keeps its `tenantPrefix`.
 - **S13** The session keeps the scope and goes on to the credentials.
 
-<!-- src: packages/transport-http/src/requested-version-of.ts:11-20, packages/transport-http/src/serve-request.ts:237-238, packages/transport-http/src/fill-carrier.ts:28-63, packages/transport-http/src/fill-carrier.ts:37-41, packages/core/src/invoker/open-session.ts:48-57, packages/core/src/invoker/stages/resolve-scope.ts:25-83, packages/core/src/invoker/edge/at-operator-host.ts:22-28, packages/core/src/invoker/edge/apply-tenant-resolvers.ts:28-76, packages/core/src/invoker/edge/apply-tenant-resolvers.ts:112-137, packages/core/src/invoker/invoker-env.ts:69 -->
+<!-- src: packages/transport-http/src/requested-version-of.ts:11-20, packages/transport-http/src/serve-request.ts:242-243, packages/transport-http/src/fill-carrier.ts:28-63, packages/transport-http/src/fill-carrier.ts:37-41, packages/core/src/invoker/open-session.ts:48-57, packages/core/src/invoker/stages/resolve-scope.ts:25-83, packages/core/src/invoker/edge/at-operator-host.ts:22-28, packages/core/src/invoker/edge/apply-tenant-resolvers.ts:28-76, packages/core/src/invoker/edge/apply-tenant-resolvers.ts:112-137, packages/core/src/invoker/invoker-env.ts:69 -->
 
 ## Settings and limits
 

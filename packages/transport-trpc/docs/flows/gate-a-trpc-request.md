@@ -73,11 +73,11 @@ flowchart TD
 - **S2** After `close` begins, every new request is refused with a wait of 1 second.
 - **S3** Over HTTP the credentials are not read from the URL; pin the API version with the `Keelwerk-Version` header or the `keelwerk-version` query parameter.
 - **S4** The path is read from the URL tRPC sees; `batch=1` splits it on commas. A malformed escape is left for tRPC to refuse.
-- **S5** `GET` and `HEAD` carry no body. Any other body is read within `maxBodyBytes` of the session's scope, and a body over it ends the request.
+- **S5** `GET` and `HEAD` carry no body. Any other body is read within `maxBodyBytes` of the session's scope, and a body over it ends the request. A `HEAD` that asks for an event stream or for JSON lines is a stream request of this route, so the host answers it 405 first and the gate does not see it.
 - **S6** A subscription runs only as the one call of a request that asks for `text/event-stream`.
 - **S7** The `Idempotency-Key` header becomes the command id and `Prefer: respond-async` the asynchronous preference; each names one command.
 
-<!-- src: packages/transport-trpc/src/mount/create-trpc-handler.ts:34-45, packages/transport-trpc/src/mount/create-trpc-handler.ts:104-148, packages/transport-trpc/src/mount/trpc-command-options-of.ts:14-32 -->
+<!-- src: packages/transport-trpc/src/mount/create-trpc-handler.ts:34-45, packages/transport-trpc/src/mount/create-trpc-handler.ts:104-148, packages/transport-trpc/src/mount/trpc-command-options-of.ts:14-32, packages/transport-trpc/src/mount/trpc-streams.ts:17-20, packages/transport-http/src/serve-request.ts:130-132, packages/transport-trpc/test/stream-media-type.test.ts:49 -->
 
 ## Settings and limits
 

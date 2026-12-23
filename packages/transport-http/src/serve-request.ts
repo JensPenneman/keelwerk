@@ -131,7 +131,7 @@ async function mounted(call: EndpointCall, path: string, streams: boolean): Prom
     return methodNotAllowed(call, headAllow, 'The host does not serve HEAD on a stream.');
   }
   // The stream gate is the host's: a HEAD opens no stream, so the host refuses it above, before a slot is
-  // taken and the route runs; any other request its route counts as a stream passed the stream origin
+  // taken and before the route runs; any other request its route counts as a stream passed the stream origin
   // check and holds a stream slot until the body ends; a route that streams without it is refused.
   if (streams) {
     state.stream = true;

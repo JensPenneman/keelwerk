@@ -68,7 +68,7 @@ flowchart TD
 - **S5** Each chunk's bytes are taken from the budget as they arrive. A body that does not fit is cut with 503 even in mid-upload.
 - **S6** The bytes taken are given back when the read ends, however it ends.
 
-<!-- src: packages/transport-http/src/body-limit.ts:24, packages/transport-http/src/body-limit.ts:11-18, packages/transport-http/src/body-limit.ts:34, packages/transport-http/src/serve-request.ts:226-232, packages/transport-http/src/body-limit.ts:46-57, packages/transport-http/src/body-limit.ts:67-69, packages/transport-http/test/body-budget.test.ts:101, packages/transport-http/test/body-budget.test.ts:91 -->
+<!-- src: packages/transport-http/src/body-limit.ts:24, packages/transport-http/src/body-limit.ts:11-18, packages/transport-http/src/body-limit.ts:34, packages/transport-http/src/serve-request.ts:231-237, packages/transport-http/src/body-limit.ts:46-57, packages/transport-http/src/body-limit.ts:67-69, packages/transport-http/test/body-budget.test.ts:101, packages/transport-http/test/body-budget.test.ts:91 -->
 
 ## Settings and limits
 

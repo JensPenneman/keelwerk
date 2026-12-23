@@ -88,7 +88,7 @@ Links in the diagram: [Open a subscription](open-a-subscription.md), [Call a que
 - **S1** Every request counts as in flight until it settles; a mount that is closing refuses new ones.
 - **S2** Only the OpenAPI route answers the document, and only when the `openapi` option is set.
 - **S3** The mount of the session's API version holds a handler for this route kind, or none.
-- **S4** `GET` and `HEAD` pass; any other body is read within `maxBodyBytes` of the backend, and a declared length above it is refused before a byte is read.
+- **S4** `GET` and `HEAD` pass; any other body is read within `maxBodyBytes` of the backend, and a declared length above it is refused before a byte is read. A `HEAD` that the route counts as a stream, to a subscription path or with an event-stream `Accept`, does not get here: the host answers it 405 first.
 - **S5** oRPC matches the path below the mount prefix against the procedures of the surface.
 - **S6** A subscription procedure opens a stream; every other procedure is a query or command.
 - **S7** The subscription runs as its own flow.
@@ -97,7 +97,7 @@ Links in the diagram: [Open a subscription](open-a-subscription.md), [Call a que
 - **S10** A success adds the cookies, `keelwerk-command-id`, `idempotent-replayed`, `keelwerk-effects`, `preference-applied` and the deprecation headers the call asked for.
 - **S11** The error is mapped, and its answer carries the failure headers only.
 
-<!-- src: packages/transport-orpc/src/mount/mount-orpc.ts:36-56, packages/transport-orpc/src/mount/create-orpc-handler.ts:81-125, packages/transport-orpc/src/mount/create-orpc-handler.ts:21-25, packages/transport-orpc/src/mount/create-orpc-handler.ts:39-56, packages/transport-orpc/src/mount/orpc-streams.ts:13-22 -->
+<!-- src: packages/transport-orpc/src/mount/mount-orpc.ts:36-56, packages/transport-orpc/src/mount/create-orpc-handler.ts:81-125, packages/transport-orpc/src/mount/create-orpc-handler.ts:21-25, packages/transport-orpc/src/mount/create-orpc-handler.ts:39-56, packages/transport-orpc/src/mount/orpc-streams.ts:13-22, packages/transport-http/src/serve-request.ts:130-132, packages/transport-orpc/test/subscriptions.test.ts:268 -->
 
 ## Settings and limits
 

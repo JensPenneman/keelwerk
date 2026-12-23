@@ -51,7 +51,7 @@ flowchart LR
 
 Every step, and every way a call can end, is on [Life of an action call](docs/concepts/life-of-an-action-call.md).
 
-<!-- src: packages/transport-http/src/serve-request.ts:168-241, packages/core/src/invoker/create-invoker.ts:95-190, packages/adapter-postgres/src/postgres-adapter.ts:119-134, packages/transport-rest/src/create-rest-handler.ts:152 -->
+<!-- src: packages/transport-http/src/serve-request.ts:173-246, packages/core/src/invoker/create-invoker.ts:95-190, packages/adapter-postgres/src/postgres-adapter.ts:119-134, packages/transport-rest/src/create-rest-handler.ts:152 -->
 
 ## Features
 

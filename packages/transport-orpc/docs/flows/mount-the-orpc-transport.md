@@ -64,9 +64,9 @@ flowchart TD
 - **S3** The thrown message is `<code>: <subject>: <message> (API version <version>)`, so it names the version that failed.
 - **S4** The router has one procedure per action. The RPC handler is built for every version, the OpenAPI handler only with the `openapi` option.
 - **S5** Every version is built at start, so a later request never meets a surface the check refuses.
-- **S6** The RPC route is registered under the path, default `/orpc`; with `openapi`, a second route under its own prefix. Both declare the subscription paths as streams.
+- **S6** The RPC route is registered under the path, default `/orpc`; with `openapi`, a second route under its own prefix. Both declare the subscription paths as streams. A `HEAD` to a subscription path under either prefix is answered 405 by the host, and the handler does not run.
 
-<!-- src: packages/transport-orpc/src/mount/orpc-version-mounts.ts:58-68, packages/transport-orpc/src/check/check-orpc-surface.ts:14-100, packages/transport-orpc/src/mount/orpc-version-mounts.ts:19-25, packages/transport-orpc/src/mount/orpc-version-mounts.ts:26-45, packages/transport-orpc/src/mount/mount-orpc.ts:60-70 -->
+<!-- src: packages/transport-orpc/src/mount/orpc-version-mounts.ts:58-68, packages/transport-orpc/src/check/check-orpc-surface.ts:14-100, packages/transport-orpc/src/mount/orpc-version-mounts.ts:19-25, packages/transport-orpc/src/mount/orpc-version-mounts.ts:26-45, packages/transport-orpc/src/mount/mount-orpc.ts:60-70, packages/transport-orpc/src/mount/orpc-streams.ts:21-22, packages/transport-http/src/serve-request.ts:130-132, packages/transport-orpc/test/subscriptions.test.ts:268 -->
 
 ## Settings and limits
 

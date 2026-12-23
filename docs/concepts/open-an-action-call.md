@@ -4,7 +4,7 @@
 
 An HTTP request starts the call; the host refuses what it cannot serve and reads the body within its limits before a session opens.
 
-<!-- src: packages/transport-http/src/create-dispatcher.ts:38, packages/transport-http/src/serve-request.ts:205-236 -->
+<!-- src: packages/transport-http/src/create-dispatcher.ts:38, packages/transport-http/src/serve-request.ts:210-241 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md).
 
@@ -72,7 +72,7 @@ flowchart TD
 | E7 | `core.unavailable` | The body budget refuses bytes as they arrive. | 503 with `Retry-After: 1` and the message "The server is reading too many request bodies; try again shortly." | none |
 | E8 | `continues` | The checks pass; the call goes on to [Start the session of a call](start-the-session-of-a-call.md). | No answer is sent on this page. | [mounted-empty-body.test.ts](../../packages/transport-http/test/mounted-empty-body.test.ts): "hands the handler a body of exactly the limit whole"; [errors.test.ts](../../packages/transport-http/test/errors.test.ts): "accepts a body at the limit" |
 
-<!-- src: packages/transport-http/src/create-dispatcher.ts:54-63, packages/transport-http/src/ticket-refusal.ts:16-21, packages/transport-http/src/serve-request.ts:205-221, packages/transport-http/src/body-limit.ts:4-9, packages/transport-http/src/body-limit.ts:24-28, packages/transport-http/src/body-limit.ts:34-37, packages/transport-http/src/body-limit.ts:41-50, packages/transport-http/src/body-limit.ts:51-55, packages/transport-http/src/error-response.ts:10-35, packages/core/src/http/status-of-error.ts:3-37, packages/transport-http/test/lifecycle.test.ts:22, packages/transport-http/test/subscribe-tickets.test.ts:54, packages/transport-http/test/tenant-path.test.ts:166, packages/transport-http/test/mounted-empty-body.test.ts:106-114, packages/transport-http/test/errors.test.ts:197, packages/transport-http/test/body-budget.test.ts:67, packages/transport-http/test/mounted-empty-body.test.ts:153, packages/transport-http/test/errors.test.ts:222 -->
+<!-- src: packages/transport-http/src/create-dispatcher.ts:54-63, packages/transport-http/src/ticket-refusal.ts:16-21, packages/transport-http/src/serve-request.ts:210-226, packages/transport-http/src/body-limit.ts:4-9, packages/transport-http/src/body-limit.ts:24-28, packages/transport-http/src/body-limit.ts:34-37, packages/transport-http/src/body-limit.ts:41-50, packages/transport-http/src/body-limit.ts:51-55, packages/transport-http/src/error-response.ts:10-35, packages/core/src/http/status-of-error.ts:3-37, packages/transport-http/test/lifecycle.test.ts:22, packages/transport-http/test/subscribe-tickets.test.ts:54, packages/transport-http/test/tenant-path.test.ts:166, packages/transport-http/test/mounted-empty-body.test.ts:106-114, packages/transport-http/test/errors.test.ts:197, packages/transport-http/test/body-budget.test.ts:67, packages/transport-http/test/mounted-empty-body.test.ts:153, packages/transport-http/test/errors.test.ts:222 -->
 
 ## Steps
 
@@ -87,7 +87,7 @@ flowchart TD
 - **S9** A streamed body that grows above `maxBodyBytes` is refused, and the reader is cancelled.
 - **S10** Bytes that do not fit the body budget as they arrive are refused. The budget bytes taken are given back when the read ends, however it ends.
 
-<!-- src: packages/transport-http/src/create-dispatcher.ts:38, packages/transport-http/src/create-dispatcher.ts:43-53, packages/transport-http/src/create-dispatcher.ts:54-63, packages/transport-http/src/serve-request.ts:205-212, packages/transport-http/src/serve-request.ts:216-221, packages/transport-http/src/serve-request.ts:223-236, packages/transport-http/src/carries-ticket.ts:6-16, packages/transport-http/src/body-limit.ts:24-28, packages/transport-http/src/body-limit.ts:34-37, packages/transport-http/src/body-limit.ts:41-50, packages/transport-http/src/body-limit.ts:51-55, packages/transport-http/src/body-limit.ts:67-69 -->
+<!-- src: packages/transport-http/src/create-dispatcher.ts:38, packages/transport-http/src/create-dispatcher.ts:43-53, packages/transport-http/src/create-dispatcher.ts:54-63, packages/transport-http/src/serve-request.ts:210-217, packages/transport-http/src/serve-request.ts:221-226, packages/transport-http/src/serve-request.ts:228-241, packages/transport-http/src/carries-ticket.ts:6-16, packages/transport-http/src/body-limit.ts:24-28, packages/transport-http/src/body-limit.ts:34-37, packages/transport-http/src/body-limit.ts:41-50, packages/transport-http/src/body-limit.ts:51-55, packages/transport-http/src/body-limit.ts:67-69 -->
 
 ## Settings and limits
 
@@ -95,7 +95,7 @@ flowchart TD
 - `maxBodyBytesInFlight`: option of the HTTP host, value at least `maxBodyBytes`, default the larger of `67108864` (64 MiB) and `4` times `maxBodyBytes`; bytes read at once on the TCP listener.
 - The `Retry-After` header of `1` second on the shutdown answer and on the two body budget answers; fixed.
 
-<!-- src: packages/transport-http/src/default-max-body-bytes.ts:2, packages/transport-http/src/host-bounds.ts:20-22, packages/transport-http/src/host-bounds.ts:37, packages/transport-http/src/host-bounds.ts:48, packages/transport-http/src/host-bounds.ts:53-55, packages/transport-http/src/http-host-options.ts:33, packages/transport-http/src/body-limit.ts:4-9, packages/transport-http/src/create-dispatcher.ts:54-63, packages/transport-http/src/serve-request.ts:226-232, packages/transport-http/test/host-bounds.test.ts:59-61 -->
+<!-- src: packages/transport-http/src/default-max-body-bytes.ts:2, packages/transport-http/src/host-bounds.ts:20-22, packages/transport-http/src/host-bounds.ts:37, packages/transport-http/src/host-bounds.ts:48, packages/transport-http/src/host-bounds.ts:53-55, packages/transport-http/src/http-host-options.ts:33, packages/transport-http/src/body-limit.ts:4-9, packages/transport-http/src/create-dispatcher.ts:54-63, packages/transport-http/src/serve-request.ts:231-237, packages/transport-http/test/host-bounds.test.ts:59-61 -->
 
 ## Where to go next
 

@@ -4,7 +4,7 @@
 
 An upgrade request that offers a served subprotocol becomes a WebSocket connection; other upgrade requests are refused.
 
-<!-- src: packages/transport-http/src/serve-request.ts:318-320, packages/transport-http/src/dispatch-upgrade.ts:29-90 -->
+<!-- src: packages/transport-http/src/serve-request.ts:323-325, packages/transport-http/src/dispatch-upgrade.ts:29-90 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md), [Route the request](route-the-request.md).
 

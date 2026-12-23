@@ -10890,6 +10890,9 @@ raise `maxBodyBytes` for that action's transports.
   (a revoked key within one revalidation interval, the session's expiry), at `host.live.maxDurationMs`
   and, for an event stream, at stop (WP-180). Any other counted body (a JSON-lines batch) drains at
   stop and is cut one revalidation interval after its session ended.
+  A `HEAD` request opens no stream (added 2026-12-23): the host answers a `HEAD` that a route counts
+  as a stream 405 `core.unsupported` with the `Allow` list `GET, POST, PUT, PATCH, DELETE, OPTIONS,
+  QUERY`, after the stream origin check and before it takes a slot, and the route does not run.
 - A forwarded entry, the address a trusted proxy names for the client (section 16.4.10), is read as
   follows (added 2026-11-12). An entry with a port (`203.0.113.7:51234`) or in brackets
   (`[2001:db8::1]`, `[2001:db8::1]:443`) is read as its address (a port of 1 to 5 digits, at most

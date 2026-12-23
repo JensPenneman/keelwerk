@@ -14,7 +14,7 @@
 
 The deployment's HTTP host: it serves the invocation protocol, health and readiness probes, server-sent event streams and live WebSockets, and mounts the routes of other transports.
 
-<!-- src: packages/transport-http/src/http-host.ts:9-22, packages/transport-http/src/serve-request.ts:45-82 -->
+<!-- src: packages/transport-http/src/http-host.ts:9-22, packages/transport-http/src/serve-request.ts:46-83 -->
 
 ## Why use it
 
@@ -42,9 +42,9 @@ The deployment's HTTP host: it serves the invocation protocol, health and readin
 | `GET /_keelwerk/v1/live` as a WebSocket upgrade                  | A `keelwerk.live.v1` socket.                                                                       | `core.not_found`, `core.quota_exceeded`, `core.concurrency_limited`, `core.malformed_request`, `core.csrf`; `core.unsupported` for a plain `GET` |
 | `GET /_keelwerk/health`                                          | 200 with `{ "status": "ok" }`, without a session.                                                  | none                                                                                                                                             |
 | `GET /_keelwerk/ready`                                           | 200 with `{ "status": "ready" }`, or 503 with `{ "status": "unavailable" }`.                       | `core.unavailable`                                                                                                                               |
-| A path a mount covers                                            | The answer of the transport that registered the mount.                                             | `core.not_found` when no mount covers the path                                                                                                   |
+| A path a mount covers                                            | The answer of the transport that registered the mount.                                             | `core.not_found` when no mount covers the path; `core.unsupported` (405) for a `HEAD` the route counts as a stream                               |
 
-<!-- src: packages/transport-http/src/serve-request.ts:45-82, packages/transport-http/src/serve-request.ts:85-94, packages/transport-http/src/invoke-endpoint.ts:10-29, packages/transport-http/src/batch-endpoint.ts:11-50, packages/transport-http/src/subscribe-endpoint.ts:25-60, packages/transport-http/src/surface-endpoint.ts:16-32, packages/transport-http/src/capabilities-endpoint.ts:8-19, packages/transport-http/src/dispatch-upgrade.ts:29-90, packages/transport-http/src/create-dispatcher.ts:28-37 -->
+<!-- src: packages/transport-http/src/serve-request.ts:46-83, packages/transport-http/src/serve-request.ts:86-95, packages/transport-http/src/serve-request.ts:130-132, packages/transport-http/src/invoke-endpoint.ts:10-29, packages/transport-http/src/batch-endpoint.ts:11-50, packages/transport-http/src/subscribe-endpoint.ts:25-60, packages/transport-http/src/surface-endpoint.ts:16-32, packages/transport-http/src/capabilities-endpoint.ts:8-19, packages/transport-http/src/dispatch-upgrade.ts:29-90, packages/transport-http/src/create-dispatcher.ts:28-37 -->
 
 <!-- table:end -->
 
@@ -100,7 +100,7 @@ httpHost({
 | [Check the origin of a request](docs/flows/check-the-origin-of-a-request.md)                   | A request reaches the origin check            | 5: 2 refused, 3 other       |
 | [Read a request body within its limits](docs/flows/read-a-request-body-within-its-limits.md)   | A request with a body is read                 | 6: 2 ok, 4 refused          |
 | [Add a mount](docs/flows/add-a-mount.md)                                                       | A transport calls host.route                  | 4: 1 ok, 3 refused          |
-| [Hold a stream slot for a route](docs/flows/hold-a-stream-slot-for-a-route.md)                 | A route counted as a stream is served         | 7: 4 ok, 2 refused, 1 other |
+| [Hold a stream slot for a route](docs/flows/hold-a-stream-slot-for-a-route.md)                 | A route counted as a stream is served         | 8: 4 ok, 3 refused, 1 other |
 | [End a stream the host serves](docs/flows/end-a-stream-the-host-serves.md)                     | The host holds a wrapped stream body          | 8: 2 ok, 1 refused, 5 other |
 | [Accept a live socket](docs/flows/accept-a-live-socket.md)                                     | A client upgrades to keelwerk.live.v1         | 5: 1 ok, 4 refused          |
 | [Serve a live socket](docs/flows/serve-a-live-socket.md)                                       | A live socket is accepted                     | 8: 1 ok, 2 refused, 5 other |
@@ -143,6 +143,7 @@ This package declares no error codes of its own; it answers with keelwerk's core
 | `core.quota_exceeded`      | 429  | A bound of the host is full; too many invokes wait on a socket.                     | [Hold a stream slot for a route](docs/flows/hold-a-stream-slot-for-a-route.md), [Accept a live socket](docs/flows/accept-a-live-socket.md), [Serve a live socket](docs/flows/serve-a-live-socket.md)                                         |
 | `core.unauthenticated`     | 401  | A chunk reaches the host after the session expired.                                 | [End a stream the host serves](docs/flows/end-a-stream-the-host-serves.md)                                                                                                                                                                   |
 | `core.unavailable`         | 503  | The host stops; the body budget is full; the ready check fails.                     | [Handle a request at the host](docs/flows/handle-a-request-at-the-host.md), [Answer a readiness probe](docs/flows/answer-a-readiness-probe.md), [Read a request body within its limits](docs/flows/read-a-request-body-within-its-limits.md) |
+| `core.unsupported`         | 405  | A `HEAD` request reaches a route that counts it as a stream.                        | [Hold a stream slot for a route](docs/flows/hold-a-stream-slot-for-a-route.md)                                                                                                                                                               |
 
 <!-- table:end -->
 

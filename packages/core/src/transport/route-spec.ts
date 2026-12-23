@@ -16,6 +16,8 @@ export interface RouteSpec {
    * already read and not available) and the path relative to the mount, as `HttpContext.path`. Must be
    * pure and synchronous; a throw answers 500 `core.internal` and the handler does not run.
    * Absent: `asksForEventStream(request)`, so server-sent events need no declaration.
+   * A `HEAD` request for which the predicate is true opens no stream: the host answers it 405 `core.unsupported`
+   * before any slot is taken, and the handler does not run.
    * A route that answers a stream (see the host's stream rule) to a request its predicate refused
    * is answered 500 `core.internal` and its body is cancelled.
    */

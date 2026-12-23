@@ -4,7 +4,7 @@
 
 A path under the protocol base names one endpoint of the invocation protocol; an unknown path or a wrong method is refused.
 
-<!-- src: packages/transport-http/src/serve-request.ts:45-82 -->
+<!-- src: packages/transport-http/src/serve-request.ts:46-83 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md), [Route the request](route-the-request.md).
 
@@ -68,7 +68,7 @@ Links in the diagram: [Read the invoke request](read-the-invoke-request.md), [An
 | E3 | `core.unsupported` | A protocol route receives a method it does not take. | 405 with an `Allow` header naming the methods the route takes; message `Use <allow> on this endpoint.` | [errors.test.ts](../../packages/transport-http/test/errors.test.ts): "answers 405 for a wrong method and 404 for an unknown endpoint" |
 | E4 | `continues` | The route takes the method. | No answer is sent here; the endpoint's page gives it. | none |
 
-<!-- src: packages/transport-http/src/serve-request.ts:70-73, packages/transport-http/src/serve-request.ts:58-62, packages/transport-http/test/live-socket-origin.test.ts:93, packages/transport-http/src/serve-request.ts:34-43, packages/transport-http/src/serve-request.ts:52, packages/transport-http/src/serve-request.ts:55, packages/transport-http/src/serve-request.ts:67, packages/transport-http/src/serve-request.ts:70, packages/transport-http/src/serve-request.ts:73, packages/transport-http/test/errors.test.ts:142 -->
+<!-- src: packages/transport-http/src/serve-request.ts:71-74, packages/transport-http/src/serve-request.ts:59-63, packages/transport-http/test/live-socket-origin.test.ts:93, packages/transport-http/src/serve-request.ts:35-44, packages/transport-http/src/serve-request.ts:53, packages/transport-http/src/serve-request.ts:56, packages/transport-http/src/serve-request.ts:68, packages/transport-http/src/serve-request.ts:71, packages/transport-http/src/serve-request.ts:74, packages/transport-http/test/errors.test.ts:142 -->
 
 ## Steps
 
@@ -83,13 +83,13 @@ Links in the diagram: [Read the invoke request](read-the-invoke-request.md), [An
 - **S9** The subscription is answered on the linked page.
 - **S10** `/surface` and `/capabilities` are answered on the linked page.
 
-<!-- src: packages/transport-http/src/serve-request.ts:45-82, packages/transport-http/src/batch-endpoint.ts:11-14, packages/transport-http/src/subscribe-endpoint.ts:25-52 -->
+<!-- src: packages/transport-http/src/serve-request.ts:46-83, packages/transport-http/src/batch-endpoint.ts:11-14, packages/transport-http/src/subscribe-endpoint.ts:25-52 -->
 
 ## Settings and limits
 
 No setting or fixed limit shapes this flow.
 
-<!-- src: packages/transport-http/src/serve-request.ts:45-82 -->
+<!-- src: packages/transport-http/src/serve-request.ts:46-83 -->
 
 ## Where to go next
 
