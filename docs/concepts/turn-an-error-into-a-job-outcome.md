@@ -65,7 +65,7 @@ flowchart TD
 
 - **S1** What reaches storage is a closed projection: kind, a core code or a code the module declares (else `core.<kind>`), the retry flags, and a fixed message. A command says `The command failed with <code>.`; a timer, schedule or hook names its subject.
 - **S2** An error that is no keelwerk error becomes `internal`, and what is stored is only the title `Internal server error.`, with no details, issues or rules; the original message is not stored.
-- **S3** The recorded failure of the job's own receipt, answered again by the command, is not judged. The job ends `failed` with that error at once, also when its code is `core.job_lease_lost` (see [Take and run a job batch](take-and-run-a-job-batch.md), S11). This holds for a core code and for one the action declares; a recorded code the module no longer declares is projected again as `core.<kind>`.
+- **S3** The recorded failure of the job's own receipt, answered again by the command, is not judged. The job ends `failed` with that error at once, also when its code is `core.job_lease_lost` (see [Take and run a job batch](take-and-run-a-job-batch.md), S11). This holds for a code with the `core.` prefix and for one the action declares.
 - **S4** `jobLeaseLost` is `unavailable`, not retryable. It aborts the attempt and fails the completion unit, so a worker that lost its lease completes nothing.
 - **S5** `unavailable` retries. `rate_limited` and `conflict` retry only when the error says `retryable`. Every other kind gives up at once.
 - **S6** `retryDelay` answers no delay once the attempt count reaches the limit. A job with no policy has 3 attempts, two retries.
