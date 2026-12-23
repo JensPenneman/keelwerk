@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/JensPenneman/keelwerk/compare/v0.6.1...v0.7.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** JobStore gains the required member keptForPrincipals (14.7.5); a custom job store implements it.
+
+### Bug Fixes
+
+* **core:** destroy the secret keys of the jobs the erasure's purge keeps ([0e0c615](https://github.com/JensPenneman/keelwerk/commit/0e0c615b70b7db805ed4351b58ff9be79b12888c))
+* **data:** release a FIFO key only after every purged job is gone in the memory job store ([57e8fd2](https://github.com/JensPenneman/keelwerk/commit/57e8fd21290cf7326df32d5b17a662420cdf006b))
+* **deps:** bump hono from 4.13.26 to 4.13.28 ([a356fc8](https://github.com/JensPenneman/keelwerk/commit/a356fc8507a562d5e7bb071324ad8d558260e52d))
+
 ## [0.6.1](https://github.com/JensPenneman/keelwerk/compare/v0.6.0...v0.6.1) (2026-12-23)
 
 
