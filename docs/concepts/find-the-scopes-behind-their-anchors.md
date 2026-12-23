@@ -40,10 +40,10 @@ flowchart TD
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
 | E1 | `ok` | There is no sink, no sink holds an anchor, or every anchored scope has a head at or past its newest anchor. | An empty list. | [anchors-restore.test.ts](../../packages/testing/test/kernel/anchors-restore.test.ts): "connect and verification name the rewound scope" |
-| E2 | `ok` | At least one scope has a head below its newest anchor. | The ids of those scopes. The caller logs them; `keelwerk doctor` lists them and `keelwerk db verify` fails on them. | [anchors-restore.test.ts](../../packages/testing/test/kernel/anchors-restore.test.ts): "connect and verification name the rewound scope"; [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a chain with its anchors verifies; a forged hash, a missing position and a head behind the anchor are named" |
+| E2 | `ok` | At least one scope has a head below its newest anchor. | The ids of those scopes. The caller logs them; `keelwerk doctor` lists them and `keelwerk db verify` fails on them. | [anchors-restore.test.ts](../../packages/testing/test/kernel/anchors-restore.test.ts): "connect and verification name the rewound scope"; [anchors-verify.test.ts](../../packages/testing/test/kernel/anchors-verify.test.ts): "a newest anchor past the head is missing and behind" |
 | E3 | `passed through` | A sink cannot be read, or the lookup of the scopes or a head read fails. | The error of the failed part, unchanged. | `packages/core/src/anchors/connect-rewind-check.ts:16-33` |
 
-<!-- src: packages/core/src/anchors/connect-rewind-check.ts:16-18, packages/core/src/anchors/connect-rewind-check.ts:19-32, packages/core/src/anchors/newest-anchors.ts:7-12, packages/testing/test/kernel/anchors-restore.test.ts:65, packages/testing/test/kernel/anchors-verify.test.ts:7 -->
+<!-- src: packages/core/src/anchors/connect-rewind-check.ts:16-18, packages/core/src/anchors/connect-rewind-check.ts:19-32, packages/core/src/anchors/newest-anchors.ts:7-12, packages/testing/test/kernel/anchors-restore.test.ts:65, packages/testing/test/kernel/anchors-verify.test.ts:93 -->
 
 ## Steps
 

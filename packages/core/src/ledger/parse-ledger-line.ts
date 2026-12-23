@@ -120,8 +120,7 @@ function keyTombstoneOf(value: Record<string, unknown>): LedgerRecord | undefine
  * One line of the ledger as a record this release knows. `undefined` for a line that is not JSON,
  * for JSON that is not an object, for a type this release does not know and for a known type with a
  * member missing, so a new record type needs no format change (S-34). What such a line means to a
- * read is `readLedger`'s rule: a type it does not know is skipped, and from a file's first write
- * mark on any other such line refuses the read unless it is the torn end of a write.
+ * read is `readLedger`'s rule.
  */
 export function parseLedgerLine(line: string): LedgerRecord | undefined {
   let value: unknown;
