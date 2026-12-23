@@ -71,5 +71,28 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
       expect(await finish(running, 'w1', { kind: 'dead', error: down })).toBe(true);
       expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
     });
+
+    test('a job of the principal given back after the purge read it is answered as available', async () => {
+      await enqueue([by('gone', 1)]);
+      const running = only(await take('w1', { limit: 1 }));
+      expect((await purgeThenKept(['gone'])).purged).toEqual([]);
+      const back = await subject.run({ level: 'namespace', reason: 'conformance' }, (unit) =>
+        unit.jobs.release([running.attempt], 'w1'),
+      );
+      expect(back).toEqual([running.attempt]);
+      expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
+    });
+
+    test('a FIFO follower of the principal that a commit queued after the purge read it is answered as waiting', async () => {
+      const lane = { key: { value: 'k', onConflict: 'append' }, ordering: 'fifo-per-key' } as const;
+      await enqueue([by('gone', 1, lane)]);
+      only(await take('w1', { limit: 1 }));
+      expect((await purgeThenKept(['gone'])).purged).toEqual([]);
+      await enqueue([by('gone', 2, lane)]);
+      expect(await kept(['gone'])).toEqual([
+        { queue: 'commands', run: { action: 'a', input: 1 } },
+        { queue: 'commands', run: { action: 'a', input: 2 } },
+      ]);
+    });
   });
 }
