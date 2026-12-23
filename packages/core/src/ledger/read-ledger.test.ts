@@ -1,4 +1,4 @@
-import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -253,5 +253,23 @@ describe('a broken line that is not the torn end of a write (WP-81)', () => {
       code: 'core.internal',
       message: expect.stringContaining('(line 3)'),
     });
+  });
+});
+
+describe('what a read does not take for a generation or for a missing file', () => {
+  test.each(['ledger.log.03', 'ledgerXlog.7', 'ledger.log.99999999999999999999'])(
+    'the name %s beside generation 2 is no generation',
+    async (stray) => {
+      const directory = await directoryIn();
+      for (const name of ['ledger.log', 'ledger.log.2', stray])
+        await writeFile(join(directory, name), '');
+      expect(await newestLedgerGeneration(join(directory, 'ledger.log'))).toBe(2);
+    },
+  );
+
+  test('a file that cannot be opened for another reason than its absence rejects the read', async () => {
+    const path = join(await directoryIn(), 'ledger.log');
+    await symlink('ledger.log', path);
+    await expect(read(path)).rejects.toMatchObject({ code: 'ELOOP' });
   });
 });

@@ -218,4 +218,39 @@ describe('the sweep of the newest anchors (decision 454)', () => {
     });
     expect(counts).toEqual({ readAll: 2, head: 0 });
   });
+
+  test('a mismatch at the scope newest anchor reads no head', async () => {
+    const { adapter, r1, r2 } = await twoStreams();
+    const sink = arraySink();
+    sink.records.push(r1, { ...r2, hash: 'f'.repeat(64) });
+    const { counted, counts } = counting(adapter);
+    expect((await verifyAnchors([sink], targetsOf(counted))).findings).toEqual([
+      expect.objectContaining({ kind: 'mismatch', position: r2.position }),
+    ]);
+    expect(counts).toEqual({ readAll: 2, head: 0 });
+  });
+
+  test('a scope restored to before its first event is behind with a null head', async () => {
+    const { r1, r2 } = await twoStreams();
+    const sink = arraySink();
+    sink.records.push(r1, r2);
+    expect((await verifyAnchors([sink], targetsOf(open()))).findings).toEqual([
+      expect.objectContaining({ kind: 'missing', position: r1.position }),
+      expect.objectContaining({ kind: 'missing', position: r2.position }),
+      { kind: 'behind', scopeId: tenantId, head: null, newest: r2.position },
+    ]);
+  });
+
+  test('a hash that two of three sinks hold at one position is compared once', async () => {
+    const { adapter, r1 } = await twoStreams();
+    const [a, b, c] = [arraySink(), arraySink(), arraySink()];
+    a.records.push(r1);
+    b.records.push({ ...r1, hash: 'f'.repeat(64) });
+    c.records.push({ ...r1, hash: 'f'.repeat(64) });
+    const verdict = await verifyAnchors([a, b, c], targetsOf(adapter));
+    expect(verdict.checked).toBe(2);
+    expect(verdict.findings).toEqual([
+      expect.objectContaining({ kind: 'mismatch', anchoredHash: 'f'.repeat(64) }),
+    ]);
+  });
 });
