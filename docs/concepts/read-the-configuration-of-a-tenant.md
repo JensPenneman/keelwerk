@@ -53,17 +53,17 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md), [Read
 
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
-| E1 | `core.forbidden` | No rule on the module's `config` entity allows `get` for the caller. | 403. | [tenant-config.test.ts](../../packages/testing/test/kernel/tenant-config.test.ts): "a user without the rule is forbidden" |
+| E1 | `core.forbidden` | No rule on the module's `config` entity allows `get` to the caller for every row, or a deny there can hold. | 403. | [tenant-config.test.ts](../../packages/testing/test/kernel/tenant-config.test.ts): "a user without the rule is forbidden" |
 | E2 | `core.internal` | The stored values, over the defaults, break the module's shape, or the shape is asynchronous. | 500 naming the module, such as `The stored configuration of module "<module>" is not valid.` | [module-config-of.test.ts](../../packages/core/src/invoker/module-config-of.test.ts): "stored values the shape rejects are internal and name the module, never returned raw"; [module-config-of.test.ts](../../packages/core/src/invoker/module-config-of.test.ts): "an asynchronous config shape is internal" |
 | E3 | `core.internal` | The read gets no settings of the module. | 500: `"<module>.config.get" has no configuration to read.` | [config-actions.test.ts](../../packages/core/src/generated-actions/config-actions.test.ts): "a read without a config is internal"; [config-actions.test.ts](../../packages/core/src/generated-actions/config-actions.test.ts): "a read of an entity without a config shape is internal" |
 | E4 | `ok` | The values fit the shape. | 200 with `values`: every setting that has a value, each set secret as `kw:withheld`. | [tenant-config.test.ts](../../packages/testing/test/kernel/tenant-config.test.ts): "config.get withholds a set secret and the stored row holds a kwc1 tenant text"; [tenant-config-repeat.test.ts](../../packages/testing/test/kernel/tenant-config-repeat.test.ts): "two tenants with one command id both store their values and each reads only its own" |
 
-<!-- src: packages/core/src/dsl/config-entity.ts:38-55, packages/core/src/invoker/module-config-of.ts:14-25, packages/core/src/generated-actions/config-get.ts:9-16, packages/core/src/model/config-view.ts:20-30, packages/testing/test/kernel/tenant-config.test.ts:132, packages/core/src/invoker/module-config-of.test.ts:30, packages/core/src/invoker/module-config-of.test.ts:45, packages/core/src/generated-actions/config-actions.test.ts:74, packages/core/src/generated-actions/config-actions.test.ts:82, packages/testing/test/kernel/tenant-config.test.ts:52, packages/testing/test/kernel/tenant-config-repeat.test.ts:23 -->
+<!-- src: packages/core/src/dsl/config-entity.ts:38-55, packages/core/src/invoker/module-config-of.ts:14-25, packages/core/src/generated-actions/config-get.ts:9-16, packages/core/src/model/config-view.ts:20-30, packages/core/src/authorization/evaluate-gate.ts:20-28, packages/testing/test/kernel/tenant-config.test.ts:132, packages/core/src/invoker/module-config-of.test.ts:30, packages/core/src/invoker/module-config-of.test.ts:45, packages/core/src/generated-actions/config-actions.test.ts:74, packages/core/src/generated-actions/config-actions.test.ts:82, packages/testing/test/kernel/tenant-config.test.ts:52, packages/testing/test/kernel/tenant-config-repeat.test.ts:23 -->
 
 ## Steps
 
 - **S1** The session opens and the call is admitted, as for every action call. The action takes no input and runs in a tenant only.
-- **S2** The rules on the module's `config` entity decide the call; the core declares none.
+- **S2** Only rules on the module's `config` entity decide; the core declares none. An allow with a row condition or fields counts for nothing; a deny that can hold refuses.
 - **S3** The read runs as a generated read, in a read-only unit of the tenant.
 - **S4** The tenant's scope holds each module's settings with the tenant's members over the backend's. They are checked against the shape, which fills its defaults.
 - **S5** The invoker hands every read the settings of its scope, so only a read without them ends here.

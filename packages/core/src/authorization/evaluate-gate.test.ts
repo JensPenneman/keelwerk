@@ -58,6 +58,34 @@ describe('evaluateGate', () => {
     expect(evaluateGate({ rules: [never], action: read, context: context() }).allowed).toBe(false);
   });
 
+  test('a config action counts an allow that covers every row and lists no fields, and every deny that can hold', () => {
+    const set = entityAction('set', { generated: 'configSet', kind: 'command', instance: false });
+    const get = entityAction('get', { generated: 'configGet', kind: 'query' });
+    const allow = rule({ id: 'a', effect: 'allow', actions: ['get', 'set'] });
+    const some = rule({ id: 'b', effect: 'allow', where: () => ({ status: 'draft' }) });
+    const checked = rule({ id: 'c', effect: 'allow', check: () => ({ status: 'draft' }) });
+    const listed = rule({ id: 'd', effect: 'allow', actions: ['set'], fields: ['title'] });
+    const deny = rule({ id: 'e', effect: 'deny', where: () => ({ status: 'x' }), reason: 'No.' });
+    const none = rule({ id: 'f', effect: 'deny', where: () => false, reason: 'Never.' });
+    const allowed = (action: AuthorizedAction, ...rules: ReturnType<typeof rule>[]) =>
+      evaluateGate({ rules, action, context: context() }).allowed;
+    expect([allowed(set, allow), allowed(get, allow), allowed(set, allow, none)]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect([allowed(set, some), allowed(get, some), allowed(set, checked)]).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect([allowed(get, checked), allowed(set, listed), allowed(set, allow, deny)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   test('module-level actions need an allow whose when holds and no deny whose when holds', () => {
     const action = moduleAction('auth', 'login');
     const allow = rule({

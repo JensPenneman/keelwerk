@@ -1,9 +1,11 @@
+import type { Condition } from '../conditions/condition.ts';
 import type { RuleMatch } from '../errors/rule-match.ts';
 import type { GateInput } from './gate-input.ts';
 import type { GateResult } from './gate-result.ts';
 import { isAlways } from './is-always.ts';
 import { isNever } from './is-never.ts';
 import { itemAction } from './item-action.ts';
+import type { NormalizedRule } from './normalized-rule.ts';
 import { operationOf } from './operation-of.ts';
 import { ownModuleRulePrefix } from './own-module-rule-prefix.ts';
 import { ruleApplies } from './rule-applies.ts';
@@ -13,6 +15,16 @@ import { selectRules } from './select-rules.ts';
 
 function refusal(reason: string): GateResult {
   return { allowed: false, rules: [], reason };
+}
+
+/**
+ * How a rule counts at the gate of a module's `config.get` or `config.set` (G10). Neither action
+ * tests a rule's row condition after the gate, so the gate decides alone: an allow counts only
+ * when it holds for every row and lists no fields, a deny unless it holds for no row.
+ */
+function configCount(rule: NormalizedRule, condition: Condition): boolean {
+  if (rule.effect === 'deny') return !isNever(condition);
+  return isAlways(condition) && (rule.fields === null || rule.fields.size === 0);
 }
 
 /** A batch `set` passes the gate when some operation it batches does; each item is authorized later against its own. */
@@ -37,7 +49,8 @@ function gateBatch(input: GateInput, evaluate: (input: GateInput) => GateResult)
  * by operator principals only, a backend-scope action from the backend or one of its tenants, and a
  * principal resolved in one tenant does not act in another), then the rules. A public action needs
  * no rule. Module-level actions need an allow whose `when` holds and no deny whose `when` holds;
- * entity actions need an allow that is not `never` and no deny that covers every row.
+ * entity actions need an allow that is not `never` and no deny that covers every row, and the config
+ * actions an allow that covers every row and no deny that can hold (`configCount`).
  */
 export function evaluateGate(input: GateInput): GateResult {
   if (input.action.generated === 'set') return gateBatch(input, evaluateGate);
@@ -68,6 +81,7 @@ export function evaluateGate(input: GateInput): GateResult {
   }
   const selected = selectRules(rules, action, context, transport, input.input);
   const create = operationOf(action) === 'create';
+  const config = action.generated === 'configGet' || action.generated === 'configSet';
   const allows: RuleMatch[] = [];
   const denies: { readonly match: RuleMatch; readonly reason: string | undefined }[] = [];
   for (const rule of selected) {
@@ -79,7 +93,11 @@ export function evaluateGate(input: GateInput): GateResult {
     const { where, check } = ruleConditions(rule, context);
     // A create is judged by the row it produces, `check ?? where`, as its plan is.
     const created = create ? (check ?? where) : where;
-    if (rule.effect === 'allow') {
+    if (config) {
+      if (!configCount(rule, created)) continue;
+      if (rule.effect === 'allow') allows.push({ id: rule.id, effect: 'allow' });
+      else denies.push({ match: { id: rule.id, effect: 'deny' }, reason: rule.reason });
+    } else if (rule.effect === 'allow') {
       if (!isNever(created) && !(!create && check !== null && isNever(check))) {
         allows.push({ id: rule.id, effect: 'allow' });
       }

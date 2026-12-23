@@ -2071,11 +2071,14 @@ As built in M2 (added 2026-12-23, register entry 498). A base that declares `con
 config shape gains the tenant-level entity `config` (prefix `cfg_` and the module id, one notice row
 per tenant, every generated action off), and `defineModuleBase` refuses an own entity of that name
 with `configEntityTaken`. The registry mounts `<module>.config.get` as a tenant query and
-`<module>.config.set` as a tenant command, both decided by ordinary rules on that entity; `core` has
-neither. A set first stores the given members in `core.tenantConfig`, one row per module, backend
-and tenant, through the control command `tenantConfig.put`: a member the shape lacks, a secret that
-is not a text and merged values (the backend's, the row's, the given ones) that the shape rejects
-are `validation`; each secret member is sealed under the tenant's key as
+`<module>.config.set` as a tenant command, both decided at the gate by the rules on that entity;
+`core` has neither. Neither action tests a row condition after the gate, so an allow counts only
+when its condition (for `set`, its `check` if it has one) holds for every row and it lists no
+fields, and a deny refuses unless it holds for no row. A set first stores the given members in
+`core.tenantConfig`, one row per module, backend and tenant, through the control command
+`tenantConfig.put`: a member the shape lacks, a secret that is not a text and merged values (the
+backend's, the row's, the given ones) that the shape rejects are `validation`; each secret member is
+sealed under the tenant's key as
 `kwc1.<backend>.<tenant>.<module>.<field>.<keyVersion>.<nonce>.<ct>` (golden vector committed); a
 row changed since its read is `conflict`. The control step's command id is
 `kernel:config:<sha-256 of tenant and command id>:put`, and its fingerprint is `{ module, values }`
@@ -2086,9 +2089,9 @@ and one `config.changed` that names the members and the revision, never a value,
 own: a failure after the store leaves the values stored, and a repeat with the same command id and
 values finishes the call. A tenant scope reads its members over the backend's, module by module, in
 the invoker, `explain` and effect executors (`core` is never merged), and `config.get` answers that
-view with each set secret as `kw:withheld`. A backend's configuration is still set at creation
-only, a rerun of a tenant's `onTenantCreated` hook reads the backend's values only, and the REST
-transport serves no route for the two actions yet.
+view with each set secret as `kw:withheld`. A backend's configuration is still set at creation only,
+a rerun of a tenant's `onTenantCreated` hook reads the backend's values only, and the REST transport
+serves no route for the two actions yet.
 
 ## 6. Entities
 
