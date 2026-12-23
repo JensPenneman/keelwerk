@@ -54,10 +54,10 @@ flowchart TD
 
 - **S1** A configuration text starts with `kwc1.`. Any other reference is read as a sealed value `kwv1.<key id>.<nonce>.<ciphertext>`.
 - **S2** The text names a backend, and a tenant's text names the tenant after it. That scope's key is looked up and never created; a missing key is a gone secret.
-- **S3** A text that is malformed (neither 7 nor 8 parts), of another key version, tampered with or bound to another place does not open.
+- **S3** A malformed text, another key version, or a changed tenant, module, member or ciphertext does not open. A tenant text's backend part is checked by the asking module's scope check.
 - **S4** A sealed value opens through the unit's key store with the binding the caller expects. The log line carries the reason and, for a sealed value, the key id.
 
-<!-- src: packages/core/src/keys/config-secrets.ts:62-64, packages/core/src/keys/parse-sealed-value-text.ts:4-13, packages/core/src/keys/config-secrets.ts:15-18, packages/core/src/keys/create-key-service.ts:143-148, packages/core/src/keys/config-secrets.ts:66-100, packages/core/src/keys/create-key-service.ts:176-180 -->
+<!-- src: packages/core/src/keys/config-secrets.ts:62-64, packages/core/src/keys/parse-sealed-value-text.ts:4-13, packages/core/src/keys/config-secrets.ts:15-18, packages/core/src/keys/create-key-service.ts:143-148, packages/core/src/keys/config-secrets.ts:66-100, packages/core/src/keys/config-secrets.ts:20-25, packages/core/src/interpreter/answer-secret.ts:23-30, packages/core/src/executors/executor-secrets.ts:64-70, packages/core/src/interpreter/answer-secret.test.ts:47, packages/core/src/keys/create-key-service.ts:176-180 -->
 
 ## Settings and limits
 
