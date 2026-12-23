@@ -125,3 +125,28 @@ describe('the transport the command runner passes on', () => {
     expect(await transportOf({ transport: 'http' })).toBe('http');
   });
 });
+
+describe('the marks of a configSet the command runner passes on', () => {
+  beforeEach(() => {
+    vi.mocked(runCommand).mockClear();
+  });
+
+  test('the runner hands configStored, replayOnly and fingerprintMask to runCommand', async () => {
+    const fingerprintMask = (input: unknown) => input;
+    const handed = async (marks: object) => {
+      await createCommandRunner({ deploymentId: 'dep-1', behaviours: () => ({}) as never })(
+        runOf({ invocation: { requestId: 'req-1', carrier: {} }, ...marks }),
+      );
+      return vi.mocked(runCommand).mock.calls.at(-1)?.[0];
+    };
+    expect(await handed({ configStored: true, replayOnly: true, fingerprintMask })).toMatchObject({
+      configStored: true,
+      replayOnly: true,
+      fingerprintMask,
+    });
+    const bare = await handed({});
+    expect(bare).not.toHaveProperty('configStored');
+    expect(bare).not.toHaveProperty('replayOnly');
+    expect(bare).not.toHaveProperty('fingerprintMask');
+  });
+});

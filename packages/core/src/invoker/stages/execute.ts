@@ -16,6 +16,7 @@ import type { InvokerEnv } from '../invoker-env.ts';
 import { moduleConfigOf } from '../module-config-of.ts';
 import { requestInfoOf } from '../request-info-of.ts';
 import type { SessionDetails } from '../session-details.ts';
+import { storeTenantConfig } from './store-tenant-config.ts';
 import { targetOf } from './target-of.ts';
 import { withDeadline } from './with-deadline.ts';
 
@@ -65,6 +66,17 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
     const { options } = env;
     const { capabilities } = target.handle;
     const backendNamespace = (details.resolved.backendTarget ?? target).namespace;
+    const stored =
+      action.generated === 'configSet'
+        ? await storeTenantConfig(env, {
+            action,
+            value: input.value,
+            invocation,
+            session,
+            target,
+            shape: configShapes?.get(action.module),
+          })
+        : undefined;
     const result = await withDeadline(
       (signal) =>
         commands({
@@ -93,6 +105,13 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
             ? {}
             : { concurrentUnits: capabilities.processes !== 'single' }),
           ...(options.quotas === undefined ? {} : { quotas: options.quotas }),
+          ...(stored === undefined
+            ? {}
+            : {
+                configStored: true,
+                fingerprintMask: stored.fingerprintMask,
+                ...(stored.replayOnly ? { replayOnly: true } : {}),
+              }),
         }),
       { command: true, ...(action.timeoutMs === undefined ? {} : { timeoutMs: action.timeoutMs }) },
     );
@@ -125,6 +144,7 @@ export async function execute(env: InvokerEnv, input: ExecuteInput): Promise<Exe
           action,
           input: input.value,
           principal: session.principal,
+          config: moduleConfigOf(configShapes, details.resolved.backendConfig),
           rules,
           epoch,
           ...(options.epochOf === undefined ? {} : { epochOf: options.epochOf }),

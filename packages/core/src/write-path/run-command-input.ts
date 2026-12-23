@@ -34,15 +34,17 @@ export interface RunCommandInput {
   /** What the receipt's fingerprint covers when it is not `input`: the client's own input, for a command whose `input` holds values sealed on the way in (S-109). */
   readonly fingerprintInput?: unknown;
   /**
-   * Set by the control path only: applied to `fingerprintInput ?? input` before both digests of the
+   * Set by the control path, and by the execute stage for `<module>.config.set`: applied to `fingerprintInput ?? input` before both digests of the
    * command, never to the 0.1.0 form of the fingerprint.
    */
   readonly fingerprintMask?: (input: unknown) => unknown;
   /** Set by the runtime's control path only: it alone may run `core.backend.create` and `core.tenant.create` (S-109). */
   readonly controlPath?: boolean;
+  /** Set from `CommandRun.configStored` (the execute stage stored a `configSet`'s values); it opens no other command and a nested command carries none. */
+  readonly configStored?: boolean;
   /** Set from `CommandRun.quotaChecked` (the runtime's routing checked `core.quota.set`); it opens no other command and a nested command carries none. */
   readonly quotaChecked?: boolean;
-  /** Set by the control path when it saw a live receipt and skipped its checks, and by the admission of a command with `prepare` (`admitPrepare`) when it found a finished one: the command must replay, never run, and a `perform` of its `prepare` starts no effect. If the receipt turns out to be gone (it expired before the claim, or before a `perform` had to start), the run is refused with a retryable `core.command_in_progress` and the retry takes the full path (S-111). */
+  /** Set by the control path when it saw a live receipt and skipped its checks, and by the admission of a command with `prepare` (`admitPrepare`) when it found a finished one: the command must replay, never run, and a `perform` of its `prepare` starts no effect. The execute stage sets it for `<module>.config.set` when it read a live receipt and skipped the store. If the receipt turns out to be gone (it expired before the claim, or before a `perform` had to start), the run is refused with a retryable `core.command_in_progress` and the retry takes the full path (S-111). */
   readonly replayOnly?: boolean;
   readonly principal: Principal;
   readonly request: RequestInfo;

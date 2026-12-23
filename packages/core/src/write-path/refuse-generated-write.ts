@@ -27,6 +27,11 @@ export function refuseGeneratedWrite(run: RunCommandInput, nested?: object): voi
       `"${action.ref}" runs only as a top-level command of an operator, which checks the dimension, the tenant and the bound and stores the canonical limit; use the operator socket, not a nested invoke.`,
     );
   }
+  if (action.generated === 'configSet' && (nested !== undefined || run.configStored !== true)) {
+    throw errors.forbidden(
+      `"${action.ref}" runs only as a top-level call, which stores the values in the control store before the notice is written.`,
+    );
+  }
   const moved = refusedPlacementChange(action.module, action.entity, action.generated, run.input);
   if (moved !== undefined) {
     throw new KeelwerkError({

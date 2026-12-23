@@ -56,6 +56,12 @@ export interface CommandRun {
   readonly namespaceOf?: (scope: StorageScope) => NamespaceRef;
   /** Set by the runtime's command routing only, for `core.quota.set` after its check ran: the write path refuses that command without it. It opens no other command. */
   readonly quotaChecked?: boolean;
+  /** Set by the execute stage only, after it stored a `configSet`'s values in the control store (or found a live receipt that answers the call); the write path refuses that command without it. It opens no other command. */
+  readonly configStored?: boolean;
+  /** Set by the execute stage for `<module>.config.set` when a live receipt answers the call: the command must replay, never run. */
+  readonly replayOnly?: boolean;
+  /** Withholds the secret members of the input from the receipt's digests; set by the execute stage for `<module>.config.set`. */
+  readonly fingerprintMask?: (input: unknown) => unknown;
   /** The resolved quota limits (12.2); absent: writes are counted, never refused. */
   readonly quotas?: QuotaLimits;
 }

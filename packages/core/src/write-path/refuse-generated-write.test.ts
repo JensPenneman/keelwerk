@@ -138,3 +138,45 @@ describe('writes only the control path makes', () => {
     ).rejects.toMatchObject({ kind: 'forbidden' });
   });
 });
+
+describe('the configuration of a tenant', () => {
+  const set = (over: object = {}) =>
+    ({
+      ...runOf('mail.config.set', 'mail.config', 'configSet', { values: {} }),
+      ...over,
+    }) as RunCommandInput;
+
+  it('refuses a configSet nested, whatever its marks say', () => {
+    expect(() => refuseGeneratedWrite({ ...set(), configStored: true }, {})).toThrowError(
+      expect.objectContaining({
+        kind: 'forbidden',
+        message: expect.stringContaining('top-level call'),
+      }),
+    );
+  });
+
+  it('refuses a configSet without configStored', () => {
+    expect(() => refuseGeneratedWrite(set())).toThrowError(
+      expect.objectContaining({ kind: 'forbidden' }),
+    );
+  });
+
+  it('lets a stored configSet through', () => {
+    expect(() => refuseGeneratedWrite({ ...set(), configStored: true })).not.toThrow();
+  });
+
+  it('opens no other command with configStored', () => {
+    expect(() =>
+      refuseGeneratedWrite({
+        ...runOf('core.quota.set', 'core.quota', undefined, { tenantId: 't' }),
+        configStored: true,
+      }),
+    ).toThrowError(expect.objectContaining({ kind: 'forbidden' }));
+    expect(() =>
+      refuseGeneratedWrite({
+        ...runOf('core.tenant.create', 'core.tenant', undefined, { name: 'x' }),
+        configStored: true,
+      }),
+    ).toThrowError(expect.objectContaining({ kind: 'forbidden' }));
+  });
+});

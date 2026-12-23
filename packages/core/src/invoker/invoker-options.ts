@@ -16,6 +16,7 @@ import type { ConcurrencyLeases } from '../quotas/concurrency-leases.ts';
 import type { QuotaLimits } from '../quotas/quota-limits.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { CommandRunner } from './command-runner.ts';
+import type { ControlTenantConfigs } from './control-tenant-configs.ts';
 import type { DecisionHook } from './decision-hook.ts';
 import type { InvokerApp } from './invoker-app.ts';
 import type { PlacementHandle } from './placement-handle.ts';
@@ -27,7 +28,7 @@ export interface InvokerOptions {
   /** The apps this process serves, by app id; 'core' serves deployment-level actions. */
   readonly apps: ReadonlyMap<string, InvokerApp>;
   readonly directory: ScopeLookup;
-  /** The connected placement of an id; undefined for one this process does not hold. */
+  /** The connected placement of a name; undefined for one this process does not hold. */
   readonly placement: (placementId: string) => PlacementHandle | undefined;
   /** The control store, where deployment-scope actions run. */
   readonly control?: ScopeTarget;
@@ -72,6 +73,8 @@ export interface InvokerOptions {
   readonly meter?: Meter;
   /** Counts requests (S-144); without it nothing is counted. */
   readonly apiUsage?: Pick<ControlApiUsage, 'record'>;
+  /** The tenant overrides in the control store (G10); without it `<module>.config.set` is `unavailable`. */
+  readonly tenantConfigs?: ControlTenantConfigs;
   /** The resolved quota limits (12.2); without it nothing is limited. */
   readonly quotas?: QuotaLimits;
   /**
