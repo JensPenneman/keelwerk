@@ -88,4 +88,30 @@ describe('a HEAD request to a route that counts it as a stream', () => {
       await get.closed;
     }
   });
+
+  test('in process: a HEAD the route counts without an event-stream Accept is answered 405 too', async () => {
+    const { host } = setup({ live: { maxStreamsPerPrincipal: 1 } });
+    let calls = 0;
+    host.route(
+      { app: 'library', transport: 'sse-test', prefix: '/events', streams: () => true },
+      async () => {
+        calls += 1;
+        return new Response(new ReadableStream<Uint8Array>(), {
+          headers: { 'content-type': 'text/event-stream' },
+        });
+      },
+    );
+    const send = (method: 'GET' | 'HEAD') =>
+      host.fetch(new Request('https://library.example/events/x', { method }), {
+        remoteAddress: '198.18.0.10',
+      });
+    const head = await send('HEAD');
+    expect([head.status, head.headers.get('allow'), calls]).toEqual([405, allow, 0]);
+    const next = await send('GET');
+    try {
+      expect(next.status).toBe(200);
+    } finally {
+      await next.body?.cancel();
+    }
+  });
 });
