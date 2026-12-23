@@ -191,6 +191,11 @@ export { byHostname } from './dsl/by-hostname.ts';
 export { byPath } from './dsl/by-path.ts';
 export { byScopeKey } from './dsl/by-scope-key.ts';
 export { cancelTimer } from './dsl/cancel-timer.ts';
+export type {
+  ConfigEntity,
+  ConfigNoticeFields,
+  ConfigNoticeGenerated,
+} from './dsl/config-entity.ts';
 export type { Contracts } from './dsl/contracts.ts';
 export { contracts } from './dsl/contracts.ts';
 export type { ApiVersionEntry, ApiVersionMap, ApiVersions } from './dsl/define-api-versions.ts';
@@ -344,6 +349,7 @@ export type { SettleOptions } from './dsl/settle-options.ts';
 export type { SystemReason } from './dsl/system.ts';
 export { system } from './dsl/system.ts';
 export { typedOutput } from './dsl/typed-output.ts';
+export type { WithConfigEntity } from './dsl/with-config-entity.ts';
 export type { AnyWithin, DeclarationSection, Within } from './dsl/within.ts';
 export { within } from './dsl/within.ts';
 export type { AdmissionInput, AdmissionRule } from './edge/admission-rule.ts';

@@ -1,4 +1,5 @@
 import type { HistoryEntry } from '../contexts/history-entry.ts';
+import type { Shape } from '../fields/shape.ts';
 import type { Id } from '../ids/id.ts';
 import type { WatchInput } from '../live/watch-input.ts';
 import type { Empty } from '../types/empty.ts';
@@ -6,6 +7,7 @@ import type { PageOutput, PartTypes, RowOutput } from './action-part.ts';
 import type { AllKeys } from './all-keys.ts';
 import type { AnyModule } from './any-module.ts';
 import type { ReadableRowAt } from './app-entities.ts';
+import type { ConfigActionLeaf } from './config-action-leaves.ts';
 import type { EntityNames } from './entities-of.ts';
 import type { EntityChange } from './entity-change.ts';
 import type { GeneratedActionNames, SetOperations } from './generated-action-names.ts';
@@ -166,7 +168,11 @@ type EntityActionDef<
   N extends string,
 > =
   N extends GeneratedActionNames<Ms, I, E>
-    ? GeneratedDef<N, Ms, I, E>
+    ? ById<Ms, I> extends {
+        readonly entities: { readonly [K in E]: { readonly config: infer C extends Shape } };
+      }
+      ? ConfigActionLeaf<N, C, I>
+      : GeneratedDef<N, Ms, I, E>
     : TypeAt<EntityActionDefs<Ms, I, E>, N>;
 
 type CommandsIn<Defs> = {
