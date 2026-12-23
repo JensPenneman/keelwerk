@@ -10,7 +10,8 @@ const { tenantA } = conformanceScopes;
 /**
  * `JobStore.replay`, `discard` and `bury` (9.5.4, 7.7) against the limits live jobs run under,
  * on the job store of every adapter: an available replay counts once in its lane, a buried job
- * keeps its group, and neither a discard nor a purge of a dead FIFO job frees a second job of its key.
+ * keeps its group, and neither a discard nor a purge of a dead FIFO job frees a second job of its key,
+ * while the purge of a live head, a scheduled one too, releases its follower.
  */
 export function jobDeadLetterLimitCases(subject: JobDeadLetterSubject): void {
   const {
@@ -26,6 +27,7 @@ export function jobDeadLetterLimitCases(subject: JobDeadLetterSubject): void {
     recordOf,
     stateOf,
     fifo,
+    now,
   } = jobDeadLetterKit(subject);
   const dead: JobOutcome = { kind: 'dead', error: failure('died') };
 
@@ -78,5 +80,21 @@ export function jobDeadLetterLimitCases(subject: JobDeadLetterSubject): void {
     expect((await recordOf(id)).kept).toBeNull();
     expect(await stateOf(follower)).toBe('waiting');
     expect(await take('w2')).toEqual([]);
+  });
+
+  test('the purge of a scheduled FIFO head releases its follower', async () => {
+    const gone = { resolver: 'conf', principalId: 'gone' };
+    const [head, follower] = await enqueue([
+      fifo(1, { principal: gone, runAt: now().add({ hours: 1 }) }),
+      fifo(2),
+    ]);
+    if (head === undefined || follower === undefined) throw new Error('no ids');
+    expect(await stateOf(head)).toBe('scheduled');
+    expect(await stateOf(follower)).toBe('waiting');
+    const purged = await subject.run(tenantA, (unit) =>
+      unit.jobs.purgeForPrincipals(['gone'], ['commands']),
+    );
+    expect(purged).toHaveLength(1);
+    expect(await stateOf(follower)).toBe('available');
   });
 }
