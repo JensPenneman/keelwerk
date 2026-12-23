@@ -230,3 +230,29 @@ describe('the notice of a set', () => {
     }
   });
 });
+
+describe('a secret member of a set', () => {
+  test('the withheld marker given back as a secret value is validation and keeps the stored secret', async () => {
+    const runtime = await boot();
+    const commandId = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+    const first = { greeting: 'a', signingKey: 'first-key' };
+    okValue(await setOf(runtime, 'acme', 'knobs', first, commandId(41)));
+    const read = okValue(await call(runtime, 'acme', 'knobs.config.get', {})) as {
+      values: Record<string, unknown>;
+    };
+    const refused = errorOf(
+      await setOf(runtime, 'acme', 'knobs', { ...read.values, greeting: 'b' }, commandId(42)),
+    );
+    expect(refused).toMatchObject({
+      kind: 'validation',
+      issues: [{ path: ['knobs', 'signingKey'] }],
+    });
+    const stored = await onlyRow(runtime);
+    expect(stored.row.version).toBe(1);
+    const sealed = (stored.row.values as { signingKey: string }).signingKey;
+    expect(await runtime.keys.reveal({} as never, { ref: sealed } as never, 'test')).toBe(
+      'first-key',
+    );
+    expect(await greetingOf(runtime, 'acme')).toBe('a');
+  });
+});

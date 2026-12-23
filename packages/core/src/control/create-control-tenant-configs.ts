@@ -1,6 +1,7 @@
 import { tenantConfig } from '../core-module/entities/tenant-config.ts';
 import { errors } from '../errors/errors.ts';
 import { unsealedCredentialMember } from '../fields/unsealed-credential-member.ts';
+import { withheldMember } from '../fields/withheld-member.ts';
 import type { Id } from '../ids/id.ts';
 import type {
   ControlTenantConfigs,
@@ -21,7 +22,10 @@ function isValues(value: unknown): value is Values {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Refuses a change that names the core, a member the shape lacks, a nested secret or a secret that is no text. */
+/**
+ * Refuses a change that names the core, a member the shape lacks, a nested secret, or a secret that
+ * is no text or is the marker `config.get` answers for a set secret (`withheldMember`).
+ */
 function checkMembers(change: TenantConfigChange): void {
   const { module, shape, values } = change;
   if (module === 'core') {
@@ -49,11 +53,9 @@ function checkMembers(change: TenantConfigChange): void {
     );
   }
   for (const [name, member] of Object.entries(shape.fields)) {
-    if (
-      member.kind === 'secret' &&
-      values[name] !== undefined &&
-      typeof values[name] !== 'string'
-    ) {
+    const value = values[name];
+    if (member.kind !== 'secret' || value === undefined) continue;
+    if (typeof value !== 'string' || value === withheldMember) {
       throw errors.validation(`${module}.${name} takes the secret's value.`, {
         issues: [{ path: [module, name], message: 'Expected the plain value of a secret.' }],
       });
