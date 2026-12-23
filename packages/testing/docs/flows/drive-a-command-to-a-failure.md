@@ -51,7 +51,7 @@ Links in the diagram: [Drive a command with answers](drive-a-command-with-answer
 | E3  | `refused at set-up` | The handler finishes without an error.                                                            | The test fails: "the handler was expected to fail".         | `packages/testing/src/drive/drive.ts:183` |
 | E4  | `refused at set-up` | The error is a keelwerk error with another code.                                                  | The test fails: the code found differs from the code given. | `packages/testing/src/drive/drive.ts:184` |
 
-<!-- src: packages/testing/src/drive/drive.ts:182-184, packages/testing/test/drive.test.ts:46, packages/testing/test/drive.test.ts:52 -->
+<!-- src: packages/testing/src/drive/drive.ts:182-184, packages/testing/test/drive.test.ts:47, packages/testing/test/drive.test.ts:53 -->
 
 ## Steps
 
