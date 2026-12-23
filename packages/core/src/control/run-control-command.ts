@@ -35,14 +35,16 @@ export type ControlDecide = (ctx: DecideContext<CoreBase>) => Decision | Gen<Dec
  * events' provenance. `provenance` names the operator command it runs for: its actor, request id
  * and command id are then the events' principal, correlation id and causation id. With
  * `options.commandId` the command has a receipt of that id, so a repeat answers the first run
- * instead of writing twice. A failure is thrown as the write path throws it.
+ * instead of writing twice. With `options.fingerprintInput` the receipt's fingerprint covers it
+ * instead of the empty input, so a repeat with another one is `core.idempotency_mismatch`. A
+ * failure is thrown as the write path throws it.
  */
 export async function runControlCommand(
   store: ControlStore,
   name: string,
   decide: ControlDecide,
   provenance?: ControlProvenance,
-  options: { readonly commandId?: string } = {},
+  options: { readonly commandId?: string; readonly fingerprintInput?: unknown } = {},
 ): Promise<void> {
   const action: ActionEntry = {
     ref: `core.${name}`,
@@ -75,6 +77,9 @@ export async function runControlCommand(
       scope: { level: 'deployment' },
       action,
       input: {},
+      ...(options.fingerprintInput === undefined
+        ? {}
+        : { fingerprintInput: options.fingerprintInput }),
       principal: provenance?.actor ?? system,
       ...(options.commandId === undefined ? {} : { commandId: options.commandId }),
       request: {
