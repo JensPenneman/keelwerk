@@ -14,10 +14,9 @@ const receiptEntity = conformanceApp.registry.entities.get('core.commandReceipt'
 
 /**
  * The end of a command job and the receipt it owns (D7), through the kernel queue on every adapter:
- * no lost lease ends a command job without settling its receipt in the same commit. A job whose
- * leases were lost three times is ended by its taker, in the one unit that fails its receipt with
- * the error of a dead letter; an erasure removes the receipts of the principal except those of
- * erasure commands, and its jobs that are not running (it also removes a pending erasure command's
+ * a dead job keeps its receipt accepted until a discard fails it. A job whose leases were lost
+ * three times is ended dead by its taker and its receipt is left as it is; an erasure removes the
+ * receipts of the principal except those of erasure commands, and its jobs that are not running (it also removes a pending erasure command's
  * job and keeps its receipt accepted: a known defect, not a case here). The job of an accepted
  * receipt has no key, so a cancel by key cannot reach it and that way of ending has no case; the
  * other jobs of the `commands` queue that have a key (enqueue effects, resolver effects,
@@ -65,31 +64,31 @@ export function queueScenarioReceiptCases(
       k.clock().advance(pastLease);
     }
   };
-  const failedBy = async (commandId: string) => {
+  const keptBy = async (commandId: string) => {
     const found = await receipt(commandId);
-    expect(found?.status).toBe('failed');
-    expect(found?.outcome).toMatchObject({ ok: false, error: { code: 'core.job_lease_lost' } });
+    expect(found?.status).toBe('accepted');
+    expect(found?.outcome).toBeNull();
     return found;
   };
 
-  test('three lost leases end the command job with its receipt: a resend finds the recorded failure, retention may purge it, nothing runs again', {
+  test('three lost leases end the command job dead and its receipt stays accepted: a resend finds it, retention never purges it, nothing runs again', {
     timeout: 60_000,
   }, async () => {
     const k = kit();
     await accept(k, 'c1');
     await loseThreeLeases(k);
     await k.worker('w4');
-    await k.until(async () => (await receipt('c1'))?.status === 'failed');
-    const failed = await failedBy('c1');
+    await k.until(async () => (await k.stats())?.dead === 1);
+    const kept = await keptBy('c1');
     expect(k.runs.map((run) => run.worker)).toEqual(['w1', 'w2', 'w3']);
     // A resend claims the command id again: the receipt exists and holds the failure.
     const resent = await subject.run(tenantA, (unit) =>
       unit.receipts.claim(receiptOf('c1', k.clock().now().add({ hours: 1 }))),
     );
     expect(resent).toBe('exists');
-    expect((await receipt('c1'))?.status).toBe('failed');
-    // Past its expiry the receipt is one that retention purges: finished and expired.
-    const expiresAt = failed?.expiresAt;
+    expect((await receipt('c1'))?.status).toBe('accepted');
+    // Past its expiry the receipt is still not one that retention purges: only a finished one is.
+    const expiresAt = kept?.expiresAt;
     if (expiresAt === undefined) throw new Error('the receipt has no expiry');
     k.clock().advance(expiresAt.epochMilliseconds - k.clock().now().epochMilliseconds + 1000);
     if (receiptEntity === undefined) throw new Error('the app has no receipt entity');
@@ -106,13 +105,13 @@ export function queueScenarioReceiptCases(
         page: { first: 10 },
       }),
     );
-    expect(purgeable.rows.map((row) => row.commandId)).toEqual(['c1']);
+    expect(purgeable.rows).toEqual([]);
     k.resume(1);
     await k.until(() => k.runs.every((run) => run.end === 'fenced'));
     expect(await k.written()).toEqual([]);
   });
 
-  test('a taker that dies after it took the exhausted job leaves the receipt accepted only until the next take ends the job', {
+  test('a taker that dies after it took the exhausted job leaves the receipt accepted, and the next take ends the job dead with it still accepted', {
     timeout: 60_000,
   }, async () => {
     const k = kit();
@@ -124,8 +123,8 @@ export function queueScenarioReceiptCases(
     expect((await receipt('c2'))?.status).toBe('accepted');
     k.clock().advance(61_000);
     await k.worker('w4');
-    await k.until(async () => (await receipt('c2'))?.status === 'failed');
-    await failedBy('c2');
+    await k.until(async () => (await k.stats())?.dead === 1);
+    await keptBy('c2');
     expect(k.runs.map((run) => run.worker)).toEqual(['w1', 'w2', 'w3']);
     k.resume(1);
     await k.until(() => k.runs.every((run) => run.end === 'fenced'));

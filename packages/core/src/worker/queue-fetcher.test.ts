@@ -30,7 +30,7 @@ vi.mock('./take-batch.ts', () => ({
 }));
 
 const ended = vi.hoisted(() => ({ jobs: [] as string[], failure: undefined as Error | undefined }));
-// Conformance: queue-scenario-receipt-cases (the real unit that fails the receipt, on every adapter).
+// Conformance: queue-scenario-receipt-cases (the real unit that ends the job and keeps its receipt, on every adapter).
 vi.mock('./settle-exhausted-job.ts', () => ({
   settleExhaustedJob: (_context: unknown, stored: { id: string }) => {
     ended.jobs.push(stored.id);

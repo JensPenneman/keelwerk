@@ -1,4 +1,3 @@
-import { lostLeaseWireError } from '@keelwerk/core';
 import { consumers, erasure, reactionDispatcher } from '@keelwerk/events';
 import { afterAll, describe, expect, test } from 'vitest';
 import { createLocalClient } from '../../src/harness/create-local-client.ts';
@@ -17,10 +16,10 @@ afterAll(async () => {
 
 /**
  * The job of an erasure command that loses its lease three times (9.5.4) is ended by its taker,
- * which fails the receipt with the lost-lease error (D7). Whether step 1 recorded the erasure
+ * as a dead letter that leaves the receipt accepted (9.5.4). Whether step 1 recorded the erasure
  * before that decides what the receipt reads in the end: a recorded erasure runs to its last step
  * from the ledger, and that step completes the receipt; an erasure that was never recorded never
- * reaches it, so its receipt stays failed. The clock is pinned and every step is a count, a read
+ * reaches it, so its receipt stays accepted. The clock is pinned and every step is a count, a read
  * or a call the test awaits: no loop in the background and no wait decides the outcome.
  */
 async function boot() {
@@ -82,20 +81,18 @@ async function boot() {
         }),
       )
       .then(async () => expect(await runtime.advanceTo(at(step))).toBe(0));
-  /** The runtime's own worker takes the exhausted job and ends it with its receipt. */
+  /** The runtime's own worker takes the exhausted job and ends it dead; its receipt stays accepted. */
   const endJob = async () => {
     spy.refuseTake = undefined;
     await runtime.advanceTo(at(100_000));
-    expect(await receipt()).toMatchObject({
-      status: 'failed',
-      outcome: { ok: false, error: { code: lostLeaseWireError.code } },
-    });
+    expect((await statsOf(runtime, 'commands'))?.dead).toBe(1);
+    expect((await receipt())?.status).toBe('accepted');
   };
   return { worker, runtime, spy, receipt, ledgerTypes, takeAndLose, endJob };
 }
 
 describe('an erasure command whose job lost its lease three times (D7, 14.7.5)', () => {
-  test('a recorded erasure runs to its last step from the ledger, and that step completes the receipt its taker failed', {
+  test('a recorded erasure runs to its last step from the ledger, and that step completes the receipt the dead job kept accepted', {
     timeout: 60_000,
   }, async () => {
     const kit = await boot();
@@ -141,7 +138,7 @@ describe('an erasure command whose job lost its lease three times (D7, 14.7.5)',
 
   // The order point of the first case (a late start pass) does not apply here: no record exists,
   // so any pass, early or late, finds nothing to finish.
-  test('an erasure that was never recorded never reaches its last step, so its receipt stays failed', {
+  test('an erasure that was never recorded never reaches its last step, so its receipt stays accepted', {
     timeout: 60_000,
   }, async () => {
     const kit = await boot();
@@ -151,9 +148,6 @@ describe('an erasure command whose job lost its lease three times (D7, 14.7.5)',
     await kit.endJob();
     await kit.worker.pass();
     expect(await kit.ledgerTypes()).toEqual([]);
-    expect(await kit.receipt()).toMatchObject({
-      status: 'failed',
-      outcome: { ok: false, error: { code: lostLeaseWireError.code } },
-    });
+    expect((await kit.receipt())?.status).toBe('accepted');
   });
 });

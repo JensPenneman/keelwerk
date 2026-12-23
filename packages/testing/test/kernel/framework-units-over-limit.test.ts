@@ -80,7 +80,9 @@ test('a worker settles an external effect', async () => {
   }
 });
 
-test('the end of an exhausted command job commits its receipt', { timeout: 60_000 }, async () => {
+test('the end of an exhausted command job leaves its receipt accepted and adds no record', {
+  timeout: 60_000,
+}, async () => {
   const commandId = '00000000-0000-7000-8000-000000000172';
   const loser = 'probe.losing';
   const loads = watchQuotaLoads();
@@ -118,14 +120,11 @@ test('the end of an exhausted command job commits its receipt', { timeout: 60_00
     const receipt = await runtime.adapter.unit(runtime.namespace, acmeScope(runtime), (unit) =>
       unit.receipts.get(commandId),
     );
-    expect(receipt).toMatchObject({
-      status: 'failed',
-      outcome: { ok: false, error: { code: 'core.job_lease_lost' } },
-    });
+    expect(receipt?.status).toBe('accepted');
     const ended = await statsOf(runtime, 'commands');
-    expect([ended?.due, ended?.running]).toEqual([0, 0]);
-    // The unit declares no limit, so it commits over the limits; the change record of the receipt is counted.
-    expect(await expectCountedAbove(over, before)).toBeGreaterThan(0n);
+    expect([ended?.due, ended?.running, ended?.dead]).toEqual([0, 0, 1]);
+    // The dead end completes the job only: it writes no change record of a receipt, so nothing is counted.
+    expect(await expectCountedAbove(over, before)).toBe(0n);
   } finally {
     await runtime.stop();
   }

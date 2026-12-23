@@ -16,10 +16,10 @@ const receiptRef = 'core.commandReceipt';
  * Whether a receipt may still become the completed one: it is the receipt of an erasure command
  * (a command id is reused once its receipt expired, so a receipt of another action under the same id
  * is another command's), and it is `accepted`, or failed because a sink was unavailable at step 1,
- * or failed because the job of the command lost its lease three times after the erasure was
- * recorded (its taker ends it with the lost-lease error, `settleExhaustedJob`): the erasure runs to
- * its end from the ledger either way. An erasure that was never recorded never reaches step 6, so
- * its receipt stays failed.
+ * or failed with the lost-lease error because the job of the command lost its lease three times
+ * after the erasure was recorded (a receipt stored so before a dead job kept its receipt
+ * `accepted`, `settleExhaustedJob`): the erasure runs to its end from the ledger either way. An
+ * erasure that was never recorded never reaches step 6, so its receipt stays failed.
  */
 function completable(receipt: Receipt): boolean {
   if (receipt.action !== 'core.eraseSubject') return false;
@@ -37,13 +37,14 @@ function completable(receipt: Receipt): boolean {
  * `accepted` receipt with `{ ok: true, value: { streams }, effects: [] }` and appends the change
  * record the submitter watches. A receipt that failed with `core.unavailable` or with a lost lease
  * is completed too (`completable`): the attempts of the job ended on a refusing ledger sink at step
- * 1, or its taker ended it after three lost leases once step 1 had recorded the erasure, and the
- * erasure has run to its end since, which is what the requester must read. A receipt that is
- * completed already, or failed for another reason, is left as it is, and a receipt that is gone (it
- * expired, or a restore rewound the placement) is not recreated: the erasure itself has finished
- * either way. The transition is conditional: the receipt's row is locked first and its status read
- * after the lock, so two workers on one erasure complete it once and append one change record. The
- * requester of the ledger record is the actor of the record.
+ * 1, or the receipt was stored failed with a lost lease (before a dead job kept its receipt
+ * `accepted`) once step 1 had recorded the erasure, and the erasure has run to its end since,
+ * which is what the requester must read. A receipt that is completed already, or failed for another
+ * reason, is left as it is, and a receipt that is gone (it expired, or a restore rewound the
+ * placement) is not recreated: the erasure itself has finished either way. The transition is
+ * conditional: the receipt's row is locked first and its status read after the lock, so two workers
+ * on one erasure complete it once and append one change record. The requester of the ledger record
+ * is the actor of the record.
  */
 export async function completeErasureReceipt(
   unit: Unit,

@@ -37,7 +37,7 @@ const receipt = () =>
 const endTakes = () =>
   spy.takes.filter((take) => take.worker !== loser && take.jobs.some((job) => job.leasesExhausted));
 
-test('a command job whose end unit fails again and again stays takeable with its receipt accepted, until a unit ends both together', {
+test('a command job whose end unit fails again and again stays takeable with its receipt accepted, until a unit ends it dead with the receipt still accepted', {
   timeout: 60_000,
 }, async () => {
   const accepted = await askCloseAll(runtime, commandId);
@@ -55,13 +55,13 @@ test('a command job whose end unit fails again and again stays takeable with its
     expect(await runtime.advanceTo(at(10 * (loss + 1)))).toBe(0);
   }
   expect(endTakes()).toEqual([]);
-  // From here the end unit of the job fails after it completed the receipt, as a unit of a
-  // neighbour does (worker-takeover.test.ts): the unit rolls back, receipt and job with it.
+  // From here the end unit of the job fails at the job's completion, as a unit of a neighbour
+  // does (worker-takeover.test.ts): the unit rolls back with it.
   const cause = errors.conflict('the end unit went down');
   let failed = 0;
   spy.refuseTake = undefined;
-  spy.afterReceiptComplete = () => {
-    if (failed >= failures) return;
+  spy.complete = (_attempt, outcome) => {
+    if (outcome.kind !== 'dead' || failed >= failures) return undefined;
     failed += 1;
     throw cause;
   };
@@ -72,7 +72,7 @@ test('a command job whose end unit fails again and again stays takeable with its
     expect(endTakes().length, `takes after failure ${round}`).toBe(round);
     expect(await runtime.drainJobs()).toBe(0);
     expect(endTakes().length, `takes at the pinned clock after failure ${round}`).toBe(round);
-    // Both asserted: the receipt is still accepted and the job is still there to be taken.
+    // Both asserted: the receipt is accepted and the job is still there to be taken.
     expect((await receipt())?.status).toBe('accepted');
     const stats = await statsOf(runtime, 'commands');
     expect([stats?.due, stats?.running]).toEqual([0, 1]);
@@ -91,10 +91,7 @@ test('a command job whose end unit fails again and again stays takeable with its
   expect(spy.completions.slice(completed)).toEqual([
     expect.objectContaining({ outcome: expect.objectContaining({ kind: 'dead' }), granted: true }),
   ]);
-  expect(await receipt()).toMatchObject({
-    status: 'failed',
-    outcome: { ok: false, error: { code: 'core.job_lease_lost' } },
-  });
+  expect((await receipt())?.status).toBe('accepted');
   const ended = await statsOf(runtime, 'commands');
-  expect([ended?.due, ended?.running]).toEqual([0, 0]);
+  expect([ended?.due, ended?.running, ended?.dead]).toEqual([0, 0, 1]);
 });
