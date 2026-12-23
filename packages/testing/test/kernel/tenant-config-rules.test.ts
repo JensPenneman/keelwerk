@@ -164,3 +164,17 @@ describe('config.get reads the stored notice row, or the start row before any se
     expect(await getAroundSet(await bootRules(specs))).toEqual(answers);
   });
 });
+
+describe('an anonymous caller refused at the gate is asked to sign in (G10)', () => {
+  test('a get and a set under an allow for users are unauthenticated and store nothing', async () => {
+    const runtime = await bootRules({ open });
+    const get = await runtime.call('knobs.config.get', {}, nobody);
+    const set = await runtime.call('knobs.config.set', { values: { greeting: 'no' } }, nobody);
+    expect([get, set].map((outcome) => (outcome.ok ? 'ok' : outcome.error.code))).toEqual([
+      'core.unauthenticated',
+      'core.unauthenticated',
+    ]);
+    expect(await runtime.notice()).toEqual({ revision: undefined, events: [] });
+    expect(await runtime.greeting()).toBe('hello');
+  });
+});
