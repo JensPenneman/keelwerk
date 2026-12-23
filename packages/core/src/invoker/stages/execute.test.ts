@@ -99,13 +99,16 @@ describe('execute, a configSet', () => {
     region: field.string().optional(),
     owner: field.string().personal().optional(),
   });
+  const opened: unknown[][] = [];
   const adapter = {
-    unit: (_ns: unknown, _scope: unknown, fn: (unit: unknown) => unknown) =>
-      Promise.resolve(fn({ receipts: { get: read } })),
+    unit: (ns: unknown, scope: unknown, fn: (unit: unknown) => unknown, options?: unknown) => {
+      opened.push([ns, scope, options]);
+      return Promise.resolve(fn({ receipts: { get: read } }));
+    },
   };
   const configTarget = {
     scope: tenant,
-    namespace: 'ns',
+    namespace: 'ns-acme-41',
     handle: { adapter },
   } as unknown as ScopeTarget;
   const details = {
@@ -120,6 +123,7 @@ describe('execute, a configSet', () => {
 
   beforeEach(() => {
     calls.length = 0;
+    opened.length = 0;
     put.mockClear();
     put.mockImplementation(() => {
       calls.push('put');
@@ -221,6 +225,11 @@ describe('execute, a configSet', () => {
     expect(read).toHaveBeenCalledWith(commandId);
     expect(put).not.toHaveBeenCalled();
     expect(handed()).toMatchObject({ configStored: true, replayOnly: true });
+  });
+
+  test("the receipt is read in the target's namespace and tenant scope, in a read-only unit", async () => {
+    await run();
+    expect(opened).toEqual([['ns-acme-41', tenant, { readOnly: true }]]);
   });
 
   test('no receipt: put, then the command without replayOnly', async () => {

@@ -1,0 +1,4 @@
+[
+  { "set": { "fields": ["greeting", "signingKey"], "revision": 1 } },
+  { "set": { "fields": ["greeting"], "revision": 2 } }
+]

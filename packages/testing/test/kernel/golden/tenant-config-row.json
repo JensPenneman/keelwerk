@@ -1,0 +1,14 @@
+{
+  "backendId": "BACKEND",
+  "createdAt": "2026-12-01T08:00:00Z",
+  "id": "ROW",
+  "module": "knobs",
+  "slot": "knobs@BACKEND@ACME",
+  "tenantId": "ACME",
+  "updatedAt": "2026-12-01T08:00:00Z",
+  "values": {
+    "greeting": "a",
+    "signingKey": "kwc1.BACKEND.ACME.knobs.signingKey.1.NONCE.CIPHER"
+  },
+  "version": 1
+}
