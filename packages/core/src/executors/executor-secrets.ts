@@ -66,12 +66,11 @@ export function executorSecrets(options: {
         if (
           parsed === undefined ||
           parsed.moduleId !== module ||
-          scope.level === 'deployment' ||
-          parsed.backendId !== scope.backendId
+          !configSecrets.belongsTo(parsed, scope)
         ) {
           throw refuseRequest(
             'secrets.reveal',
-            'a configuration secret opens only for its own module and backend',
+            'a configuration secret opens only for its own module, backend and tenant',
           );
         }
       }

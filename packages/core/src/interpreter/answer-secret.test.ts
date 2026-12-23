@@ -43,4 +43,10 @@ describe('reveal accepts only references the requesting module was given (6.6)',
     await expect(reveal({ ref: 'kwc1.b2.vault.key.1.AA.BB' })).rejects.toBeDefined();
     await expect(reveal({ ref: 'kwc1.b1.mail.key.1.AA.BB' })).rejects.toBeDefined();
   });
+
+  test("a tenant's configuration secret is refused in another tenant of the same backend", async () => {
+    await expect(reveal({ ref: 'kwc1.b1.t1.vault.key.1.AA.BB' })).resolves.toBe('plain');
+    await expect(reveal({ ref: 'kwc1.b1.t2.vault.key.1.AA.BB' })).rejects.toBeDefined();
+    await expect(reveal({ ref: 'kwc1.b2.t1.vault.key.1.AA.BB' })).rejects.toBeDefined();
+  });
 });

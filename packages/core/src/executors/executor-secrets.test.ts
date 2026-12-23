@@ -30,6 +30,7 @@ function secrets(
   input: Record<string, unknown>,
   options: {
     backend?: string;
+    scope?: Scope;
     module?: string;
     config?: Record<string, unknown>;
     signal?: AbortSignal;
@@ -54,7 +55,8 @@ function secrets(
       open: (fn) => fn({} as Unit),
       module: options.module ?? 'hooks',
       scope:
-        options.backend === undefined ? scope : { level: 'backend', backendId: options.backend },
+        options.scope ??
+        (options.backend === undefined ? scope : { level: 'backend', backendId: options.backend }),
       schema,
       input,
       ...(options.config === undefined
@@ -121,6 +123,17 @@ describe('executorSecrets.reveal', () => {
         { backend: '0198a1e0-0000-7000-8000-0000000000b2' },
       ).secrets.reveal(own as never, 'sign'),
     ).rejects.toMatchObject(refused);
+  });
+
+  test("a tenant's configuration secret is refused in another tenant of the same backend", async () => {
+    const tenantScope = (tenantId: string): Scope => ({ level: 'tenant', backendId, tenantId });
+    const text = `kwc1.${backendId}.t1.hooks.signingKey.1.bm9uY2U.Y2lwaGVy`;
+    const own = stamped(text, 'hooks');
+    const run = (scopeOfRun: Scope) =>
+      secrets({ signingKey: own }, { scope: scopeOfRun }).secrets.reveal(own as never, 'sign');
+    expect(await run(tenantScope('t1'))).toBe('plain-key');
+    await expect(run(tenantScope('t2'))).rejects.toMatchObject(refused);
+    await expect(run(scope)).rejects.toMatchObject(refused);
   });
 
   test("the module's own configuration secret, handed over as ctx.config, opens without being an input member", async () => {

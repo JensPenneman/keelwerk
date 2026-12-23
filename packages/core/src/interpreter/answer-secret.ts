@@ -24,8 +24,7 @@ function textOf(value: unknown, context: AnswerContext): string | undefined {
     const parsed = configSecrets.parse(ref);
     const { scope } = context;
     return parsed !== undefined &&
-      scope.level !== 'deployment' &&
-      parsed.backendId === scope.backendId &&
+      configSecrets.belongsTo(parsed, scope) &&
       parsed.moduleId === context.module
       ? ref
       : undefined;
