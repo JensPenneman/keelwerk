@@ -63,5 +63,13 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
       expect(await finish(running, 'w1', { kind: 'retry', at, error: down })).toBe(true);
       expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
     });
+
+    test('a job of the principal that died after the purge read it is answered as a dead letter', async () => {
+      await enqueue([by('gone', 1)]);
+      const running = only(await take('w1', { limit: 1 }));
+      expect((await purgeThenKept(['gone'])).purged).toEqual([]);
+      expect(await finish(running, 'w1', { kind: 'dead', error: down })).toBe(true);
+      expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
+    });
   });
 }
