@@ -2737,7 +2737,8 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      tenant's secret is the 8-part text
      `kwc1.<backend>.<tenant>.<module>.<field>.<keyVersion>.<nonce>.<ct>`, sealed under the tenant's
      key (golden vector committed). A set writes in two units: the control row first, then the
-     tenant's notice row and `config.changed`; a failure between them leaves the values stored, and
-     a repeat with the same command id and values finishes the call. This amends entries 368 and 372
-     for tenants; a backend's configuration is still set at creation only. Status: decided by the
-     lead 2026-12-23 (WP-89). Applied in: sections 4.7 (problems table), 5.7, G4 and gap G10.
+     tenant's notice row and `config.changed`; a failure between them leaves the values stored;
+     after an internal, unavailable or retryable error a repeat with the same command id and values
+     finishes the call, and after a refusal only a new command id does. This amends entries 368 and
+     372 for tenants; a backend's configuration is still set at creation only. Status: decided by
+     the lead 2026-12-23 (WP-89). Applied in: sections 4.7 (problems table), 5.7, G4 and gap G10.

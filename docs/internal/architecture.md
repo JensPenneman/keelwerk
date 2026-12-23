@@ -2088,7 +2088,8 @@ caller's command id in the tenant: a live receipt stores nothing and runs the co
 and one `config.changed` that names the members and the revision, never a value, in a unit of its
 own, always at once (an execution override of `config.set` is `unknownExecutionOverrides`, and a job
 of it is refused with `core.request_not_allowed`): a failure after the store leaves the values
-stored, and a repeat with the same command id and values finishes the call. A tenant scope reads its
+stored; after an internal, unavailable or retryable error a repeat with the same command id and
+values finishes the call, and after a refusal only a new command id does. A tenant scope reads its
 members over the backend's, module by module, in the invoker, `explain` and effect executors (`core`
 is never merged), and `config.get` answers that view with each set secret as `kw:withheld`. A
 backend's configuration is still set at creation only, a rerun of a tenant's `onTenantCreated` hook
