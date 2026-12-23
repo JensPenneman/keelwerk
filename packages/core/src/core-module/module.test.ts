@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { appOf } from '../../test/registry-kit.ts';
+import { buildRegistry } from '../registry/build-registry.ts';
 import { coreBase } from './base.ts';
 import { core } from './module.ts';
 
@@ -62,5 +64,10 @@ describe('the core module (S-11, S-26)', () => {
 
   test('the transports point is declared for transport modules to fill', () => {
     expect(core.extensionPoints.transports.mode).toBe('set');
+  });
+
+  test('a tenant reads its core.tenantConfig rows through an index on tenantId', () => {
+    const descriptor = buildRegistry(appOf([])).entities.get('core.tenantConfig')?.descriptor;
+    expect(descriptor?.indexes.map((index) => index.fields)).toEqual([['tenantId']]);
   });
 });

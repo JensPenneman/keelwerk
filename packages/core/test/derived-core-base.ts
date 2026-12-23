@@ -214,6 +214,7 @@ export const derivedCoreBase = defineModuleBase({
         tenantId: field.ref.own('tenant'),
         values: field.json(configSchema),
       },
+      indexes: [{ fields: ['tenantId'] }],
       tenancy: 'deployment',
       generated: {
         get: false,

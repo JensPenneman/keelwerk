@@ -18,6 +18,9 @@ export const tenantConfig: CoreBase['entities']['tenantConfig'] = defineEntity({
     tenantId: field.ref.own('tenant'),
     values: field.json(configSchema),
   },
+  // The scope directory reads a tenant's rows by its id (G10): without this index every tenant's
+  // first read after a control change would scan the rows of every tenant.
+  indexes: [{ fields: ['tenantId'] }],
   tenancy: 'deployment',
   generated: {
     get: false,
