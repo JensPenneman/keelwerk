@@ -74,4 +74,11 @@ describe('the comparison of a stream newest anchor with the chain', () => {
     const { store } = fake([stored({ position: 3n })]);
     expect(await verifyNewestAnchor(store, anchor('5'))).toMatchObject({ kind: 'missing' });
   });
+
+  test('another stream type with the same id is a mismatch', async () => {
+    const { store } = fake([
+      stored({ position: 5n, stream: { type: 'library.author', id: 'b1' } }),
+    ]);
+    expect(await verifyNewestAnchor(store, anchor('5'))).toMatchObject({ kind: 'mismatch' });
+  });
 });

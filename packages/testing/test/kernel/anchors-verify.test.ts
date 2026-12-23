@@ -143,3 +143,66 @@ describe('verification against the anchors', () => {
     expect(counts).toEqual({ readAll: 2, head: 0 });
   });
 });
+
+describe('the sweep of the newest anchors (decision 454)', () => {
+  test('anchors are compared in position order, so the newest read first still gives behind', async () => {
+    const { adapter, r1, r2 } = await twoStreams();
+    const sink = arraySink();
+    sink.records.push({ ...r2, position: '9' }, r1);
+    expect((await verifyAnchors([sink], targetsOf(adapter))).findings).toEqual([
+      expect.objectContaining({ kind: 'missing', position: '9' }),
+      expect.objectContaining({ kind: 'behind', newest: '9' }),
+    ]);
+  });
+
+  test('positions are compared as numbers: 10 is newer than 9', async () => {
+    const { adapter, r1 } = await twoStreams();
+    const sink = arraySink();
+    sink.records.push({ ...r1, position: '10' }, { ...r1, position: '9' });
+    expect((await verifyAnchors([sink], targetsOf(adapter))).findings).toEqual([
+      expect.objectContaining({ kind: 'missing', position: '10' }),
+      expect.objectContaining({ kind: 'behind', newest: '10' }),
+    ]);
+  });
+
+  test('two sinks with different hashes at one newest position are both compared', async () => {
+    const { adapter, r1 } = await twoStreams();
+    const [a, b] = [arraySink(), arraySink()];
+    a.records.push(r1);
+    b.records.push({ ...r1, hash: 'f'.repeat(64) });
+    const verdict = await verifyAnchors([a, b], targetsOf(adapter));
+    expect(verdict.checked).toBe(2);
+    expect(verdict.findings).toEqual([
+      expect.objectContaining({ kind: 'mismatch', anchoredHash: 'f'.repeat(64) }),
+    ]);
+  });
+
+  test('the same anchor in two sinks is compared once', async () => {
+    const { adapter, r1 } = await twoStreams();
+    const [a, b] = [arraySink(), arraySink()];
+    a.records.push(r1);
+    b.records.push(r1);
+    expect(await verifyAnchors([a, b], targetsOf(adapter))).toEqual({
+      checked: 1,
+      unresolved: [],
+      findings: [],
+    });
+  });
+
+  test("the head is not read when only an older stream's anchor is missing", async () => {
+    const { adapter, r1, r2 } = await twoStreams();
+    const sink = arraySink();
+    sink.records.push(r1, r2);
+    const deleted = withEvents(adapter, (events) => ({
+      readAll: async (...args: Parameters<typeof events.readAll>) => {
+        const page = await events.readAll(...args);
+        return { ...page, events: page.events.filter((event) => event.stream.id !== r1.stream.id) };
+      },
+    }));
+    const { counted, counts } = counting(deleted);
+    expect((await verifyAnchors([sink], targetsOf(counted))).findings).toEqual([
+      expect.objectContaining({ kind: 'missing', position: r1.position }),
+    ]);
+    expect(counts).toEqual({ readAll: 2, head: 0 });
+  });
+});
