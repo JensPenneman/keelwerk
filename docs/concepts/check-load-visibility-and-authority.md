@@ -55,7 +55,7 @@ flowchart TD
 | E4 | `core.request_not_allowed` | The entity's tenancy is neither `invocation` nor the unit's scope level, and is not `backend` data read from a tenant unit. | 500: the entity "is" its tenancy "data and a" scope level "unit does not reach it". | [run-read-scopes.test.ts](../../packages/testing/test/kernel/run-read-scopes.test.ts): "a tenant entity from a backend scope is refused" |
 | E5 | `continues` | Every check passes and the rows are read. | No answer is sent here; the operation's own page gives the answer. | [run-read.test.ts](../../packages/testing/test/kernel/run-read.test.ts): "positions are recorded in yield order" |
 
-<!-- src: packages/core/src/interpreter/assert-load-visible.ts:20-36, packages/core/src/interpreter/answer-load.ts:73-88, packages/core/src/interpreter/answer-load.ts:101-113, packages/core/src/interpreter/refuse-request.ts:8-15, packages/testing/test/kernel/run-read-refusals.test.ts:34, packages/testing/test/drive.test.ts:115, packages/testing/test/kernel/run-read-scopes.test.ts:161, packages/testing/test/kernel/run-read.test.ts:165 -->
+<!-- src: packages/core/src/interpreter/assert-load-visible.ts:20-36, packages/core/src/interpreter/answer-load.ts:73-88, packages/core/src/interpreter/answer-load.ts:101-113, packages/core/src/interpreter/refuse-request.ts:8-15, packages/testing/test/kernel/run-read-refusals.test.ts:34, packages/testing/test/drive.test.ts:126, packages/testing/test/kernel/run-read-scopes.test.ts:161, packages/testing/test/kernel/run-read.test.ts:165 -->
 
 ## Steps
 

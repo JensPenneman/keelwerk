@@ -55,7 +55,7 @@ Links in the diagram: [Start a test runtime](start-a-test-runtime.md).
 | E2  | `passed through` | The pipeline fails the command.                                                                              | The same run, with `outcome` holding the error as data; the events are still read.                               | `packages/testing/src/drive/run-in-memory.ts:72`    |
 | E3  | `passed through` | A step before the outcome throws, such as an unknown tenant, an unknown entity in `rows`, or a failed start. | The thrown error, after the runtime is stopped.                                                                  | `packages/testing/src/drive/run-in-memory.ts:83-84` |
 
-<!-- src: packages/testing/src/drive/run-in-memory.ts:22-25, packages/testing/src/drive/run-in-memory.ts:46-57, packages/testing/src/drive/run-in-memory.ts:58-81, packages/testing/src/drive/run-in-memory.ts:82-85, packages/testing/test/drive.test.ts:245, packages/testing/test/drive.test.ts:299 -->
+<!-- src: packages/testing/src/drive/run-in-memory.ts:22-25, packages/testing/src/drive/run-in-memory.ts:46-57, packages/testing/src/drive/run-in-memory.ts:58-81, packages/testing/src/drive/run-in-memory.ts:82-85, packages/testing/test/drive.test.ts:232, packages/testing/test/drive.test.ts:287 -->
 
 ## Steps
 

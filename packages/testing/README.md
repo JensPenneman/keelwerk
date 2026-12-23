@@ -24,7 +24,7 @@ Test helpers for keelwerk apps: start an app in one process, call its actions, c
 - `runInMemory` returns the pipeline's errors as data, so a test reads them without a throw.
 - A recorded command re-decides to its stored result, or the check lists each difference.
 
-<!-- src: packages/testing/test/slice-1.test.ts:53, packages/testing/src/policy/expect-allowed.test.ts:10, packages/testing/src/policy/expect-denied.test.ts:22, packages/testing/test/drive.test.ts:276, packages/testing/test/kernel/flags.test.ts:165 -->
+<!-- src: packages/testing/test/slice-1.test.ts:53, packages/testing/src/policy/expect-allowed.test.ts:10, packages/testing/src/policy/expect-denied.test.ts:22, packages/testing/test/drive.test.ts:287, packages/testing/test/kernel/flags.test.ts:165 -->
 
 ## What it adds
 
