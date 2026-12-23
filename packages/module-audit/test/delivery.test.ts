@@ -89,3 +89,28 @@ describe.each(['memory', 'pglite'] as const)(
     });
   },
 );
+
+// Full jitter includes zero (9.5.4): a retry drawn at zero would be due at the pinned instant, and
+// the first settle would run it. Every draw the process makes here is zero; the `retryAfter` of
+// the fixture's error keeps the retry waiting whatever the draw.
+describe('the retry of the audit reaction when every draw is zero', () => {
+  test('a job that fails once and is retried leaves one entry when every draw is zero', async () => {
+    const saved = Math.random;
+    Math.random = () => 0;
+    try {
+      const app = await bootAudit(aloneApp, 'memory');
+      onTestFinished(() => app.runtime.stop());
+      const failing = failFirstEntry(app.runtime.adapter);
+      await app.client(adaUser).invoke('notes.note.create', { title: 'a' });
+      await app.settle();
+      expect(failing.refused()).toBe(1);
+      expect(await app.entries()).toEqual([]);
+      await app.runtime.advanceTo(auditBootedAt.add({ hours: 1 }));
+      await app.settle();
+      const entries = await app.entries();
+      expect(entries.map((entry) => entry.eventType)).toEqual(['notes.note.created']);
+    } finally {
+      Math.random = saved;
+    }
+  });
+});
