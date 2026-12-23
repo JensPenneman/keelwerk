@@ -12,6 +12,7 @@ import { apiUsage } from './actions/api-usage.ts';
 import { create as createBackend } from './actions/backend/create.ts';
 import { capabilities } from './actions/capabilities.ts';
 import { composition } from './actions/composition.ts';
+import { discardJob } from './actions/discard-job.ts';
 import { effectStatus } from './actions/effect-status.ts';
 import { effectStatusWatch } from './actions/effect-status-watch.ts';
 import { eraseSubject } from './actions/erase-subject.ts';
@@ -28,6 +29,7 @@ import { issue } from './actions/operator-token/issue.ts';
 import { revoke } from './actions/operator-token/revoke.ts';
 import { pauseQueue } from './actions/pause-queue.ts';
 import { set as setQuota } from './actions/quota/set.ts';
+import { replayJob } from './actions/replay-job.ts';
 import { resumeQueue } from './actions/resume-queue.ts';
 import { retireApiVersion } from './actions/retire-api-version.ts';
 import { create as createTenant } from './actions/tenant/create.ts';
@@ -41,6 +43,7 @@ import { operators as apiUsageOperators } from './policies/api-usage/operators.t
 import { operators as backendOperators } from './policies/backend/operators.ts';
 import { submitter } from './policies/command-receipt/submitter.ts';
 import { operators as compositionOperators } from './policies/composition/operators.ts';
+import { operators as discardJobOperators } from './policies/discard-job/operators.ts';
 import { operators as domainOperators } from './policies/domain/operators.ts';
 import { signedIn as effectStatusSignedIn } from './policies/effect-status/signed-in.ts';
 import { signedIn as effectStatusWatchSignedIn } from './policies/effect-status-watch/signed-in.ts';
@@ -54,6 +57,7 @@ import { operators as jobStatsOperators } from './policies/job-stats/operators.t
 import { operators as operatorTokenOperators } from './policies/operator-token/operators.ts';
 import { operators as pauseQueueOperators } from './policies/pause-queue/operators.ts';
 import { operators as quotaOperators } from './policies/quota/operators.ts';
+import { operators as replayJobOperators } from './policies/replay-job/operators.ts';
 import { operators as resumeQueueOperators } from './policies/resume-queue/operators.ts';
 import { operators as retireOperators } from './policies/retire-api-version/operators.ts';
 import { operators as tenantOperators } from './policies/tenant/operators.ts';
@@ -72,6 +76,8 @@ const derivedCore = defineModule(coreBase, {
     jobLanes,
     jobList,
     jobExplanation,
+    replayJob,
+    discardJob,
     retireApiVersion,
     pauseQueue,
     resumeQueue,
@@ -94,6 +100,8 @@ const derivedCore = defineModule(coreBase, {
     jobLanes: { operators: jobLanesOperators },
     jobList: { operators: jobListOperators },
     jobExplanation: { operators: jobExplanationOperators },
+    replayJob: { operators: replayJobOperators },
+    discardJob: { operators: discardJobOperators },
     retireApiVersion: { operators: retireOperators },
     pauseQueue: { operators: pauseQueueOperators },
     resumeQueue: { operators: resumeQueueOperators },
@@ -184,6 +192,8 @@ describe('the hand-written core module types (decision 104, S-11, S-26)', () => 
       | 'core.jobLanes'
       | 'core.jobList'
       | 'core.jobExplanation'
+      | 'core.replayJob'
+      | 'core.discardJob'
       | 'core.retireApiVersion'
       | 'core.pauseQueue'
       | 'core.resumeQueue'

@@ -6,6 +6,7 @@ import { shape } from '../../fields/shape.ts';
 import { coreBase } from '../base.ts';
 import type { CoreLiteral } from '../core-type.ts';
 import type { JobExplanationDocument } from '../job-explanation-document.ts';
+import { jobIdPattern } from '../job-id-pattern.ts';
 
 /**
  * The `core.jobExplanation` query (9.5.1, S-121): why one job waits. The job is named by its
@@ -16,7 +17,7 @@ export const jobExplanation: CoreLiteral['actions']['jobExplanation'] = defineQu
   scope: 'deployment',
   principal: 'operator',
   input: shape({
-    id: field.string({ minLength: 1, maxLength: 19, pattern: '^[1-9][0-9]{0,18}$' }),
+    id: field.string({ minLength: 1, maxLength: 19, pattern: jobIdPattern }),
     namespace: field.string({ minLength: 1, maxLength: 200 }).optional(),
   }),
   output: typedOutput<JobExplanationDocument>(),

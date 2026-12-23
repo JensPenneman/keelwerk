@@ -528,6 +528,27 @@
       "flags": [
         {
           "kind": "string",
+          "name": "id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "core.discardJob",
+      "route": "call core.discardJob",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
           "name": "since",
           "required": true
         },
@@ -2212,6 +2233,27 @@
       "flags": [
         {
           "kind": "string",
+          "name": "id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": false
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "core.replayJob",
+      "route": "call core.replayJob",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
           "name": "queue",
           "required": true
         },
@@ -2748,5 +2790,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-kX9M4YGtHblV7-QF9xVNb8Hi-XKN4JzV2jfgpXHENA8"
+  "surface": "sha256-Rj-aucpF1hHwkJGt1CpXuf4_6AU4PLX9-okRJyq2WO0"
 }

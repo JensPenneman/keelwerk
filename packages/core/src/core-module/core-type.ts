@@ -56,6 +56,8 @@ export interface CoreLiteral {
     readonly jobLanes: CoreInputQuery<JobLanesInput, JobLanesDocument>;
     readonly jobList: CoreInputQuery<JobListInput, JobListDocument>;
     readonly jobExplanation: CoreInputQuery<JobReference, JobExplanationDocument>;
+    readonly replayJob: CoreCommand<JobReference, { readonly replayed: boolean }>;
+    readonly discardJob: CoreCommand<JobReference, { readonly discarded: boolean }>;
     readonly retireApiVersion: CoreCommand<
       { readonly app: string; readonly version: string },
       ApiVersionRetirement
@@ -79,6 +81,8 @@ export interface CoreLiteral {
     readonly jobLanes: OperatorsRule<CoreInputQuery<JobLanesInput, JobLanesDocument>>;
     readonly jobList: OperatorsRule<CoreInputQuery<JobListInput, JobListDocument>>;
     readonly jobExplanation: OperatorsRule<CoreInputQuery<JobReference, JobExplanationDocument>>;
+    readonly replayJob: OperatorsRule<CoreCommand<JobReference, { readonly replayed: boolean }>>;
+    readonly discardJob: OperatorsRule<CoreCommand<JobReference, { readonly discarded: boolean }>>;
     readonly retireApiVersion: OperatorsRule<
       CoreCommand<{ readonly app: string; readonly version: string }, ApiVersionRetirement>
     >;
