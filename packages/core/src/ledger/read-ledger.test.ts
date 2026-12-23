@@ -105,6 +105,18 @@ describe('reading the generations of a ledger (section 15.1.8)', () => {
     },
   );
 
+  test('a link to a foreign base of the same length refuses', async () => {
+    const directory = await directoryIn();
+    const path = join(directory, 'ledger.log');
+    await writeFile(path, line(1));
+    await writeFile(`${path}.1`, link('ledger.log') + line(2));
+    await writeFile(`${path}.2`, link('ledgerXlog.1') + line(3));
+    await expect(read(path)).rejects.toMatchObject({
+      code: 'core.internal',
+      message: expect.stringContaining('"ledgerXlog.1", not a generation'),
+    });
+  });
+
   test('other names beside the file are ignored', async () => {
     const directory = await directoryIn();
     const path = join(directory, 'ledger.log');
