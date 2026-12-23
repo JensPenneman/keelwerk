@@ -2,7 +2,7 @@
 
 <!-- page: template=flow-page/1 head=96f8a7c9 -->
 
-A failed job attempt is reduced to a closed error, then judged: it ends with no outcome, `retry`, `dead` or `failed`. One attempt is not judged. When the command answers the recorded failure of the job's own receipt, the job ends `failed` with that error at once. An attempt's error whose code has no `core.` prefix and that the action does not declare comes back as `core.internal` when the invoker meets it, and is judged like any other error.
+A failed job attempt is reduced to a closed error, then judged: it ends with no outcome, `retry`, `dead` or `failed`. One attempt is not judged. When the command answers the recorded failure of the job's own receipt, the job ends `failed` with that error at once. A recorded code without the `core.` prefix that the action does not declare comes back as `core.internal` and is judged like any other error.
 
 <!-- src: packages/core/src/worker/job-outcome-of-error.ts:31-56, packages/core/src/worker/command-job-error.ts:12-20, packages/core/src/worker/kernel-job-error.ts:12-25, packages/core/src/worker/run-action-job.ts:170-176, packages/core/src/invoker/map-unknown-error.ts:12-27 -->
 
