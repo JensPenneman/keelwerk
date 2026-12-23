@@ -94,5 +94,13 @@ export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>)
         { queue: 'commands', run: { action: 'a', input: 2 } },
       ]);
     });
+
+    test('a kept job is answered with what it runs as stored, its command id included', async () => {
+      await enqueue([by('gone', 1, { run: { action: 'a', input: 1, commandId: 'c-1' } })]);
+      only(await take('w1', { limit: 1 }));
+      expect((await purgeThenKept(['gone'])).kept).toEqual([
+        { queue: 'commands', run: { action: 'a', input: 1, commandId: 'c-1' } },
+      ]);
+    });
   });
 }
