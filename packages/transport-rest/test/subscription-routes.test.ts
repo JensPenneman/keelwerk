@@ -130,7 +130,7 @@ describe('REST subscription routes', () => {
     const response = await target.fetch(
       new Request(`${originOf(target, caller)}/api/loans/loan-events`, {
         method: 'HEAD',
-        headers: { ...Object.fromEntries(requestHeaders(caller)), ...streamAccept },
+        headers: requestHeaders(caller),
       }),
     );
     expect(response.status).toBe(400);
@@ -186,5 +186,18 @@ describe('REST subscription routes', () => {
     );
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ code: 'core.live_unavailable' });
+  });
+
+  test('a HEAD that asks for an event stream is refused by the host with 405 and its Allow list', async () => {
+    const caller = { subject: freshName('ada') };
+    const response = await target.fetch(
+      new Request(`${originOf(target, caller)}/api/loans/loan-events`, {
+        method: 'HEAD',
+        headers: { ...Object.fromEntries(requestHeaders(caller)), ...streamAccept },
+      }),
+    );
+    expect(response.status).toBe(405);
+    expect(response.headers.get('allow')).toBe('GET, POST, PUT, PATCH, DELETE, OPTIONS, QUERY');
+    expect(response.headers.get('content-type')).toBe('application/problem+json');
   });
 });

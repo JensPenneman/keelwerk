@@ -30,6 +30,7 @@ import { withStreamSlot } from './with-stream-slot.ts';
 const reservedPrefix = '/_keelwerk';
 const protocolBase = `${reservedPrefix}/v1`;
 const bodyless: ReadonlySet<string> = new Set(['GET', 'HEAD']);
+const headAllow = 'GET, POST, PUT, PATCH, DELETE, OPTIONS, QUERY';
 
 function methodNotAllowed(
   call: Pick<EndpointCall, 'host' | 'state'>,
@@ -126,7 +127,11 @@ async function mounted(call: EndpointCall, path: string, streams: boolean): Prom
         serveStream: (frames, options) => serveSseStream(call, frames, { live, ...options }),
       }),
     });
-  // The stream gate is the host's: a request its route counts as a stream passed the stream origin
+  if (streams && request.method === 'HEAD') {
+    return methodNotAllowed(call, headAllow, 'The host does not serve HEAD on a stream.');
+  }
+  // The stream gate is the host's: a HEAD opens no stream, so the host refuses it above, before a slot is
+  // taken and the route runs; any other request its route counts as a stream passed the stream origin
   // check and holds a stream slot until the body ends; a route that streams without it is refused.
   if (streams) {
     state.stream = true;

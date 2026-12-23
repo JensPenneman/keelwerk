@@ -263,3 +263,47 @@ describe('a client that cancels the body of its stream', () => {
     }
   }, 60_000);
 });
+
+describe('a HEAD request to a subscription', () => {
+  test('is answered 405 by the host: no subscription starts and the slot of its client stays free', async () => {
+    const signals: AbortSignal[] = [];
+    const observed = await startTransportRuntime({
+      app: orpcSpyApp(signals),
+      host: httpHost({ live: { maxStreamsPerPrincipal: 1 } }),
+      config,
+    });
+    const request = (method: 'HEAD' | 'POST') => {
+      const headers = requestHeaders({ subject: 'ada-head-slot' });
+      headers.set('accept', 'text/event-stream');
+      if (method === 'POST') headers.set('content-type', 'application/json');
+      return observed.fetch(
+        new Request(`https://${observed.domains.acme}/orpc/loans/loanEvents`, {
+          method,
+          headers,
+          ...(method === 'POST' && { body: JSON.stringify({ json: {} }) }),
+        }),
+        { remoteAddress: '203.0.113.94' },
+      );
+    };
+    try {
+      const head = await request('HEAD');
+      expect([head.status, head.headers.get('allow')]).toEqual([
+        405,
+        'GET, POST, PUT, PATCH, DELETE, OPTIONS, QUERY',
+      ]);
+      expect(signals).toHaveLength(0);
+      const first = await request('POST');
+      try {
+        expect(first.status).toBe(200);
+        const second = await request('POST');
+        expect(second.status).toBe(429);
+        await second.body?.cancel();
+        expect(signals).toHaveLength(1);
+      } finally {
+        await first.body?.cancel();
+      }
+    } finally {
+      await observed.stop();
+    }
+  }, 60_000);
+});
