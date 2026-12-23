@@ -56,6 +56,22 @@ describe('dead letters under concurrent units', () => {
     expect(answers).toEqual({ first: true, second: false, waited: true });
     const lanes = await run(tenant(0), (unit) => unit.jobs.lanes({ limit: 10 }));
     expect(lanes.find((lane) => lane.queue === 'commands')).toMatchObject({ due: 1 });
+    // Counted once, the lane has no work left once its job has run: a take of one lane passes it.
+    const takeOne = async () => {
+      const taken = await run(tenant(0), (unit) =>
+        unit.jobs.take('commands', 'w', { ...takeRequest(5), lanes: 1 }),
+      );
+      return taken.jobs;
+    };
+    const [replayed] = await takeOne();
+    if (replayed === undefined) throw new Error('the replayed job was not taken');
+    expect(replayed.id).toBe(id);
+    const done = await run(tenant(0), (unit) =>
+      unit.jobs.complete(replayed.attempt, 'w', { kind: 'succeeded' }),
+    );
+    expect(done).toBe(true);
+    const next = await run(tenant(0), (unit) => unit.jobs.enqueue(spec(2, { priority: 'low' })));
+    expect((await takeOne()).map((job) => job.id)).toEqual([next]);
   });
 
   test('a discard while a replay of the job is open waits for it, answers false and keeps the replayed job', async () => {

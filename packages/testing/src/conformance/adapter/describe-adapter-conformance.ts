@@ -20,6 +20,7 @@ import { consumerCases } from './consumer-cases.ts';
 import { encryptedQueryCases } from './encrypted-query-cases.ts';
 import { eventStoreCases } from './event-store-cases.ts';
 import { jobDeadLetterCases } from './job-dead-letter-cases.ts';
+import { jobDeadLetterLimitCases } from './job-dead-letter-limit-cases.ts';
 import { jobInspectCases } from './job-inspect-cases.ts';
 import { jobInspectScopeCases } from './job-inspect-scope-cases.ts';
 import { jobPurgeCases } from './job-purge-cases.ts';
@@ -143,7 +144,10 @@ export function describeAdapterConformance(options: AdapterConformanceOptions): 
     describe('job store: inspect scopes', () => jobInspectScopeCases(subject));
     describe('job store: queued', () => jobStoreQueuedCases(subject));
     describe('job store: keyed', () => jobStoreKeyedCases(subject));
-    describe('job store: dead letters', () => jobDeadLetterCases(subject));
+    describe('job store: dead letters', () => {
+      jobDeadLetterCases(subject);
+      jobDeadLetterLimitCases(subject);
+    });
     describe('job wake-ups', () => jobWakeCases(subject));
     describe('worker wake-ups', () => workerWakeCases(subject));
     describe('queue pauses', () =>

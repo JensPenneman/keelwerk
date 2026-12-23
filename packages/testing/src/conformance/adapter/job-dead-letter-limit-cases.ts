@@ -1,0 +1,64 @@
+import type { JobOutcome } from '@keelwerk/core';
+import { expect, test } from 'vitest';
+import type { JobDeadLetterSubject } from './job-dead-letter-kit.ts';
+import { jobDeadLetterKit } from './job-dead-letter-kit.ts';
+import { storedJob } from './stored-job.ts';
+
+/**
+ * `JobStore.replay`, `discard` and `bury` (9.5.4, 7.7) against the limits live jobs run under,
+ * on the job store of every adapter: an available replay counts once in its lane, a buried job
+ * keeps its group, and the discard of a dead FIFO head releases no second job of its key.
+ */
+export function jobDeadLetterLimitCases(subject: JobDeadLetterSubject): void {
+  const {
+    failure,
+    enqueue,
+    take,
+    finish,
+    only,
+    inputs,
+    bury,
+    replay,
+    discard,
+    recordOf,
+    stateOf,
+    fifo,
+  } = jobDeadLetterKit(subject);
+  const dead: JobOutcome = { kind: 'dead', error: failure('died') };
+
+  test('an available replay counts once in its lane: once it has run, a take of one lane reaches the next lane', async () => {
+    const id = await bury(storedJob({ run: { action: 'a', input: 1 }, priority: 'high' }));
+    expect(await replay(id)).toBe(true);
+    const replayed = only(await take('w1', { lanes: 1 }));
+    expect(inputs([replayed])).toEqual([1]);
+    expect(await finish(replayed, 'w1', { kind: 'succeeded' })).toBe(true);
+    await enqueue([storedJob({ run: { action: 'a', input: 2 } })]);
+    expect(inputs(await take('w2', { lanes: 1 }))).toEqual([2]);
+  });
+
+  test('a buried job keeps its group: replayed, it waits for the group slot', async () => {
+    const grouped = (n: number) =>
+      storedJob({ run: { action: 'a', input: n }, group: { id: 'g', concurrency: 1 } });
+    const id = await bury(grouped(1));
+    expect((await recordOf(id)).kept?.group).toMatchObject({ concurrency: 1 });
+    await enqueue([grouped(2)]);
+    const running = only(await take('w1'));
+    expect(inputs([running])).toEqual([2]);
+    expect(await replay(id)).toBe(true);
+    expect(await take('w2')).toEqual([]);
+    expect(await finish(running, 'w1', { kind: 'succeeded' })).toBe(true);
+    expect(inputs(await take('w2'))).toEqual([1]);
+  });
+
+  test('discard of a dead FIFO head frees no second follower', async () => {
+    const [first, second, third] = await enqueue([fifo(1), fifo(2), fifo(3)]);
+    if (first === undefined || second === undefined || third === undefined)
+      throw new Error('no ids');
+    const head = only(await take('w1'));
+    expect(await finish(head, 'w1', dead)).toBe(true);
+    expect(await stateOf(second)).toBe('available');
+    expect(await stateOf(third)).toBe('waiting');
+    expect(await discard(first)).toBe(true);
+    expect(await stateOf(third)).toBe('waiting');
+  });
+}

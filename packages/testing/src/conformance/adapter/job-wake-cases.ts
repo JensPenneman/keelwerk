@@ -285,4 +285,14 @@ export function jobWakeCases(
     await finish(job, 'w1', { kind: 'dead', error: unavailable });
     expect(await readiedBy(tenantA, (unit) => unit.jobs.replay(job.id))).toEqual(['a']);
   });
+
+  test('a bury that changes the cap of a lane names its queue, one that changes nothing does not', async () => {
+    const burying = (n: number, laneCap: number) =>
+      readiedBy(tenantA, (unit) =>
+        unit.jobs.bury({ ...numbered(n, { queue: 'cap', laneCap }), scope: tenantA }, unavailable),
+      );
+    expect(await burying(1, 2)).toEqual([]);
+    expect(await burying(2, 2)).toEqual([]);
+    expect(await burying(3, 3)).toEqual(['cap']);
+  });
 }

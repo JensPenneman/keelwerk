@@ -40,7 +40,7 @@ function replayCases(k: JobDeadLetterKit): void {
     expect(await stateOf(id)).toBe('available');
   });
 
-  test('replay of a FIFO dead job waits while a live job of its key is kept, and is released after it', async () => {
+  test('replay of a FIFO dead job waits while a live job of its key is kept, and still waits while that job runs', async () => {
     const [first] = await enqueue([fifo(1)]);
     const head = only(await take('w1'));
     expect(await finish(head, 'w1', dead)).toBe(true);
