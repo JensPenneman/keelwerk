@@ -163,8 +163,8 @@ function discardAndBuryCases(subject: JobDeadLetterSubject, k: JobDeadLetterKit)
     expect(await discard(id)).toBe(false);
   });
 
-  test('discard of a dead job whose history was purged writes it with the given error', async () => {
-    const id = await bury();
+  test('discard of a dead job whose history was purged writes it with its attempts, its start and the given error', async () => {
+    const id = await k.killed(storedJob());
     const purged = await subject.run(tenantA, (unit) =>
       unit.jobs.purgeHistory(k.now().add({ hours: 1 }), 10),
     );
@@ -172,7 +172,9 @@ function discardAndBuryCases(subject: JobDeadLetterSubject, k: JobDeadLetterKit)
     expect((await recordOf(id)).finished).toBeNull();
     const error = failure('discarded');
     expect(await discard(id, error)).toBe(true);
-    expect((await recordOf(id)).finished).toMatchObject({ outcome: 'dead', error });
+    const { finished } = await recordOf(id);
+    expect(finished).toMatchObject({ outcome: 'dead', attempts: 3, error });
+    expect(finished?.startedAt).not.toBeNull();
   });
 
   test('discard answers false for a live job', async () => {
