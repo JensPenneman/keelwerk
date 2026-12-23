@@ -2,7 +2,7 @@ import type { Carrier, StoredJobSpec, WireError } from '@keelwerk/core';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
 import { testCarrier } from '../../src/harness/test-carrier.ts';
 import { testOperator } from '../../src/harness/test-operator.ts';
-import { call, local } from './support/core-actions-kit.ts';
+import { call, callWithId, local } from './support/core-actions-kit.ts';
 import { acmeScope, askCloseAll, jobOf, startWatched, statsOf } from './support/worker-kit.ts';
 
 /** The one taker the tests let through while they make a command job lose its leases. */
@@ -257,4 +257,22 @@ describe('core.replayJob and core.discardJob (9.5.4)', () => {
     expect(await discard(inApp(id))).toMatchObject({ ok: true, value: { discarded: true } });
     expect((await receiptOf(commandId))?.status).toBe('failed');
   });
+
+  test.each([
+    ['discard', 'core.discardJob', 'discarded', '00000000-0000-7000-8000-000000000082'],
+    ['replay', 'core.replayJob', 'replayed', '00000000-0000-7000-8000-000000000083'],
+  ] as const)(
+    'a repeat of a %s with the same command id answers the recorded answer',
+    async (_, action, answer, commandId) => {
+      const id = await kill(`q-again-${answer}`);
+      for (let repeat = 0; repeat < 2; repeat += 1) {
+        expect(await callWithId(runtime.invoker, action, inApp(id), commandId)).toMatchObject({
+          ok: true,
+          value: { [answer]: true },
+        });
+      }
+      const fresh = action === 'core.discardJob' ? discard : replay;
+      expect(await fresh(inApp(id))).toMatchObject({ ok: true, value: { [answer]: false } });
+    },
+  );
 });
