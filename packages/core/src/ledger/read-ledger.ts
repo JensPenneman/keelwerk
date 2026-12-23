@@ -55,12 +55,12 @@ async function* recordsIn(
 /**
  * Every record of the file at `path` that this release knows, then of each generation `<path>.<n>`
  * in order, in append order (section 15.1.8). A file that does not exist yet holds none. Refuses with
- * `core.internal` when a generation is missing, does not start with a link line naming the one
- * before it, or when `path` is missing while a generation exists: a reader must not judge from part
- * of the ledger. From a file's first write mark on, a broken line that is not the torn end of a write
- * refuses too, naming the file and the line: a line cut off by a write that failed (the next write's
- * mark ends it) and a last line without a line feed are skipped. A generation published after the
- * listing is not read.
+ * `core.internal` when a generation below the newest is missing, does not start with a link line
+ * naming the one before it, or when `path` is missing while a generation exists. From a file's
+ * first write mark on, a broken line that is not the torn end of a write refuses too, naming the
+ * file and the line: a line cut off by a write that failed (the next write's mark ends it) and a
+ * last line without a line feed are skipped. A generation published after the listing is not read,
+ * and a missing newest generation cannot be seen: the listing is all a read knows of them.
  */
 export async function* readLedger(path: string): AsyncGenerator<LedgerRecord, void, undefined> {
   const newest = await newestLedgerGeneration(path);

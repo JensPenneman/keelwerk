@@ -59,10 +59,15 @@ export interface LedgerFileOptions {
    */
   readonly path: string;
   /**
-   * A positive integer. Once the newest generation of the file holds this many bytes or more (its link line not counted), the next batch goes to a
-   * new generation `<path>.<n>` whose first line links to the one before (S-88). Generations are
-   * published with an exclusive link, so the processes of a deployment may share one file on a local
-   * file system only, never on a network file system. Left out, the file never rolls.
+   * A positive integer. Once the newest generation of the file holds this many bytes or more (its
+   * link line not counted), the next batch goes to a new generation `<path>.<n>` whose first line
+   * links to the one before (S-88). Generations are published with an exclusive link, so the
+   * processes of a deployment may share one file on a local file system only, never on a network
+   * file system. Left out, the file never rolls; left out after a roll, the sink appends to `path`
+   * again, which a read takes before the generations. The generations are part of the ledger: never
+   * delete, rotate or move one, and back up the folder whole. A read refuses a generation missing
+   * below the newest but cannot see a missing newest one, and a release from before generations
+   * reads only `path`, so it must not run against a rolled file.
    */
   readonly maxBytes?: number;
 }

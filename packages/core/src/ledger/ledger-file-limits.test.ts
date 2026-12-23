@@ -98,3 +98,22 @@ describe('the write limit, exactly', () => {
     expect(await readFile(path, 'utf8')).toBe(mark + line(big) + line(small));
   });
 });
+
+describe('the stated limits of the generations (S-88)', () => {
+  test('a missing newest generation goes unseen by a read', async () => {
+    const path = await fileIn();
+    const sink = ledgerFile({ path, maxBytes: 1 });
+    for (const n of [1, 2, 3]) await sink.append([anchor(n)]);
+    await rm(`${path}.2`);
+    expect(await positionsOf(path)).toEqual([1, 2]);
+  });
+
+  test('a sink without maxBytes after a roll appends to the file, which a read takes first', async () => {
+    const path = await fileIn();
+    const rolling = ledgerFile({ path, maxBytes: 1 });
+    await rolling.append([anchor(1)]);
+    await rolling.append([anchor(2)]);
+    await ledgerFile({ path }).append([anchor(3)]);
+    expect(await positionsOf(path)).toEqual([1, 3, 2]);
+  });
+});

@@ -8421,9 +8421,11 @@ positions from before and after the restore. Three mechanisms keep both true:
   numbered generations `<file>.<n>`, each written once, starting with a link line to the one before
   and published with an exclusive link, so the processes of a deployment may share one file on a
   local file system (not on a network file system, where appends of two hosts can overwrite each
-  other); readers read every generation and refuse a missing one; readers skip types they do not
-  know, so a new record type needs no format change. At `connect`, and after any restore, the kernel
-  replays the union:
+  other); readers read every generation and refuse one missing below the newest, but cannot see a
+  missing newest one, so the generations are never deleted, rotated or moved (the folder is backed
+  up whole), and a release from before generations, which reads only `<file>`, must not run against
+  a rolled file; readers skip types they do not know, so a new record type needs no format change.
+  At `connect`, and after any restore, the kernel replays the union:
   before the namespace serves traffic it shreds the keys of every unfinished erasure and destroys
   the value keys of the tombstones in every tenant or backend scope a restore touched (amended 2026-11-18, below; a restore of a backend scope that does not rewind its tenants destroys the principals' keys there again from their tombstones, but nothing purges the rest of what the purge removed there again: a receipt of an erased row's principal that the restore brings back stays readable),
   and it runs steps 3 to 5 of the erasure again, because a backup taken before an erasure lacks its
@@ -9808,8 +9810,9 @@ stored formats final from M1):
   appends it refused. Past an opt-in size the ledger file continues in numbered generations, each
   written once and starting with a link line to the one before, published with an exclusive link so
   the processes of a deployment may share one file on a local file system; readers read every
-  generation and refuse a missing one. `verifyAnchors` holds the newest anchor of each anchored
-  stream and reads one event per such anchor (decision 454, WP-81).
+  generation and refuse one missing below the newest (section 14.7.6 states what they cannot see).
+  `verifyAnchors` holds the newest anchor of each anchored stream and reads one event per such
+  anchor (decision 454, WP-81).
 
 #### 15.1.9 Upcasting and schema evolution of events
 
