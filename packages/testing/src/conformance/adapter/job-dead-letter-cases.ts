@@ -109,6 +109,22 @@ function replayCases(k: JobDeadLetterKit): void {
     expect(await replay(id)).toBe(true);
     expect(await replay(id)).toBe(false);
   });
+
+  test('a waiting replay counts nothing in its lane: once its key has run, a take of one lane reaches the next lane', async () => {
+    const high = (n: number) => fifo(n, { priority: 'high' });
+    const id = await bury(high(1));
+    await enqueue([high(2)]);
+    expect(await replay(id)).toBe(true);
+    expect(await stateOf(id)).toBe('waiting');
+    const live = only(await take('w1', { lanes: 1 }));
+    expect(inputs([live])).toEqual([2]);
+    expect(await finish(live, 'w1', { kind: 'succeeded' })).toBe(true);
+    const replayed = only(await take('w2', { lanes: 1 }));
+    expect(inputs([replayed])).toEqual([1]);
+    expect(await finish(replayed, 'w2', { kind: 'succeeded' })).toBe(true);
+    await enqueue([storedJob({ run: { action: 'a', input: 3 } })]);
+    expect(inputs(await take('w3', { lanes: 1 }))).toEqual([3]);
+  });
 }
 
 function discardAndBuryCases(subject: JobDeadLetterSubject, k: JobDeadLetterKit): void {
