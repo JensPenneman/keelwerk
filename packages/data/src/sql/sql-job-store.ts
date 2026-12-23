@@ -8,6 +8,7 @@ import { sqlJobDiscard } from './sql-job-discard.ts';
 import { sqlJobEnqueue } from './sql-job-enqueue.ts';
 import { sqlJobHeartbeat } from './sql-job-heartbeat.ts';
 import { sqlJobInspect } from './sql-job-inspect.ts';
+import { sqlJobKept } from './sql-job-kept.ts';
 import { sqlJobKeyed } from './sql-job-keyed.ts';
 import { sqlJobLanes } from './sql-job-lanes.ts';
 import { sqlJobPromote } from './sql-job-promote.ts';
@@ -32,6 +33,7 @@ export interface SqlJobStore
     | 'enqueue'
     | 'heartbeat'
     | 'inspect'
+    | 'keptForPrincipals'
     | 'keyed'
     | 'lanes'
     | 'promote'
@@ -122,5 +124,7 @@ export function sqlJobStore(ctx: SqlUnitContext, buffer: SqlCommitBuffer): SqlJo
       const cancelled = await sqlGuard(async () => sqlJobCancel(ctx, buffer, { queue, key }));
       return cancelled.length;
     },
+    keptForPrincipals: async (principalIds, queues) =>
+      sqlGuard(async () => sqlJobKept(ctx, principalIds, queues)),
   };
 }

@@ -1,5 +1,5 @@
 import type { JobAttempt, JobGroup, JobStore, PurgedJob } from '@keelwerk/core';
-import { cancelsRunningAttempt, erasureAction, errors } from '@keelwerk/core';
+import { cancelsRunningAttempt, errors } from '@keelwerk/core';
 import { memoryAdjustLane } from './memory-adjust-lane.ts';
 import { memoryJobComplete } from './memory-job-complete.ts';
 import { memoryJobDiscard } from './memory-job-discard.ts';
@@ -19,6 +19,7 @@ import { memoryJobScopes } from './memory-job-scopes.ts';
 import { memoryJobStats } from './memory-job-stats.ts';
 import { memoryJobTake } from './memory-job-take.ts';
 import { memoryParseRate } from './memory-parse-rate.ts';
+import { memoryPrincipalJob } from './memory-principal-job.ts';
 import { memoryReleaseJobGroup } from './memory-release-job-group.ts';
 import { memoryScheduleStore } from './memory-schedule-store.ts';
 import type { MemoryUnitContext } from './memory-unit-context.ts';
@@ -127,12 +128,7 @@ export function memoryJobStore(ctx: MemoryUnitContext): MemoryJobStore {
       const purged: PurgedJob[] = [];
       for (const tables of memoryJobScopes(ctx)) {
         const doomed = [...tables.jobs().values()].filter(
-          (job) =>
-            job.state !== 'running' &&
-            job.spec.kind === 'action' &&
-            !('action' in job.spec.run && job.spec.run.action === erasureAction) &&
-            queues.includes(job.spec.queue) &&
-            ids.has(job.spec.principal.principalId),
+          (job) => job.state !== 'running' && memoryPrincipalJob(job, ids, queues),
         );
         for (const job of doomed) {
           // A dead job keeps the `dead` history row it already has, and its death released its key.
@@ -147,6 +143,18 @@ export function memoryJobStore(ctx: MemoryUnitContext): MemoryJobStore {
         }
       }
       return purged;
+    },
+    keptForPrincipals: async (principalIds, queues) => {
+      const ids = new Set(principalIds);
+      const kept: PurgedJob[] = [];
+      for (const tables of memoryJobScopes(ctx)) {
+        for (const job of tables.jobs().values()) {
+          if (memoryPrincipalJob(job, ids, queues)) {
+            kept.push({ queue: job.spec.queue, run: job.spec.run });
+          }
+        }
+      }
+      return kept;
     },
     purgeHistory: async (before, limit) => memoryJobPurgeHistory(ctx, before, limit),
     stats: async (queue, scopeIds) => memoryJobStats(ctx, queue, scopeIds),

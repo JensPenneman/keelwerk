@@ -1,0 +1,67 @@
+import type { PurgedJob, StoredJobSpec, WireError } from '@keelwerk/core';
+import { conformanceScopes } from '@keelwerk/data/conformance';
+import { describe, expect, test } from 'vitest';
+import type { ConformanceSubject } from './conformance-subject.ts';
+import { jobStoreHelpers } from './job-store-helpers.ts';
+
+const { tenantA, tenantB } = conformanceScopes;
+
+const down: WireError = {
+  kind: 'unavailable',
+  code: 'core.unavailable',
+  message: 'down',
+  retryable: true,
+  requestId: 'r',
+};
+
+/**
+ * The erasure's read of the jobs its purge kept (14.7.5 step 5a, `keptForPrincipals`), against every
+ * adapter: the running job of a principal, and one that settled after the purge read it, are
+ * answered with what they run; a job of another principal, of another queue, an effect job, an
+ * erasure job and a job of another scope never.
+ */
+export function jobKeptCases(subject: Pick<ConformanceSubject, 'run' | 'clock'>): void {
+  const { take, enqueue, finish, only, numbered } = jobStoreHelpers(subject);
+  const now = (): Temporal.Instant => subject.clock?.now() ?? Temporal.Now.instant();
+  const by = (principalId: string, n: number, over: Partial<StoredJobSpec> = {}): StoredJobSpec =>
+    numbered(n, { principal: { resolver: 'conf', principalId }, ...over });
+  const queues = ['commands', 'timers'];
+  const kept = (ids: readonly string[]) =>
+    subject.run(tenantA, (unit) => unit.jobs.keptForPrincipals(ids, queues));
+  const purgeThenKept = (ids: readonly string[]) =>
+    subject.run(tenantA, async (unit) => ({
+      purged: await unit.jobs.purgeForPrincipals(ids, queues),
+      kept: await unit.jobs.keptForPrincipals(ids, queues),
+    }));
+  const inputs = (jobs: readonly PurgedJob[]): readonly unknown[] =>
+    jobs.map((job) => ('input' in job.run ? job.run.input : null));
+
+  describe('job purge: the jobs it kept (14.7.5)', () => {
+    test('after the purge the running job of the principal is answered with what it runs, and no job the purge does not reach', async () => {
+      await enqueue([by('gone', 1)]);
+      const running = only(await take('w1', { limit: 1 }));
+      await enqueue([
+        by('gone', 2),
+        by('kept', 3),
+        by('gone', 4, { queue: 'reactions' }),
+        by('gone', 5, { kind: 'effect', run: { executor: 'mail.smtp', effect: 'e5' } }),
+        by('gone', 6, { run: { action: 'core.eraseSubject', input: 6, commandId: 'erase-6' } }),
+      ]);
+      await enqueue([by('gone', 7)], tenantB);
+      const after = await purgeThenKept(['gone']);
+      expect(inputs(after.purged)).toEqual([2]);
+      expect(after.kept).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
+      expect(await finish(running, 'w1', { kind: 'succeeded' })).toBe(true);
+      expect(await kept(['gone'])).toEqual([]);
+    });
+
+    test('a job of the principal that settled after the purge read it is answered in its new state too', async () => {
+      await enqueue([by('gone', 1)]);
+      const running = only(await take('w1', { limit: 1 }));
+      expect((await purgeThenKept(['gone'])).purged).toEqual([]);
+      const at = now().add({ hours: 1 });
+      expect(await finish(running, 'w1', { kind: 'retry', at, error: down })).toBe(true);
+      expect(await kept(['gone'])).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
+    });
+  });
+}

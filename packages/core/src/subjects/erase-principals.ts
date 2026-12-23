@@ -110,8 +110,9 @@ export interface ErasePrincipalsOptions {
  * `core.commandReceipt`, which hold the principal's document, remote address and user agent), the
  * command jobs and timers the principals run as (`unit.jobs.purgeForPrincipals`; a job another
  * principal runs is kept, whoever caused it, and so are reaction and effect jobs), destroys the
- * value keys of the secret members of the jobs it purged, the long-lived value key of every id in
- * `ids` that has one (the key its request records are sealed under) and the keys in
+ * value keys of the secret members of the jobs it purged and of the jobs it kept because they ran
+ * (`keptForPrincipals`), the long-lived value key of every id in `ids` that has one (the key its
+ * request records are sealed under) and the keys in
  * `options.commandRequestKeys` (`options.onValueKeys` first), deletes the rate buckets in
  * `options.rateBuckets` and, when
  * the app has `live.streamTicket`, purges its rows, each by the `principalId` that is among `ids`. `ids` are the
@@ -169,7 +170,9 @@ export async function erasePrincipals(
     }
     const jobs = await unit.jobs.purgeForPrincipals(chunk, [commandQueue, timerQueue]);
     purged += jobs.length;
-    await destroyValueKeys(unit, options, await jobValueKeys(unit, registry, jobs));
+    // A job the purge kept because it runs stays, but its secret goes with the subject's.
+    const kept = await unit.jobs.keptForPrincipals(chunk, [commandQueue, timerQueue]);
+    await destroyValueKeys(unit, options, await jobValueKeys(unit, registry, [...jobs, ...kept]));
     // One long-lived value key per principal id seals the request records of its commands.
     const live = await unit.keys.liveValueKeys(chunk.map(principalValueKeyId));
     await destroyValueKeys(unit, options, live);

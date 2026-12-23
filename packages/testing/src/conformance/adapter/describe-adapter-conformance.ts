@@ -23,6 +23,7 @@ import { jobDeadLetterCases } from './job-dead-letter-cases.ts';
 import { jobDeadLetterLimitCases } from './job-dead-letter-limit-cases.ts';
 import { jobInspectCases } from './job-inspect-cases.ts';
 import { jobInspectScopeCases } from './job-inspect-scope-cases.ts';
+import { jobKeptCases } from './job-kept-cases.ts';
 import { jobPurgeCases } from './job-purge-cases.ts';
 import { jobStoreCases } from './job-store-cases.ts';
 import { jobStoreKeyedCases } from './job-store-keyed-cases.ts';
@@ -139,7 +140,10 @@ export function describeAdapterConformance(options: AdapterConformanceOptions): 
     describe('event store', () => eventStoreCases(subject));
     processStreamCases(subject);
     describe('job store', () => jobStoreCases(subject));
-    describe('job purge', () => jobPurgeCases(subject));
+    describe('job purge', () => {
+      jobPurgeCases(subject);
+      jobKeptCases(subject);
+    });
     describe('job store: inspect', () => jobInspectCases(subject));
     describe('job store: inspect scopes', () => jobInspectScopeCases(subject));
     describe('job store: queued', () => jobStoreQueuedCases(subject));

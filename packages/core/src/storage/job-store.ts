@@ -199,4 +199,16 @@ export interface JobStore {
    * Refused as `enqueue` refuses.
    */
   bury(job: StoredJobSpec, error: WireError): Promise<JobId>;
+  /**
+   * Erasure (14.7.5, step 5a), read in the unit of `purgeForPrincipals` after it: what the action jobs
+   * of `queues` in the unit's scope whose stored principal reference names one of `principalIds` run,
+   * in every state, an erasure job (`core.eraseSubject`) excepted. Deletes and locks nothing. After
+   * the purge these are the jobs it kept because they were running, and any that a commit since its
+   * read left there: the kernel destroys the value keys of their secret members, so such a job stays
+   * and its secret no longer opens.
+   */
+  keptForPrincipals(
+    principalIds: readonly string[],
+    queues: readonly string[],
+  ): Promise<readonly PurgedJob[]>;
 }
