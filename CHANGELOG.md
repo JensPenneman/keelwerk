@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.6.1](https://github.com/JensPenneman/keelwerk/compare/v0.6.0...v0.6.1) (2026-12-23)
+
+
+### Features
+
+* **cli:** add the jobs replay and jobs discard commands ([28c2d88](https://github.com/JensPenneman/keelwerk/commit/28c2d883ac2c672620f72ed46ec55b88bcf3a544))
+* **core:** add the replay and discard commands for dead jobs ([dcfe4c3](https://github.com/JensPenneman/keelwerk/commit/dcfe4c344381205927cb92b05e2b0c8c694a1e01))
+* **core:** answer the replay and discard commands in the runtime ([9ad1709](https://github.com/JensPenneman/keelwerk/commit/9ad17090cfe519a3760dc7a119035ab45f356d54))
+* **core:** publish the next ledger generation when the file sink passes its size limit ([1b63644](https://github.com/JensPenneman/keelwerk/commit/1b636441c4e56aae2fbd18e819a5ffa5ce381b3a))
+* **core:** read a ledger file together with its numbered generations ([7cee73f](https://github.com/JensPenneman/keelwerk/commit/7cee73f06fc9853443daf5afc655aff0ec0d2869))
+
+
+### Bug Fixes
+
+* **core:** end a job at once on the recorded failure of its own receipt ([122f0c7](https://github.com/JensPenneman/keelwerk/commit/122f0c74b5aab572fb36f71bcad81496eac07093))
+* **core:** keep the receipt accepted when its job ends dead ([ff6704e](https://github.com/JensPenneman/keelwerk/commit/ff6704e12a636fff519b6ae5a2101ce957efc30b))
+* **core:** refuse a broken ledger line that is not the torn end of a write ([ab240d6](https://github.com/JensPenneman/keelwerk/commit/ab240d6d8b97b6d1be23ac93111bffef396c91e1))
+* **core:** verify the newest anchor of every anchored stream ([dfee507](https://github.com/JensPenneman/keelwerk/commit/dfee5070dcd50f92d871a8d68ed7136983793779))
+* **data:** release no key when the purge of a dead FIFO job runs ([15990f7](https://github.com/JensPenneman/keelwerk/commit/15990f72324e0d6157ff1caac212652b2b430c8a))
+* **transport-http:** refuse a HEAD on a counted stream before its slot ([1eedde2](https://github.com/JensPenneman/keelwerk/commit/1eedde2761591b8632efbde2ef1a5176bab93a84))
+
 ## [0.6.0](https://github.com/JensPenneman/keelwerk/compare/v0.5.1...v0.6.0) (2026-12-23)
 
 
