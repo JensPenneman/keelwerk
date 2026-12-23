@@ -1,9 +1,11 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import type { LedgerRecord } from '../kernel/ledger-record.ts';
 import { encodeLedgerRecord } from './encode-ledger-record.ts';
+import { ledgerFile } from './ledger-file.ts';
+import { ledgerWriteMark } from './ledger-write-mark.ts';
 import { newestLedgerGeneration } from './newest-ledger-generation.ts';
 import { readLedger } from './read-ledger.ts';
 
@@ -31,6 +33,8 @@ async function directoryIn(): Promise<string> {
 
 const link = (previous: string): string => `{"previous":"${previous}","type":"link"}\n`;
 const line = (position: number): string => `${encodeLedgerRecord(anchor(position))}\n`;
+
+const mark = `${ledgerWriteMark}\n`;
 
 async function read(path: string): Promise<LedgerRecord[]> {
   const found: LedgerRecord[] = [];
@@ -129,5 +133,99 @@ describe('the newest generation', () => {
     const directory = await directoryIn();
     expect(await newestLedgerGeneration(join(directory, 'ledger.log'))).toBe(0);
     expect(await newestLedgerGeneration(join(directory, 'gone', 'ledger.log'))).toBe(0);
+  });
+});
+
+describe('a broken line that is not the torn end of a write (WP-81)', () => {
+  async function pathWith(content: string): Promise<string> {
+    const path = join(await directoryIn(), 'ledger.log');
+    await writeFile(path, content);
+    return path;
+  }
+
+  test('a broken line inside a marked file refuses the read, naming the file and the line', async () => {
+    const path = await pathWith(`${mark}${line(1)}garbage\n${mark}${line(2)}`);
+    await expect(read(path)).rejects.toMatchObject({
+      code: 'core.internal',
+      message: expect.stringContaining(`${path} holds a broken line (line 3)`),
+    });
+  });
+
+  test("a line cut off by a failed write and ended by the next write's mark is skipped", async () => {
+    const path = await pathWith(`${mark}${line(1)}{"type":"anch${mark}${line(2)}`);
+    expect(await read(path)).toEqual([anchor(1), anchor(2)]);
+  });
+
+  test("a legacy torn fragment ended by the file's first write mark turns the judging on", async () => {
+    const path = await pathWith(`${line(1)}{"type":"anch${mark}garbage\n${mark}${line(2)}`);
+    await expect(read(path)).rejects.toMatchObject({
+      code: 'core.internal',
+      message: expect.stringContaining('(line 3)'),
+    });
+  });
+
+  test('a broken last line without a line feed is a torn end and is skipped', async () => {
+    const path = await pathWith(`${mark}${line(1)}{"type":"anch`);
+    expect(await read(path)).toEqual([anchor(1)]);
+  });
+
+  test('a broken last line with a line feed refuses', async () => {
+    const path = await pathWith(`${mark}${line(1)}garbage\n`);
+    await expect(read(path)).rejects.toMatchObject({ code: 'core.internal' });
+  });
+
+  test('a known type with a member missing refuses in a marked file', async () => {
+    const path = await pathWith(`${mark}{"type":"anchor"}\n`);
+    await expect(read(path)).rejects.toMatchObject({ code: 'core.internal' });
+  });
+
+  test('an unknown type is skipped', async () => {
+    const path = await pathWith(`${mark}{"type":"future"}\n${line(1)}`);
+    expect(await read(path)).toEqual([anchor(1)]);
+  });
+
+  test("before a file's first write mark broken lines are skipped as releases before WP-81 did", async () => {
+    const legacy = `${line(1)}garbage\n${line(2)}`;
+    expect(await read(await pathWith(legacy))).toEqual([anchor(1), anchor(2)]);
+    expect(await read(await pathWith(`${legacy}${mark}${line(3)}`))).toEqual([
+      anchor(1),
+      anchor(2),
+      anchor(3),
+    ]);
+    await expect(
+      read(await pathWith(`${legacy}${mark}${line(3)}junk\n${mark}${line(4)}`)),
+    ).rejects.toMatchObject({
+      code: 'core.internal',
+    });
+  });
+
+  test('a broken line in a generation refuses', async () => {
+    const path = await pathWith(`${mark}${line(1)}`);
+    await writeFile(`${path}.1`, `${link('ledger.log')}${mark}garbage\n${mark}${line(2)}`);
+    await expect(read(path)).rejects.toMatchObject({
+      code: 'core.internal',
+      message: expect.stringContaining(`${path}.1`),
+    });
+  });
+
+  test('bytes appended after the read began are not judged', async () => {
+    // Padding past one read chunk, so the appended bytes would be read without the snapshot.
+    const path = await pathWith(`${mark}${line(1)}${'\n'.repeat(200_000)}${line(2)}`);
+    const found: LedgerRecord[] = [];
+    for await (const record of readLedger(path)) {
+      // The first record is yielded after the snapshot was taken.
+      if (found.length === 0) await appendFile(path, 'garbage\n');
+      found.push(record);
+    }
+    expect(found).toEqual([anchor(1), anchor(2)]);
+  });
+
+  test('a torn fragment between two writes of the sink is skipped', async () => {
+    const path = join(await directoryIn(), 'ledger.log');
+    const sink = ledgerFile({ path });
+    await sink.append([anchor(1)]);
+    await appendFile(path, '{"type":"anch');
+    await sink.append([anchor(2)]);
+    expect(await read(path)).toEqual([anchor(1), anchor(2)]);
   });
 });
