@@ -29,7 +29,7 @@
   "dependencies": {
     "@keelwerk/core": "workspace:*",
     "@scalar/hono-api-reference": "0.12.34",
-    "hono": "4.13.26"
+    "hono": "4.13.28"
   },
   "devDependencies": {
     "@keelwerk/live": "workspace:*",

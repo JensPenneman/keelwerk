@@ -11438,7 +11438,7 @@ deployment-level `httpHost` extension point (mode `single`) and provides `contra
 which every HTTP transport module requires (section 5.6). It is the only package that listens on
 HTTP, and it serves the invocation protocol (section 16.8) for every app of the catalogue, so the
 CLI reaches every backend whether or not its app selects any ecosystem transport. It uses Hono
-4.13.26 for routing, `@hono/node-server` 2.1.13 for the Node server and `ws` 8.23.4 for WebSocket
+4.13.28 for routing, `@hono/node-server` 2.1.13 for the Node server and `ws` 8.23.4 for WebSocket
 upgrades. The contract it offers transports is web-standard
 (`Request`, `Response`), so Hono stays an implementation detail of the host and of the transports
 that choose to use it internally.
@@ -19083,7 +19083,7 @@ re-checked.
 | `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.2.0 | moved 2026-12-22 | tracing and metrics (section 11) |
 | `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.303.0 | moved 2026-12-22 | the OTLP exporters |
 | `@scalar/hono-api-reference` / `@scalar/openapi-parser` | 0.12.34 / 0.29.38 | moved 2026-12-22 / moved 2026-12-22 | the API reference page and the document check of section 16.5 |
-| `hono` / `@hono/node-server` / `ws` | 4.13.26 / 2.1.13 / 8.23.4 | moved 2026-12-23 / moved 2026-12-22 / moved 2026-12-22 | the HTTP host |
+| `hono` / `@hono/node-server` / `ws` | 4.13.28 / 2.1.13 / 8.23.4 | moved 2026-12-23 / moved 2026-12-22 / moved 2026-12-22 | the HTTP host |
 | `kysely` / `@electric-sql/pglite` | 0.29.10 / 0.6.4 | moved 2026-12-22 / moved 2026-12-22 | the SQL family substrate and the embedded database |
 | `eventsource` | 5.1.7 | 2026-12-01 | the server-sent events client of the tests |
 | pnpm | 12.23.0 (the `packageManager` pin) | 2026-11-22 | the workspace |

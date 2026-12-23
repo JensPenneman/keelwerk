@@ -30,7 +30,7 @@
     "@hono/node-server": "2.1.13",
     "@keelwerk/core": "workspace:*",
     "@opentelemetry/api": "1.10.0",
-    "hono": "4.13.26",
+    "hono": "4.13.28",
     "ws": "8.23.4"
   },
   "devDependencies": {
