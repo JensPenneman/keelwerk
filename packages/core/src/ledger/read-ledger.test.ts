@@ -130,6 +130,12 @@ describe('reading the generations of a ledger (section 15.1.8)', () => {
     const directory = await directoryIn();
     expect(await read(join(directory, 'ledger.log'))).toEqual([]);
   });
+
+  test('an existing empty file holds nothing', async () => {
+    const path = join(await directoryIn(), 'ledger.log');
+    await writeFile(path, '');
+    expect(await read(path)).toEqual([]);
+  });
 });
 
 describe('the newest generation', () => {
