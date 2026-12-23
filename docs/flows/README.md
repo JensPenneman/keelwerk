@@ -144,6 +144,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Call through the edge](../concepts/call-through-the-edge.md) | A call or a subscribe is set up | 2: 2 ok |
 | [Core](../../packages/core/README.md) | [Cancel a timer](../concepts/cancel-a-timer.md) | A decision returns a cancelTimer effect | 1: 1 other |
 | [Core](../../packages/core/README.md) | [Cancel schedule ticks at the stop deadline](../concepts/cancel-schedule-ticks-at-the-stop-deadline.md) | The runtime stops the schedule ticker | 3: 3 ok |
+| [Core](../../packages/core/README.md) | [Change the configuration of a tenant](../concepts/change-the-configuration-of-a-tenant.md) | A caller calls a module's config.set | 7: 1 ok, 6 refused |
 | [Core](../../packages/core/README.md) | [Charge the failure buckets](../concepts/charge-the-failure-buckets.md) | A call has its outcome | 4: 4 other |
 | [Core](../../packages/core/README.md) | [Check a committed manifest](../concepts/check-a-committed-manifest.md) | A tool checks a manifest file | 7: 6 ok, 1 other |
 | [Core](../../packages/core/README.md) | [Check a live filter](../concepts/check-a-live-filter.md) | A live view gets a filter | 5: 1 ok, 4 refused |
@@ -245,6 +246,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Read the candidates of a scan](../concepts/read-the-candidates-of-a-scan.md) | A scan reads its candidates | 2: 1 refused, 1 other |
 | [Core](../../packages/core/README.md) | [Read the changes of a query](../concepts/read-the-changes-of-a-query.md) | A caller invokes a generated queryChanges | 6: 3 ok, 3 refused |
 | [Core](../../packages/core/README.md) | [Read the changes of an entity](../concepts/read-the-changes-of-an-entity.md) | A caller invokes a generated changes | 6: 3 ok, 3 refused |
+| [Core](../../packages/core/README.md) | [Read the configuration of a tenant](../concepts/read-the-configuration-of-a-tenant.md) | A caller calls a module's config.get | 4: 1 ok, 3 refused |
 | [Core](../../packages/core/README.md) | [Read the history of a row](../concepts/read-the-history-of-a-row.md) | A caller invokes a generated history | 4: 1 ok, 3 refused |
 | [Core](../../packages/core/README.md) | [Rebuild a scope](../concepts/rebuild-a-scope.md) | A caller calls control.rebuild | 4: 1 ok, 3 refused |
 | [Core](../../packages/core/README.md) | [Receive a clock value](../concepts/receive-a-clock-value.md) | A write reads the last clock value | 3: 3 other |

@@ -2728,3 +2728,14 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      (`control.rebuild` refuses such a stream), not by `db verify`. Recomputing every stream of every
      scope in pages, with `--scope` and `--anchors-only`, is a work package of its own. Status: open,
      for the lead after WP-81 (concerns section 15.1.8).
+498. **Tenant configuration** (WP-89, G10). A module whose base declares `configAccess` and a config
+     shape gains the tenant-level entity `config` and the generated kinds `configGet` and `configSet`
+     (`<module>.config.get` and `<module>.config.set`), decided by ordinary rules; an own entity
+     `config` beside `configAccess` is refused as `configEntityTaken`. A tenant's override lives in
+     the core entity `core.tenantConfig`, one row per module, backend and tenant, and a tenant's
+     secret is the 8-part text `kwc1.<backend>.<tenant>.<module>.<field>.<keyVersion>.<nonce>.<ct>`,
+     sealed under the tenant's key (golden vector committed). A set writes in two units: the control
+     row first, then the tenant's notice row and `config.changed`; a failure between them leaves the
+     values stored, and a repeat with the same command id and values finishes the call. This amends
+     entries 368 and 372 for tenants; a backend's configuration is still set at creation only.
+     Status: decided by the lead 2026-12-23 (WP-89). Applied in: sections 4.7 (problems table), 5.7, G4 and gap G10.

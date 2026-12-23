@@ -1,6 +1,6 @@
 # Reveal a secret
 
-<!-- page: template=flow-page/1 head=a1eff492 -->
+<!-- page: template=flow-page/1 head=1c56deda -->
 
 A caller gives the key service a secret reference and a reason, and receives the secret as text; the reveal is logged with its reason, never with the value.
 
@@ -14,7 +14,7 @@ Reached from: [Manage keys and the ledger](manage-keys-and-the-ledger.md), [Flow
 flowchart TD
   START(["A caller reveals a secret reference"])
   S1{"Reference is a configuration text?"}
-  S2{"Backend key exists?"}
+  S2{"Backend or tenant key exists?"}
   S3{"Text opens under the key?"}
   S4{"Sealed value parses and opens?"}
   E1(["E1: core.not_found 404"])
@@ -43,21 +43,21 @@ flowchart TD
 
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
-| E1 | `core.not_found` | A configuration text names a backend with no key, or does not open. | 404 with code `core.not_found`: "the configuration secret is gone". No key is created. | [config-secrets.test.ts](../../packages/core/src/keys/config-secrets.test.ts): "revealing a text that names a backend without a key creates no key" |
-| E2 | `ok` | A configuration text opens under the backend key. | No HTTP answer. The secret as UTF-8 text. | [config-secrets.test.ts](../../packages/core/src/keys/config-secrets.test.ts): "seal under the backend key, open through the key service and nowhere else" |
+| E1 | `core.not_found` | A configuration text names a backend or tenant with no key, or does not open. | 404 with code `core.not_found`: "the configuration secret is gone". No key is created. | [config-secrets.test.ts](../../packages/core/src/keys/config-secrets.test.ts): "revealing a text that names a backend without a key creates no key"; `packages/core/src/keys/create-key-service.ts:144-148` |
+| E2 | `ok` | A configuration text opens under the key of the backend or tenant it names. | No HTTP answer. The secret as UTF-8 text. | [config-secrets.test.ts](../../packages/core/src/keys/config-secrets.test.ts): "seal under the backend key, open through the key service and nowhere else"; [config-secrets.test.ts](../../packages/core/src/keys/config-secrets.test.ts): "a tenant's secret opens through the key service and its text names backend and tenant" |
 | E3 | `core.not_found` | The sealed value does not parse, its key is destroyed, or the binding differs. | 404 with code `core.not_found`: "the secret value is gone". | [key-service.test.ts](../../packages/core/src/keys/key-service.test.ts): "fails with not_found once the value key is destroyed" |
 | E4 | `ok` | The sealed value opens for the binding it was sealed for. | No HTTP answer. The secret as UTF-8 text. | [key-service.test.ts](../../packages/core/src/keys/key-service.test.ts): "returns the opened value and logs the reason, not the value"; "opens a sealed value only for the binding it was sealed for: one copied to another effect or member is not found" |
 
-<!-- src: packages/core/src/keys/create-key-service.ts:143-148, packages/core/src/keys/create-key-service.ts:172-174, packages/core/src/keys/create-key-service.ts:176-180, packages/core/src/keys/config-secrets.ts:83-96, packages/core/src/keys/config-secrets.test.ts:42, packages/core/src/keys/config-secrets.test.ts:24, packages/core/src/keys/key-service.test.ts:246, packages/core/src/keys/key-service.test.ts:206, packages/core/src/keys/key-service.test.ts:226 -->
+<!-- src: packages/core/src/keys/create-key-service.ts:143-148, packages/core/src/keys/create-key-service.ts:172-174, packages/core/src/keys/create-key-service.ts:176-180, packages/core/src/keys/config-secrets.ts:15-18, packages/core/src/keys/config-secrets.ts:89-100, packages/core/src/keys/config-secrets.test.ts:43, packages/core/src/keys/config-secrets.test.ts:25, packages/core/src/keys/config-secrets.test.ts:63, packages/core/src/keys/key-service.test.ts:246, packages/core/src/keys/key-service.test.ts:206, packages/core/src/keys/key-service.test.ts:226 -->
 
 ## Steps
 
 - **S1** A configuration text starts with `kwc1.`. Any other reference is read as a sealed value `kwv1.<key id>.<nonce>.<ciphertext>`.
-- **S2** The text names a backend. Its key is looked up and never created; a missing key is a gone secret.
-- **S3** A text that is malformed, of another key version, tampered with or bound to another place does not open.
+- **S2** The text names a backend, and a tenant's text names the tenant after it. That scope's key is looked up and never created; a missing key is a gone secret.
+- **S3** A text that is malformed (neither 7 nor 8 parts), of another key version, tampered with or bound to another place does not open.
 - **S4** A sealed value opens through the unit's key store with the binding the caller expects. The log line carries the reason and, for a sealed value, the key id.
 
-<!-- src: packages/core/src/keys/config-secrets.ts:55-57, packages/core/src/keys/parse-sealed-value-text.ts:4-13, packages/core/src/keys/create-key-service.ts:143-148, packages/core/src/keys/config-secrets.ts:60-96, packages/core/src/keys/create-key-service.ts:176-180 -->
+<!-- src: packages/core/src/keys/config-secrets.ts:62-64, packages/core/src/keys/parse-sealed-value-text.ts:4-13, packages/core/src/keys/config-secrets.ts:15-18, packages/core/src/keys/create-key-service.ts:143-148, packages/core/src/keys/config-secrets.ts:66-100, packages/core/src/keys/create-key-service.ts:176-180 -->
 
 ## Settings and limits
 

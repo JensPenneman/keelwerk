@@ -1508,6 +1508,7 @@ core's suite (the cases above, and one each for the checks they do not cover):
 | `uniquePersonalFieldTruncatedTags`, `uniquePersonalFieldSubjectKeys` | `defineEntity` | a unique personal field declares `eq.bits` or `keys: 'subject'` (section 14.7.9.2) |
 | `containsNeedsMaxLength` | `defineEntity` | a personal field declares `contains` without a `maxLength` of at most 1,024 (section 14.7.9.2) |
 | `invalidEntityName` | `defineModuleBase` | an entity name is not camelCase without consecutive capitals (section 14.4.2) |
+| `configEntityTaken` | `defineModuleBase` | a base declares `configAccess` and an own entity `config`, which the core adds itself (section 5.7) |
 | `refsOutsideRequirements` | `defineModuleBase` | a reference targets a module outside `requires`, or, inside a contribution or conditional part, outside its target and `when` modules (case 9) |
 | `contributedFieldsNeedDefault` | `defineModuleBase` | a contributed or conditional field is neither optional nor defaulted (case 10) |
 | `contributionsOutsideDependencies` | `defineModuleBase` | a contribution targets a module the base lists in neither `requires` nor `optional` (section 5.3) |
@@ -2065,6 +2066,29 @@ final from M1, pinned by a golden vector), and a reveal refuses a text of anothe
 module. M1 seals under the backend key only (no tenant overrides yet), refuses configuration shapes
 with lists or sets of secrets, and the generated `core.backend.update` refuses `config`, so the
 configuration is set at creation only.
+
+As built in M2 (added 2026-12-23, register entry 498). A base that declares `configAccess` and a
+config shape gains the tenant-level entity `config` (prefix `cfg_` and the module id, one notice row
+per tenant, every generated action off), and `defineModuleBase` refuses an own entity of that name
+with `configEntityTaken`. The registry mounts `<module>.config.get` as a tenant query and
+`<module>.config.set` as a tenant command, both decided by ordinary rules on that entity; `core` has
+neither. A set first stores the given members in `core.tenantConfig`, one row per module, backend
+and tenant, through the control command `tenantConfig.put`: a member the shape lacks, a secret that
+is not a text and merged values (the backend's, the row's, the given ones) that the shape rejects
+are `validation`; each secret member is sealed under the tenant's key as
+`kwc1.<backend>.<tenant>.<module>.<field>.<keyVersion>.<nonce>.<ct>` (golden vector committed); a
+row changed since its read is `conflict`. The control step's command id is
+`kernel:config:<sha-256 of tenant and command id>:put`, and its fingerprint is `{ module, values }`
+with every secret value withheld. Before the store, the execute stage reads the receipt of the
+caller's command id in the tenant: a live receipt stores nothing and runs the command with
+`replayOnly`, so the write path answers the repeat. The command then writes the tenant's notice row
+and one `config.changed` that names the members and the revision, never a value, in a unit of its
+own: a failure after the store leaves the values stored, and a repeat with the same command id and
+values finishes the call. A tenant scope reads its members over the backend's, module by module, in
+the invoker, `explain` and effect executors (`core` is never merged), and `config.get` answers that
+view with each set secret as `kw:withheld`. A backend's configuration is still set at creation
+only, a rerun of a tenant's `onTenantCreated` hook reads the backend's values only, and the REST
+transport serves no route for the two actions yet.
 
 ## 6. Entities
 
@@ -15913,7 +15937,7 @@ the roadmap schedules before the milestone that first needs them ([roadmap.md](r
 | G7 | Change positions and data capabilities | IMAP and JMAP synchronisation, mail search, UIDs, Launchway's one-running-deployment rule | specified | sections 14.3.3, 14.3.5, 14.5.1, 14.7.9 and 15.1.4 |
 | G8 | HTTP ingress beyond JSON actions | GitHub webhooks and manifest flow; MTA-STS, autoconfig, JMAP downloads | specified | section 16.5.8 |
 | G9 | Process capabilities and singleton work | mail ports, the edge, reconcilers | named processes and capabilities specified (ADR 0025); singleton leases proposed, ADR 0018 before M4 | section 21; proposal below |
-| G10 | Tenant-editable configuration with change events | Launchway settings, mail policies | specified | section 5.7 |
+| G10 | Tenant-editable configuration with change events | Launchway settings, mail policies | built in M2 (no REST route yet) | section 5.7 |
 | G11 | Retention and purge | Trash and Junk, previews, logs, delivery queues, command rows | specified | section 14.7.1 |
 | G12 | Cross-cutting observers and request metadata | audit, later outbound webhooks and search indexers | request metadata specified; `observes: 'all'` proposed | sections 11 and 15.1.7; proposal below |
 | G13 | Rules over credential scopes | API key scopes, app passwords per listener | specified (ADR 0005) | section 8.1 |
@@ -16120,7 +16144,8 @@ interface ExecutorSecrets {                        // ctx.secrets in effect exec
   reach them through that module's services, as `deployments` reaches environment values through
   `projects.environmentFor` (section 17.3.4).
 - Secrets in module configuration (`relayPassword`, provider tokens) are sealed under the backend's
-  key, or the tenant's for tenant overrides.
+  key, or the tenant's for tenant overrides; a tenant's text names the tenant after the backend,
+  `kwc1.<backend>.<tenant>.<module>.<field>.<keyVersion>.<nonce>.<ct>` (built in M2, section 5.7).
 - As built in M1 (added 2026-11-05, register entries 367, 368 and 370): a sealed value's reference
   is `kwv1.<key id>.<nonce>.<ciphertext>` everywhere, and a row loaded by a part carries `{ ref }`
   for a secret, which a reveal resolves (this settles the two forms of register open point 321); a
@@ -16266,9 +16291,10 @@ Problem. Module configuration is stored per backend with per-tenant overrides, b
 may change it. Launchway's owners and admins edit settings in the UI, and a change must re-render
 the edge or republish DNS records.
 
-Status: specified in section 5.7: `configAccess: { level: 'tenant', edit: 'policy' }` generates
-`<module>.config.get` and `<module>.config.set` under ordinary rules (secret fields sealed, section
-6.6) and a typed `config.changed` event that reactions consume.
+Status: built in M2 (section 5.7, "As built in M2"): `configAccess: { level: 'tenant', edit:
+'policy' }` generates `<module>.config.get` and `<module>.config.set` under ordinary rules (secret
+fields sealed under the tenant's key, section 6.6) and a typed `config.changed` event that reactions
+consume. The REST transport serves no route for the two actions yet.
 
 #### G11. Retention and purge
 
