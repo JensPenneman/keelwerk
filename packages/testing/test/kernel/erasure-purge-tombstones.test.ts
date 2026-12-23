@@ -52,9 +52,8 @@ test('no tenant write unit of the erasure is open while a tombstone is appended 
   expect(seen.every((count) => count === 0)).toBe(true);
 });
 
-test('a job enqueued after the purge rolled back for a key is not purged without its tombstone', {
-  timeout: 120_000,
-}, async () => {
+/** A job enqueued while the first tombstone is with the sink is purged with its own tombstone. */
+async function enqueuedAfterRollback(): Promise<void> {
   // The first purge unit met the first job's key and rolled back; the tombstone reaches the sink with
   // no unit open: the subject's principal enqueues another job with a secret then, which the next
   // unit meets and rolls back for too.
@@ -105,6 +104,29 @@ test('a job enqueued after the purge rolled back for a key is not purged without
   expect(second).toBeDefined();
   for (const text of [first[0], second]) {
     expect(tombstoned).toContain(parseSealedValueText(text ?? '')?.keyId);
+  }
+}
+
+test(
+  'a job enqueued after the purge rolled back for a key is not purged without its tombstone',
+  {
+    timeout: 120_000,
+  },
+  enqueuedAfterRollback,
+);
+
+// Full jitter includes zero (9.5.4): a retry drawn at zero is due at the frozen instant, and a worker
+// then holds the job while the purge runs. Every draw the process makes here is zero.
+test('a job enqueued after the purge rolled back is purged with its tombstone when every draw is zero', {
+  timeout: 120_000,
+}, async () => {
+  const saved = Math.random;
+  Math.random = () => 0;
+  try {
+    await enqueuedAfterRollback();
+  } finally {
+    await stopQueues();
+    Math.random = saved;
   }
 });
 

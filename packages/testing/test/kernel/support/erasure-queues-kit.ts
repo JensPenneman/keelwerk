@@ -9,18 +9,24 @@ import { testPrincipal } from '../../../src/harness/test-principal.ts';
 import type { TestRuntime } from '../../../src/harness/test-runtime.ts';
 import { pgliteQuery } from './dump-sections.ts';
 import { erasureQueuesApp, queuesControl } from './erasure-queues-module.ts';
+import { holdUpperDraws } from './hold-upper-draws.ts';
 
 let current: TestRuntime<typeof erasureQueuesApp> | undefined;
+/** The release of the upper draws that `bootQueues` holds until `stopQueues`. */
+let releaseDraws: (() => void) | undefined;
 
 /** Stops the runtime the last `bootQueues` started; the tests call it after each case. */
 export async function stopQueues(): Promise<void> {
   await current?.stop();
   current = undefined;
+  releaseDraws?.();
+  releaseDraws = undefined;
 }
 
 /**
  * A PGlite runtime of the probe app with the queues module, the erasure worker and the reaction
- * dispatcher, on a clock frozen at the start (a retry stays waiting until `advanceTo`), with one
+ * dispatcher, on a clock frozen at the start (a retry stays waiting until `advanceTo`: the draws of
+ * `Math.random` are held in [0.5, 1) until `stopQueues`, so no retry is drawn at zero), with one
  * person: the subject. `lines` holds every line the runtime logged.
  */
 export async function bootQueues(
@@ -30,6 +36,10 @@ export async function bootQueues(
     readonly erasure?: ErasureOptions;
   } = {},
 ) {
+  // Full jitter draws zero now and then (9.5.4): at the frozen clock that retry would be due at once,
+  // and a worker could hold its job while a test looks. Held before the runtime starts, whose queue
+  // fetchers capture their source then.
+  releaseDraws ??= holdUpperDraws();
   const lines: LoggedLine[] = [];
   queuesControl.seen.length = 0;
   queuesControl.decided.length = 0;

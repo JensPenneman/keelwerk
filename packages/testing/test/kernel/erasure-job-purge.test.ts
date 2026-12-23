@@ -1,9 +1,6 @@
 import { parseSealedValueText } from '@keelwerk/core';
 import { afterEach, describe, expect, test } from 'vitest';
 import { bootQueues, stopQueues } from './support/erasure-queues-kit.ts';
-import { useUpperDraws } from './support/use-upper-draws.ts';
-
-useUpperDraws();
 
 afterEach(stopQueues);
 
