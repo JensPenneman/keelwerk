@@ -246,4 +246,12 @@ describe('a broken line that is not the torn end of a write (WP-81)', () => {
     await sink.append([anchor(2)]);
     expect(await read(path)).toEqual([anchor(1), anchor(2)]);
   });
+
+  test('a broken line refuses even when the last line is a torn end without a line feed', async () => {
+    const path = await pathWith(`${mark}${line(1)}garbage\n${mark}${line(2)}{"type":"anch`);
+    await expect(read(path)).rejects.toMatchObject({
+      code: 'core.internal',
+      message: expect.stringContaining('(line 3)'),
+    });
+  });
 });
