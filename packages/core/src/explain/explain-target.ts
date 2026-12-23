@@ -1,4 +1,5 @@
 import { errors } from '../errors/errors.ts';
+import { mergeTenantConfig } from '../invoker/merge-tenant-config.ts';
 import type { ScopeTarget } from '../invoker/scope-target.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { ExplainEnvironment } from './explain-environment.ts';
@@ -71,11 +72,12 @@ export async function explainTarget(
     };
   }
   const scope: Scope = { level: 'tenant', backendId: backend.id, tenantId: tenant.id };
+  const merged = mergeTenantConfig(backend.config, tenant.config);
   return {
     scope,
     app: backend.app,
     target: open(tenant.placementId, tenant.namespace, scope),
     backend: backendTarget,
-    ...config,
+    ...(merged === undefined ? {} : { backendConfig: merged }),
   };
 }

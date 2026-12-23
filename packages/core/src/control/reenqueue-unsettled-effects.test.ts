@@ -116,7 +116,10 @@ function setup(
       ]),
     },
     clock: { now: () => now },
-    directory: { backend: async () => ({ id: backendId, app: 'app', config: undefined }) },
+    directory: {
+      backend: async () => ({ id: backendId, app: 'app', config: undefined }),
+      tenant: async () => undefined,
+    },
     apps: new Map([['app', { source: { modules: [] } }]]),
   };
   return { input: input as never, enqueued, warned, conditions, events };

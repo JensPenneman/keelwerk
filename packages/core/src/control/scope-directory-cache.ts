@@ -117,6 +117,14 @@ export function createScopeDirectoryCache(options: {
         if (backend === undefined) return undefined;
         const placement =
           typeof row.placement === 'string' ? row.placement : String(backend.placement);
+        const overrides = Object.fromEntries(
+          (await findControlRows(store, 'core.tenantConfig', { tenantId: id }, includeArchived))
+            .map((found) => [found.module, found.values] as const)
+            .filter(
+              (entry): entry is [string, Readonly<Record<string, unknown>>] =>
+                typeof entry[0] === 'string' && isConfig(entry[1]),
+            ),
+        );
         const record: TenantRecord = {
           id,
           backendId: String(row.backendId),
@@ -124,6 +132,7 @@ export function createScopeDirectoryCache(options: {
           namespace: await book.namespaceOf(placement, String(backend.app)),
           status: statusOf(row),
           ...(typeof row.apiVersion === 'string' ? { apiVersion: row.apiVersion } : {}),
+          ...(Object.keys(overrides).length === 0 ? {} : { config: overrides }),
         };
         await options.provisionBackend?.({
           backendId: record.backendId,

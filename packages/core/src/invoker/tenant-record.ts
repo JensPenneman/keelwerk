@@ -10,4 +10,6 @@ export interface TenantRecord {
   readonly namespace: NamespaceRef;
   readonly status: 'active' | 'suspended';
   readonly apiVersion?: string;
+  /** The tenant's overrides of module configuration by module id (G10), from core.tenantConfig. */
+  readonly config?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }

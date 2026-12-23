@@ -2,6 +2,7 @@ import { KeelwerkError } from '../../errors/keelwerk-error.ts';
 import type { Scope } from '../../storage/scope.ts';
 import type { BackendRecord } from '../backend-record.ts';
 import type { InvokerEnv } from '../invoker-env.ts';
+import { mergeTenantConfig } from '../merge-tenant-config.ts';
 import type { ResolvedScope } from '../resolved-scope.ts';
 import type { ScopeTarget } from '../scope-target.ts';
 import type { TenantRecord } from '../tenant-record.ts';
@@ -52,13 +53,14 @@ export function tenantScopeOf(
   }
   const scope: Scope = { level: 'tenant', backendId: backend.id, tenantId: tenant.id };
   const pinned = tenant.apiVersion ?? backend.apiVersion;
+  const config = mergeTenantConfig(backend.config, tenant.config);
   return {
     scope,
     app: backend.app,
     resolvedBy,
     target: targetOf(env, tenant.placementId, tenant.namespace, scope),
     backendTarget,
-    ...(backend.config === undefined ? {} : { backendConfig: backend.config }),
+    ...(config === undefined ? {} : { backendConfig: config }),
     ...(pinned === undefined ? {} : { pinnedVersion: pinned }),
   };
 }
