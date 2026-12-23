@@ -238,4 +238,23 @@ describe('core.replayJob and core.discardJob (9.5.4)', () => {
     expect((await receiptOf(commandId))?.status).toBe('completed');
     expect((await recordOf(id))?.finished?.outcome).toBe('succeeded');
   });
+
+  afterEach(() => {
+    spy.afterReceiptComplete = undefined;
+  });
+
+  test('a discard whose receipt write fails is rolled back with it: the job stays dead and its receipt accepted', async () => {
+    const commandId = '00000000-0000-7000-8000-000000000081';
+    const id = await deadCommandJob(commandId);
+    spy.afterReceiptComplete = () => {
+      throw new Error('the unit went down');
+    };
+    const refused = await discard(inApp(id));
+    spy.afterReceiptComplete = undefined;
+    expect(refused).toMatchObject({ ok: false });
+    expect((await recordOf(id))?.kept?.state).toBe('dead');
+    expect((await receiptOf(commandId))?.status).toBe('accepted');
+    expect(await discard(inApp(id))).toMatchObject({ ok: true, value: { discarded: true } });
+    expect((await receiptOf(commandId))?.status).toBe('failed');
+  });
 });
