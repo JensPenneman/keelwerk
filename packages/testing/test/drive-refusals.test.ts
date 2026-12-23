@@ -51,13 +51,15 @@ describe('drive: a refusal of the drive itself, with a request still expected', 
     );
     await expect(
       pending({ ...conformanceApp, registry: minting.registry }, minting.ref),
-    ).rejects.toThrow(/without an id.*never made/s);
+    ).rejects.toThrow(
+      /core\.request_not_allowed: newId is not allowed here: a create of library\.book without an id.*never made/s,
+    );
   });
 
   test('a load outside the visible modules names that, then the requests never made', async () => {
     const reading = withCommand('reads', () => loanLoad, 'library.addBook');
     await expect(
       pending({ ...conformanceApp, registry: reading.registry }, reading.ref),
-    ).rejects.toThrow(/core\.request_not_allowed.*never made/s);
+    ).rejects.toThrow(/core\.request_not_allowed: .*may not load "loans\.loan".*never made/s);
   });
 });
