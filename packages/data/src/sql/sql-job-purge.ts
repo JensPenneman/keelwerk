@@ -92,7 +92,7 @@ where state <> 'running' and scope_id = $1::uuid and kind = 'action' and queue =
   for (const job of purged) {
     if (job.state === 'available') buffer.moveLane(job.laneId, -1);
   }
-  for (const job of purged) {
+  for (const job of purged.filter((row) => row.state !== 'dead')) {
     if (job.state !== 'waiting' && job.ordering === 'fifo-per-key' && job.key !== null) {
       await sqlJobRelease(ctx, buffer, job.queue, job.laneId, job.key);
     }

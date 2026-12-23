@@ -1,13 +1,16 @@
 import type { JobOutcome } from '@keelwerk/core';
+import { conformanceScopes } from '@keelwerk/data/conformance';
 import { expect, test } from 'vitest';
 import type { JobDeadLetterSubject } from './job-dead-letter-kit.ts';
 import { jobDeadLetterKit } from './job-dead-letter-kit.ts';
 import { storedJob } from './stored-job.ts';
 
+const { tenantA } = conformanceScopes;
+
 /**
  * `JobStore.replay`, `discard` and `bury` (9.5.4, 7.7) against the limits live jobs run under,
  * on the job store of every adapter: an available replay counts once in its lane, a buried job
- * keeps its group, and the discard of a dead FIFO head releases no second job of its key.
+ * keeps its group, and neither a discard nor a purge of a dead FIFO job frees a second job of its key.
  */
 export function jobDeadLetterLimitCases(subject: JobDeadLetterSubject): void {
   const {
@@ -60,5 +63,20 @@ export function jobDeadLetterLimitCases(subject: JobDeadLetterSubject): void {
     expect(await stateOf(third)).toBe('waiting');
     expect(await discard(first)).toBe(true);
     expect(await stateOf(third)).toBe('waiting');
+  });
+
+  test('the purge of a dead FIFO job frees no second head of its key: the follower waits while the head runs', async () => {
+    const id = await bury(fifo(1, { principal: { resolver: 'conf', principalId: 'gone' } }));
+    const [, follower] = await enqueue([fifo(2), fifo(3)]);
+    if (follower === undefined) throw new Error('no id');
+    expect(inputs([only(await take('w1'))])).toEqual([2]);
+    expect(await stateOf(follower)).toBe('waiting');
+    const purged = await subject.run(tenantA, (unit) =>
+      unit.jobs.purgeForPrincipals(['gone'], ['commands']),
+    );
+    expect(purged).toEqual([{ queue: 'commands', run: { action: 'a', input: 1 } }]);
+    expect((await recordOf(id)).kept).toBeNull();
+    expect(await stateOf(follower)).toBe('waiting');
+    expect(await take('w2')).toEqual([]);
   });
 }

@@ -106,8 +106,8 @@ export interface JobStore {
    * reference names one of `principalIds`, writing a `cancelled` history row for each (no input, no
    * error; a dead job keeps its `dead` row). A job another principal runs is kept, whoever caused
    * it, and so is every job of another queue and every erasure job (`core.eraseSubject`): the
-   * erasure of another subject, which the principal requested, still runs. A key's next waiting job is released. Answers the
-   * jobs deleted, with what they ran.
+   * erasure of another subject, which the principal requested, still runs. A purged head of a FIFO key releases the
+   * key's next waiting job; a dead job heads no key, so its purge releases nothing. Answers the jobs deleted, with what they ran.
    */
   purgeForPrincipals(
     principalIds: readonly string[],

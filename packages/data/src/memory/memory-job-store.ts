@@ -135,10 +135,10 @@ export function memoryJobStore(ctx: MemoryUnitContext): MemoryJobStore {
             ids.has(job.spec.principal.principalId),
         );
         for (const job of doomed) {
-          // A dead job keeps the `dead` history row it already has.
+          // A dead job keeps the `dead` history row it already has, and its death released its key.
           if (job.state === 'dead') tables.deleteJob(job.id);
           else memoryJobFinish(ctx, tables, job, 'cancelled', null);
-          if (job.state !== 'waiting') memoryJobRelease(ctx, tables, job);
+          if (job.state !== 'waiting' && job.state !== 'dead') memoryJobRelease(ctx, tables, job);
           purged.push({ queue: job.spec.queue, run: job.spec.run });
         }
       }
