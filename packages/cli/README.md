@@ -94,10 +94,12 @@ The command line of keelwerk: it builds, checks, runs and operates a keelwerk pr
 | `jobs explain <id>`          | Explains why one job waits; `--namespace` names the namespace that holds the id.                                                  |
 | `jobs pause <queue>`         | Pauses a queue, with a stated reason, for a namespace or all and for one scope or all; running jobs finish, nothing new is taken. |
 | `jobs resume <queue>`        | Removes the pause of exactly the queue, namespace and scope given.                                                                |
+| `jobs replay <id>`           | Puts a dead job back in its queue with its attempts started again; `--namespace` names the namespace that holds the id.           |
+| `jobs discard <id>`          | Removes a dead job for good; `--namespace` names the namespace that holds the id.                                                 |
 
 <!-- table:end -->
 
-<!-- src: packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/commands/jobs/jobs-routes.ts:11-24, packages/cli/src/commands/jobs/stats.ts:8-37, packages/cli/src/commands/jobs/lanes.ts:11-47, packages/cli/src/commands/jobs/list.ts:11-56, packages/cli/src/commands/jobs/explain.ts:8-35, packages/cli/src/commands/jobs/pause.ts:12-51, packages/cli/src/commands/jobs/resume.ts:9-43 -->
+<!-- src: packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/commands/jobs/jobs-routes.ts:13-28, packages/cli/src/commands/jobs/stats.ts:8-37, packages/cli/src/commands/jobs/lanes.ts:11-47, packages/cli/src/commands/jobs/list.ts:11-56, packages/cli/src/commands/jobs/explain.ts:8-35, packages/cli/src/commands/jobs/pause.ts:12-51, packages/cli/src/commands/jobs/resume.ts:9-43, packages/cli/src/commands/jobs/replay.ts:8-39, packages/cli/src/commands/jobs/discard.ts:8-39 -->
 
 ### Other parts
 
