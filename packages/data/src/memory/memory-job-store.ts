@@ -138,8 +138,12 @@ export function memoryJobStore(ctx: MemoryUnitContext): MemoryJobStore {
           // A dead job keeps the `dead` history row it already has, and its death released its key.
           if (job.state === 'dead') tables.deleteJob(job.id);
           else memoryJobFinish(ctx, tables, job, 'cancelled', null);
-          if (job.state !== 'waiting' && job.state !== 'dead') memoryJobRelease(ctx, tables, job);
           purged.push({ queue: job.spec.queue, run: job.spec.run });
+        }
+        // Purged heads release their keys only after every doomed job is gone, as the SQL purge
+        // does: the next waiting job is then one the purge keeps, and no doomed job changes state.
+        for (const job of doomed) {
+          if (job.state !== 'waiting' && job.state !== 'dead') memoryJobRelease(ctx, tables, job);
         }
       }
       return purged;
