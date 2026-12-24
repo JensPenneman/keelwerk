@@ -17,6 +17,8 @@ export interface RuleEntry {
   /** Action names, set operations, the aliases 'read' and 'write', or '*'. */
   readonly actions: readonly string[];
   readonly principal?: PrincipalKind | readonly PrincipalKind[];
+  /** `true`: an allow over every principal kind, the anonymous one included, said on purpose. */
+  readonly public?: boolean;
   /** The row acted on (the pre-image), the rows read. */
   where?(context: unknown): ConditionInput | boolean;
   /** The row produced (the post-image of creates and updates). */

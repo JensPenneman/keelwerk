@@ -92,6 +92,7 @@ export function compositionReport(registry: Registry): CompositionReportDocument
         subject: rule.subject,
         actions: sortedStrings(rule.actions),
         ...(rule.principal === undefined ? {} : { principal: rule.principal }),
+        ...(rule.public === true ? { public: true as const } : {}),
         ...(rule.fields === undefined ? {} : { fields: sortedStrings(rule.fields) }),
         ...(rule.reason === undefined ? {} : { reason: rule.reason }),
         ...(rule.contributedBy === undefined ? {} : { contributedBy: rule.contributedBy }),

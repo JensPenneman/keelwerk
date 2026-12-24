@@ -51,6 +51,8 @@ export interface CompositionRuleReport {
   readonly subject: RuleEntry['subject'];
   readonly actions: readonly string[];
   readonly principal?: RuleEntry['principal'];
+  /** The rule says `public: true`: an allow over every principal kind, the anonymous one included. */
+  readonly public?: true;
   readonly fields?: readonly string[];
   readonly reason?: string;
   readonly contributedBy?: string;

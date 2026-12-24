@@ -16,6 +16,7 @@ import type { RuntimeModule } from './runtime-module.ts';
 interface RuleSpecView {
   readonly effect: 'allow' | 'deny';
   readonly principal?: PrincipalKind | readonly PrincipalKind[];
+  readonly public?: boolean;
   readonly where?: (context: unknown) => ConditionInput | boolean;
   readonly check?: (context: unknown) => ConditionInput | boolean;
   readonly when?: (context: unknown, input: unknown) => boolean;
@@ -66,6 +67,7 @@ function entryOf(rule: RuleView, site: RuleSite, disabled: boolean): RuleEntry {
     subject: subjectOf(rule, site.targetModule),
     actions: actionsOf(rule),
     ...(spec.principal === undefined ? {} : { principal: spec.principal }),
+    ...(spec.public === true ? { public: true } : {}),
     ...(spec.where === undefined ? {} : { where: spec.where }),
     ...(spec.check === undefined ? {} : { check: spec.check }),
     ...(spec.when === undefined ? {} : { when: spec.when }),
