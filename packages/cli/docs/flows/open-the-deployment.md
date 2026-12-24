@@ -65,7 +65,7 @@ flowchart TD
 | E7  | `cli.deployment_id_unread`    | Reading the recorded deployment id throws.                | Exit 10 (unavailable) and the reason.                                    | [db-apply.test.ts](../../test/db-apply.test.ts): "--contract is refused, the contract step stays pending, when the recorded id or the live processes cannot be read" |
 | E8  | `continues`                   | The control store and every placement are open.           | The calling command goes on with the opened deployment.                  | [db-apply.test.ts](../../test/db-apply.test.ts): "db status lists pending files, db apply applies expand files and defers contract files until --contract"           |
 
-<!-- src: packages/cli/src/commands/db/deployment-path-of.ts:1-20, packages/cli/src/db/open-deployment.ts:1-127, packages/cli/src/db/load-definition.ts:1-38, packages/cli/src/db/connect-adapter.ts:1-41, packages/cli/test/db-verify.test.ts:1-135, packages/cli/test/db-apply.test.ts:1-248 -->
+<!-- src: packages/cli/src/commands/db/deployment-path-of.ts:1-20, packages/cli/src/db/open-deployment.ts:1-127, packages/cli/src/db/load-definition.ts:1-38, packages/cli/src/db/connect-adapter.ts:1-49, packages/cli/test/db-verify.test.ts:1-135, packages/cli/test/db-apply.test.ts:1-248 -->
 
 ## Steps
 
@@ -77,13 +77,13 @@ flowchart TD
 - **S6** The control store is opened first with a probe id, then each placement; a failed connect closes the adapter first.
 - **S7** The deployment id recorded in the control store is read; a control store without tables has none and the probe id is used.
 
-<!-- src: packages/cli/src/commands/db/deployment-path-of.ts:1-20, packages/cli/src/db/open-deployment.ts:1-127, packages/cli/src/db/load-definition.ts:1-38, packages/cli/src/db/connect-adapter.ts:1-41, packages/cli/src/db/recorded-id-of.ts:1-14 -->
+<!-- src: packages/cli/src/commands/db/deployment-path-of.ts:1-20, packages/cli/src/db/open-deployment.ts:1-127, packages/cli/src/db/load-definition.ts:1-38, packages/cli/src/db/connect-adapter.ts:1-49, packages/cli/src/db/recorded-id-of.ts:1-14 -->
 
 ## Settings and limits
 
 - `KEELWERK_CONFIG`: environment value, a deployment file path; `--config` wins over it.
 
-<!-- src: packages/cli/src/commands/db/deployment-path-of.ts:1-20, packages/cli/src/db/open-deployment.ts:1-127, packages/cli/src/db/load-definition.ts:1-38, packages/cli/src/db/connect-adapter.ts:1-41, packages/cli/src/db/recorded-id-of.ts:1-14 -->
+<!-- src: packages/cli/src/commands/db/deployment-path-of.ts:1-20, packages/cli/src/db/open-deployment.ts:1-127, packages/cli/src/db/load-definition.ts:1-38, packages/cli/src/db/connect-adapter.ts:1-49, packages/cli/src/db/recorded-id-of.ts:1-14 -->
 
 ## Where to go next
 
