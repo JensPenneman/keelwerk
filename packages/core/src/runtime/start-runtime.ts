@@ -161,6 +161,7 @@ export async function startRuntime(
       environment,
       clock,
       log,
+      eventWorkers: composed.infrastructure.eventWorkers,
     });
     const inner = createInvoker(invokerOptions);
     const servedById = new Map(served.map((app) => [app.id, app]));

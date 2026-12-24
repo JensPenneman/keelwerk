@@ -960,6 +960,8 @@ export type { ChangeFeedSource, JobWake } from './storage/change-feed-source.ts'
 export { checkBroadcastChannel } from './storage/check-broadcast-channel.ts';
 export { checkLaneMembers } from './storage/check-lane-members.ts';
 export type { ColumnSpec } from './storage/column-spec.ts';
+export type { ConsumerLeaseRow } from './storage/consumer-lease-row.ts';
+export type { ConsumerParkedStream } from './storage/consumer-parked-stream.ts';
 export type { ConsumerStore } from './storage/consumer-store.ts';
 export type { ControlLease } from './storage/control-lease.ts';
 export type { ControlLeaseStore } from './storage/control-lease-store.ts';

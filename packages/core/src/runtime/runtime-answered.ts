@@ -9,4 +9,5 @@ export const runtimeAnswered: ReadonlySet<string> = new Set([
   'core.flag.evaluate',
   'core.apiUsage',
   ...jobQueries,
+  'core.consumerList',
 ]);

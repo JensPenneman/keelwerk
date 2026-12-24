@@ -17,9 +17,11 @@ import { compositionReport } from '../surface/composition-report.ts';
 import { deriveSurface } from '../surface/derive-surface.ts';
 import { answerApiUsage } from './answer-api-usage.ts';
 import { answerCapabilities } from './answer-capabilities.ts';
+import { answerConsumerList } from './answer-consumer-list.ts';
 import { answerJobQueries } from './answer-job-queries.ts';
 import { answerMe } from './answer-me.ts';
 import { jobQueries } from './job-queries.ts';
+import { jobSourcesOf } from './job-sources-of.ts';
 import { relationReach } from './relation-reach.ts';
 import { runtimeAnswered } from './runtime-answered.ts';
 import type { ServedApp } from './served-app.ts';
@@ -39,12 +41,12 @@ async function introspectionOf(store: ControlStore, backendId: string): Promise<
 /**
  * Wraps the invoker so `core.introspect`, `core.composition`, `core.me`, `core.capabilities`,
  * `core.flag.evaluate`, `core.apiUsage` and the four job queries (`core.jobStats`, `core.jobLanes`,
- * `core.jobList`, `core.jobExplanation`) are answered from the app the session runs in (16.2.5,
- * 16.2.6; a deployment-scope session answers from the one app only when the process serves exactly
- * one): the pipeline authorises them as any query, the handler is a placeholder, and the answer
- * replaces its output. The backend setting `config.core.introspection` makes the surface `public`
- * (anonymous callers too) or `operator` only; without it the rule of the core module decides (any
- * signed-in principal).
+ * `core.jobList`, `core.jobExplanation`) and `core.consumerList` are answered from the app the
+ * session runs in (16.2.5, 16.2.6; a deployment-scope session answers from the one app only when
+ * the process serves exactly one): the pipeline authorises them as any query, the handler is a
+ * placeholder, and the answer replaces its output. The backend setting
+ * `config.core.introspection` makes the surface `public` (anonymous callers too) or `operator`
+ * only; without it the rule of the core module decides (any signed-in principal).
  */
 export function answerRuntimeQueries(
   inner: Invoker,
@@ -83,7 +85,9 @@ export function answerRuntimeQueries(
                   placement: options.placement,
                   clock,
                 })
-            : undefined;
+            : inv.action === 'core.consumerList'
+              ? async () => answerConsumerList(await jobSourcesOf(store, served, options.placement))
+              : undefined;
       if (answer !== undefined) {
         const outcome = await inner.invoke<I, O>({ ...inv, session });
         if (!outcome.ok) return outcome;

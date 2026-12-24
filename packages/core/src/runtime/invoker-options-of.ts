@@ -2,6 +2,7 @@ import type { RowEnvironment } from '../authorization/row-environment.ts';
 import { createControlTenantConfigs } from '../control/create-control-tenant-configs.ts';
 import { latestTenantEntry } from '../control/latest-tenant-entry.ts';
 import type { RestoreHold } from '../control/restore-hold.ts';
+import type { EventWorker } from '../events/event-worker.ts';
 import type { ExplainDecisions } from '../explain/explain-decisions.ts';
 import type { FlagProvider } from '../flags/flag-provider.ts';
 import type { TargetingCache } from '../flags/targeting-cache.ts';
@@ -41,6 +42,7 @@ export function invokerOptionsOf(input: {
   readonly environment: RowEnvironment;
   readonly clock: Clock;
   readonly log: Logger;
+  readonly eventWorkers: readonly EventWorker[];
 }): InvokerOptions & { readonly quotas: QuotaLimits } {
   const { deployment, connected, migrated, served, decisions, clock, log } = input;
   return {
@@ -78,6 +80,12 @@ export function invokerOptionsOf(input: {
     flagProviders: input.flagProviders,
     targeting: input.targeting,
     build: connected.build,
-    commands: controlCommandsOf({ connected, controlPath: input.controlPath, served, clock }),
+    commands: controlCommandsOf({
+      connected,
+      controlPath: input.controlPath,
+      served,
+      clock,
+      eventWorkers: input.eventWorkers,
+    }),
   };
 }
