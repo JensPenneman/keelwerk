@@ -3,8 +3,9 @@
 <!-- page: template=flow-page/1 head=a1eff492 -->
 
 A command first inserts its receipt, the stored answer under its command id; a repeat of the id is answered from the receipt or refused.
+The submitter reads its receipt at the `Location` of a 202 answer; an anonymous caller that follows it is asked to sign in, with 401 and `core.unauthenticated`.
 
-<!-- src: packages/core/src/pipeline/attempt-command.ts:116-119, packages/core/src/write-path/insert-pending-receipt.ts:33-50 -->
+<!-- src: packages/core/src/pipeline/attempt-command.ts:116-119, packages/core/src/write-path/insert-pending-receipt.ts:33-50, packages/core/src/core-module/policies/command-receipt/submitter.ts:12-25, packages/core/src/invoker/stages/authorize.ts:41-43, packages/testing/src/conformance/transport/receipt-cases.ts:111-132 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md), [Run and answer an action call](run-and-answer-an-action-call.md), [Start a command](start-a-command.md), [Accept an asynchronous command](accept-an-asynchronous-command.md).
 

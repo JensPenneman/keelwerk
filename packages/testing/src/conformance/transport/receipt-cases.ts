@@ -109,7 +109,7 @@ export function receiptCases(target: TransportTarget): void {
   );
 
   test.skipIf(target.codec.expectedReceiptLocation('x') === null)(
-    "an anonymous caller following the submitter's Location finds no receipt",
+    "an anonymous caller following the submitter's Location is asked to sign in",
     async () => {
       const sent = await sendCall(
         target,
@@ -127,8 +127,8 @@ export function receiptCases(target: TransportTarget): void {
           headers: requestHeaders(caller),
         }),
       );
-      expect(response.status).toBe(404);
-      expect(responseRecord(await response.json())?.code).toBe('core.not_found');
+      expect(response.status).toBe(401);
+      expect(responseRecord(await response.json())?.code).toBe('core.unauthenticated');
     },
   );
 

@@ -9855,8 +9855,9 @@ open point 456). This settles register open point 322.
 - The submitter can follow the 202 `Location`: a core rule `allow get where principalResolver =
   caller.ref.resolver and principalId = caller.ref.principalId` for the kinds `user`, `service`,
   `operator` and `system` lets the receipt's own principal read it, and a caller without `ref`
-  matches no row. The `Location` and `receiptId` are written
-  only when the receipt's scope is the session's, so a backend-scope async action called from a
+  matches no row. An anonymous caller that follows the `Location` is asked to sign in (401,
+  `core.unauthenticated`) at the gate, before any row is read. The `Location` and `receiptId` are
+  written only when the receipt's scope is the session's, so a backend-scope async action called from a
   tenant session answers 202 without them. `watch` and `changes` on receipts need the transient
   change records of section 15.1.10 and arrive in M2. Amended 2026-11-12: the submitter rule grants
   `get` and `watch` (`allow get, watch where ...`), and `watch` on command receipts by id only: a
