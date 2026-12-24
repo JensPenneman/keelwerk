@@ -1,6 +1,7 @@
 import type { AnsweredPrincipal } from './answered-principal.ts';
 import { madePrincipals } from './made-principals.ts';
 import type { Principal } from './principal.ts';
+import { principalKinds } from './principal-kinds.ts';
 import { readList } from './read-list.ts';
 import { refusePrincipal as refuse } from './refuse-principal.ts';
 
@@ -54,7 +55,7 @@ function shaped(value: unknown, members: Readonly<Record<string, (v: unknown) =>
 function declared(copy: Plain): void {
   const nullable = (value: unknown) => value === null || isString(value);
   const checks: readonly [string, boolean][] = [
-    ['kind', isString(copy.kind)],
+    ['kind', (principalKinds as readonly unknown[]).includes(copy.kind)],
     ['via', isString(copy.via)],
     ['scope', shaped(copy.scope, { backend: nullable, tenant: nullable })],
     [
