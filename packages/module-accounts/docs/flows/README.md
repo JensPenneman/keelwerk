@@ -89,4 +89,4 @@ Flows of other packages that this package hands over to:
 - [Load the target and decide](../../../../docs/concepts/load-the-target-and-decide.md), Core
 - [Revoke keys on deactivation](../../../module-api-keys/docs/flows/revoke-keys-on-deactivation.md), API keys module
 
-<!-- src: packages/core/src/invoker/stages/resolve-principal.ts:45-62, packages/core/src/invoker/create-invoker.ts:128, packages/core/src/write-path/load-target.ts:53-70 -->
+<!-- src: packages/core/src/invoker/stages/resolve-principal.ts:45-62, packages/core/src/invoker/create-invoker.ts:128, packages/core/src/write-path/load-target.ts:54-71 -->

@@ -86,7 +86,7 @@ flowchart LR
 
 Links in the map: [Accept an invitation](accept-an-invitation.md), [Check an invitation token](check-an-invitation-token.md), [Invite a person](invite-a-person.md), [Invite the first owner](invite-the-first-owner.md), [Change a role](change-a-role.md), [Remove a member](remove-a-member.md), [Transfer ownership](transfer-ownership.md), [Withdraw an invitation](withdraw-an-invitation.md), [Expire an invitation](expire-an-invitation.md), [Settle an ended invitation](settle-an-ended-invitation.md), [Enrich a principal with its role](enrich-a-principal-with-its-role.md), [Find invitations of an erased person](find-invitations-of-an-erased-person.md), [Update or archive a membership](update-or-archive-a-membership.md), [Life of an action call](../../../../docs/concepts/life-of-an-action-call.md), [Load the target and decide](../../../../docs/concepts/load-the-target-and-decide.md).
 
-<!-- src: packages/core/src/invoker/create-invoker.ts:121-128, packages/core/src/write-path/load-target.ts:53-70, packages/module-members/src/lib/issue-invitation.ts:43-50, packages/module-members/src/reactions/settle-ended-invitation.ts:14-17 -->
+<!-- src: packages/core/src/invoker/create-invoker.ts:121-128, packages/core/src/write-path/load-target.ts:54-71, packages/module-members/src/lib/issue-invitation.ts:43-50, packages/module-members/src/reactions/settle-ended-invitation.ts:14-17 -->
 
 ## Flows
 
@@ -121,4 +121,4 @@ Flows of other packages that this package hands over to:
 - [Life of an action call](../../../../docs/concepts/life-of-an-action-call.md), Core
 - [Load the target and decide](../../../../docs/concepts/load-the-target-and-decide.md), Core
 
-<!-- src: packages/core/src/invoker/create-invoker.ts:121-128, packages/core/src/write-path/load-target.ts:53-70 -->
+<!-- src: packages/core/src/invoker/create-invoker.ts:121-128, packages/core/src/write-path/load-target.ts:54-71 -->
