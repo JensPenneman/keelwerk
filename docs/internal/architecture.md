@@ -3667,9 +3667,10 @@ revocation, and an allow rule "drafts may be edited" would forbid publishing.
 | `update`, `archive`, `restore` and custom instance commands | the target is selected: some allow rule's `where` matches the pre-image and no deny rule without `check` matches it; and the post-image passes: at least one allow rule whose `where` selected the target either has no `check` or its `check` matches the post-image, and no deny rule with a `check` matches (a deny rule with both denies when its `where` matches the pre-image and its `check` the post-image) |
 | module-level and app actions | some allow rule's `when` holds and no deny rule's `when` holds |
 
-At the gate an allow opens a create when neither its `where` nor its `check` is `never`, and a
-deny ends it when its `check`, else its `where`, covers every row and its `where` is not `never`.
-A rule whose `where` and `check` cannot both hold admits no create although the gate opens. On a
+At the gate an allow opens a read when its `where` is not `never`, and a change or a create when
+neither its `where` nor its `check` is `never`; a deny ends a create when its `check`, else its
+`where`, covers every row and its `where` is not `never`. A rule whose `where` and `check` cannot
+both hold admits no create although the gate opens. On a
 change, a rule without `check` does not test the row after: a rule repeats its `where` in its
 `check` where a row must stay inside its scope.
 
