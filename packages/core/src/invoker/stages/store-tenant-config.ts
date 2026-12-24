@@ -75,6 +75,7 @@ export async function storeTenantConfig(
         scope,
         flags: call.flags,
         transport: gateTransportOf(invocation.carrier),
+        input: call.value,
         fields: Object.keys(values).sort(),
         now: clock.now(),
       });

@@ -14,6 +14,8 @@ export interface HandleDecisionInput {
   readonly decision: OpenedDecision;
   /** Entity commands: the target and its row as loaded. */
   readonly target?: { readonly entry: EntityEntry; readonly row: StorageRow };
+  /** A generated `set` notes here the input of each item it writes, by row id. */
+  readonly itemInputs?: Map<string, unknown> | undefined;
 }
 
 /**
@@ -28,7 +30,7 @@ export async function handleDecision(input: HandleDecisionInput): Promise<unknow
   const authority = action.contributedBy ?? action.module;
   const generated = action.generated === undefined ? undefined : generatedEntity(registry, action);
   if (action.generated === 'set' && generated !== undefined) {
-    return generatedSet({ run, unit, entry: generated, decision });
+    return generatedSet({ run, unit, entry: generated, decision, itemInputs: input.itemInputs });
   }
   const handler = generated === undefined ? action.handler : generatedHandlerOf(action, generated);
   if (target === undefined) return handler(run.input, decision.ctx);

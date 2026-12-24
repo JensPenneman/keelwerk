@@ -141,12 +141,15 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
     ...(opened?.decisionProcess === undefined ? {} : { process: opened.decisionProcess }),
   });
   const generated = action.generated === undefined ? undefined : generatedEntity(registry, action);
+  // The input of each item of a generated `set`, by row id: its row is judged under it.
+  const itemInputs = new Map<string, unknown>();
   const handled =
     opened === undefined
       ? await handleDecision({
           run,
           unit,
           decision,
+          itemInputs,
           ...(entry === undefined || target === undefined
             ? {}
             : { target: { entry, row: target } }),
@@ -248,6 +251,8 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
     written,
     flags: run.flags,
     transport: run.transport ?? null,
+    input: run.input,
+    itemInputs,
   });
 
   const effects = await runKernelEffects({

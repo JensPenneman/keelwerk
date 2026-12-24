@@ -34,6 +34,9 @@ import { readString } from './read-string.ts';
 
 type Operation = 'create' | 'update' | 'archive' | 'restore';
 
+/** An item, or the input of the single action it stands for, as a record of its members. */
+type Item = Readonly<Record<string, unknown>>;
+
 function invalid(path: string, message: string): KeelwerkError {
   return errors.validation(message, { issues: [{ path: [path], message }] });
 }
@@ -126,19 +129,22 @@ export interface GeneratedSetInput {
   readonly unit: Unit;
   readonly entry: EntityEntry;
   readonly decision: OpenedDecision;
+  /** Receives the input of each item the batch writes, by row id, for the item check after the write. */
+  readonly itemInputs?: Map<string, unknown> | undefined;
 }
 
 /**
  * The generated `set` (section 6.7): `create`, `update` (a patch), `archive` and `restore` of many
  * rows in one unit, each item validated against the schema of the single action, and authorized
- * against its own operation (the gate per operation, the selection of the target through its
- * plan, the item check after the write), with per-item `ifVersion` and a collection-level
+ * as that action: its gate, the selection of its target through its plan and the item check after
+ * the write, each under the item's own input (the input that action's call carries; the gate of
+ * the `set` call has the whole batch), with per-item `ifVersion` and a collection-level
  * `ifInState`. An item that fails before it writes is listed under `failed` with its operation,
  * its id when it has one, and the error; the rest commit. A failure after the write (the item
  * check of a created row) fails the unit. Neither `ifVersion` nor `ifInState` is retried.
  */
 export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
-  const { run, unit, entry, decision } = input;
+  const { run, unit, entry, decision, itemInputs } = input;
   const args = argumentsOf(run.input);
   const transport = run.transport ?? null;
   const token = readString(args.ifInState, 'ifInState');
@@ -157,25 +163,12 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
 
   const context = principalContextOf(run.registry, run.principal, run.scope, run.flags);
   const setAction = run.action;
-  const allowed = new Map<Operation, KeelwerkError | undefined>();
-  const gate = (operation: Operation): KeelwerkError | undefined => {
-    if (!allowed.has(operation)) {
-      const action = itemAction(setAction, operation);
-      const verdict = evaluateGate({
-        rules: run.rules,
-        action,
-        context,
-        transport,
-        input: run.input,
-      });
-      allowed.set(
-        operation,
-        verdict.allowed
-          ? undefined
-          : forbiddenError({ rules: verdict.rules, reason: verdict.reason, action: action.ref }),
-      );
-    }
-    return allowed.get(operation);
+  const gate = (operation: Operation, value: Item): KeelwerkError | undefined => {
+    const action = itemAction(setAction, operation);
+    const verdict = evaluateGate({ rules: run.rules, action, context, transport, input: value });
+    return verdict.allowed
+      ? undefined
+      : forbiddenError({ rules: verdict.rules, reason: verdict.reason, action: action.ref });
   };
   const schemaOf = (operation: 'create' | 'update'): StandardSchemaV1 | undefined =>
     run.registry.actions.get(`${entry.ref}.${operation}`)?.input;
@@ -199,9 +192,9 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
       if (!entry.generated.includes('create')) {
         throw errors.unsupported(`create.${index} is switched off for this entity.`);
       }
-      const refusal = gate('create');
-      if (refusal !== undefined) throw refusal;
       const values = await validated(schemaOf('create'), raw, `create.${index}`);
+      const refusal = gate('create', values);
+      if (refusal !== undefined) throw refusal;
       const id = (await decision.drive(
         (decision.ctx as { newId(entity: string): unknown }).newId(entry.ref),
       )) as string;
@@ -211,6 +204,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
         entity: entry.descriptor,
         context,
         transport,
+        input: values,
       });
       const conditions = [...plan.allows, ...plan.denies].map((clause) => clause.where);
       if (conditions.every((condition) => conditionFields(condition).quantifiers.length === 0)) {
@@ -227,6 +221,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
       }
       events.push(createDraftOf(entry.ref, id, values));
       used.add(id);
+      itemInputs?.set(id, values);
       ids.created.push(id);
     } catch (error) {
       fail('create', undefined, error);
@@ -237,7 +232,8 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
     operation: Exclude<Operation, 'create'>,
     raw: unknown,
     path: string,
-    draftOf: (row: StorageRow, item: Readonly<Record<string, unknown>>) => Promise<AnyDraft>,
+    inputOf: (item: Item, instance: Item) => Promise<Item>,
+    draftOf: (row: StorageRow, itemInput: Item) => Promise<AnyDraft>,
     into: string[],
   ): Promise<void> => {
     let id: string | undefined;
@@ -245,7 +241,9 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
       const item = recordOf(raw, path);
       id = idOf(item, path);
       const ifVersion = versionOf(item, path);
-      const refusal = gate(operation);
+      const instance = ifVersion === undefined ? { id } : { id, ifVersion };
+      const itemInput = await inputOf(item, instance);
+      const refusal = gate(operation, itemInput);
       if (refusal !== undefined) throw refusal;
       if (used.has(id)) throw invalid(`${path}.id`, 'An id can be named once in a set.');
       if (!isRowId(id)) throw errors.not_found(`${entry.ref} ${id} does not exist`);
@@ -255,6 +253,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
         entity: entry.descriptor,
         context,
         transport,
+        input: itemInput,
       });
       const found = await createEntityRepository(unit, entry).find({
         where: allOf([{ op: 'eq', field: 'id', value: id }, plan.where]),
@@ -277,8 +276,9 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
       if (operation === 'restore' && (row.archivedAt === undefined || row.archivedAt === null)) {
         throw invalid(`${path}.id`, 'The row is not archived.');
       }
-      events.push(await draftOf(row, item));
+      events.push(await draftOf(row, itemInput));
       used.add(id);
+      itemInputs?.set(id, itemInput);
       into.push(id);
     } catch (error) {
       fail(operation, id, error);
@@ -290,15 +290,14 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
       'update',
       raw,
       `update.${index}`,
-      async (row, item) => {
-        const patch = recordOf(item.patch, `update.${index}.patch`);
-        const checked = await validated(
+      (item, instance) =>
+        validated(
           schemaOf('update'),
-          { id: String(row.id), patch },
+          { ...instance, patch: recordOf(item.patch, `update.${index}.patch`) },
           `update.${index}`,
-        );
-        return instanceDraftOf('update', entry.ref, row, recordOf(checked.patch, 'patch'));
-      },
+        ),
+      async (row, checked) =>
+        instanceDraftOf('update', entry.ref, row, recordOf(checked.patch, 'patch')),
       ids.updated,
     );
   }
@@ -309,6 +308,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
         operation,
         raw,
         `${operation}.${index}`,
+        async (_item, instance) => instance,
         async (row) => instanceDraftOf(operation, entry.ref, row, {}),
         into,
       );

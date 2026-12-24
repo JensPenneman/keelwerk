@@ -58,6 +58,10 @@ export interface CheckWrittenItemsInput {
   readonly flags?: FlagSnapshot | undefined;
   /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
   readonly transport: string | null;
+  /** The call's input as the gate saw it, for the `when` of the rules; absent: no call input is known. */
+  readonly input?: unknown;
+  /** The input of each item of a generated `set`, by row id: its row is judged under it, not `input`. */
+  readonly itemInputs?: ReadonlyMap<string, unknown>;
 }
 
 /**
@@ -84,6 +88,7 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
       entity: entry.descriptor,
       context,
       transport: input.transport,
+      input: input.itemInputs?.get(item.id) ?? input.input,
     });
   const names = Object.keys(entry.descriptor.fields);
   for (const item of own) {

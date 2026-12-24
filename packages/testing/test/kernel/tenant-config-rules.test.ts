@@ -178,3 +178,42 @@ describe('an anonymous caller refused at the gate is asked to sign in (G10)', ()
     expect(await runtime.greeting()).toBe('hello');
   });
 });
+
+describe("a set's notice row is judged under the call's input, before the store and after it", () => {
+  const greetingOf = (input: unknown) =>
+    (input as { values?: { greeting?: unknown } } | undefined)?.values?.greeting;
+
+  test('an allow whose when reads the values admits the set they name', async () => {
+    const runtime = await bootRules({
+      open: {
+        ...open,
+        actions: ['set'],
+        when: (_ctx: Ctx, input: unknown) => greetingOf(input) === 'yes',
+      },
+    });
+    const outcome = await runtime.call('knobs.config.set', { values: { greeting: 'yes' } });
+    expect(outcome.ok ? 'ok' : outcome.error.code).toBe('ok');
+  });
+
+  test('a deny whose when reads the values refuses their set before they are stored', async () => {
+    const runtime = await bootRules({
+      open: { ...open, actions: ['set'] },
+      shut: {
+        effect: 'deny',
+        actions: ['set'],
+        when: (_ctx: Ctx, input: unknown) => greetingOf(input) === 'bad',
+        check: () => ({ revision: { gte: 0 } }),
+        reason: 'Not that one.',
+      },
+    });
+    const set = async (greeting: string) => {
+      const outcome = await runtime.call('knobs.config.set', { values: { greeting } });
+      return outcome.ok ? 'ok' : outcome.error.code;
+    };
+    expect([await set('fine'), await set('bad'), await runtime.greeting()]).toEqual([
+      'ok',
+      forbidden,
+      'fine',
+    ]);
+  });
+});

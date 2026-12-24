@@ -49,6 +49,7 @@ export async function loadTarget(input: LoadTargetInput): Promise<StorageRow> {
     entity: input.entry.descriptor,
     context: principalContextOf(input.registry, input.principal, input.scope, input.flags),
     transport: input.transport,
+    input: input.input,
   });
   const found = await createEntityRepository(input.unit, input.entry).find({
     where: allOf([{ op: 'eq', field: 'id', value: id }, plan.where]),

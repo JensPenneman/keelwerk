@@ -45,6 +45,7 @@ import { checkUnknownContributionTargets } from './check-unknown-contribution-ta
 import { checkUnknownExecutionOverrides } from './check-unknown-execution-overrides.ts';
 import { checkUnknownPolicyTargets } from './check-unknown-policy-targets.ts';
 import { checkUnknownRuleActions } from './check-unknown-rule-actions.ts';
+import { checkWhenWithoutInput } from './check-when-without-input.ts';
 import type { ComposableApp } from './composable-app.ts';
 import { compositionError } from './composition-error.ts';
 import type { CompositionProblem } from './composition-problem.ts';
@@ -165,6 +166,7 @@ export function buildRegistry(app: ComposableApp): Registry {
     ...checkInternalCommands(table.actions),
     ...checkPersonalCommandOutput(table.actions),
     ...checkPrepareCommands(table.actions),
+    ...checkWhenWithoutInput(ruleSet.rules),
   );
   return {
     app: app.id,
