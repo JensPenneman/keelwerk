@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.8.0](https://github.com/JensPenneman/keelwerk/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** defineModuleBase refuses a base that declares configAccess and an own entity named config (configEntityTaken); a module whose base has configAccess and a config shape gains the tenant entity config, which needs a migration, and the actions <module>.config.get and <module>.config.set.
+
+### Features
+
+* **core:** add the config entity a module base gets when it has a configuration ([88625e8](https://github.com/JensPenneman/keelwerk/commit/88625e82d0ed92635934f1e31d8079903cd8989a))
+* **core:** add the control store port that checks, seals and stores a tenant's configuration ([cc7d7c2](https://github.com/JensPenneman/keelwerk/commit/cc7d7c2f18a18b2fada43222411b2934ea5405d0))
+* **core:** add the core.tenantConfig entity and the slot of a tenant's configuration ([0e7996f](https://github.com/JensPenneman/keelwerk/commit/0e7996f540c6f8312dca0d2d2a8edd309e1fe70a))
+* **core:** add the kernel actions config.get and config.set of a module's configuration ([cc54874](https://github.com/JensPenneman/keelwerk/commit/cc548749e6a41363b4ef28238b0cced097492bf9))
+* **core:** build the tenant configuration port in the runtime and regenerate the surfaces ([5957d2d](https://github.com/JensPenneman/keelwerk/commit/5957d2d0de53239592a8019c155ecb8b36594d9e))
+* **core:** merge a tenant's configuration over the backend's when a tenant scope is read ([de11f5f](https://github.com/JensPenneman/keelwerk/commit/de11f5f1fa3d56f59950dbfb90ab4572d803f679))
+* **core:** seal a tenant's configuration secret under the tenant's key ([5541c97](https://github.com/JensPenneman/keelwerk/commit/5541c9764ec679ffd543276c5cba03d8b6dcd0d6))
+* **core:** store a tenant's configuration before the config.set notice is written ([c8d4e82](https://github.com/JensPenneman/keelwerk/commit/c8d4e82bcc35c61ea4c584f5052a9033efe9fd39))
+
+
+### Bug Fixes
+
+* **core:** decide config.get and config.set at the gate on rules that cover every row ([64a1191](https://github.com/JensPenneman/keelwerk/commit/64a119131e1aaa874e1dda633d602e345823bdf1))
+* **core:** judge every config.set as a change of the tenant's notice row ([a6c5966](https://github.com/JensPenneman/keelwerk/commit/a6c59660f5aff8ebd73c90b4174528f5585eaa08))
+* **core:** refuse the withheld marker as the value of a tenant's secret ([7a74ef8](https://github.com/JensPenneman/keelwerk/commit/7a74ef82e41dc6b80544caf9f7bd235b39d4bada))
+* **core:** run a module's config.set at once, never as a job ([08e55ee](https://github.com/JensPenneman/keelwerk/commit/08e55eed17c4449c1f5ba369f7c3cf093271ef4a))
+* **transport-graphql:** build an entity's object type only where a field returns its rows ([417d39b](https://github.com/JensPenneman/keelwerk/commit/417d39b00e34bfe4d3a4322308970f6c2bc86c6f))
+
+
+### Performance Improvements
+
+* **core:** index the rows of core.tenantConfig by their tenant ([cd080ba](https://github.com/JensPenneman/keelwerk/commit/cd080ba6d2ff7ce56d002c6752094f70e00308be))
+
 ## [0.7.0](https://github.com/JensPenneman/keelwerk/compare/v0.6.1...v0.7.0) (2026-12-23)
 
 
