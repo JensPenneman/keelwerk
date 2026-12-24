@@ -77,10 +77,15 @@ export function evaluateGate(input: GateInput): GateResult {
       continue;
     }
     const { where, check } = ruleConditions(rule, context);
-    // A create is judged by the row it produces, `check ?? where`, as its plan is.
-    const created = create ? (check ?? where) : where;
+    // As the plan: an allow opens when its `where` can hold and, but for a read, its `check` too; a
+    // deny meets a create's new row by `check ?? where`, unless its `where` holds for no row of this
+    // caller.
+    const created = create && !isNever(where) ? (check ?? where) : where;
     if (rule.effect === 'allow') {
-      if (!isNever(created) && !(!create && check !== null && isNever(check))) {
+      if (
+        !isNever(where) &&
+        (operationOf(action) === 'read' || check === null || !isNever(check))
+      ) {
         allows.push({ id: rule.id, effect: 'allow' });
       }
     } else if (

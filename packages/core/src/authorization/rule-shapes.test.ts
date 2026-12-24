@@ -166,7 +166,7 @@ describe('every rule shape against the pre-image, the post-image and both', () =
     ).toBe(allowed);
   });
 
-  test('create prefers check over where on both allow and deny rules', () => {
+  test("a create's new row passes an allow's where and check and meets a deny's check", () => {
     const rules = [
       rule({
         id: 'a',
@@ -186,7 +186,7 @@ describe('every rule shape against the pre-image, the post-image and both', () =
     ];
     const create = (row: StorageRow) =>
       verdict(rules, 'create', { post: row }, { generated: 'create' });
-    expect(create({ id: 'n', status: 'draft', title: 'hello' }).allowed).toBe(true);
+    expect(create({ id: 'n', status: 'draft', title: 'hello' }).allowed).toBe(false);
     const spam = create({ id: 'n', status: 'draft', title: 'spam' });
     expect(spam.allowed).toBe(false);
     expect(spam.reason).toBe('No spam.');

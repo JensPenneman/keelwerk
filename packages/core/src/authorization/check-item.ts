@@ -41,7 +41,8 @@ function finish(
  * The item check of section 8.4 against the decision algebra of section 8.2.
  *
  * - `read`: the row (`pre`, else `post`) is selected by some allow and no deny.
- * - `create`: the new row (`post`) matches some allow's `check ?? where` and no deny's.
+ * - `create`: the new row (`post`) matches some allow's clause (its `where` and its `check`) and no
+ *   deny's (its `check ?? where`, none when its `where` is `never`): the clauses of `compilePlan`.
  * - transitions: the target (`pre`) is selected (some allow's `where`, no deny without `check`),
  *   and the post-image passes (an allow that selected the target has no `check` or its `check`
  *   matches, and no deny with a `check` has its `where` match the pre-image and its `check` the

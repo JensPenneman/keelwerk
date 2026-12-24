@@ -1,3 +1,4 @@
+import type { Condition } from '../conditions/condition.ts';
 import type { RuleMatch } from '../errors/rule-match.ts';
 import { allOf } from './all-of.ts';
 import { alwaysCondition } from './always-condition.ts';
@@ -15,11 +16,26 @@ import { ruleConditions } from './rule-conditions.ts';
 import { selectRules } from './select-rules.ts';
 
 /**
+ * What a create's new row must match (section 8.2): an allow's `where` and its `check`; a deny's
+ * `check ?? where`, unless its `where` holds for no row of this principal (a caller test that is
+ * false), when the deny does not apply to the create.
+ */
+function createdCondition(
+  effect: 'allow' | 'deny',
+  where: Condition,
+  check: Condition | null,
+): Condition {
+  if (effect === 'allow') return check === null ? where : allOf([where, check]);
+  return isNever(where) ? neverCondition : (check ?? where);
+}
+
+/**
  * Compiles the rules that cover an action into a plan for one principal (sections 8.2 and 8.4).
  * Default deny: without an allow rule the plan is `never`. Reads and transitions select the rows
- * some allow's `where` matches and no deny without `check` matches; creates test the new row with
- * `check ?? where`. A deny rule that lists fields hides or forbids those fields and never denies
- * the row. Rules are walked in id order, so one input compiles to one plan.
+ * some allow's `where` matches and no deny without `check` matches; a create's new row matches an
+ * allow's `where` and `check` and no deny's (`createdCondition`). A deny rule that lists fields
+ * hides or forbids those fields and never denies the row. Rules are walked in id order, so one
+ * input compiles to one plan.
  */
 export function compilePlan(input: CompilePlanInput): Plan {
   const { action, entity, context } = input;
@@ -36,7 +52,7 @@ export function compilePlan(input: CompilePlanInput): Plan {
       operation === 'create'
         ? {
             rule: rule.id,
-            where: conditions.check ?? conditions.where,
+            where: createdCondition(rule.effect, conditions.where, conditions.check),
             check: null,
             fields: rule.fields,
             reason: rule.reason,

@@ -239,7 +239,7 @@ describe('evaluateGate', () => {
     expect(evaluateGate({ rules, action, context: system }).allowed).toBe(false);
   });
 
-  test('a create is judged by check ?? where, as its plan is', () => {
+  test('a create needs an allow whose where and check can both hold, as its plan does', () => {
     const create = entityAction('create', { generated: 'create' });
     const rules = [
       rule({
@@ -250,7 +250,7 @@ describe('evaluateGate', () => {
         check: () => ({ status: 'draft' }),
       }),
     ];
-    expect(evaluateGate({ rules, action: create, context: context() }).allowed).toBe(true);
+    expect(evaluateGate({ rules, action: create, context: context() }).allowed).toBe(false);
     const never = [
       rule({
         id: 'n',
