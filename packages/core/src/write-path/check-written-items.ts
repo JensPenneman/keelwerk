@@ -67,7 +67,8 @@ export interface CheckWrittenItemsInput {
 /**
  * The item check of section 8.4 on the post-images of the command's own entity: each row by what
  * happened to it, whatever the command's own operation: a created row against the rules of a
- * create, a changed row against the rules of a change with its pre-image and its changed fields;
+ * create with the fields that differ from the entity's start row (each declared default, else
+ * null), a changed row against the rules of a change with its pre-image and its changed fields;
  * the notice row of a `config.set` is always a changed row. It runs after
  * the state is written, so a rule over a relation sees the new rows, and a refusal (`forbidden`)
  * fails the unit and rolls the writes back. Commands that are not mounted on an entity have no row
@@ -93,6 +94,8 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
       operation,
     });
   const names = Object.keys(entry.descriptor.fields);
+  // A created row sets the fields that differ from the start row: each declared default, else null.
+  const start: StorageRow = { ...entry.behaviour?.defaults };
   for (const item of own) {
     const pre = preImageOf(action, item);
     const plan = planOf(item, pre === undefined ? 'create' : 'transition');
@@ -114,7 +117,7 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
       ...(pre === undefined ? {} : { pre }),
       post: item.row,
       matchers: { pre: matcher, post: matcher },
-      ...(pre === undefined ? {} : { changed: changedFields(names, pre, item.row) }),
+      changed: changedFields(names, pre ?? start, item.row),
     });
     if (!verdict.allowed) {
       throw forbiddenError({
