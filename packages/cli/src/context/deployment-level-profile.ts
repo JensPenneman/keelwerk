@@ -9,6 +9,7 @@ function isDeploymentLevelGroup(command: string, subcommand: string | undefined)
     case 'tenant':
     case 'operator':
     case 'jobs':
+    case 'consumers':
       return true;
     case 'surface':
       return subcommand === 'usage' || subcommand === 'retire';

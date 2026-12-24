@@ -27,6 +27,7 @@ const profileCommands = new Set([
   'backend',
   'tenant',
   'jobs',
+  'consumers',
 ]);
 /** The subcommands of a group that do the same: `db apply|status|verify` (WP-59). */
 const profileSubcommands: Readonly<Record<string, ReadonlySet<string>>> = {
