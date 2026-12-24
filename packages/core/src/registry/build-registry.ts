@@ -38,6 +38,7 @@ import { checkReadRuleFields } from './check-read-rule-fields.ts';
 import { checkRefsOutsideRequirements } from './check-refs-outside-requirements.ts';
 import { checkRelationNames } from './check-relation-names.ts';
 import { checkReservedNames } from './check-reserved-names.ts';
+import { checkRulePrincipals } from './check-rule-principals.ts';
 import { checkTableCollisions } from './check-table-collisions.ts';
 import { checkUnknownConditionFields } from './check-unknown-condition-fields.ts';
 import { checkUnknownConditionTargets } from './check-unknown-condition-targets.ts';
@@ -167,6 +168,7 @@ export function buildRegistry(app: ComposableApp): Registry {
     ...checkPersonalCommandOutput(table.actions),
     ...checkPrepareCommands(table.actions),
     ...checkWhenWithoutInput(ruleSet.rules),
+    ...checkRulePrincipals(ruleSet.rules),
   );
   return {
     app: app.id,

@@ -76,6 +76,7 @@ const principalCases: readonly (readonly [
     {
       users: {
         effect: 'allow',
+        public: true,
         actions: ['set'],
         where: (ctx: Ctx) => ctx.principal.kind === 'user',
         check: () => ({ revision: { lt: 100 } }),

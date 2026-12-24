@@ -81,6 +81,7 @@ export const addedRule = {
   id: 'app.extra',
   module: 'app',
   effect: 'allow',
+  principal: ['user'],
   subject: { module: 'shop', entity: 'widget' },
   actions: ['read'],
   disabled: false,
@@ -95,7 +96,7 @@ export function shopWithRule(spec: object = { actions: ['read'] }): AnyModule {
           rule: defineRule(
             shopBase as never,
             'widget' as never,
-            { effect: 'allow', ...spec } as never,
+            { effect: 'allow', principal: 'user', ...spec } as never,
           ),
         },
       },

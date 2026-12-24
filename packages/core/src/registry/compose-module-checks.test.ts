@@ -211,6 +211,7 @@ const moduleLevel: readonly Case[] = [
                   'widget' as never,
                   {
                     effect: 'allow',
+                    principal: 'user',
                     actions: ['read'],
                     where: () => ({ nope: 1, or: [{ name: 'a' }, { not: { alsoNope: 2 } }] }),
                   } as never,
@@ -237,6 +238,7 @@ const moduleLevel: readonly Case[] = [
                   'widget' as never,
                   {
                     effect: 'allow',
+                    principal: 'user',
                     actions: ['read'],
                     fields: ['name'],
                   } as never,
