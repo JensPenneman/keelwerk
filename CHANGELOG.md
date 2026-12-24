@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.9.0](https://github.com/JensPenneman/keelwerk/compare/v0.8.0...v0.9.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** consumers of core.me receive serverOnly for a rule whose where compares a personal field with anything but isNull, where they received a condition with the value as written. Ask the server about the actions a serverOnly rule names. A caller of exportCaslRules answers personal from fieldKind for a personal field. A rule over a serial carries its number as a condition. A rule of config.get that names the id matches it in any letter case of the UUID.
+* **core:** consumers of the ability export (core.me and exportCaslRules) receive serverOnly for a rule whose where uses eq, ne, in, nin, or contains on a set or a list, against an id, a reference, a decimal, an instant, a date, bytes or a wide integer, where they received a condition with the stored value. For a wide integer core.me gives its answer where it gave core.internal. Ask the server about the actions a serverOnly rule names.
+* **core:** a rule over a personal text field answers by the normalised text where it answered by the text as written. With the normaliser email a rule that names an address matches it in any letter case, and with the default normaliser nfc two spellings of one text are equal. Declare the normaliser exact to compare the text as written.
+* **core:** a rule over a decimal field answers by the decimal's value where it answered by its text: with a check of lte '200.00', 99.00 is stored and 1000.00 is refused. A rule over an instant ignores what is finer than a millisecond, and a rule over an id or a reference ignores the letter case of the UUID. RowMatcherOptions.entity takes the entity descriptor where it took the entity's reference, and RowMatcherOptions.evaluate is gone: pass the descriptor alone.
+* **core:** consumers of the ability export (core.me and exportCaslRules) receive serverOnly for a deny whose check is every row over an action that can create a row unless its where is every row too, for an allow whose check is no row over any action but reads, for a rule whose when declares the input parameter, for a rule whose where, check or when reads ctx.flags, and for a rule whose where uses lt, lte, gt or gte against anything but a number. A deny with a check that is not every row stays serverOnly, and a deny whose check is every row over reads, updates, archives and restores carries its where. Ask the server about the actions a serverOnly rule names.
+* **core:** an allow opens its reads by its where alone, so an allow whose check holds for no row of a caller opens that caller's reads, bounded by its where. A rule that is to close reads says so in its where.
+* **testing:** an anonymous caller that follows the Location of a receipt is answered 401 core.unauthenticated, in place of the answer 404 core.not_found. A client that reads a receipt signs in first.
+* **core:** consumers of the ability export receive serverOnly rules for every deny with a check and for every allow with a check over an action that can create a row; the server decides such a rule.
+* **core:** a principal resolver or enricher that answers a kind other than anonymous, user, service, operator and system fails the call with core.internal.
+* **core:** every allow names the principal kinds it admits or says public: true. The kinds include service and system where reactions, timers, jobs or calls made as the system reach the action; a missing kind shows when such a call runs, not when the app is defined. Remove public from denies and from rules that list kinds, and list only the five kinds.
+* **core:** an allow with a where and a check over an action that creates rows admits a new row only when both match it, and a where that tests the caller closes the gate of a create for every other caller.
+* **core:** a create's fields lie within the field lists of its rules. An allow with a field list over create admits only rows whose other fields keep their defaults, and a field deny over create or write refuses a create that sets its fields. In the shipped modules this binds accounts.profile.mark: a profile is created with deactivatedAt unset.
+* **core:** the rules over a custom command of an entity bind every row of that entity the command writes. Over the shipped commands this binds members invitation.accept (the accepted invitation), invitation.invite (a stale pending invitation it expires), invitation.createOwner (the pending invitations it withdraws), and core flag.set and quota.set (the stored row they update): a rule with a row condition over these commands must admit those rows.
+* **core:** defineApp refuses a rule over a selector or over an entity's actions whose when throws when it runs without an input (whenFailsWithoutInput). Read the input as optional, as in input?.values?.apiKey. A rule whose when reads the input applies where the target is selected and where the rows the call writes are judged as it does at the gate: a deny whose when holds for the input refuses each row its where and check match. Over a set, it reads each item's own input.
+* **core:** ConsumerStore gains the required members leases and parkedStreams (14.3.2), and QueuePauses the required member listAll (9.5.2); a custom adapter implements them.
+
+### Features
+
+* **cli:** add the consumers list and unpark commands ([7c834f2](https://github.com/JensPenneman/keelwerk/commit/7c834f27e2b47b32c04e69b24ea92366ad2da7d2))
+* **cli:** doctor checks dead letters, parked streams, consumer leases and paused queues ([7bc687c](https://github.com/JensPenneman/keelwerk/commit/7bc687c0423d3432f80350c558098d81f7de4186))
+* **cli:** read the work of every placement for doctor ([1d4d68c](https://github.com/JensPenneman/keelwerk/commit/1d4d68cce02d006f0bf117b44b09133ad248c40e))
+* **core:** add the consumer list query and the unpark stream command ([ebf42ef](https://github.com/JensPenneman/keelwerk/commit/ebf42ef3f019ddab8a161f0948c1d329cb3ffbfc))
+* **core:** answer the consumer list query and the unpark stream command ([15bd8bb](https://github.com/JensPenneman/keelwerk/commit/15bd8bb0150a4f0cf3b2af40a00ed2b18a4c9e95))
+* **core:** carry a rule's public flag into its entry and the report ([035eb55](https://github.com/JensPenneman/keelwerk/commit/035eb559b1bf1814de6a6fd046c49dec583d98b1))
+* **core:** explain how a create's row and a custom command's rows are judged ([6c739a7](https://github.com/JensPenneman/keelwerk/commit/6c739a76200f9e6cc955640fd7851b21064cf1c6))
+* **core:** list consumer leases, parked streams and every queue pause in the stores ([4485ceb](https://github.com/JensPenneman/keelwerk/commit/4485ceb394186112cd638be448f3007c032a1b00))
+* **core:** refuse a rule that does not say whom it admits ([17cea68](https://github.com/JensPenneman/keelwerk/commit/17cea68007e155dc28fd2a0a104e5346e4ee1066))
+* **core:** wire the consumer list query and the unpark stream command into the runtime ([368d6a4](https://github.com/JensPenneman/keelwerk/commit/368d6a43b125ce3dc8c31ef991d8e0c92caeb0f5))
+
+
+### Bug Fixes
+
+* **cli:** close an adapter whose connect settles after doctor's deadline ([dcd6fc2](https://github.com/JensPenneman/keelwerk/commit/dcd6fc2a2a0076a9f31e48eaa130b88003cb0d30))
+* **cli:** contain a failing close of an adapter that connected after doctor's deadline ([c37fa3e](https://github.com/JensPenneman/keelwerk/commit/c37fa3e8590dfb56e519331985cb098cafbc98ba))
+* **core:** compare a personal text of a rule by its normaliser ([584eaf7](https://github.com/JensPenneman/keelwerk/commit/584eaf771d87030f815cc27ab6fd7a8ee393eb9e))
+* **core:** compare the fields a create sets with its field lists ([6e09a0a](https://github.com/JensPenneman/keelwerk/commit/6e09a0a481407cf254a495e5fc11c924a59bd474))
+* **core:** compare the values of a rule by the kind of their field ([18fd799](https://github.com/JensPenneman/keelwerk/commit/18fd799c4d25d52321ba220c118b41a358bd1bd0))
+* **core:** export a comparison only where a client's row reads the same ([ed753a8](https://github.com/JensPenneman/keelwerk/commit/ed753a83f9df9063152511d54fd4faf0184073bc))
+* **core:** give a rule's when the call input in every check ([0ba6fa3](https://github.com/JensPenneman/keelwerk/commit/0ba6fa3357f82495cffbefd0eaca25bc07c7b49b))
+* **core:** judge each written row by what happened to it ([4caf740](https://github.com/JensPenneman/keelwerk/commit/4caf74082fc30d41cd95162e3235c6603d78eb81))
+* **core:** keep a rule's check out of the client export ([150ce5d](https://github.com/JensPenneman/keelwerk/commit/150ce5ddcc04880a0b87e7b84876aa9d2a12d1e1))
+* **core:** keep the client export within what a rule admits ([3cf7747](https://github.com/JensPenneman/keelwerk/commit/3cf77476660f94e02bbf9d03a13bcca35bd9d92f))
+* **core:** leave a comparison on a personal field to the server ([54788f1](https://github.com/JensPenneman/keelwerk/commit/54788f10f09568d5dbc26c17b89d3661f5288c76))
+* **core:** refuse a principal whose kind is none of the five ([96ab9d9](https://github.com/JensPenneman/keelwerk/commit/96ab9d9f9d67fd093e0bc5df79c303ffb2837f07))
+* **core:** test a create's new row by an allow's where and check ([74c4290](https://github.com/JensPenneman/keelwerk/commit/74c42902fb92af10d91e518c5034020d8b5b78cd))
+* **events:** look up the scope of an unpark without recording it ([cb0f1e7](https://github.com/JensPenneman/keelwerk/commit/cb0f1e7d4965ede161ba58503ad57e4e40369519))
+* **testing:** ask an anonymous caller at a receipt Location to sign in ([c04d216](https://github.com/JensPenneman/keelwerk/commit/c04d216086cba2ef6219e03e90b8dee5b25461ff))
+
+
+### Documentation
+
+* **core:** say what an allow needs to open the gate of each operation ([805e2ac](https://github.com/JensPenneman/keelwerk/commit/805e2ac0db377acca66ced7ac9ed61401895e6af))
+
 ## [0.8.0](https://github.com/JensPenneman/keelwerk/compare/v0.7.0...v0.8.0) (2026-12-24)
 
 
