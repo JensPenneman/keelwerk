@@ -34,10 +34,7 @@ export async function connectAdapter(
   } catch (error) {
     if (adapter !== undefined) {
       const opened = adapter;
-      void connecting?.then(
-        () => opened.close(0).catch(() => undefined),
-        () => undefined,
-      );
+      void connecting?.then(() => opened.close(0)).catch(() => undefined);
       await withinDeadline(
         schedule,
         adapter.close(0).catch(() => undefined),
