@@ -303,7 +303,7 @@ export function createConsumerRunner(input: ConsumerRunnerInput): ConsumerRunner
         if (!(await holding())) {
           throw errors.unavailable('This process does not hold the lease of the consumer.');
         }
-        const target = await targetOf(scopeId);
+        const target = await scopeTargetOf({ source, scopeId, directory, deploymentId });
         if (target === undefined) {
           throw errors.not_found('The scope is not served by this namespace.');
         }

@@ -61,6 +61,24 @@ describe.each(['memory', 'pglite'] as const satisfies readonly ConsumerKitKind[]
       expect(await runner.unpark(kit.scopeIdOf('acme'), poisonedStream)).toBeNull();
     });
 
+    test('unpark of a scope the namespace cannot place is not_found and logs nothing; a later turn of that scope still warns', async () => {
+      const runner = kit.runnerOf(kit.counting('test.unserved').spec, 'one');
+      await runner.pass();
+      const unserved = '0a0a0a0a-0000-4000-8000-000000000001';
+      const warned = () =>
+        kit.log.filter(
+          (line) => line.message === 'a consumer left a scope its namespace cannot place',
+        );
+      await expect(runner.unpark(unserved, poisonedStream)).rejects.toMatchObject({
+        code: 'core.not_found',
+        message: 'The scope is not served by this namespace.',
+      });
+      expect(warned()).toEqual([]);
+      runner.wake([unserved]);
+      await runner.pass();
+      expect(warned()).toMatchObject([{ fields: { scope: unserved } }]);
+    });
+
     test('a replay that fails again keeps the stream parked and counts the parking', async () => {
       await poisonedNotes(kit);
       const consumer = kit.counting('test.replay');
