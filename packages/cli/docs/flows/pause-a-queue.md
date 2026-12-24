@@ -51,7 +51,7 @@ Links in the diagram: [Pause a queue](../../../../docs/concepts/pause-a-queue.md
 | E3  | `passed through` | The deployment refuses the action, such as for a caller that is no operator or an unknown namespace. | The exit code of the error kind.                                                                                        | none                                                                                                                                                                                                                                                                             |
 | E4  | `ok`             | The pause is stored.                                                                                 | Exit 0 and the pause: `queue`, `namespace`, `scopeId`, `pausedBy`, `reason` and `pausedAt`.                             | [jobs-pauses.test.ts](../../test/jobs-pauses.test.ts): "a pause is stored and a resume removes it, answering resumed true then false"; [jobs-pauses.test.ts](../../test/jobs-pauses.test.ts): "jobs pause leaves out the namespace and the scope id when their flags are absent" |
 
-<!-- src: packages/cli/src/context/deployment-level-profile.ts:25-39, packages/cli/src/commands/jobs/pause.ts:40-43, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-pauses.test.ts:54, packages/cli/test/jobs-pauses.test.ts:75, packages/cli/test/jobs-pauses.test.ts:83, packages/cli/test/jobs-pauses.test.ts:111 -->
+<!-- src: packages/cli/src/context/deployment-level-profile.ts:26-40, packages/cli/src/commands/jobs/pause.ts:40-43, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-pauses.test.ts:54, packages/cli/test/jobs-pauses.test.ts:75, packages/cli/test/jobs-pauses.test.ts:83, packages/cli/test/jobs-pauses.test.ts:111 -->
 
 ## Steps
 
@@ -60,7 +60,7 @@ Links in the diagram: [Pause a queue](../../../../docs/concepts/pause-a-queue.md
 - **S3** The action `core.pauseQueue` is sent with `queue` and `reason`, and with `namespace` from `--namespace` and `scopeId` from `--scope` when they are given.
 - **S4** The deployment's answer is printed; a refusal ends the command with the exit code of its kind.
 
-<!-- src: packages/cli/src/commands/jobs/pause.ts:27-50, packages/cli/src/context/deployment-level-profile.ts:31-36, packages/cli/src/commands/operator/run-operator-action.ts:41-63 -->
+<!-- src: packages/cli/src/commands/jobs/pause.ts:27-50, packages/cli/src/context/deployment-level-profile.ts:32-37, packages/cli/src/commands/operator/run-operator-action.ts:41-63 -->
 
 ## Settings and limits
 

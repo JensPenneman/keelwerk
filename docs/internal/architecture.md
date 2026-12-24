@@ -4467,7 +4467,9 @@ create table <root>.kw_job_history (
   store, `kw__control.kw_queue_pauses(namespace_id null, queue, scope_id null, paused_by jsonb,
   reason, paused_at)`. A null `namespace_id` pauses the queue in every namespace of the deployment,
   those provisioned later too (one row, no fan-out); a null `scope_id` pauses every scope of the
-  namespace. How a pause acts on the take is section 9.5.3.
+  namespace. How a pause acts on the take is section 9.5.3. `listAll(limit)` reads the pauses of
+  every queue, ordered by queue, namespace and scope with null first, at most `limit` (1 to 10000);
+  doctor asks for 501.
 
 #### 9.5.3 The fair take
 
@@ -4590,8 +4592,8 @@ with `skip locked` (section 9.5.2).
 - Three consecutive lost leases make a job a dead letter, so a poison job cannot take the fleet down
   one process at a time. `expireInSeconds` aborts an attempt through its abort signal with
   `core.timeout` (retryable).
-- Dead letters are a metric and an alert (section 13.12 says whether `keelwerk doctor` lists
-  them); `keelwerk jobs
+- Dead letters are a metric and an alert (`keelwerk doctor` warns of them per namespace and queue,
+  section 13.12); `keelwerk jobs
   replay|discard` handles them. Added 2026-11-19: dead jobs are to show in the job statistics
   (`keelwerk jobs stats`), so that none waits unseen; `WorkClassStats` (section 21.4) counts them as
   `dead`. A dead job's receipt stays `accepted` until a discard completes it as `failed`; a
@@ -6080,7 +6082,7 @@ What doctor reads of a deployment as built:
   connect, `pglite`) is `not-checked` for each check that needs its capabilities and has something
   to say about that placement;
 - the rows of the control store (whether the store answers, the process rows that are not
-  stopped, failed tenant hooks, epoch bumps and held tenants). Doctor reads the deployment id
+  stopped, failed tenant hooks, epoch bumps, held tenants and the queue pauses). Doctor reads the deployment id
   recorded in the control root through the schema client of the control adapter, over a probe
   connection that it closes again; that client connects with the owner's url when the adapter has
   one, and the read is a read-only transaction (the `history` read of the PostgreSQL schema
@@ -6102,15 +6104,26 @@ What doctor reads of a deployment as built:
   outcomes are read from the newest part of the log only; when the log is longer, a note says that
   older outcomes were not read and the check counts as run.
   Doctor never opens a store that only the process running it can read: the adapter `pglite` and
-  an adapter of the `memory` dialect. The five checks are `not-checked` for such a store, and also
+  an adapter of the `memory` dialect. The six checks are `not-checked` for such a store, and also
   when no app is selected, when the control root records no deployment id (the deployment has
   never started) and when the url of the control store cannot be resolved. A store that does not
   connect, does not answer, or whose recorded id cannot be read gives an error from the
-  reachability check, and the other four checks are `not-checked` with that reason, without
+  reachability check, and the other five checks are `not-checked` with that reason, without
   being read.
+- the rows of the placements (added 2026-12-24): per namespace of each placement that hosts a served
+  app and of the control root, the dead jobs per queue, the parked streams per consumer (the first
+  500 counted) and the consumer leases, each read in a read-only unit of namespace scope with the
+  reason `doctor` under the read deadline. A placement doctor never opens (`pglite`, the `memory`
+  dialect), one without a factory or with an unset url, one that does not connect, or a control root
+  without a recorded id makes these three checks `not-checked`. The checks: `dead-letters` warns
+  once per namespace and queue that holds a dead job; `parked-streams` warns once per namespace and
+  consumer that has a parked stream, and notes it when a namespace held more than 500; `consumer-leases`
+  notes each consumer whose lease ran out more than 30 seconds ago, which no process holds; and
+  `paused-queues` notes each stored queue pause with the command that resumes exactly it, and notes
+  it when more than 500 are stored.
 
-What doctor does not read as built: the rows of the placements, the ledger sinks, and a connection
-to a running deployment. A check that needs one of them has no source, and the rule above applies
+What doctor does not read as built: the ledger sinks and a connection to a running
+deployment. A check that needs one of them has no source, and the rule above applies
 to it.
 
 Doctor hides, in the subject, the message and the fix of every finding, whether or not the
@@ -6567,6 +6580,12 @@ export interface ConsumerStore {
   /** The start of a `start: 'now'` consumer (section 15.2.3, added 2026-11-11), in one writing namespace-scope unit: records the
       consumer's start and a checkpoint at the head of every scope with events; false, writing nothing, when it has started already. */
   startAtHeads(consumer: string): Promise<boolean>
+  /** Every consumer's lease row of the namespace (consumer, owner, expiresAt), ordered by consumer; a row stays after its lease ran out
+      (added 2026-12-24). */
+  leases(): Promise<readonly ConsumerLeaseRow[]>
+  /** The first `limit` parked streams of every consumer (1 to 10000, else `validation`), ordered by consumer, scope id, `from`, stream
+      type and stream id; a namespace-scope unit: every scope's (added 2026-12-24). */
+  parkedStreams(limit: number): Promise<readonly ConsumerParkedStream[]>
 }
 export interface TombstoneStore {
   add(stream: StreamRef, position: Position): Promise<void>
@@ -9281,7 +9300,7 @@ suite (criterion 4) and accelerations-off run (criterion 10) pass on PostgreSQL 
 | Storage grows: before-images, three indexes on `kw_events`, transient records. | Default expiry of the change records of receipts (those of state entities grow without bound until before-images exist, accepted on 2026-11-19, section 15.1.10); compaction rules; table partitioning when measurements ask for it. |
 | Client clocks are wrong or hostile. | The skew bound, offset estimation, and server-authored writes always winning. |
 | Erasure is incomplete: unmarked free text, copies on clients and in old backups. | Documentation, the erasure ledger replayed at restore, scrub instructions in sync, backup retention stated in operations. |
-| Parked streams and dead-letter jobs hide failures. | Metrics and alerts; a doctor line is meant (section 13.12). |
+| Parked streams and dead-letter jobs hide failures. | Metrics and alerts; `keelwerk doctor` warns of both (section 13.12). |
 | A restore rewinds the ledger together with the data. | Ledger sinks outside the placement, a doctor warning for shared clusters, epochs derived from the cluster identity and high-water marks (section 14.7.6). |
 | Schema-per-tenant migrations take long with many tenants. | Bounded parallelism, unavailable lagging namespaces, shared tables as the default. |
 | MySQL has no row-level security. | The scoping plugin and adversarial tests; PostgreSQL recommended for multi-tenant production. |
@@ -10139,6 +10158,12 @@ Added 2026-11-18: a scope that holds no event is known to the instance as read t
 the consumers worker's `settled` (passes of every instance until a round commits no batch) yields to
 the event loop between rounds. A change feed that wakes after every writing unit would otherwise let
 an empty batch wake its own scope for ever.
+
+Added 2026-12-24: `core.unparkStream` (`keelwerk consumers unpark`) is answered by the process the
+call reaches: its consumers worker replays the stream when it runs the consumer and holds its lease;
+another process answers `core.not_found` (no runner of the consumer runs there) or `core.unavailable`
+(it does not hold the lease, or no event worker that offers `unpark` is configured). Nothing routes
+the command to the holder of the lease.
 
 #### 15.2.4 Rebuilds
 
@@ -17264,6 +17289,7 @@ and anchoring stops within it.
 | `keelwerk fleet cordon\|uncordon\|drain\|probe\|forget` | stop placing on a node, drain with `--deadline`, rerun probes, remove a gone node |
 | `keelwerk fleet scale status\|explain\|history\|set\|pause\|resume` | desired and current per named process, the last plan, decisions, runtime limits within the deployment's |
 | `keelwerk jobs stats\|lanes\|list\|explain\|replay\|discard\|pause\|resume` | statistics per queue and capability set, the busiest lanes, why a job waits, dead letters (`jobs list` shows dead letters by default; added 2026-11-19), putting a dead job back to work or removing it (added 2026-12-23), pausing a queue |
+| `keelwerk consumers list [--parked]`, `keelwerk consumers unpark <consumer> <stream-type> <stream-id> --namespace <id> --scope <id>` | the lease row of every consumer, or with `--parked` the parked streams, at most 1000 of each (added 2026-12-24); replaying one parked stream through the consumers worker of the process the command reaches |
 
 `fleet` is the name of the framework's command group (decision 62a); because action commands sit
 under `keelwerk call` (decision 16b), it reserves no module id, and Launchway's `nodes` module
@@ -17287,6 +17313,8 @@ for operators only, and no document carries a job's input. `keelwerk jobs stats 
 [--namespace] [--limit]` the busiest lanes (default 20, at most 1000); `jobs list [--queue] [--namespace]
 [--state] [--limit]` the jobs in one state (default `dead`, limit default 100, at most 1000); and
 `jobs explain <id> [--namespace <id>]` why one job waits. A listing cut at its limit says so.
+
+Added 2026-12-24: behind `keelwerk consumers` stand the core's operator actions `consumerList`, a query that lists the lease row of every consumer and the parked streams of every namespace the process reaches, at most 1000 of each, and `unparkStream`, a command that replays one parked stream through the consumers worker of the process the call reaches, only while that process runs the consumer and holds its lease, and answers the position the stream was parked at (flat names as above; both at deployment scope, for operators only, answered by the runtime).
 
 Added 2026-12-23: `replayJob` and `discardJob` are answered by the runtime too, for operators only, at
 deployment scope, with the input `{ namespace?, id }` and the outputs `{ replayed }` and `{ discarded }`.

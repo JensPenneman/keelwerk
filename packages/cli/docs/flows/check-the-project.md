@@ -48,7 +48,7 @@ flowchart TD
 | E2  | `ok`     | No error finding, and no not-checked finding under `--strict`. | Exit 0 and the findings, or a summary line with the count of each severity. | [doctor-command-result.test.ts](../../test/doctor-command-result.test.ts): "warnings and notes never change the exit code, strict or not"                                   |
 | E3  | `failed` | `--strict` is given and a check did not run.                   | Exit 1 and the findings.                                                    | [doctor-command-result.test.ts](../../test/doctor-command-result.test.ts): "with --strict a check that did not run fails"                                                   |
 
-<!-- src: packages/cli/src/commands/doctor/doctor.ts:1-78, packages/cli/src/commands/doctor/doctor-fails.ts:1-12, packages/cli/src/commands/doctor/load-deployment-input.ts:1-93, packages/cli/src/commands/doctor/ignored-flag-notes.ts:1-22, packages/cli/src/doctor/run-doctor.ts:1-24, packages/cli/test/doctor-command-result.test.ts:1-198, packages/cli/src/commands/doctor/doctor-fails.ts:9-11, packages/cli/src/commands/doctor/doctor.ts:73, packages/cli/src/commands/doctor/doctor-fails.ts:10 -->
+<!-- src: packages/cli/src/commands/doctor/doctor.ts:1-78, packages/cli/src/commands/doctor/doctor-fails.ts:1-12, packages/cli/src/commands/doctor/load-deployment-input.ts:1-102, packages/cli/src/commands/doctor/ignored-flag-notes.ts:1-22, packages/cli/src/doctor/run-doctor.ts:1-24, packages/cli/test/doctor-command-result.test.ts:1-198, packages/cli/src/commands/doctor/doctor-fails.ts:9-11, packages/cli/src/commands/doctor/doctor.ts:73, packages/cli/src/commands/doctor/doctor-fails.ts:10 -->
 
 ## Steps
 
@@ -59,7 +59,7 @@ flowchart TD
 - **S5** Findings have the severities error, warning, note and not-checked.
 - **S6** A not-checked finding is a check that doctor has and did not run; `--strict` makes it fail.
 
-<!-- src: packages/cli/src/commands/doctor/doctor.ts:1-78, packages/cli/src/commands/doctor/load-deployment-input.ts:1-93, packages/cli/src/doctor/run-doctor.ts:1-24, packages/cli/src/doctor/project-checks.ts:1-37, packages/cli/src/doctor/check-environment.ts:1-100, packages/cli/src/doctor/hide-finding-passwords.ts:1-56 -->
+<!-- src: packages/cli/src/commands/doctor/doctor.ts:1-78, packages/cli/src/commands/doctor/load-deployment-input.ts:1-102, packages/cli/src/doctor/run-doctor.ts:1-24, packages/cli/src/doctor/project-checks.ts:1-37, packages/cli/src/doctor/check-environment.ts:1-100, packages/cli/src/doctor/hide-finding-passwords.ts:1-56 -->
 
 ## Settings and limits
 
@@ -67,7 +67,7 @@ flowchart TD
 - `--strict`: flag, default off; a not-checked finding exits 1.
 - The Node major version must be at least 26; the check of `pnpm --version` ends after 15000 ms.
 
-<!-- src: packages/cli/src/doctor/check-environment.ts:14, packages/cli/src/doctor/run-pnpm-version.ts:4, packages/cli/src/commands/doctor/doctor.ts:1-78, packages/cli/src/commands/doctor/load-deployment-input.ts:1-93, packages/cli/src/doctor/run-doctor.ts:1-24, packages/cli/src/doctor/project-checks.ts:1-37, packages/cli/src/doctor/check-environment.ts:1-100, packages/cli/src/doctor/hide-finding-passwords.ts:1-56 -->
+<!-- src: packages/cli/src/doctor/check-environment.ts:14, packages/cli/src/doctor/run-pnpm-version.ts:4, packages/cli/src/commands/doctor/doctor.ts:1-78, packages/cli/src/commands/doctor/load-deployment-input.ts:1-102, packages/cli/src/doctor/run-doctor.ts:1-24, packages/cli/src/doctor/project-checks.ts:1-37, packages/cli/src/doctor/check-environment.ts:1-100, packages/cli/src/doctor/hide-finding-passwords.ts:1-56 -->
 
 ## Where to go next
 

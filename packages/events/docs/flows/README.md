@@ -51,7 +51,7 @@ Links in the map: [Start the consumers worker](start-the-consumers-worker.md), [
 
 Flows of other packages that hand over to this package:
 
-None.
+- [Unpark a stream](../../../../docs/concepts/unpark-a-stream.md), Core
 
 Flows of other packages that this package hands over to:
 

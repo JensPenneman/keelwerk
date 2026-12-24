@@ -75,7 +75,7 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md).
 - An absent `scopeId` pauses every scope. A `scopeId` pauses the lanes of exactly that scope; the id of a backend does not pause its tenants.
 - A paused job keeps its place, its attempt count and its timers. The other scopes of the namespace are still taken.
 
-<!-- src: packages/core/src/core-module/actions/pause-queue.ts:11-25, packages/core/src/core-module/actions/pause-queue.ts:26-31, packages/core/src/core-module/policies/pause-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:23-38, packages/core/src/control/create-control-pauses.ts:18-29, packages/data/src/sql/sql-queue-pauses.ts:46-65, packages/data/src/memory/memory-queue-pauses.ts:25-28, packages/core/src/worker/queue-fetcher.ts:215-240, packages/testing/test/kernel/queue-pauses-workers.test.ts:129, packages/testing/test/kernel/queue-pauses-workers.test.ts:153, packages/testing/test/kernel/queue-pauses-workers.test.ts:244 -->
+<!-- src: packages/core/src/core-module/actions/pause-queue.ts:11-25, packages/core/src/core-module/actions/pause-queue.ts:26-31, packages/core/src/core-module/policies/pause-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:23-38, packages/core/src/control/create-control-pauses.ts:18-33, packages/data/src/sql/sql-queue-pauses.ts:57-76, packages/data/src/memory/memory-queue-pauses.ts:37-40, packages/core/src/worker/queue-fetcher.ts:215-240, packages/testing/test/kernel/queue-pauses-workers.test.ts:129, packages/testing/test/kernel/queue-pauses-workers.test.ts:153, packages/testing/test/kernel/queue-pauses-workers.test.ts:244 -->
 
 ## Settings and limits
 

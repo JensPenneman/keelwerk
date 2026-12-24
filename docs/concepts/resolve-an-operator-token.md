@@ -77,7 +77,7 @@ An accepted token is logged as `operator token used` with its id and label. The 
 - The prefix is `kwo`; the secret has 26 to 205 characters.
 - `operatorHosts`: invoker option, `readonly string[]`, taken from the deployment's `operator.hosts`, default `[]`; a token counts only at these hosts.
 
-<!-- src: packages/core/src/keys/parse-token.ts:1, packages/core/src/core-module/operator-token-prefix.ts:2, packages/core/src/runtime/invoker-options-of.ts:65, packages/core/src/invoker/stages/resolve-principal.ts:67-82 -->
+<!-- src: packages/core/src/keys/parse-token.ts:1, packages/core/src/core-module/operator-token-prefix.ts:2, packages/core/src/runtime/invoker-options-of.ts:67, packages/core/src/invoker/stages/resolve-principal.ts:67-82 -->
 
 ## Where to go next
 

@@ -4,7 +4,7 @@
 
 A caller asks `Runtime.stop` to drain the process: calls in flight finish, listeners and services stop, and the process leaves its tables as `stopped`.
 
-<!-- src: packages/core/src/runtime/stop-phase.ts:36-48, packages/core/src/runtime/start-runtime.ts:268-288 -->
+<!-- src: packages/core/src/runtime/stop-phase.ts:36-48, packages/core/src/runtime/start-runtime.ts:269-289 -->
 
 Reached from: [Start and stop the runtime](start-and-stop-the-runtime.md), [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -52,11 +52,11 @@ flowchart TD
 
 | End | Result | When | The caller receives | Proved by |
 |---|---|---|---|---|
-| E1 | `ok` | A first `stop` is already running or done. | No HTTP answer. The promise of the first stop, so the stop runs once. | `packages/core/src/runtime/start-runtime.ts:270` |
+| E1 | `ok` | A first `stop` is already running or done. | No HTTP answer. The promise of the first stop, so the stop runs once. | `packages/core/src/runtime/start-runtime.ts:271` |
 | E2 | `ok` | The stop finishes, whether its waits ended on their own or at the deadline. | No HTTP answer. The promise resolves; the process row reads `stopped` and the adapters are closed. | [stop-phase.test.ts](../../packages/core/src/runtime/stop-phase.test.ts): "the adapters close only after the phases returned, which may outlast the deadline"; [runtime-boot.test.ts](../../packages/testing/test/kernel/runtime-boot.test.ts): "stop marks the process stopped and drains: the invocation in flight finishes, a new one is refused" |
 | E3 | `passed through` | A wait rejects, or closing the computation pool or the service give-back rejects. | No HTTP answer. The promise rejects with that error. | `packages/core/src/runtime/stop-phase.ts:77-93` |
 
-<!-- src: packages/core/src/runtime/start-runtime.ts:268-288, packages/core/src/runtime/stop-phase.ts:49-94, packages/core/src/runtime/stop-phase.ts:10-20, packages/core/src/runtime/stop-phase.test.ts:85, packages/testing/test/kernel/runtime-boot.test.ts:121, packages/core/src/runtime/start-runtime.ts:270, packages/core/src/runtime/stop-phase.ts:77-93 -->
+<!-- src: packages/core/src/runtime/start-runtime.ts:269-289, packages/core/src/runtime/stop-phase.ts:49-94, packages/core/src/runtime/stop-phase.ts:10-20, packages/core/src/runtime/stop-phase.test.ts:85, packages/testing/test/kernel/runtime-boot.test.ts:121, packages/core/src/runtime/start-runtime.ts:271, packages/core/src/runtime/stop-phase.ts:77-93 -->
 
 ## Steps
 
@@ -71,7 +71,7 @@ flowchart TD
 - **S9** An error from a wait of S3 to S7 rejects the stop at that point. S8 never rejects.
 - **S10** Telemetry flushes for the time left; a flush never rejects.
 
-<!-- src: packages/core/src/runtime/start-runtime.ts:268-288, packages/core/src/runtime/draining-invoker.ts:38-43, packages/core/src/runtime/stop-phase.ts:54-59, packages/core/src/runtime/stop-phase.ts:60-75, packages/core/src/runtime/stop-phase.ts:76-81, packages/core/src/runtime/stop-phase.ts:82-88, packages/core/src/runtime/stop-phase.ts:89-93, packages/core/src/runtime/register-telemetry.ts:65-81 -->
+<!-- src: packages/core/src/runtime/start-runtime.ts:269-289, packages/core/src/runtime/draining-invoker.ts:38-43, packages/core/src/runtime/stop-phase.ts:54-59, packages/core/src/runtime/stop-phase.ts:60-75, packages/core/src/runtime/stop-phase.ts:76-81, packages/core/src/runtime/stop-phase.ts:82-88, packages/core/src/runtime/stop-phase.ts:89-93, packages/core/src/runtime/register-telemetry.ts:65-81 -->
 
 ## Settings and limits
 

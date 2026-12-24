@@ -46,7 +46,7 @@ Links in the diagram: [Discard a dead letter](../../../../docs/concepts/discard-
 | E2  | `passed through` | The deployment refuses the action, such as for a caller that is no operator, or, without `--namespace`, for an id no namespace holds. | The exit code of the error kind.                                                                                        | none                                                                                                                                                                                                                                                                      |
 | E3  | `ok`             | The deployment answers.                                                                                                               | Exit 0 and `discarded`: true when a dead job was removed, false when none matched, as for a second discard.             | [jobs-dead-letters.test.ts](../../test/jobs-dead-letters.test.ts): "jobs discard sends core.discardJob with the id and the namespace"; [jobs-dead-letters.test.ts](../../test/jobs-dead-letters.test.ts): "a dead letter is discarded and a second discard answers false" |
 
-<!-- src: packages/cli/src/context/deployment-level-profile.ts:25-39, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-dead-letters.test.ts:46, packages/cli/test/jobs-dead-letters.test.ts:67, packages/cli/test/jobs-dead-letters.test.ts:98 -->
+<!-- src: packages/cli/src/context/deployment-level-profile.ts:26-40, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-dead-letters.test.ts:46, packages/cli/test/jobs-dead-letters.test.ts:67, packages/cli/test/jobs-dead-letters.test.ts:98 -->
 
 ## Steps
 
@@ -54,7 +54,7 @@ Links in the diagram: [Discard a dead letter](../../../../docs/concepts/discard-
 - **S2** The action `core.discardJob` is sent with the job id, and with `namespace` from `--namespace` when it is given. Without the flag the member is left out and the deployment searches every namespace.
 - **S3** The deployment's answer is printed; a refusal ends the command with the exit code of its kind.
 
-<!-- src: packages/cli/src/commands/jobs/discard.ts:23-38, packages/cli/src/context/deployment-level-profile.ts:31-36, packages/cli/src/commands/operator/run-operator-action.ts:41-63, packages/cli/test/jobs-dead-letters.test.ts:60 -->
+<!-- src: packages/cli/src/commands/jobs/discard.ts:23-38, packages/cli/src/context/deployment-level-profile.ts:32-37, packages/cli/src/commands/operator/run-operator-action.ts:41-63, packages/cli/test/jobs-dead-letters.test.ts:60 -->
 
 ## Settings and limits
 

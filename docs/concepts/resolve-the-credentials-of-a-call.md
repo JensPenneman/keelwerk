@@ -68,7 +68,7 @@ Links in the diagram: [Resolve the principal of an app call](resolve-the-princip
 - `operatorTokens`: invoker option, a function from the presented token to the operator principal, no default; without it no token is recognised.
 - `operatorHosts`: invoker option, `readonly string[]`, no default; without it no host is an operator host. The runtime passes the deployment's `operator.hosts`, which defaults to `[]`.
 
-<!-- src: packages/core/src/invoker/edge/at-operator-host.ts:22-28, packages/core/src/invoker/invoker-options.ts:56, packages/core/src/invoker/invoker-options.ts:58, packages/core/src/runtime/invoker-options-of.ts:65, packages/core/src/runtime/deployment-definition.ts:52 -->
+<!-- src: packages/core/src/invoker/edge/at-operator-host.ts:22-28, packages/core/src/invoker/invoker-options.ts:56, packages/core/src/invoker/invoker-options.ts:58, packages/core/src/runtime/invoker-options-of.ts:67, packages/core/src/runtime/deployment-definition.ts:52 -->
 
 ## Where to go next
 

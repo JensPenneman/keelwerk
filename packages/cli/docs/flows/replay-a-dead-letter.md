@@ -46,7 +46,7 @@ Links in the diagram: [Replay a dead letter](../../../../docs/concepts/replay-a-
 | E2  | `passed through` | The deployment refuses the action, such as for a caller that is no operator, or, without `--namespace`, for an id no namespace holds. | The exit code of the error kind.                                                                                        | none                                                                                                                                                                                                                                                                    |
 | E3  | `ok`             | The deployment answers.                                                                                                               | Exit 0 and `replayed`: true when a dead job was put back, false when none matched.                                      | [jobs-dead-letters.test.ts](../../test/jobs-dead-letters.test.ts): "jobs replay sends core.replayJob with the id and the namespace"; [jobs-dead-letters.test.ts](../../test/jobs-dead-letters.test.ts): "a dead letter is discarded and a second discard answers false" |
 
-<!-- src: packages/cli/src/context/deployment-level-profile.ts:25-39, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-dead-letters.test.ts:25, packages/cli/test/jobs-dead-letters.test.ts:67, packages/cli/test/jobs-dead-letters.test.ts:98 -->
+<!-- src: packages/cli/src/context/deployment-level-profile.ts:26-40, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-dead-letters.test.ts:25, packages/cli/test/jobs-dead-letters.test.ts:67, packages/cli/test/jobs-dead-letters.test.ts:98 -->
 
 ## Steps
 
@@ -54,7 +54,7 @@ Links in the diagram: [Replay a dead letter](../../../../docs/concepts/replay-a-
 - **S2** The action `core.replayJob` is sent with the job id, and with `namespace` from `--namespace` when it is given. Without the flag the member is left out and the deployment searches every namespace.
 - **S3** The deployment's answer is printed; a refusal ends the command with the exit code of its kind.
 
-<!-- src: packages/cli/src/commands/jobs/replay.ts:23-38, packages/cli/src/context/deployment-level-profile.ts:31-36, packages/cli/src/commands/operator/run-operator-action.ts:41-63, packages/cli/test/jobs-dead-letters.test.ts:39 -->
+<!-- src: packages/cli/src/commands/jobs/replay.ts:23-38, packages/cli/src/context/deployment-level-profile.ts:32-37, packages/cli/src/commands/operator/run-operator-action.ts:41-63, packages/cli/test/jobs-dead-letters.test.ts:39 -->
 
 ## Settings and limits
 

@@ -217,6 +217,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Keep a live connection](../concepts/keep-a-live-connection.md) | A subscribe has its source plan | 6: 4 ok, 2 refused |
 | [Core](../../packages/core/README.md) | [Keep the concurrency leases](../concepts/keep-the-concurrency-leases.md) | The lease keeper starts | 4: 4 other |
 | [Core](../../packages/core/README.md) | [Keep the memberships of a fill](../concepts/keep-the-memberships-of-a-fill.md) | A fill returns memberships | 3: 2 refused, 1 other |
+| [Core](../../packages/core/README.md) | [List consumers](../concepts/list-consumers.md) | An operator calls core.consumerList | 3: 1 ok, 1 refused, 1 other |
 | [Core](../../packages/core/README.md) | [List the deprecation notices of a call](../concepts/list-the-deprecation-notices-of-a-call.md) | A transport asks for the notices of a call | 4: 4 ok |
 | [Core](../../packages/core/README.md) | [Locate the hook of a hook job](../concepts/locate-the-hook-of-a-hook-job.md) | The invoker takes a call that comes from a hook job | 2: 1 refused, 1 other |
 | [Core](../../packages/core/README.md) | [Lock sealed rows](../concepts/lock-sealed-rows.md) | Rows are locked through the sealing store | 4: 2 refused, 2 other |
@@ -319,6 +320,7 @@ Every package in the map is linked in the table below.
 | [Core](../../packages/core/README.md) | [Tick the hybrid clock](../concepts/tick-the-hybrid-clock.md) | A write asks for a reading | 2: 2 other |
 | [Core](../../packages/core/README.md) | [Translate a call across versions](../concepts/translate-a-call-across-versions.md) | A call at an older version | 6: 3 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Turn an error into a job outcome](../concepts/turn-an-error-into-a-job-outcome.md) | A job attempt fails with an error | 4: 1 refused, 3 other |
+| [Core](../../packages/core/README.md) | [Unpark a stream](../concepts/unpark-a-stream.md) | An operator calls core.unparkStream | 7: 2 ok, 4 refused, 1 other |
 | [Core](../../packages/core/README.md) | [Verify a secret token](../concepts/verify-a-secret-token.md) | A handler yields a verify | 4: 1 refused, 3 other |
 | [Core](../../packages/core/README.md) | [Verify the chain against its anchors](../concepts/verify-the-chain-against-its-anchors.md) | A tool calls verifyAnchors | 6: 5 ok, 1 other |
 | [Core](../../packages/core/README.md) | [Watch an action for a result](../concepts/watch-an-action-for-a-result.md) | A live kernel needs a watch action | 2: 2 ok |
@@ -599,6 +601,8 @@ Every package in the map is linked in the table below.
 | [CLI](../../packages/cli/docs/flows/README.md) | [Resume a queue](../../packages/cli/docs/flows/resume-a-queue.md) | An operator runs jobs resume | 3: 1 ok, 2 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Replay a dead letter](../../packages/cli/docs/flows/replay-a-dead-letter.md) | An operator runs jobs replay | 3: 1 ok, 2 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Discard a dead letter](../../packages/cli/docs/flows/discard-a-dead-letter.md) | An operator runs jobs discard | 3: 1 ok, 2 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [List consumers](../../packages/cli/docs/flows/list-consumers.md) | An operator runs consumers list | 3: 1 ok, 2 other |
+| [CLI](../../packages/cli/docs/flows/README.md) | [Unpark a stream](../../packages/cli/docs/flows/unpark-a-stream.md) | An operator runs consumers unpark | 4: 1 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Inspect the queues](../../packages/cli/docs/flows/inspect-the-queues.md) | An operator inspects the queues | 5: 2 ok, 3 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Explain a decision](../../packages/cli/docs/flows/explain-a-decision.md) | A developer runs explain | 2: 1 ok, 1 other |
 | [CLI](../../packages/cli/docs/flows/README.md) | [Check a redecide request](../../packages/cli/docs/flows/check-a-redecide-request.md) | The explain command has --redecide | 4: 4 other |

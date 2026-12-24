@@ -4,7 +4,7 @@
 
 A process calls `startRuntime` to open its phases in order and receive the running `Runtime`, whose `stop` call closes them again.
 
-<!-- src: packages/core/src/runtime/start-runtime.ts:45-54, packages/core/src/runtime/start-runtime.ts:245-289 -->
+<!-- src: packages/core/src/runtime/start-runtime.ts:45-54, packages/core/src/runtime/start-runtime.ts:246-290 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -60,7 +60,7 @@ flowchart TD
 | E5 | `passed through` | Migrate, the quota cache, the restore check, start, anchoring, listen or the ready mark fails. | No HTTP answer. The process is marked `stopped`, the pool and adapters close, and the error is rethrown. | [runtime-boot-refusals.test.ts](../../packages/testing/test/kernel/runtime-boot-refusals.test.ts): "development applies the pending files, production accepts the same history and refuses a drifted one" |
 | E6 | `ok` | Every phase passes and the process row reads `ready`. | No HTTP answer. The `Runtime`: `invoker`, `outOfService`, `surface`, `registry`, `control`, `stop`, and `host` and `port` when listening. | [runtime-boot.test.ts](../../packages/testing/test/kernel/runtime-boot.test.ts): "compose, setup, connect, migrate, start, listen, then stop" |
 
-<!-- src: packages/core/src/runtime/register-telemetry.ts:30-55, packages/core/src/runtime/start-runtime.ts:59-79, packages/core/src/runtime/connect-phase.ts:317-320, packages/core/src/runtime/start-runtime.ts:82-100, packages/core/src/runtime/start-runtime.ts:128-131, packages/core/src/runtime/start-runtime.ts:290-299, packages/core/src/runtime/start-runtime.ts:245-289, packages/core/src/runtime/register-telemetry.test.ts:86, packages/testing/test/kernel/runtime-boot-refusals.test.ts:20, packages/testing/test/kernel/runtime-boot-refusals.test.ts:46, packages/testing/test/kernel/runtime-boot-refusals.test.ts:83, packages/testing/test/kernel/runtime-boot-refusals.test.ts:136, packages/testing/test/kernel/runtime-boot.test.ts:176, packages/core/src/runtime/connect-while-unavailable.ts:67, packages/core/src/runtime/compose-phase.ts:59-69, packages/core/src/registry/check-extension-cardinality.ts:11-30, packages/core/test/registry/cardinality.test.ts:55 -->
+<!-- src: packages/core/src/runtime/register-telemetry.ts:30-55, packages/core/src/runtime/start-runtime.ts:59-79, packages/core/src/runtime/connect-phase.ts:317-320, packages/core/src/runtime/start-runtime.ts:82-100, packages/core/src/runtime/start-runtime.ts:128-131, packages/core/src/runtime/start-runtime.ts:291-300, packages/core/src/runtime/start-runtime.ts:246-290, packages/core/src/runtime/register-telemetry.test.ts:86, packages/testing/test/kernel/runtime-boot-refusals.test.ts:20, packages/testing/test/kernel/runtime-boot-refusals.test.ts:46, packages/testing/test/kernel/runtime-boot-refusals.test.ts:83, packages/testing/test/kernel/runtime-boot-refusals.test.ts:136, packages/testing/test/kernel/runtime-boot.test.ts:176, packages/core/src/runtime/connect-while-unavailable.ts:67, packages/core/src/runtime/compose-phase.ts:59-69, packages/core/src/registry/check-extension-cardinality.ts:11-30, packages/core/test/registry/cardinality.test.ts:55 -->
 
 ## Steps
 
@@ -72,7 +72,7 @@ flowchart TD
 - **S6** `startPhase` starts the runtime services, `startAnchoring` follows, `listenPhase` runs when `options.listen` is set, and the process row becomes `ready`.
 - **S7** `Runtime.registry(appId)` throws `AppNotServedError` for an app the process does not serve. `Runtime.stop` runs once; every further call gets the same promise.
 
-<!-- src: packages/core/src/runtime/register-telemetry.ts:25-45, packages/core/src/runtime/start-runtime.ts:66-68, packages/core/src/runtime/connect-phase.ts:108-296, packages/core/src/runtime/start-runtime.ts:84-100, packages/core/src/runtime/prepare-namespace.ts:34-41, packages/core/src/runtime/start-runtime.ts:128-131, packages/core/src/runtime/connect-while-unavailable.ts:57-78, packages/core/src/runtime/compose-phase.ts:59-69, packages/core/src/runtime/start-runtime.ts:192-242, packages/core/src/runtime/start-runtime.ts:249-252, packages/core/src/runtime/start-runtime.ts:268-288 -->
+<!-- src: packages/core/src/runtime/register-telemetry.ts:25-45, packages/core/src/runtime/start-runtime.ts:66-68, packages/core/src/runtime/connect-phase.ts:108-296, packages/core/src/runtime/start-runtime.ts:84-100, packages/core/src/runtime/prepare-namespace.ts:34-41, packages/core/src/runtime/start-runtime.ts:128-131, packages/core/src/runtime/connect-while-unavailable.ts:57-78, packages/core/src/runtime/compose-phase.ts:59-69, packages/core/src/runtime/start-runtime.ts:193-243, packages/core/src/runtime/start-runtime.ts:250-253, packages/core/src/runtime/start-runtime.ts:269-289 -->
 
 ## Settings and limits
 
@@ -82,7 +82,7 @@ flowchart TD
 - `options.timers`: the timers of the listen phase; absent, live timers of the clock.
 - `options.work`: the slots and capabilities of a process with the work role.
 
-<!-- src: packages/core/src/runtime/start-runtime.ts:219-241, packages/core/src/runtime/runtime-environment.ts:9-13, packages/core/src/runtime/start-runtime.ts:56-58, packages/core/src/runtime/connect-while-unavailable.ts:57-78, packages/core/src/runtime/start-runtime.ts:231, packages/core/src/runtime/work-role.ts:34-46 -->
+<!-- src: packages/core/src/runtime/start-runtime.ts:220-242, packages/core/src/runtime/runtime-environment.ts:9-13, packages/core/src/runtime/start-runtime.ts:56-58, packages/core/src/runtime/connect-while-unavailable.ts:57-78, packages/core/src/runtime/start-runtime.ts:232, packages/core/src/runtime/work-role.ts:34-46 -->
 
 ## Where to go next
 

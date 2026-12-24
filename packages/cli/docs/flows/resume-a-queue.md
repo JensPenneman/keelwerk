@@ -46,7 +46,7 @@ Links in the diagram: [Resume a queue](../../../../docs/concepts/resume-a-queue.
 | E2  | `passed through` | The deployment refuses the action, such as for a caller that is no operator. | The exit code of the error kind.                                                                                        | none                                                                                                                                                                                                                                                                              |
 | E3  | `ok`             | The deployment answers.                                                      | Exit 0 and `resumed`: true when a pause was removed, false when none matched.                                           | [jobs-pauses.test.ts](../../test/jobs-pauses.test.ts): "jobs resume sends core.resumeQueue with the queue, the namespace and the scope id"; [jobs-pauses.test.ts](../../test/jobs-pauses.test.ts): "a pause is stored and a resume removes it, answering resumed true then false" |
 
-<!-- src: packages/cli/src/context/deployment-level-profile.ts:25-39, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-pauses.test.ts:61, packages/cli/test/jobs-pauses.test.ts:83, packages/cli/test/jobs-pauses.test.ts:111 -->
+<!-- src: packages/cli/src/context/deployment-level-profile.ts:26-40, packages/cli/src/commands/operator/run-operator-action.ts:33-63, packages/cli/test/jobs-pauses.test.ts:61, packages/cli/test/jobs-pauses.test.ts:83, packages/cli/test/jobs-pauses.test.ts:111 -->
 
 ## Steps
 
@@ -54,7 +54,7 @@ Links in the diagram: [Resume a queue](../../../../docs/concepts/resume-a-queue.
 - **S2** The action `core.resumeQueue` is sent with `queue`, and with `namespace` from `--namespace` and `scopeId` from `--scope` when they are given. The flags name the pause to remove.
 - **S3** The deployment's answer is printed; a refusal ends the command with the exit code of its kind.
 
-<!-- src: packages/cli/src/commands/jobs/resume.ts:25-43, packages/cli/src/context/deployment-level-profile.ts:31-36, packages/cli/src/commands/operator/run-operator-action.ts:41-63 -->
+<!-- src: packages/cli/src/commands/jobs/resume.ts:25-43, packages/cli/src/context/deployment-level-profile.ts:32-37, packages/cli/src/commands/operator/run-operator-action.ts:41-63 -->
 
 ## Settings and limits
 

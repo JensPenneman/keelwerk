@@ -6,7 +6,7 @@ A caller replays one parked stream of a consumer, chunk by chunk, and gets the p
 
 <!-- src: packages/events/src/consumers/consumers.ts:264-275, packages/events/src/consumers/create-consumer-runner.ts:299-321, packages/events/src/consumers/unpark-stream.ts:63-163 -->
 
-Reached from: [Events flows](README.md), [@keelwerk/events](../../README.md).
+Reached from: [Events flows](README.md), [@keelwerk/events](../../README.md), [Unpark a stream](../../../../docs/concepts/unpark-a-stream.md).
 
 ## Diagram
 
@@ -90,5 +90,6 @@ flowchart TD
 ## Where to go next
 
 - [Start the consumers worker](start-the-consumers-worker.md): starts the runners whose lease this flow needs.
+- [Unpark a stream](../../../../docs/concepts/unpark-a-stream.md): the operator command that asks for this replay.
 - [Events flows](README.md): every flow of this package.
 - [@keelwerk/events](../../README.md): what the package adds and how to use it.

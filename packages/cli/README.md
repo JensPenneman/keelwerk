@@ -96,6 +96,8 @@ The command line of keelwerk: it builds, checks, runs and operates a keelwerk pr
 | `jobs resume <queue>`        | Removes the pause of exactly the queue, namespace and scope given.                                                                |
 | `jobs replay <id>`           | Puts a dead job back in its queue with its attempts started again; `--namespace` names the namespace that holds the id.           |
 | `jobs discard <id>`          | Removes a dead job for good; `--namespace` names the namespace that holds the id.                                                 |
+| `consumers list`             | Lists the lease row of every consumer, or with `--parked` the parked streams, at most 1000 of each.                               |
+| `consumers unpark`           | Replays one parked stream, named by `<consumer> <stream-type> <stream-id>`, `--namespace` and `--scope`.                          |
 
 <!-- table:end -->
 
@@ -174,6 +176,8 @@ cd my-platform && pnpm install && pnpm exec keelwerk generate && pnpm exec keelw
 | [Resume a queue](docs/flows/resume-a-queue.md)                                         | An operator runs jobs resume          | 3: 1 ok, 2 other            |
 | [Replay a dead letter](docs/flows/replay-a-dead-letter.md)                             | An operator runs jobs replay          | 3: 1 ok, 2 other            |
 | [Discard a dead letter](docs/flows/discard-a-dead-letter.md)                           | An operator runs jobs discard         | 3: 1 ok, 2 other            |
+| [List consumers](docs/flows/list-consumers.md)                                         | An operator runs consumers list       | 3: 1 ok, 2 other            |
+| [Unpark a stream](docs/flows/unpark-a-stream.md)                                       | An operator runs consumers unpark     | 4: 1 ok, 3 other            |
 | [Inspect the queues](docs/flows/inspect-the-queues.md)                                 | An operator inspects the queues       | 5: 2 ok, 3 other            |
 | [Explain a decision](docs/flows/explain-a-decision.md)                                 | A developer runs explain              | 2: 1 ok, 1 other            |
 | [Check a redecide request](docs/flows/check-a-redecide-request.md)                     | The explain command has --redecide    | 4: 4 other                  |
@@ -272,6 +276,7 @@ The global flags `--profile`, `--backend`, `--tenant`, `--socket` and `--config`
 | Pauses of a receipt wait                        | `250` ms doubling up to `2000` ms                                                                                                                    | `call --wait`                                           |
 | Stop deadline of the server                     | `60000` ms                                                                                                                                           | `start`                                                 |
 | Rows of the usage list                          | `1000`                                                                                                                                               | `surface usage`                                         |
+| Rows of each list of `consumers list`           | `1000`                                                                                                                                               | `consumers list`                                        |
 | Producer child process                          | `120000` ms                                                                                                                                          | `generate`                                              |
 
 <!-- src: packages/cli/src/exit-code-for.ts:1-37, packages/cli/src/context/retry-unreachable.ts:1-38, packages/cli/src/routes/wait-for-receipt.ts:1-75, packages/cli/src/commands/start/start.ts:1-92, packages/cli/src/commands/surface/usage.ts:1-42, packages/cli/src/producers/run-producers-isolated.ts:1-62, packages/cli/src/bin/keelwerk.ts:1-36 -->

@@ -209,6 +209,23 @@ flowchart LR
 
 Links in the map: [Pause a queue](pause-a-queue.md), [Resume a queue](resume-a-queue.md), [Inspect the queues](inspect-the-queues.md), [Replay a dead letter](replay-a-dead-letter.md), [Discard a dead letter](discard-a-dead-letter.md).
 
+### Consumers
+
+The operator commands that list the consumers and their parked streams, and unpark a stream.
+
+```mermaid
+flowchart LR
+  F1[["List consumers"]]
+  F2[["Unpark a stream"]]
+  click F1 href "list-consumers.md"
+  click F2 href "unpark-a-stream.md"
+  classDef link fill:#e0ecff,stroke:#1d4ed8,color:#000000
+  classDef outside fill:#ffffff,stroke:#555555,stroke-dasharray:4 3,color:#000000
+  class F1,F2 link
+```
+
+Links in the map: [List consumers](list-consumers.md), [Unpark a stream](unpark-a-stream.md).
+
 ### Connections and processes
 
 How a command finds its connection, loads the surface and sends a request, and how a process starts.
@@ -329,6 +346,8 @@ Links in the map: [Run the command line](run-the-command-line.md), [Resolve the 
 | [Resume a queue](resume-a-queue.md)                                         | An operator runs jobs resume          | 3: 1 ok, 2 other            |
 | [Replay a dead letter](replay-a-dead-letter.md)                             | An operator runs jobs replay          | 3: 1 ok, 2 other            |
 | [Discard a dead letter](discard-a-dead-letter.md)                           | An operator runs jobs discard         | 3: 1 ok, 2 other            |
+| [List consumers](list-consumers.md)                                         | An operator runs consumers list       | 3: 1 ok, 2 other            |
+| [Unpark a stream](unpark-a-stream.md)                                       | An operator runs consumers unpark     | 4: 1 ok, 3 other            |
 | [Inspect the queues](inspect-the-queues.md)                                 | An operator inspects the queues       | 5: 2 ok, 3 other            |
 | [Explain a decision](explain-a-decision.md)                                 | A developer runs explain              | 2: 1 ok, 1 other            |
 | [Check a redecide request](check-a-redecide-request.md)                     | The explain command has --redecide    | 4: 4 other                  |
@@ -360,3 +379,5 @@ Flows of other packages that this package hands over to:
 - [Replay a dead letter](../../../../docs/concepts/replay-a-dead-letter.md), Core
 - [Discard a dead letter](../../../../docs/concepts/discard-a-dead-letter.md), Core
 - [Inspect the queues](../../../../docs/concepts/inspect-the-queues.md), Core
+- [List consumers](../../../../docs/concepts/list-consumers.md), Core
+- [Unpark a stream](../../../../docs/concepts/unpark-a-stream.md), Core

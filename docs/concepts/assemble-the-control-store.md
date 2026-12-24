@@ -44,7 +44,7 @@ flowchart TD
 - **S3** `epochOf(scope)` reads the epoch cache by the id of the deployment, backend or tenant, and answers 0 for a scope no restore has moved. `read` runs a read-only unit; `writeLeases` runs a writing unit with the lease store. `entity(ref)` answers the descriptor of a core entity and throws `core.internal` (`The registry has no entity <ref>.`) when the registry lacks it.
 
 
-<!-- src: packages/core/src/control/create-control-store.ts:51-79, packages/core/src/control/control-store.ts:45-71, packages/core/src/control/create-control-store.ts:65, packages/core/src/control/control-store.ts:57-58, packages/core/src/control/create-control-pauses.ts:7-29 -->
+<!-- src: packages/core/src/control/create-control-store.ts:51-79, packages/core/src/control/control-store.ts:45-71, packages/core/src/control/create-control-store.ts:65, packages/core/src/control/control-store.ts:57-58, packages/core/src/control/create-control-pauses.ts:7-33 -->
 
 ## Settings and limits
 

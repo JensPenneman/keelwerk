@@ -4,7 +4,7 @@
 
 The binary reads its arguments, resolves the connection and the surface, runs one command and ends the process with the exit code.
 
-<!-- src: packages/cli/src/bin/keelwerk.ts:1-36, packages/cli/src/bin/end-process.ts:1-30, packages/cli/src/run-cli.ts:1-134, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/determine-exit-code.ts:1-13 -->
+<!-- src: packages/cli/src/bin/keelwerk.ts:1-36, packages/cli/src/bin/end-process.ts:1-30, packages/cli/src/run-cli.ts:1-135, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/determine-exit-code.ts:1-13 -->
 
 Reached from: [CLI flows](README.md), [@keelwerk/cli](../../README.md).
 
@@ -53,7 +53,7 @@ flowchart TD
 | E3  | `ok`             | The command returns.                                                  | The exit code the command left, 0 unless it set one; 2 for a parser usage error.                      | [bin/end-process.test.ts](../../test/bin/end-process.test.ts): "the code is the command’s, whatever it is"; [exit-codes.test.ts](../../test/exit-codes.test.ts): "an unknown command, an unknown flag and a bad value are usage errors (2)" |
 | E4  | `interrupted`    | The first signal was SIGINT.                                          | Exit 130.                                                                                             | [exit-codes.test.ts](../../test/exit-codes.test.ts): "an interrupt while a request is in flight ends with 130"                                                                                                                              |
 
-<!-- src: packages/cli/src/bin/keelwerk.ts:1-36, packages/cli/src/bin/end-process.ts:1-30, packages/cli/src/run-cli.ts:1-134, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/determine-exit-code.ts:1-13, packages/cli/src/exit-code-for.ts:1-37, packages/cli/test/exit-codes.test.ts:1-95, packages/cli/test/completion.test.ts:1-41, packages/cli/test/bin/end-process.test.ts:1-58, packages/cli/src/run-cli.ts:93-98, packages/cli/src/exit-code-for.ts:28-37, packages/cli/src/run-cli.ts:48, packages/cli/src/run-cli.ts:133, packages/cli/src/bin/keelwerk.ts:17-18, packages/cli/src/run-cli.ts:82-85, packages/cli/src/bin/keelwerk.ts:27 -->
+<!-- src: packages/cli/src/bin/keelwerk.ts:1-36, packages/cli/src/bin/end-process.ts:1-30, packages/cli/src/run-cli.ts:1-135, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/determine-exit-code.ts:1-13, packages/cli/src/exit-code-for.ts:1-37, packages/cli/test/exit-codes.test.ts:1-95, packages/cli/test/completion.test.ts:1-41, packages/cli/test/bin/end-process.test.ts:1-58, packages/cli/src/run-cli.ts:94-99, packages/cli/src/exit-code-for.ts:28-37, packages/cli/src/run-cli.ts:49, packages/cli/src/run-cli.ts:134, packages/cli/src/bin/keelwerk.ts:17-18, packages/cli/src/run-cli.ts:83-86, packages/cli/src/bin/keelwerk.ts:27 -->
 
 ## Steps
 
@@ -65,13 +65,13 @@ flowchart TD
 - **S6** The connection is closed afterwards. The first interrupt or termination signal aborts the run; a second signal ends the process with 130 at once.
 - **S7** The process ends only after standard output and standard error are written out, so a connection that still waits cannot keep it alive.
 
-<!-- src: packages/cli/src/run-cli.ts:1-134, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/context/deployment-level-profile.ts:1-38, packages/cli/src/context/scan-global-options.ts:1-26 -->
+<!-- src: packages/cli/src/run-cli.ts:1-135, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/context/deployment-level-profile.ts:1-39, packages/cli/src/context/scan-global-options.ts:1-26 -->
 
 ## Settings and limits
 
 - A second termination signal ends the process with exit code 130 at once.
 
-<!-- src: packages/cli/src/run-cli.ts:1-134, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/context/deployment-level-profile.ts:1-38, packages/cli/src/context/scan-global-options.ts:1-26 -->
+<!-- src: packages/cli/src/run-cli.ts:1-135, packages/cli/src/build-cli-app.ts:1-73, packages/cli/src/context/deployment-level-profile.ts:1-39, packages/cli/src/context/scan-global-options.ts:1-26 -->
 
 ## Where to go next
 

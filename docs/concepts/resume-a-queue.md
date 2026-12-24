@@ -58,7 +58,7 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md).
 | E4 | `ok` | A pause of exactly this queue, namespace and scope was stored and is removed. | 200 with `resumed` true; a repeat with the same command id gets the same answer. | [queue-pauses.test.ts](../../packages/testing/test/kernel/queue-pauses.test.ts): "core.pauseQueue and core.resumeQueue answer over the operator carrier" |
 | E5 | `ok` | No pause of exactly this key is stored, which includes a namespace the deployment does not know. | 200 with `resumed` false. Nothing changes. | [queue-pauses.test.ts](../../packages/testing/test/kernel/queue-pauses.test.ts): "core.pauseQueue and core.resumeQueue answer over the operator carrier" |
 
-<!-- src: packages/core/src/core-module/actions/resume-queue.ts:24-29, packages/core/src/core-module/policies/resume-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:67-76, packages/core/src/control/create-control-pauses.ts:7-12, packages/data/src/sql/sql-queue-pauses.ts:66-75, packages/data/src/memory/memory-queue-pauses.ts:29-32, packages/testing/test/kernel/queue-pauses.test.ts:20, packages/testing/test/kernel/queue-pauses.test.ts:78 -->
+<!-- src: packages/core/src/core-module/actions/resume-queue.ts:24-29, packages/core/src/core-module/policies/resume-queue/operators.ts:7-15, packages/core/src/runtime/answer-queue-pauses.ts:67-76, packages/core/src/control/create-control-pauses.ts:7-12, packages/data/src/sql/sql-queue-pauses.ts:77-86, packages/data/src/memory/memory-queue-pauses.ts:41-44, packages/testing/test/kernel/queue-pauses.test.ts:20, packages/testing/test/kernel/queue-pauses.test.ts:78 -->
 
 ## Steps
 
@@ -69,7 +69,7 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md).
 - **S5** The store deletes the row of exactly the given key. A pause of the whole queue stays when only one scope is resumed.
 - A resume wakes no worker. A queue with a pause is never at rest, so the next sweep reads the pauses and takes from the queue again.
 
-<!-- src: packages/core/src/core-module/actions/resume-queue.ts:24-29, packages/core/src/core-module/policies/resume-queue/operators.ts:7-15, packages/core/src/control/create-control-pauses.ts:18-29, packages/data/src/sql/sql-queue-pauses.ts:66-75, packages/core/src/worker/queue-fetcher.ts:225-226, packages/testing/test/kernel/queue-pauses-workers.test.ts:48 -->
+<!-- src: packages/core/src/core-module/actions/resume-queue.ts:24-29, packages/core/src/core-module/policies/resume-queue/operators.ts:7-15, packages/core/src/control/create-control-pauses.ts:18-33, packages/data/src/sql/sql-queue-pauses.ts:77-86, packages/core/src/worker/queue-fetcher.ts:225-226, packages/testing/test/kernel/queue-pauses-workers.test.ts:48 -->
 
 ## Settings and limits
 
