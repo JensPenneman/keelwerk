@@ -4,7 +4,7 @@
 
 A command's unit loads the row an entity command targets, checks the expected version and runs the module's decision; a unique value already taken repeats the unit once.
 
-<!-- src: packages/core/src/write-path/load-target.ts:36-72, packages/core/src/write-path/retry-unit.ts:26-41 -->
+<!-- src: packages/core/src/write-path/load-target.ts:36-73, packages/core/src/write-path/retry-unit.ts:26-41 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md), [Write rows, events and reactions](write-rows-events-and-reactions.md).
 
@@ -54,7 +54,7 @@ flowchart TD
 | E4 | `core.conflict` | A unique value is taken again by the repeat of the unit. | 409: "A unique value is already taken." | none |
 | E5 | `continues` | The target loads, its version fits and the decision returns its writes. | No answer is sent; the call goes on to [Write rows, events and reactions](write-rows-events-and-reactions.md). | none |
 
-<!-- src: packages/core/src/write-path/load-target.ts:43-45, packages/core/src/write-path/load-target.ts:61, packages/core/src/write-path/load-target.ts:63-70, packages/core/src/errors/unique-conflict.ts:8-16, packages/core/src/write-path/retry-unit.ts:36-41 -->
+<!-- src: packages/core/src/write-path/load-target.ts:43-45, packages/core/src/write-path/load-target.ts:62, packages/core/src/write-path/load-target.ts:64-71, packages/core/src/errors/unique-conflict.ts:8-16, packages/core/src/write-path/retry-unit.ts:36-41 -->
 
 ## Steps
 
@@ -65,7 +65,7 @@ flowchart TD
 - **S5** An adapter marks the conflict of a unique index with `unique`; the write that meets it fails the unit.
 - **S6** The command runner repeats the unit once, without waiting, so `decide` sees the committed row; a second violation answers the conflict.
 
-<!-- src: packages/core/src/write-path/load-target.ts:36-72, packages/core/src/errors/unique-conflict.ts:3-16, packages/core/src/write-path/retry-unit.ts:26-41, packages/core/src/pipeline/run-command.ts:85-93 -->
+<!-- src: packages/core/src/write-path/load-target.ts:36-73, packages/core/src/errors/unique-conflict.ts:3-16, packages/core/src/write-path/retry-unit.ts:26-41, packages/core/src/pipeline/run-command.ts:85-93 -->
 
 ## Settings and limits
 

@@ -86,7 +86,7 @@ Input is checked before the rules, so an anonymous caller with bad input gets `4
 - **S8** A denied anonymous caller of a non-public action gets the sign-in answer. A public action is allowed with no rule, unless a deny covers every row.
 - **S9** The prepare stage does nothing here. Every check has passed, and the call goes on to running the action.
 
-<!-- src: packages/core/src/invoker/create-invoker.ts:107-128, packages/core/src/invoker/stages/validate.ts:9-36, packages/core/src/api-versions/check-version-input.ts:36-67, packages/core/src/invoker/stages/translate.ts:17-38, packages/core/src/invoker/stages/authorize.ts:29-44, packages/core/src/authorization/evaluate-gate.ts:48-68, packages/core/src/authorization/evaluate-gate.ts:99, packages/core/src/invoker/stages/prepare.ts:9 -->
+<!-- src: packages/core/src/invoker/create-invoker.ts:107-128, packages/core/src/invoker/stages/validate.ts:9-36, packages/core/src/api-versions/check-version-input.ts:36-67, packages/core/src/invoker/stages/translate.ts:17-38, packages/core/src/invoker/stages/authorize.ts:29-44, packages/core/src/authorization/evaluate-gate.ts:48-68, packages/core/src/authorization/evaluate-gate.ts:104, packages/core/src/invoker/stages/prepare.ts:9 -->
 
 ## Settings and limits
 

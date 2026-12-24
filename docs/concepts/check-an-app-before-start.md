@@ -4,7 +4,7 @@
 
 When an app is defined, keelwerk checks identifier grammar, internal commands, kill switches and flag defaults; any error refuses the app before it starts.
 
-<!-- src: packages/core/src/registry/build-registry.ts:106-168, packages/core/src/registry/m2-compose-checks.ts:32-60 -->
+<!-- src: packages/core/src/registry/build-registry.ts:108-172, packages/core/src/registry/m2-compose-checks.ts:32-60 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Compose modules into an app](compose-modules-into-an-app.md).
 
@@ -67,7 +67,7 @@ An internal command is a command that only keelwerk's own work runs. A kill swit
 - **S4** A kill switch is an operator's stop, so it is a boolean flag of level `deployment`, `backend` or `tenant`. A caller can be anonymous and choose its key, so no key decides a kill switch.
 - **S5** The default of a json flag is served as stored, so it must pass the flag's shape and come out unchanged.
 
-<!-- src: packages/core/src/registry/build-registry.ts:110, packages/core/src/registry/action-option-problems.ts:12-39, packages/core/src/registry/check-internal-commands.ts:12-26, packages/core/src/registry/check-kill-switch-declarations.ts:7-27, packages/core/src/registry/check-json-flag-defaults.ts:8-30, packages/core/src/flags/json-flag-problem.ts:12-33 -->
+<!-- src: packages/core/src/registry/build-registry.ts:112, packages/core/src/registry/action-option-problems.ts:12-39, packages/core/src/registry/check-internal-commands.ts:12-26, packages/core/src/registry/check-kill-switch-declarations.ts:7-27, packages/core/src/registry/check-json-flag-defaults.ts:8-30, packages/core/src/flags/json-flag-problem.ts:12-33 -->
 
 ## Settings and limits
 

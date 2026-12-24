@@ -54,20 +54,20 @@ flowchart TD
 | E3 | `ok` | The registry already holds an error problem, so `surfaceProblemsOf` derives nothing. | An empty list. | none |
 | E4 | `ok` | The registry holds no error problem. | The error problems of every API version, each code, reference and module once. | [security-descriptions-of.test.ts](../../packages/core/src/surface/security-descriptions-of.test.ts): "the problems defineApp refuses on include a module that declares the id of another module" |
 
-<!-- src: packages/core/src/surface/surface-hash.ts:5-7, packages/core/src/surface/derive-surface.test.ts:79, packages/core/src/surface/derive-surface.test.ts:95, packages/core/src/surface/composition-report.ts:40-111, packages/core/src/surface/composition-report.test.ts:14, packages/core/src/surface/composition-report.test.ts:53, packages/core/src/surface/surface-problems-of.ts:17, packages/core/src/surface/surface-problems-of.ts:18-26, packages/core/src/surface/security-descriptions-of.test.ts:65 -->
+<!-- src: packages/core/src/surface/surface-hash.ts:5-7, packages/core/src/surface/derive-surface.test.ts:79, packages/core/src/surface/derive-surface.test.ts:95, packages/core/src/surface/composition-report.ts:40-112, packages/core/src/surface/composition-report.test.ts:14, packages/core/src/surface/composition-report.test.ts:53, packages/core/src/surface/surface-problems-of.ts:17, packages/core/src/surface/surface-problems-of.ts:18-26, packages/core/src/surface/security-descriptions-of.test.ts:65 -->
 
 ## Steps
 
 - **S1** `deriveSurface` calls `surfaceHash` on the body. `core.composition` calls `compositionReport`. `defineApp` calls `surfaceProblemsOf`.
 - **S2** The value is written as canonical JSON (RFC 8785), so key order never shows.
 - **S3** The SHA-256 digest is written in base64url and prefixed with `sha256-`.
-- **S4** Modules, contributions, extension points with their fillers, and the effective rules are listed. A contribution that is not active names why in `droppedBecause`. A rule shows which of `where`, `check` and `when` it has.
+- **S4** Modules, contributions, extension points with their fillers, and the effective rules are listed. A contribution that is not active names why in `droppedBecause`. A rule shows which of `where`, `check` and `when` it has, and `public: true` when it says so.
 - **S5** The registry's problems are copied and sorted by code, then by reference.
 - **S6** An error problem in the registry means the registry is incomplete, so no surface is derived. Warnings do not stop the derivation.
 - **S7** The surface is derived at each API version of the app, or at each core version when the app has none.
 - **S8** Warnings are dropped. A problem with the same code, reference and module is kept once.
 
-<!-- src: packages/core/src/surface/derive-surface.ts:126, packages/core/src/runtime/answer-runtime-queries.ts:166-169, packages/core/src/dsl/define-app.ts:92, packages/core/src/surface/surface-hash.ts:6, packages/core/src/surface/composition-report.ts:40-105, packages/core/src/surface/composition-report.ts:106-110, packages/core/src/surface/surface-problems-of.ts:7-26 -->
+<!-- src: packages/core/src/surface/derive-surface.ts:126, packages/core/src/runtime/answer-runtime-queries.ts:166-169, packages/core/src/dsl/define-app.ts:92, packages/core/src/surface/surface-hash.ts:6, packages/core/src/surface/composition-report.ts:40-106, packages/core/src/surface/composition-report.ts:107-111, packages/core/src/surface/surface-problems-of.ts:7-26, packages/core/src/surface/composition-report.ts:95, packages/core/src/surface/composition-report-document.ts:54-55 -->
 
 ## Settings and limits
 

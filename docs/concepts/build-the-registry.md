@@ -4,7 +4,7 @@
 
 `buildRegistry` turns the modules of an app into checked entries for entities, actions, rules, services, streams and schedules, sorted by id.
 
-<!-- src: packages/core/src/registry/build-registry.ts:99-197 -->
+<!-- src: packages/core/src/registry/build-registry.ts:101-201 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Compose modules into an app](compose-modules-into-an-app.md).
 
@@ -64,7 +64,7 @@ Links in the diagram: [Build schedule entries](build-schedule-entries.md).
 | E2 | `core.internal` | An action declares a deprecation `at` or `sunset` that is not a calendar date or an instant with an offset. | A thrown `KeelwerkError`: problem `invalidDeprecationDate`, reference the action. | [action-entry-of.test.ts](../../packages/core/src/registry/action-entry-of.test.ts): "a date-time without an offset is refused for at and for sunset" |
 | E3 | `ok` | No structural problem and no invalid deprecation date. | The whole registry with its problems; a problem of severity `error` may still be in it. | [build-registry.test.ts](../../packages/core/src/registry/build-registry.test.ts): "every map iterates in code point order of its keys" |
 
-<!-- src: packages/core/src/registry/build-registry.ts:56-65, packages/core/src/registry/build-registry.ts:129-131, packages/core/src/registry/action-entry-of.ts:31-43, packages/core/src/registry/action-entry-of.ts:195-201, packages/core/src/registry/build-registry.ts:169-197, packages/core/src/registry/compose-name-checks.test.ts:225, packages/core/src/registry/action-entry-of.test.ts:48, packages/core/src/registry/build-registry.test.ts:48 -->
+<!-- src: packages/core/src/registry/build-registry.ts:58-67, packages/core/src/registry/build-registry.ts:131-133, packages/core/src/registry/action-entry-of.ts:31-43, packages/core/src/registry/action-entry-of.ts:195-201, packages/core/src/registry/build-registry.ts:173-201, packages/core/src/registry/compose-name-checks.test.ts:225, packages/core/src/registry/action-entry-of.test.ts:48, packages/core/src/registry/build-registry.test.ts:48 -->
 
 ## Steps
 
@@ -81,13 +81,13 @@ Links in the diagram: [Build schedule entries](build-schedule-entries.md).
 - **S11** The checks of the built parts add their problems: column and table collisions, execution overrides, read rules, offline, internal, personal-output and prepare commands.
 - **S12** A stream entry holds `key`, `record` and `readAs` with the module id in front; `offload` and `retention` appear only when declared. Every map is then sorted by id.
 
-<!-- src: packages/core/src/registry/select-modules.ts:6-15, packages/core/src/registry/order-modules.ts:36-55, packages/core/src/registry/build-registry.ts:99-131, packages/core/src/registry/build-registry.ts:132-168, packages/core/src/registry/apply-contributions.ts:12-31, packages/core/src/registry/build-action-table.ts:25-105, packages/core/src/registry/build-service-entries.ts:6-22, packages/core/src/registry/build-stream-entries.ts:5-24, packages/core/src/registry/build-registry.ts:169-197, packages/core/src/registry/bind-extension-fills.ts:95, packages/core/src/registry/check-extension-cardinality.ts:11-30 -->
+<!-- src: packages/core/src/registry/select-modules.ts:6-15, packages/core/src/registry/order-modules.ts:36-55, packages/core/src/registry/build-registry.ts:101-133, packages/core/src/registry/build-registry.ts:134-172, packages/core/src/registry/apply-contributions.ts:12-31, packages/core/src/registry/build-action-table.ts:25-105, packages/core/src/registry/build-service-entries.ts:6-22, packages/core/src/registry/build-stream-entries.ts:5-24, packages/core/src/registry/build-registry.ts:173-201, packages/core/src/registry/bind-extension-fills.ts:95, packages/core/src/registry/check-extension-cardinality.ts:11-30 -->
 
 ## Settings and limits
 
 No setting or fixed limit shapes this flow.
 
-<!-- src: packages/core/src/registry/build-registry.ts:99-197 -->
+<!-- src: packages/core/src/registry/build-registry.ts:101-201 -->
 
 ## Where to go next
 
