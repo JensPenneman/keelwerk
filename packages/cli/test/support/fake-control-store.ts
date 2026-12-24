@@ -33,6 +33,8 @@ export interface FakeControlOptions {
   readonly connect?: (created: number) => Promise<void>;
   /** The message the read of the recorded id fails with. */
   readonly readFails?: string;
+  /** The message every close fails with, after it is recorded. */
+  readonly closeFails?: string;
   /** A control root without tables: the introspection finds none and the history read fails. */
   readonly empty?: boolean;
   /** The calls that never answer: the read of the recorded id, a unit, a close. */
@@ -67,6 +69,7 @@ export function fakeControlStore(options: FakeControlOptions = {}): FakeControlS
             store.closing.push(index);
             if (options.silent?.includes('close')) await silence();
             store.closing.splice(store.closing.indexOf(index), 1);
+            if (options.closeFails !== undefined) throw new Error(options.closeFails);
           },
           schema: {
             introspect: async () => ({ tables: options.empty === true ? [] : [{}] }),

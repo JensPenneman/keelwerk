@@ -130,6 +130,16 @@ describe('the doctor command over a control store that does not answer', () => {
     );
   });
 
+  test('and when the close of the control reader fails', async () => {
+    const store = sharedControlStores.failingClose;
+    const result = await runDoctorCommand(['--output', 'json'], configOver('failingClose'), {
+      soundProject: true,
+    });
+    expect(result.stderr).toContain('the pool did not end');
+    expect(store.created.length).toBeGreaterThan(2);
+    expect(store.closed.sort()).toEqual(store.created.map((_, index) => index));
+  });
+
   test.each(['silentUnit', 'silentHistory', 'silentConnect'] as const)(
     'a control store that never answers (%s) has its deadline pending as soon as it is asked, is an error at the deadline, the other reader checks are not checked, and the exit code is 1',
     async (store) => {

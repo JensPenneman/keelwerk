@@ -8,4 +8,5 @@ export const sharedControlStores = {
   silentUnit: fakeControlStore({ recorded, silent: ['unit'] }),
   silentConnect: fakeControlStore({ recorded, silent: ['connect', 'close'] }),
   silentHistory: fakeControlStore({ recorded, silent: ['history'] }),
+  failingClose: fakeControlStore({ recorded, closeFails: 'the pool did not end' }),
 };
