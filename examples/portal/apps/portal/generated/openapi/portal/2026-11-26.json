@@ -15193,6 +15193,9 @@
       "CoreCompositionOutput": {
         "type": "object"
       },
+      "CoreConsumerListOutput": {
+        "type": "object"
+      },
       "CoreDiscardJobInput": {
         "additionalProperties": false,
         "properties": {
@@ -28773,6 +28776,45 @@
         ],
         "type": "object"
       },
+      "CoreUnparkStreamInput": {
+        "additionalProperties": false,
+        "properties": {
+          "consumer": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "namespace": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "scopeId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "streamId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "streamType": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "consumer",
+          "namespace",
+          "scopeId",
+          "streamType",
+          "streamId"
+        ],
+        "type": "object"
+      },
+      "CoreUnparkStreamOutput": {
+        "type": "object"
+      },
       "PageInfo": {
         "properties": {
           "endCursor": {
@@ -28923,7 +28965,7 @@
   },
   "info": {
     "title": "portal",
-    "version": "sha256-GJ-mcm72RBogDC0EEdkFJClTCoOPtz__2GM_MwvPxJI"
+    "version": "sha256-Gtn-mhcyBLhAXfqNYfnJGQSJS28dyc3IF7S_zaIpOQU"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -37042,6 +37084,63 @@
         "x-keelwerk-scope": "backend"
       }
     },
+    "/core/consumer-list": {
+      "get": {
+        "operationId": "coreConsumerList",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoreConsumerListOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "core"
+        ],
+        "x-keelwerk-action": "core.consumerList",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "deployment"
+      }
+    },
     "/core/discard-job": {
       "post": {
         "operationId": "coreDiscardJob",
@@ -44805,6 +44904,90 @@
         "x-keelwerk-execution": "sync",
         "x-keelwerk-scope": "deployment"
       }
+    },
+    "/core/unpark-stream": {
+      "post": {
+        "operationId": "coreUnparkStream",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoreUnparkStreamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoreUnparkStreamOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "security": [
+          {
+            "auth.session": []
+          }
+        ],
+        "tags": [
+          "core"
+        ],
+        "x-keelwerk-action": "core.unparkStream",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "deployment"
+      }
     }
   },
   "servers": [
@@ -44830,6 +45013,6 @@
     "apiVersion": "2026-11-26",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256-GJ-mcm72RBogDC0EEdkFJClTCoOPtz__2GM_MwvPxJI"
+    "surface": "sha256-Gtn-mhcyBLhAXfqNYfnJGQSJS28dyc3IF7S_zaIpOQU"
   }
 }

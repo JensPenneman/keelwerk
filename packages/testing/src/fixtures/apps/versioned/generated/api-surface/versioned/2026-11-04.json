@@ -2382,6 +2382,42 @@
       "errors": [],
       "execution": "sync",
       "hints": {},
+      "idempotent": true,
+      "input": {
+        "access": "read-write",
+        "kind": "void",
+        "optional": false
+      },
+      "inputHash": "sha256-zej-bMEJmGGq_mKCuqNPNDJAucdkfnebQhqSUKsBmg8",
+      "instance": false,
+      "kind": "query",
+      "module": "core",
+      "mount": "module",
+      "name": "consumerList",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "input": {
+          "type": "object"
+        },
+        "kind": "foreign",
+        "optional": false,
+        "output": {
+          "type": "object"
+        }
+      },
+      "outputHash": "sha256-txLfO2J6Z7iplmLeb0kdcS9Do9iNwcH3de-SruvQjIc",
+      "ref": "core.consumerList",
+      "resumable": false,
+      "scope": "deployment",
+      "since": "2026-11-04"
+    },
+    {
+      "auth": "policy",
+      "changedIn": [],
+      "errors": [],
+      "execution": "sync",
+      "hints": {},
       "idempotent": false,
       "input": {
         "access": "read-write",
@@ -11367,6 +11403,82 @@
     {
       "auth": "policy",
       "changedIn": [],
+      "errors": [],
+      "execution": "sync",
+      "hints": {},
+      "idempotent": false,
+      "input": {
+        "access": "read-write",
+        "fields": {
+          "consumer": {
+            "access": "read-write",
+            "kind": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "optional": false,
+            "tag": 1
+          },
+          "namespace": {
+            "access": "read-write",
+            "kind": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "optional": false,
+            "tag": 2
+          },
+          "scopeId": {
+            "access": "read-write",
+            "kind": "string",
+            "optional": false,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "tag": 3
+          },
+          "streamId": {
+            "access": "read-write",
+            "kind": "string",
+            "optional": false,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "tag": 5
+          },
+          "streamType": {
+            "access": "read-write",
+            "kind": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "optional": false,
+            "tag": 4
+          }
+        },
+        "kind": "shape",
+        "optional": false
+      },
+      "inputHash": "sha256-pftMhoUBOm-0GdZp7D2JEgqJTmpUpV3le5gNLGObEMU",
+      "instance": false,
+      "kind": "command",
+      "module": "core",
+      "mount": "module",
+      "name": "unparkStream",
+      "offline": false,
+      "output": {
+        "access": "read-write",
+        "input": {
+          "type": "object"
+        },
+        "kind": "foreign",
+        "optional": false,
+        "output": {
+          "type": "object"
+        }
+      },
+      "outputHash": "sha256-txLfO2J6Z7iplmLeb0kdcS9Do9iNwcH3de-SruvQjIc",
+      "ref": "core.unparkStream",
+      "resumable": false,
+      "scope": "deployment",
+      "since": "2026-11-04"
+    },
+    {
+      "auth": "policy",
+      "changedIn": [],
       "entity": "roster.contact",
       "errors": [],
       "execution": "sync",
@@ -14568,7 +14680,7 @@
     }
   ],
   "format": "keelwerk.surface/1",
-  "hash": "sha256-C33a6lHvpaaHZcIu9EEdezS1RA7ppoUz4oNr7wnl9nE",
+  "hash": "sha256-mz01KGWzrdut6It-11B47TLEHQWyOXAZ-H0eAiulcck",
   "modules": [
     {
       "id": "core",

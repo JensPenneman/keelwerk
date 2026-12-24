@@ -3873,6 +3873,9 @@
       "CoreCompositionOutput": {
         "type": "object"
       },
+      "CoreConsumerListOutput": {
+        "type": "object"
+      },
       "CoreDiscardJobInput": {
         "additionalProperties": false,
         "properties": {
@@ -16509,6 +16512,39 @@
         ],
         "type": "object"
       },
+      "CoreUnparkStreamInput": {
+        "additionalProperties": false,
+        "properties": {
+          "consumer": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "namespace": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "scopeId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "streamId": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "streamType": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": ["consumer", "namespace", "scopeId", "streamType", "streamId"],
+        "type": "object"
+      },
+      "CoreUnparkStreamOutput": {
+        "type": "object"
+      },
       "PageInfo": {
         "properties": {
           "endCursor": {
@@ -17794,7 +17830,7 @@
   },
   "info": {
     "title": "versioned",
-    "version": "sha256---vpD3_71Pe5cA34DQFfNr2wwux4sLsqeQHOBhpt8D0"
+    "version": "sha256-WG9eHRiQ1B5yaqs27ysWhQ1npF1Gsb58sj8oNxSf0LM"
   },
   "openapi": "3.1.1",
   "paths": {
@@ -19471,6 +19507,56 @@
         "x-keelwerk-action": "core.composition",
         "x-keelwerk-execution": "sync",
         "x-keelwerk-scope": "backend"
+      }
+    },
+    "/core/consumer-list": {
+      "get": {
+        "operationId": "coreConsumerList",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoreConsumerListOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "tags": ["core"],
+        "x-keelwerk-action": "core.consumerList",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "deployment"
       }
     },
     "/core/discard-job": {
@@ -26641,6 +26727,83 @@
         "x-keelwerk-scope": "deployment"
       }
     },
+    "/core/unpark-stream": {
+      "post": {
+        "operationId": "coreUnparkStream",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoreUnparkStreamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoreUnparkStreamOutput"
+                }
+              }
+            },
+            "description": "Success.",
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/idempotentReplayed"
+              },
+              "Keelwerk-Command-Id": {
+                "$ref": "#/components/headers/keelwerkCommandId"
+              },
+              "Keelwerk-Effects": {
+                "$ref": "#/components/headers/keelwerkEffects"
+              },
+              "Keelwerk-Version": {
+                "$ref": "#/components/headers/keelwerkVersion"
+              },
+              "x-request-id": {
+                "$ref": "#/components/headers/requestId"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/problem400"
+          },
+          "401": {
+            "$ref": "#/components/responses/problem401"
+          },
+          "403": {
+            "$ref": "#/components/responses/problem403"
+          },
+          "413": {
+            "$ref": "#/components/responses/problem413"
+          },
+          "422": {
+            "$ref": "#/components/responses/problem422"
+          },
+          "429": {
+            "$ref": "#/components/responses/problem429"
+          },
+          "500": {
+            "$ref": "#/components/responses/problem500"
+          },
+          "503": {
+            "$ref": "#/components/responses/problem503"
+          }
+        },
+        "tags": ["core"],
+        "x-keelwerk-action": "core.unparkStream",
+        "x-keelwerk-execution": "sync",
+        "x-keelwerk-scope": "deployment"
+      }
+    },
     "/roster/contacts": {
       "get": {
         "operationId": "rosterContactQuery",
@@ -27630,6 +27793,6 @@
     "apiVersion": "2026-11-04",
     "format": "keelwerk.openapi/1",
     "producer": "@keelwerk/transport-rest",
-    "surface": "sha256---vpD3_71Pe5cA34DQFfNr2wwux4sLsqeQHOBhpt8D0"
+    "surface": "sha256-WG9eHRiQ1B5yaqs27ysWhQ1npF1Gsb58sj8oNxSf0LM"
   }
 }

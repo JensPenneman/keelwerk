@@ -12791,11 +12791,11 @@ a module an app may leave out.
   table below. `transport-rest` keeps its own emitter; the comparison is information for Jens, not
   a switch.
 
-| orpc-conformance at 2026-11-11, 121 actions | `@keelwerk/transport-rest` | `@orpc/openapi` |
+| orpc-conformance at 2026-11-11, 123 actions | `@keelwerk/transport-rest` | `@orpc/openapi` |
 |---|---|---|
 | openapi | `"3.1.1"` | `"3.1.1"` |
-| operations | `147` | `121` |
-| schemas | `298` | `0` |
+| operations | `149` | `123` |
+| schemas | `301` | `0` |
 | problemDetails.errorMediaTypes | `["application/problem+json"]` | `["application/json"]` |
 | problemDetails.operationsWithDeclaredErrors | `3` | `3` |
 | problemDetails.declaredCodesDocumented | `2` | `2` |
@@ -12803,7 +12803,7 @@ a module an app may leave out.
 | pagination.linkHeader | `true` | `false` |
 | executionModes.acceptedResponses | `3` | `0` |
 | executionModes.preferHeader | `1` | `0` |
-| executionModes.idempotencyKeyHeader | `35` | `0` |
+| executionModes.idempotencyKeyHeader | `36` | `0` |
 | executionModes.receiptSchema | `true` | `false` |
 | versionHeaders.responseHeaders | `["keelwerk-version","link"]` | `[]` |
 

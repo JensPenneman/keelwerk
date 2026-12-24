@@ -12,6 +12,7 @@ import { apiUsage } from './actions/api-usage.ts';
 import { create as createBackend } from './actions/backend/create.ts';
 import { capabilities } from './actions/capabilities.ts';
 import { composition } from './actions/composition.ts';
+import { consumerList } from './actions/consumer-list.ts';
 import { discardJob } from './actions/discard-job.ts';
 import { effectStatus } from './actions/effect-status.ts';
 import { effectStatusWatch } from './actions/effect-status-watch.ts';
@@ -35,6 +36,7 @@ import { retireApiVersion } from './actions/retire-api-version.ts';
 import { create as createTenant } from './actions/tenant/create.ts';
 import { enter } from './actions/tenant/enter.ts';
 import { setApiVersion } from './actions/tenant/set-api-version.ts';
+import { unparkStream } from './actions/unpark-stream.ts';
 import { coreBase } from './base.ts';
 import type { CoreBase } from './core-base-type.ts';
 import type { Core } from './core-type.ts';
@@ -43,6 +45,7 @@ import { operators as apiUsageOperators } from './policies/api-usage/operators.t
 import { operators as backendOperators } from './policies/backend/operators.ts';
 import { submitter } from './policies/command-receipt/submitter.ts';
 import { operators as compositionOperators } from './policies/composition/operators.ts';
+import { operators as consumerListOperators } from './policies/consumer-list/operators.ts';
 import { operators as discardJobOperators } from './policies/discard-job/operators.ts';
 import { operators as domainOperators } from './policies/domain/operators.ts';
 import { signedIn as effectStatusSignedIn } from './policies/effect-status/signed-in.ts';
@@ -61,6 +64,7 @@ import { operators as replayJobOperators } from './policies/replay-job/operators
 import { operators as resumeQueueOperators } from './policies/resume-queue/operators.ts';
 import { operators as retireOperators } from './policies/retire-api-version/operators.ts';
 import { operators as tenantOperators } from './policies/tenant/operators.ts';
+import { operators as unparkStreamOperators } from './policies/unpark-stream/operators.ts';
 import { syncDomains } from './reactions/sync-domains.ts';
 import { syncDomainsOnChange } from './reactions/sync-domains-on-change.ts';
 
@@ -81,6 +85,8 @@ const derivedCore = defineModule(coreBase, {
     retireApiVersion,
     pauseQueue,
     resumeQueue,
+    consumerList,
+    unparkStream,
     effectStatus,
     effectStatusWatch,
     eraseSubject,
@@ -105,6 +111,8 @@ const derivedCore = defineModule(coreBase, {
     retireApiVersion: { operators: retireOperators },
     pauseQueue: { operators: pauseQueueOperators },
     resumeQueue: { operators: resumeQueueOperators },
+    consumerList: { operators: consumerListOperators },
+    unparkStream: { operators: unparkStreamOperators },
     operatorToken: { operators: operatorTokenOperators },
     backend: { operators: backendOperators },
     tenant: { operators: tenantOperators },
@@ -198,6 +206,8 @@ describe('the hand-written core module types (decision 104, S-11, S-26)', () => 
       | 'core.retireApiVersion'
       | 'core.pauseQueue'
       | 'core.resumeQueue'
+      | 'core.consumerList'
+      | 'core.unparkStream'
       | 'core.effectStatus'
       | 'core.effectStatusWatch'
       | 'core.commandReceipt.get'

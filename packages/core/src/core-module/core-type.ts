@@ -14,6 +14,7 @@ import type { CompositionReportDocument } from '../surface/composition-report-do
 import type { Empty } from '../types/empty.ts';
 import type { ApiUsageDocument } from './api-usage-document.ts';
 import type { ApiVersionRetirement } from './api-version-retirement.ts';
+import type { ConsumerListDocument } from './consumer-list-document.ts';
 import type {
   ApiUsageInput,
   AsyncCommand,
@@ -41,8 +42,10 @@ import type { JobListDocument } from './job-list-document.ts';
 import type { JobLanesInput, JobListInput, JobStatsInput } from './job-query-inputs.ts';
 import type { JobStatsDocument } from './job-stats-document.ts';
 import type { MeDocument } from './me-document.ts';
+import type { ParkedStreamReference } from './parked-stream-reference.ts';
 import type { QueuePauseDocument } from './queue-pause-document.ts';
 import type { PauseQueueInput, ResumeQueueInput } from './queue-pause-inputs.ts';
+import type { UnparkStreamDocument } from './unpark-stream-document.ts';
 
 /** The module literal of the core: the parts the core mounts (S-26, section 3.1). */
 export interface CoreLiteral {
@@ -64,6 +67,8 @@ export interface CoreLiteral {
     >;
     readonly pauseQueue: CoreCommand<PauseQueueInput, QueuePauseDocument>;
     readonly resumeQueue: CoreCommand<ResumeQueueInput, { readonly resumed: boolean }>;
+    readonly consumerList: CoreQuery<ConsumerListDocument>;
+    readonly unparkStream: CoreCommand<ParkedStreamReference, UnparkStreamDocument>;
     readonly effectStatus: CoreInputQuery<EffectStatusInput, EffectStatus>;
     readonly effectStatusWatch: CoreSubscription<EffectStatusWatchInput, EffectStatus>;
     readonly eraseSubject: AsyncCommand<
@@ -90,6 +95,8 @@ export interface CoreLiteral {
     readonly resumeQueue: OperatorsRule<
       CoreCommand<ResumeQueueInput, { readonly resumed: boolean }>
     >;
+    readonly consumerList: OperatorsRule<CoreQuery<ConsumerListDocument>>;
+    readonly unparkStream: OperatorsRule<CoreCommand<ParkedStreamReference, UnparkStreamDocument>>;
     readonly operatorToken: {
       readonly operators: RulePart<CoreBase, 'operatorToken', readonly ['*']>;
     };

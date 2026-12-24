@@ -2250,6 +2250,23 @@ enum CoreTenantWatchItemType {
   RESTORED
 }
 
+input CoreUnparkStreamInput {
+  """The idempotency key of the command."""
+  commandId: String
+  consumer: String!
+  namespace: String!
+  scopeId: String!
+  streamId: String!
+  streamType: String!
+}
+
+union CoreUnparkStreamResult = CoreUnparkStreamSuccess
+
+type CoreUnparkStreamSuccess {
+  commandId: String!
+  result: JSON
+}
+
 """An exact decimal number as a string."""
 scalar Decimal
 
@@ -2898,6 +2915,7 @@ type Mutation {
   coreTenantSet(input: CoreTenantSetInput): CoreTenantSetResult
   coreTenantSetApiVersion(input: CoreTenantSetApiVersionInput!): CoreTenantSetApiVersionResult
   coreTenantUpdate(input: CoreTenantUpdateInput!): CoreTenantUpdateResult
+  coreUnparkStream(input: CoreUnparkStreamInput!): CoreUnparkStreamResult
   libraryAddBook(input: LibraryAddBookInput!): LibraryAddBookResult
   libraryAddFeaturedBook(input: LibraryAddFeaturedBookInput!): LibraryAddFeaturedBookResult
   libraryBookArchive(input: LibraryBookArchiveInput!): LibraryBookArchiveResult
@@ -2941,6 +2959,7 @@ type Query {
   coreCommandReceiptQueryChanges(filter: CoreCommandReceiptFilter, maxChanges: SafeInt, sinceQueryState: String!, sort: [CoreCommandReceiptSort!]): CoreCommandReceiptQueryChangesOutput
   coreCommandReceipts(after: String, before: String, filter: CoreCommandReceiptFilter, first: Int, includeArchived: Boolean, last: Int, sort: [CoreCommandReceiptSort!]): CoreCommandReceiptConnection!
   coreComposition: JSON
+  coreConsumerList: JSON
   coreDomain(id: ID!): CoreDomain
   coreDomainChanges(max: SafeInt, partition: String, since: String!): CoreDomainChangesOutput
   coreDomainGet(asOf: Instant, ids: [ID!]!, includeArchived: Boolean): CoreDomainGetResult!

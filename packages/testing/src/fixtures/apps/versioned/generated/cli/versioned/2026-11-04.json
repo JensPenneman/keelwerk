@@ -525,6 +525,16 @@
     {
       "aliases": [],
       "auth": "policy",
+      "flags": [],
+      "kind": "query",
+      "positionals": [],
+      "ref": "core.consumerList",
+      "route": "call core.consumerList",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
       "flags": [
         {
           "kind": "string",
@@ -2678,6 +2688,42 @@
     {
       "aliases": [],
       "auth": "policy",
+      "flags": [
+        {
+          "kind": "string",
+          "name": "consumer",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "namespace",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "scope-id",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "stream-type",
+          "required": true
+        },
+        {
+          "kind": "string",
+          "name": "stream-id",
+          "required": true
+        }
+      ],
+      "kind": "command",
+      "positionals": [],
+      "ref": "core.unparkStream",
+      "route": "call core.unparkStream",
+      "scope": "deployment"
+    },
+    {
+      "aliases": [],
+      "auth": "policy",
       "flags": [],
       "kind": "command",
       "positionals": [
@@ -2960,5 +3006,5 @@
     "wait-effects"
   ],
   "format": "keelwerk.cli/1",
-  "surface": "sha256-C33a6lHvpaaHZcIu9EEdezS1RA7ppoUz4oNr7wnl9nE"
+  "surface": "sha256-mz01KGWzrdut6It-11B47TLEHQWyOXAZ-H0eAiulcck"
 }
