@@ -104,7 +104,7 @@ describe('the doctor command over a control store that does not answer', () => {
       soundProject: true,
     });
     expect(sharedControlStores.answering.created.length).toBeGreaterThan(2);
-    expect(sharedControlStores.answering.closed.sort()).toEqual(
+    expect(sharedControlStores.answering.closed.toSorted((a, b) => a - b)).toEqual(
       sharedControlStores.answering.created.map((_, index) => index),
     );
     expect(result.stderr).toBe('');
@@ -125,7 +125,7 @@ describe('the doctor command over a control store that does not answer', () => {
     });
     expect(result.code).not.toBe(0);
     expect(sharedControlStores.answering.created.length).toBeGreaterThan(2);
-    expect(sharedControlStores.answering.closed.sort()).toEqual(
+    expect(sharedControlStores.answering.closed.toSorted((a, b) => a - b)).toEqual(
       sharedControlStores.answering.created.map((_, index) => index),
     );
   });
@@ -137,7 +137,7 @@ describe('the doctor command over a control store that does not answer', () => {
     });
     expect(result.stderr).toContain('the pool did not end');
     expect(store.created.length).toBeGreaterThan(2);
-    expect(store.closed.sort()).toEqual(store.created.map((_, index) => index));
+    expect(store.closed.toSorted((a, b) => a - b)).toEqual(store.created.map((_, index) => index));
   });
 
   test.each(['silentUnit', 'silentHistory', 'silentConnect'] as const)(
