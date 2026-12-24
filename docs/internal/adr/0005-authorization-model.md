@@ -124,7 +124,8 @@ writes of its own entity is judged by what happened to it, a created row as a cr
 changed row as a change, and a row an instance command creates passes an allow of its own. An
 allow names the principal kinds it admits or says `public: true`, and a principal list names one
 or more of the five kinds; `defineApp` refuses any other rule. A rule's `when` receives the call's
-input wherever the call is judged. The client export carries a rule's `where`, never its `check`
+input at the gate, the target and the rows a call writes; the rows a read returns are planned
+without it. The client export carries a rule's `where`, never its `check`
 (item 9). Architecture.md sections 8.1, 8.2, 8.4, 8.6 and 8.7 hold the rules.
 
 ## Consequences

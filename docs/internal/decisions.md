@@ -2753,10 +2753,12 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      creates passes an allow of its own. An allow names the principal kinds it admits or says
      `public: true`; `defineApp` refuses `allowWithoutPrincipal`, `publicRuleConflict` and
      `unknownPrincipalKind` for every enabled rule of every source, and a frozen principal is of one
-     of the five kinds. A rule's `when` receives the call's input wherever the call is judged, and
-     `whenFailsWithoutInput` refuses a `when` over a selector or an entity's actions that throws
-     without one. `core.commandReceipt.submitter` names `user`, `service`, `operator` and `system`.
-     The client export carries a rule's `where`, never its `check` (`serverOnly` for a deny with a
+     of the five kinds. A rule's `when` receives the call's input at the gate, the target and the
+     rows a call writes, and `undefined` in the plan of the rows a read returns or an answer
+     carries, the generated `get`, `query`, `watch` and `changes` included; `whenFailsWithoutInput`
+     refuses a `when` over a selector or an entity's actions that throws without one.
+     `core.commandReceipt.submitter` names `user`, `service`, `operator` and `system`. The client
+     export carries a rule's `where`, never its `check` (`serverOnly` for a deny with a
      `check` and for an allow with one over an action that can create a row), and explain says how
      a create's row and a custom command's rows are judged. This amends ADR 0005 item 3. Status:
      decided by the lead 2026-12-24. Applied in: sections 4.4, 4.7 (problems table), 7.3, 8.1, 8.2,

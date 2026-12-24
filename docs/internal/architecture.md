@@ -3604,10 +3604,13 @@ the four operations it batches: its `when` reads the whole batch at that gate an
 input at the item and its row, so a `when` that reads the batch acts at that gate alone, and an
 allow whose `when` reads an item's input does not open that gate. Where no call input is known (a
 caller's reads inside a handler, the ability of a caller, the client export, the runtime's own
-writes) it receives `undefined`. `ability.can(action, input)` gives its input to the
-gate; its plan, as `ability.plan`, has none. `defineApp` runs the `when` of every enabled rule
-over a selector or over an entity's actions once on an inert context without an input and refuses
-one that throws (`whenFailsWithoutInput`), so such a `when` reads its input as optional. A rule
+writes) it receives `undefined`. The plan that selects and masks the rows a read returns or an
+answer carries has no input either: the rows of the generated `get`, `query`, `watch`, `changes`
+and the other generated reads are planned with `undefined`, while their gate receives the input.
+`ability.can(action, input)` gives its input to the gate; its plan, as `ability.plan`, has none.
+`defineApp` runs the `when` of every enabled rule over a selector or over an entity's actions
+once on an inert context without an input and refuses one that throws (`whenFailsWithoutInput`),
+so such a `when` reads its input as optional. A rule
 over a module-level action is selected at its calls, and by `ability.can` and explain with the
 input they are given; it is not run when the app is defined, so read its input as optional where
 those run without one. A `when` that throws while a call is judged ends the call with
