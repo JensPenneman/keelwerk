@@ -1,4 +1,6 @@
 import type { RuntimeService } from '../runtime/runtime-service.ts';
+import type { Position } from '../storage/position.ts';
+import type { StreamRef } from './stream-ref.ts';
 
 /**
  * The deployment-level point `eventWorkers` (mode set, S-154): `consumers()`, `retention()` and
@@ -11,4 +13,11 @@ export interface EventWorker extends RuntimeService {
   readonly provides: readonly [];
   /** 'asyncReactions' lifts asyncReactionsUnavailable at boot. */
   readonly runs: readonly ('asyncReactions' | 'retention' | 'erasure')[];
+  /** Replays a parked stream through the runner of the consumer in this process (`core.unparkStream`); `not_found` when none runs here. */
+  readonly unpark?: (
+    consumer: string,
+    namespaceId: string,
+    scopeId: string,
+    stream: StreamRef,
+  ) => Promise<Position | null>;
 }
