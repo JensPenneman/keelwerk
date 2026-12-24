@@ -133,3 +133,56 @@ describe('each row a command writes of its own entity is judged by what happened
     expect(await judge(stamp, [mine(['stamp'])], rows)).toBe('allowed');
   });
 });
+
+describe('a when that throws where the rows of a set are judged', () => {
+  test("ends the check with core.internal at the item's own input", async () => {
+    const set = entityAction('set', { generated: 'set' });
+    const writers = rule({
+      id: 'doc.post.writers',
+      effect: 'allow',
+      actions: ['write'],
+      principal: 'user',
+    });
+    const boom = rule({
+      id: 'doc.post.boom',
+      effect: 'deny',
+      actions: ['update'],
+      when: (_context, input) => {
+        if ((input as { patch?: { title?: unknown } } | undefined)?.patch?.title === 'Boom') {
+          throw new Error('a detail of the rule');
+        }
+        return false;
+      },
+      reason: 'Boom.',
+    });
+    const stored = { id: 'p1', title: 'a', ownerId: 'u1' };
+    const run = checkWrittenItems({
+      unit: {} as never,
+      registry: { modules: [] } as unknown as Registry,
+      rules: [writers, boom],
+      action: set as unknown as ActionEntry,
+      principal: context().principal,
+      scope: { level: 'tenant', backendId: 'b1', tenantId: 't1' },
+      transport: null,
+      input: { update: [{ id: 'p1', patch: { title: 'Boom' } }] },
+      itemInputs: new Map([['p1', { id: 'p1', patch: { title: 'Boom' } }]]),
+      written: [
+        {
+          entry: posts,
+          id: 'p1',
+          created: false,
+          loaded: stored,
+          loadedVersion: 1,
+          row: { ...stored, title: 'Boom' },
+          events: [],
+          opened: [],
+          images: [],
+        },
+      ],
+    });
+    await expect(run).rejects.toMatchObject({
+      code: 'core.internal',
+      message: 'Rule "doc.post.boom" failed while it evaluated its when.',
+    });
+  });
+});
