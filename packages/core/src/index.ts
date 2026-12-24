@@ -381,8 +381,6 @@ export type { TimerKeyParts } from './effects/timer-key-parts.ts';
 export { timerQueue } from './effects/timer-queue.ts';
 export { createSealingContext } from './encryption/create-sealing-context.ts';
 export { normalizedText } from './encryption/normalized-text.ts';
-export type { NormalizerEntry, NormalizerRegistry } from './encryption/normalizer-registry.ts';
-export { normalizerRegistry } from './encryption/normalizer-registry.ts';
 export { openStoredEvents } from './encryption/open-stored-events.ts';
 export { openStoredRecords } from './encryption/open-stored-records.ts';
 export type { OpenStreamRecordsInput } from './encryption/open-stream-records.ts';
@@ -392,7 +390,6 @@ export { sealingAdapter } from './encryption/sealing-adapter.ts';
 export type { SealingContext } from './encryption/sealing-context.ts';
 export type { SealingOptions } from './encryption/sealing-options.ts';
 export { sealingUnit } from './encryption/sealing-unit.ts';
-export { unicodeVersion } from './encryption/unicode-version.ts';
 export type { CoreErrorCode } from './errors/core-error-code.ts';
 export { coreErrorCodes } from './errors/core-error-codes.ts';
 export { defineError } from './errors/define-error.ts';
@@ -483,6 +480,8 @@ export type {
   SerialOptions,
   StringOptions,
 } from './fields/field-options.ts';
+export type { NormalizerEntry, NormalizerRegistry } from './fields/normalizer-registry.ts';
+export { normalizerRegistry } from './fields/normalizer-registry.ts';
 export type { LeakOf, PersonalFlags, PersonalLeak } from './fields/personal-flags.ts';
 export type {
   CustomNormalizer,
@@ -513,6 +512,7 @@ export type {
   StandardSchemaV1,
 } from './fields/standard-schema-v1.ts';
 export type { SystemFields } from './fields/system-fields.ts';
+export { unicodeVersion } from './fields/unicode-version.ts';
 export type { ValidateOptions } from './fields/validate-value.ts';
 export { validateValue } from './fields/validate-value.ts';
 export type { ClientFlagDocument } from './flags/client-flag-document.ts';

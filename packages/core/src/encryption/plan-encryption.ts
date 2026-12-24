@@ -1,10 +1,10 @@
 import type { Condition } from '../conditions/condition.ts';
 import { errors } from '../errors/errors.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
+import { normalizerOf } from '../fields/normalizer-of.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import { eqTag } from './eq-tag.ts';
 import { normalizedText } from './normalized-text.ts';
-import { normalizerOf } from './normalizer-of.ts';
 import { personalOperatorError } from './personal-operator-error.ts';
 import type { PlannedCondition } from './planned-condition.ts';
 import type { PlannerContext } from './planner-context.ts';

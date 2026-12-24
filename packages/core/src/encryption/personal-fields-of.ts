@@ -1,6 +1,6 @@
+import type { PersonalDeclaration } from '../fields/personal-declaration.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { FieldDescriptor } from '../storage/field-descriptor.ts';
-import type { PersonalDeclaration } from './personal-declaration.ts';
 
 /** A personal field of an entity with its declaration. */
 export interface PersonalField {

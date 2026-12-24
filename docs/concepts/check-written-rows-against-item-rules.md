@@ -59,7 +59,7 @@ flowchart TD
 - **S5** The check runs after the state is written, so a rule over a relation sees the new rows. A condition compares by the kind of its field: a decimal by its value, so `200.0` meets `lte '200.00'` and `1000.00` does not. A changed row has its pre-image and sets the fields that differ from it. A created row sets the fields that differ from the entity's start row: each declared field at its declared default, else null. The fields a row sets lie within the field lists of the allows that passed and outside every field deny that matches the row.
 - **S6** One refused row refuses the call: `forbidden` fails the unit, so the rows and events roll back.
 
-<!-- src: packages/core/src/write-path/check-written-items.ts:67-130, packages/core/src/write-path/check-written-items.ts:26-34, packages/core/src/dsl/config-start-row.ts:3-11, packages/core/src/write-path/check-written-items.ts:96-101, packages/core/src/write-path/check-written-items.ts:116-121, packages/core/src/authorization/field-comparison.ts:9-24 -->
+<!-- src: packages/core/src/write-path/check-written-items.ts:67-130, packages/core/src/write-path/check-written-items.ts:26-34, packages/core/src/dsl/config-start-row.ts:3-11, packages/core/src/write-path/check-written-items.ts:96-101, packages/core/src/write-path/check-written-items.ts:116-121, packages/core/src/authorization/field-comparison.ts:14-33 -->
 
 ## Settings and limits
 

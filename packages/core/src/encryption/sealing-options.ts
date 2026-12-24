@@ -1,8 +1,8 @@
+import type { NormalizerRegistry } from '../fields/normalizer-registry.ts';
 import type { KeyService } from '../kernel/key-service.ts';
 import type { RandomSource } from '../keys/random-source.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { NamespaceRef } from '../storage/namespace-ref.ts';
-import type { NormalizerRegistry } from './normalizer-registry.ts';
 
 /** What the kernel's sealing layer needs besides a unit. */
 export interface SealingOptions {

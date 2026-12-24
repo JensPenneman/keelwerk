@@ -1,5 +1,5 @@
+import type { NormalizerEntry } from '../fields/normalizer-registry.ts';
 import type { FieldDescriptor } from '../storage/field-descriptor.ts';
-import type { NormalizerEntry } from './normalizer-registry.ts';
 
 /** The kind's canonical text (14.7.9.3 `exact`): decimal integers, RFC 3339 instants with milliseconds, strings as written. */
 function canonicalText(field: FieldDescriptor, value: unknown): string | undefined {

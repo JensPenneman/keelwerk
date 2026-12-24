@@ -1,8 +1,8 @@
 import type { ConditionInput } from '../conditions/condition-input.ts';
 import { normalizeCondition } from '../conditions/normalize-condition.ts';
 import { sha256 } from '../crypto/sha256.ts';
-import { unicodeVersion } from '../encryption/unicode-version.ts';
 import type { AnyField } from '../fields/field-def.ts';
+import { unicodeVersion } from '../fields/unicode-version.ts';
 import { canonicalizeJson } from '../json/canonicalize-json.ts';
 import type { DerivedIndexField } from '../storage/derived-index-field.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';

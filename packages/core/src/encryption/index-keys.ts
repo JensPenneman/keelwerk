@@ -1,10 +1,10 @@
+import type { PersonalDeclaration } from '../fields/personal-declaration.ts';
 import type { KeyService } from '../kernel/key-service.ts';
 import { deriveFieldKey } from '../keys/derive-field-key.ts';
 import type { DerivedIndexField } from '../storage/derived-index-field.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { StorageScope } from '../storage/storage-scope.ts';
 import { indexRootKey } from './index-root-key.ts';
-import type { PersonalDeclaration } from './personal-declaration.ts';
 
 /** The index keys of one scope, derived on first use and kept for the life of the value. */
 export interface IndexKeys {

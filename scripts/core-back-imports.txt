@@ -285,7 +285,6 @@ value reactions/reaction-key-value.ts -> effects/job-key-digest.ts
 value registry/action-entry-of.ts -> api-versions/declared-instant-of.ts
 value registry/action-entry-of.ts -> core-module/core-api-versions.ts
 value registry/action-entry-of.ts -> effects/duration-ms.ts
-value registry/build-entity-descriptor.ts -> encryption/unicode-version.ts
 value registry/build-rule-set.ts -> authorization/apply-policy-overrides.ts
 value registry/build-schedule-entries.ts -> effects/duration-ms.ts
 value registry/build-schedule-entries.ts -> invoker/stages/accepted-scope-levels.ts

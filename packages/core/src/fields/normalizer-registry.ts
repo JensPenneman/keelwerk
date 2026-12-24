@@ -1,9 +1,9 @@
-import type { CustomNormalizer } from '../fields/personal-options.ts';
 import type { NormalizerRef } from '../storage/normalizer-ref.ts';
 import { caseless } from './normalizers/caseless.ts';
 import { email } from './normalizers/email.ts';
 import { exact } from './normalizers/exact.ts';
 import { nfc } from './normalizers/nfc.ts';
+import type { CustomNormalizer } from './personal-options.ts';
 import { unicodeVersion } from './unicode-version.ts';
 
 const builtIn: readonly NormalizerEntry[] = [

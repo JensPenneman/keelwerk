@@ -1,10 +1,10 @@
 import type { Condition } from '../conditions/condition.ts';
 import { conditionFields } from '../conditions/condition-fields.ts';
-import { normalizerRegistry } from '../encryption/normalizer-registry.ts';
 import { planEncryption } from '../encryption/plan-encryption.ts';
 import type { PlannerContext } from '../encryption/planner-context.ts';
 import { verifyUnsealed } from '../encryption/verify-unsealed.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
+import { normalizerRegistry } from '../fields/normalizer-registry.ts';
 import type { EntityEntry } from '../registry/entity-entry.ts';
 import type { Registry } from '../registry/registry.ts';
 import type { StorageRow } from '../storage/storage-row.ts';

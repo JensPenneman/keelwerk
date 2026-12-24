@@ -6,9 +6,9 @@ import { defineApp } from '../dsl/define-app.ts';
 import { defineEntity } from '../dsl/define-entity.ts';
 import { defineModule } from '../dsl/define-module.ts';
 import { defineModuleBase } from '../dsl/define-module-base.ts';
-import { unicodeVersion } from '../encryption/unicode-version.ts';
 import { field } from '../fields/field.ts';
 import { relation } from '../fields/relation.ts';
+import { unicodeVersion } from '../fields/unicode-version.ts';
 import { buildRegistry } from './build-registry.ts';
 import { tracksOf } from './tracks-of.ts';
 

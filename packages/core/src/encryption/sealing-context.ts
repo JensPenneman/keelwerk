@@ -1,9 +1,9 @@
+import type { NormalizerRegistry } from '../fields/normalizer-registry.ts';
 import type { RandomSource } from '../keys/random-source.ts';
 import type { DataKey } from '../storage/data-key.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { Unit } from '../storage/unit.ts';
 import type { IndexKeys } from './index-keys.ts';
-import type { NormalizerRegistry } from './normalizer-registry.ts';
 
 /** The sealing layer's view of one raw unit. */
 export interface SealingContext {

@@ -1,10 +1,10 @@
 import type { Condition } from '../conditions/condition.ts';
 import { evaluateCondition } from '../conditions/evaluate-condition.ts';
 import { errors } from '../errors/errors.ts';
+import { normalizerOf } from '../fields/normalizer-of.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
 import { normalizedText } from './normalized-text.ts';
-import { normalizerOf } from './normalizer-of.ts';
 import type { SealingContext } from './sealing-context.ts';
 
 /**

@@ -23,6 +23,11 @@ const offer = defineEntity({
     from: field.instant().optional(),
     parent: field.ref.own('offer').optional(),
     note: field.string().optional().maskable(),
+    seller: field.subject().optional(),
+    mail: field
+      .string()
+      .optional()
+      .personal({ subject: 'seller', queries: ['eq'], normalize: 'email' }),
   },
 });
 const base = defineModuleBase({ id: 'shop', version: '0.1.0', entities: { offer } });
@@ -56,6 +61,13 @@ const shop = defineModule(base, {
         principal: 'user',
         where: (ctx) => ctx.principal.subject === 'clerk' && { price: { gt: '50.00' } },
         reason: 'The note of a dear offer is not shown.',
+      }),
+      closed: defineRule(base, offer, {
+        effect: 'deny',
+        actions: ['create'],
+        principal: 'user',
+        check: () => ({ mail: 'closed@acme.example' }),
+        reason: 'The seller has closed.',
       }),
       opening: defineRule(base, offer, {
         effect: 'deny',
@@ -186,6 +198,24 @@ describe.each(['memory', 'pglite'] as const)(
         (await got(clerk, { ids })).map((row) => [row.id, row.note ?? 'masked']),
       );
       expect(ids.map((id) => notes.get(id))).toEqual(['n', 'n', 'masked']);
+    });
+
+    test('a personal text compares by its normaliser', { timeout: 90_000 }, async () => {
+      const { clerk } = await opened(kind);
+      const create = (mail: string) =>
+        code(
+          clerk('create', {
+            label: mail,
+            price: '10.00',
+            seller: '01a2a851-0f81-7052-bbcc-5fa6c22ddf5e',
+            mail,
+          }),
+        );
+      expect({
+        same: await create('closed@acme.example'),
+        cased: await create('Closed@ACME.example'),
+        other: await create('open@acme.example'),
+      }).toEqual({ same: 'core.forbidden', cased: 'core.forbidden', other: 'ok' });
     });
 
     test('an instant compares at the millisecond it is stored with, a reference in any letter case', {

@@ -6825,7 +6825,7 @@ Rules that keep the two interpreters equal:
 - A rule's `where` and `check` judged in process (an item check, a mask, a row of an answer, of an
   earlier state or of a live event) read the kinds of the entity's fields: a decimal compares
   numerically, an instant at the millisecond its column keeps, an `id` or a reference as a UUID in
-  any letter case, every other value as it is. (Added 2026-12-24, register entry 499.)
+  any letter case, a personal text by its normaliser, every other value as it is. (Added 2026-12-24, register entry 499.)
 - Personal fields compare normalised values: the compiled interpreter compares tags of `N(value)`,
   the in-memory one compares `N(stored)` with `N(operand)`, where `N` is the field's normaliser
   (section 14.7.9.3).

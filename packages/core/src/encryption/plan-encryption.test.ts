@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import type { Condition } from '../conditions/condition.ts';
+import { normalizerRegistry } from '../fields/normalizer-registry.ts';
 import { deriveFieldKey } from '../keys/derive-field-key.ts';
 import type { DerivedIndexField } from '../storage/derived-index-field.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { FieldDescriptor } from '../storage/field-descriptor.ts';
 import { eqTag } from './eq-tag.ts';
-import { normalizerRegistry } from './normalizer-registry.ts';
 import { planEncryption } from './plan-encryption.ts';
 import type { SealingContext } from './sealing-context.ts';
 

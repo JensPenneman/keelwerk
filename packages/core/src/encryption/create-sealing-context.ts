@@ -1,10 +1,10 @@
 import { errors } from '../errors/errors.ts';
+import { normalizerRegistry } from '../fields/normalizer-registry.ts';
 import { defaultRandomSource } from '../keys/default-random-source.ts';
 import type { DataKey } from '../storage/data-key.ts';
 import type { Unit } from '../storage/unit.ts';
 import { canonicalSubject } from '../subjects/canonical-subject.ts';
 import { createIndexKeys } from './index-keys.ts';
-import { normalizerRegistry } from './normalizer-registry.ts';
 import type { SealingContext } from './sealing-context.ts';
 import type { SealingOptions } from './sealing-options.ts';
 
