@@ -24,6 +24,25 @@ function actionsOf(rule: NormalizedRule): readonly string[] {
   return [...(reads ? ['read'] : []), ...[...names].filter((name) => name !== 'read').sort()];
 }
 
+/** The action names that read or change a stored row only; every other name may create a row. */
+const storedRowActions: ReadonlySet<string> = new Set([
+  'read',
+  'get',
+  'query',
+  'changes',
+  'queryChanges',
+  'watch',
+  'history',
+  'update',
+  'archive',
+  'restore',
+]);
+
+/** Whether the rule covers an action that can create a row: `create`, `set`, a custom command or every action. */
+function mayCreate(rule: NormalizedRule): boolean {
+  return rule.actions.all || [...rule.actions.names].some((name) => !storedRowActions.has(name));
+}
+
 /** What `exportCaslRules` reads. */
 export interface ExportCaslRulesInput {
   readonly rules: readonly NormalizedRule[];
@@ -44,7 +63,8 @@ export interface ExportCaslRulesInput {
  * memberships are already values in the conditions) and written in the mongo form CASL's matcher
  * reads. A rule with a relation quantifier carries the ids `reach` resolved, or is `serverOnly`
  * when the set is unbounded or the rule cannot be evaluated here. A rule that matches no row is
- * left out. Allow rules come first and deny (`inverted`) rules after them, each group in rule id order, so a deny overrides in CASL as it does here and one principal exports one list.
+ * left out. A rule's `check` is the server's: a deny with one, and an allow with one over an
+ * action that can create a row, are `serverOnly`. Allow rules come first and deny (`inverted`) rules after them, each group in rule id order, so a deny overrides in CASL as it does here and one principal exports one list.
  */
 export function exportCaslRules(given: ExportCaslRulesInput): readonly CaslRule[] {
   const input = { ...given, principal: ownedPrincipal(given.principal) };
@@ -70,8 +90,14 @@ export function exportCaslRules(given: ExportCaslRulesInput): readonly CaslRule[
     try {
       if (rule.entry.when !== undefined && rule.entry.when(context, undefined) !== true) continue;
       const { where, check } = ruleConditions(rule, context);
-      // The row acted on; a rule that selects every row but constrains the produced row shows that constraint.
-      const condition = isAlways(where) && check !== null ? check : where;
+      // A client tests the row it holds, the row acted on (`where`). A `check` tests the row a write
+      // leaves, which only the server holds: a deny with one, and an allow with one over an action
+      // that can create a row, are the server's to judge.
+      if (check !== null && !isAlways(check) && (rule.effect === 'deny' || mayCreate(rule))) {
+        out.push(serverOnly);
+        continue;
+      }
+      const condition = where;
       if (isNever(condition)) continue;
       const entity = subjectOf(rule);
       // A deny rule never resolves a quantifier: a bounded set of ids would turn "deny these" into "allow the rest".
