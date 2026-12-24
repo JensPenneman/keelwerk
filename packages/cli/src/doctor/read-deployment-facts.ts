@@ -12,6 +12,7 @@ import { messageOf } from './message-of.ts';
 import { personalFieldsOf } from './personal-fields-of.ts';
 import { secretPresent } from './secret-present.ts';
 import { sqlNeedsOf } from './sql-needs-of.ts';
+import type { WorkReader } from './work-reader.ts';
 
 const notAnswering =
   'check that the control store answers at the url of the deployment file, then run doctor again';
@@ -26,6 +27,22 @@ async function readerFact<T>(
     return known(await read(reader.value));
   } catch (error) {
     return absent(`the control store could not be read: ${messageOf(error)}`, notAnswering);
+  }
+}
+
+/** A fact read through the work reader: the reason it is absent, or absent with the message when the read fails. */
+async function workFact<T>(
+  work: Fact<WorkReader>,
+  read: (work: WorkReader) => Promise<T>,
+): Promise<Fact<T>> {
+  if (!work.known) return work;
+  try {
+    return known(await read(work.value));
+  } catch (error) {
+    return absent(
+      `a placement could not be read: ${messageOf(error)}`,
+      'check that every placement answers at the url of the deployment file, then run doctor again',
+    );
   }
 }
 
@@ -115,6 +132,10 @@ export async function readDeploymentFacts(input: DeploymentInput): Promise<Deplo
     processes: await readerFact(reader, (source) => source.processes()),
     bumpedMarks: await readerFact(reader, (source) => source.bumpedMarks()),
     heldTenants: await readerFact(reader, (source) => source.heldTenants()),
+    pausedQueues: await readerFact(reader, (source) => source.pausedQueues()),
+    deadLetters: await workFact(input.work, (source) => source.deadLetters()),
+    parkedStreams: await workFact(input.work, (source) => source.parkedStreams()),
+    consumerLeases: await workFact(input.work, (source) => source.consumerLeases()),
     registries: known(registries),
     personalFields: known(personalFieldsOf(registries)),
     sqlNeeds: known(sqlNeedsOf(definition.apps)),

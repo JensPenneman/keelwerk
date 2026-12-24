@@ -33,6 +33,7 @@ export const input = (
   registries: [],
   placements: placementsOf(definition),
   reader: absent('the control store is not read', 'nothing to do'),
+  work: absent('the placements are not read', 'nothing to do'),
   ...over,
 });
 

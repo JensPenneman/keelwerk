@@ -159,7 +159,7 @@ describe('the doctor command over a control store that does not answer', () => {
             entry.severity === 'not-checked' &&
             entry.message.includes('the control store did not answer'),
         ),
-      ).toHaveLength(4);
+      ).toHaveLength(5);
       expect(result.code).toBe(1);
       expect(sharedControlStores[store].closed.length).toBeGreaterThan(0);
     },

@@ -2,6 +2,7 @@ import type { DeploymentDefinition, Registry } from '@keelwerk/core';
 import type { ControlReader } from './control-reader.ts';
 import type { PlacementFacts } from './deployment-facts.ts';
 import type { Fact } from './fact.ts';
+import type { WorkReader } from './work-reader.ts';
 
 /** What doctor is given about a deployment. */
 export interface DeploymentInput {
@@ -16,4 +17,6 @@ export interface DeploymentInput {
   readonly placements: readonly PlacementFacts[];
   /** The control store's rows, or why doctor reads none. */
   readonly reader: Fact<ControlReader>;
+  /** The namespaces of every placement, or why doctor reads none. */
+  readonly work: Fact<WorkReader>;
 }

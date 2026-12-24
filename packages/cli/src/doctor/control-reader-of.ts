@@ -63,5 +63,13 @@ export function controlReaderOf(source: ControlSource, now: () => Temporal.Insta
     hookFailures: () => source.read(hookFailuresOf),
     bumpedMarks: () => source.read((unit) => unit.marks?.bumped() ?? Promise.resolve([])),
     heldTenants: () => source.read((unit) => heldTenantsOf(unit, now())),
+    pausedQueues: () =>
+      source.read(async (unit) => {
+        const rows = (await unit.pauses?.listAll(doctorReadBounds.pageSize + 1)) ?? [];
+        return {
+          pauses: rows.slice(0, doctorReadBounds.pageSize),
+          more: rows.length > doctorReadBounds.pageSize,
+        };
+      }),
   };
 }

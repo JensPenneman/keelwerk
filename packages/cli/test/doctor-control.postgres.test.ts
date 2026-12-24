@@ -146,7 +146,7 @@ describe('doctor over a deployment on PostgreSQL', () => {
           entry.severity === 'not-checked' &&
           entry.message.includes('the control store did not answer'),
       ),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     expect(result.stdout).not.toContain(new URL(postgres.appUrl).password);
     expect(result.code).toBe(1);
   });

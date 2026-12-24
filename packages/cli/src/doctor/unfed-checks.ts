@@ -36,8 +36,6 @@ const anyField = (fields: readonly unknown[]): boolean => fields.length > 0;
  */
 export const unfedChecks: readonly DeploymentCheck[] = [
   deployment('external-table drift', 'nothing compares external tables with their mappings'),
-  deployment('dead letters', 'no store member counts dead jobs'),
-  deployment('parked streams', 'no read of a consumer lists its parked streams within a bound'),
   deployment('capped lanes', 'no read gives the load of a lane'),
   deployment('unplaceable work', 'no process records which capabilities it has'),
   unfedCheck({

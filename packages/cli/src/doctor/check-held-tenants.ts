@@ -1,16 +1,10 @@
+import { agoOf } from './ago-of.ts';
 import { defineCheck } from './define-check.ts';
 import type { DeploymentCheck } from './deployment-check.ts';
 import { findingOf } from './finding-of.ts';
 
 /** How long an erasure may stay unfinished before doctor warns: the worker normally finishes one in seconds. */
 const stuckAfterMs = 3_600_000;
-
-/** How long, in the unit that reads best: minutes under two hours, else whole hours. */
-function agoOf(ms: number): string {
-  const minutes = Math.floor(ms / 60_000);
-  if (minutes < 120) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
-  return `${Math.floor(minutes / 60)} hours`;
-}
 
 /**
  * Held tenants (section 14.7.6): a tenant with an erasure that has not completed at its current

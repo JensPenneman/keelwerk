@@ -1,5 +1,10 @@
 import type { ScopeMark } from '@keelwerk/core';
-import type { HeldTenantFact, HookFailuresFact, ProcessFact } from './deployment-facts.ts';
+import type {
+  HeldTenantFact,
+  HookFailuresFact,
+  PausedQueuesFact,
+  ProcessFact,
+} from './deployment-facts.ts';
 
 /** What doctor asks of a running deployment's control store: the rows of the facts it reads through a reader. */
 export interface ControlReader {
@@ -10,4 +15,6 @@ export interface ControlReader {
   bumpedMarks(): Promise<readonly ScopeMark[]>;
   /** The tenants with an erasure left to run, which every process that starts now holds (14.7.6), each with the age of its oldest. */
   heldTenants(): Promise<readonly HeldTenantFact[]>;
+  /** The queue pauses (S-121), at most `doctorReadBounds.pageSize`. */
+  pausedQueues(): Promise<PausedQueuesFact>;
 }

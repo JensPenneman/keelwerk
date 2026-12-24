@@ -139,6 +139,7 @@ describe('the deployment checks', () => {
       'epoch bumps',
       'failed tenant hooks',
       'held tenants',
+      'paused queues',
       'processes',
     ]);
     expect(found.map((finding) => finding.message).join('\n')).not.toContain(
@@ -158,6 +159,7 @@ describe('the deployment checks', () => {
       }),
       bumpedMarks: async () => [],
       heldTenants: async () => [],
+      pausedQueues: async () => ({ pauses: [], more: false }),
     };
     const found = await deploymentChecks(
       input(definitionOf({ infrastructure: [sink()] }), { reader: known(reader) }),

@@ -8,6 +8,7 @@ import { findingOf } from '../../doctor/finding-of.ts';
 import { modeOf } from '../../doctor/mode-of.ts';
 import { openControl } from '../../doctor/open-control.ts';
 import { openPlacements } from '../../doctor/open-placements.ts';
+import { openWork } from '../../doctor/open-work.ts';
 import { registryOfApp } from '../../doctor/registry-of-app.ts';
 
 function isDefinition(value: unknown): value is DeploymentDefinition {
@@ -64,6 +65,7 @@ export async function loadDeploymentInput(
     const registries = definition.apps.flatMap((app) => registryOfApp(app) ?? []);
     const placements = await openPlacements(definition, host.env, host.schedule);
     const control = await openControl(definition, host.env, registries, host.schedule);
+    const work = await openWork(definition, host.env, host.schedule);
     return {
       input: {
         definition,
@@ -72,9 +74,16 @@ export async function loadDeploymentInput(
         registries,
         placements,
         reader: control.reader,
+        work: work.work,
       },
       findings: [],
-      close: control.close,
+      close: async () => {
+        try {
+          await control.close();
+        } finally {
+          await work.close();
+        }
+      },
     };
   } catch (error) {
     return {

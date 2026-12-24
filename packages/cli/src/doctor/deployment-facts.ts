@@ -1,5 +1,12 @@
-import type { AdapterCapabilities, FallbackReporter, Registry, ScopeMark } from '@keelwerk/core';
+import type {
+  AdapterCapabilities,
+  FallbackReporter,
+  QueuePause,
+  Registry,
+  ScopeMark,
+} from '@keelwerk/core';
 import type { Fact } from './fact.ts';
+import type { ConsumerLeaseFact, DeadLetterFact, ParkedStreamsFact } from './work-reader.ts';
 
 /** The operator socket: where it is and its file mode. */
 interface SocketFact {
@@ -46,6 +53,12 @@ export interface HeldTenantFact {
   readonly appliedAgain: boolean;
 }
 
+/** The queue pauses of the control store, at most the bound; `more` when there were more. */
+export interface PausedQueuesFact {
+  readonly pauses: readonly QueuePause[];
+  readonly more: boolean;
+}
+
 /** A module of an app that needs a raw-SQL dialect (`data.sql`, or a `{ sql }` entry of `data.needs`). */
 export interface SqlNeedFact {
   readonly app: string;
@@ -81,6 +94,10 @@ export interface FactValues {
   readonly processes: readonly ProcessFact[];
   readonly bumpedMarks: readonly ScopeMark[];
   readonly heldTenants: readonly HeldTenantFact[];
+  readonly pausedQueues: PausedQueuesFact;
+  readonly deadLetters: readonly DeadLetterFact[];
+  readonly parkedStreams: ParkedStreamsFact;
+  readonly consumerLeases: readonly ConsumerLeaseFact[];
   readonly registries: readonly Registry[];
   readonly personalFields: readonly PersonalFieldFact[];
   readonly sqlNeeds: readonly SqlNeedFact[];
