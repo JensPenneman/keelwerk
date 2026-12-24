@@ -134,6 +134,48 @@ describe("a set's item is judged under its own input, as the single action it st
   });
 });
 
+describe("a set's create item opens its gate under its own values, as the single create", () => {
+  test('an allow over create whose when reads the values admits the create item that carries them', async () => {
+    const open: RuleEntry = {
+      ...writers,
+      id: 'library.book.open',
+      actions: ['create'],
+      when: (_context, input) => titleOf(input) === 'Open',
+    };
+    const updaters: RuleEntry = {
+      ...writers,
+      id: 'library.book.updaters',
+      actions: ['read', 'update'],
+    };
+    const { registry } = withCommand(
+      'idle',
+      function* () {
+        yield* [];
+        return [];
+      } as never,
+      'library.addBook',
+      {},
+      new Map([updaters, open].map((rule) => [rule.id, rule])),
+    );
+    const { adapter, invoker } = commandKit({ registry });
+    await addBooks(adapter, 1);
+    const answer = async (action: string, input: unknown) => {
+      const out = await invoker.invoke(call(action, input, { carrier: ada }));
+      return out.ok ? (((out.value ?? {}) as Partial<SetResult>).failed ?? 'ok') : out.error.code;
+    };
+    const alone = await answer('library.book.create', {
+      title: 'Open',
+      isbn: 'o-1',
+      addedBy: 'ada',
+    });
+    const item = await answer('library.book.set', {
+      create: [{ title: 'Open', isbn: 'o-2', addedBy: 'ada' }],
+    });
+    const { books } = await snapshot(adapter);
+    expect({ alone, item, books: books.length }).toEqual({ alone: 'ok', item: [], books: 3 });
+  });
+});
+
 /** Every input the `when` of the recording rule receives. */
 const seen: unknown[] = [];
 const owner = defineEntity({ prefix: 'own', fields: { name: field.string().index() } });
