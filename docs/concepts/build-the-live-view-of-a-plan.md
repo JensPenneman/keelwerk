@@ -4,7 +4,7 @@
 
 The kernel builds one subscriber's view of an entity: the plan compiled for the caller, the filter, the plan key and the token checks the hub needs.
 
-<!-- src: packages/core/src/invoker/create-live-kernel.ts:57-290, packages/core/src/invoker/live-plan-key-of.ts:5-30 -->
+<!-- src: packages/core/src/invoker/create-live-kernel.ts:57-293, packages/core/src/invoker/live-plan-key-of.ts:5-30 -->
 
 Reached from: [Set up a subscribe](set-up-a-subscribe.md), [Keep a live connection](keep-a-live-connection.md).
 

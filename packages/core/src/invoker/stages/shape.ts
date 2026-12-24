@@ -107,7 +107,7 @@ async function shapeRows(
   });
   const answerer = input.relations ?? noRelations;
   const matches = await createRowMatcher([view.plan.where], list, {
-    entity: entry.ref,
+    entity: entry.descriptor,
     answerer,
   });
   const lenient = input.action.kind === 'command';

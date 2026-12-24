@@ -2762,6 +2762,7 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      `where` alone would say more than the rule admits, where the `when` declares the call's input,
      where the rule reads `ctx.flags` and where the `where` orders a field against anything but a
      number (section 8.7 lists the cases). Explain says how a create's row and a custom command's
-     rows are judged. This amends ADR 0005 item 3. Status:
+     rows are judged. A condition judged in process compares by the kind of its field, as the
+     database compares it. This amends ADR 0005 item 3. Status:
      decided by the lead 2026-12-24. Applied in: sections 4.4, 4.7 (problems table), 7.3, 8.1, 8.2,
-     8.4, 8.5, 8.6, 8.7 and 15.1.7.
+     8.4, 8.5, 8.6, 8.7, 14.3.4 and 15.1.7.

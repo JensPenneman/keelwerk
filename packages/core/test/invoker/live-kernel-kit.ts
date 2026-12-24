@@ -36,6 +36,7 @@ const note = defineEntity({
   fields: {
     owner: field.string().index(),
     secret: field.string().optional().maskable(),
+    price: field.decimal({ precision: 12, scale: 2 }).optional(),
     taxId: field
       .string()
       .optional()
@@ -69,6 +70,14 @@ const notes = defineModule(notesBase, {
         actions: ['read'],
         principal: 'user',
         where: (ctx) => (ctx.principal.roles.includes('viewer') ? {} : false),
+        fields: [],
+      }),
+      // A buyer sees the rows from a price of 5.00.
+      buyers: defineRule(notesBase, note, {
+        effect: 'allow',
+        actions: ['read'],
+        principal: 'user',
+        where: (ctx) => ctx.principal.roles.includes('buyer') && { price: { gte: '5.00' } },
         fields: [],
       }),
     },

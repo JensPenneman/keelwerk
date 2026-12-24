@@ -185,7 +185,10 @@ export function createLiveKernel(
       inPlan: async (unit: Unit, rows: readonly StorageRow[]) => {
         if (rows.length === 0) return [];
         const { answerer } = readSession(readInput(unit));
-        const matches = await createRowMatcher([plan.where], rows, { entity, answerer });
+        const matches = await createRowMatcher([plan.where], rows, {
+          entity: entry.descriptor,
+          answerer,
+        });
         return rows.map((row) => matches(plan.where, row));
       },
       inFilter: (row: StorageRow) => {

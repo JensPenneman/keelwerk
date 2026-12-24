@@ -228,7 +228,7 @@ describe('relation quantifiers go through the answerer, once per node', () => {
     expect(plan.kind).toBe('conditional');
     const calls: { entity: string; ids: readonly string[] }[] = [];
     const matches = await createRowMatcher([plan.where], [{ id: 'a' }, { id: 'b' }], {
-      entity: 'doc.post',
+      entity: withTeam,
       answerer: async (entity, node, ids) => {
         calls.push({ entity, ids });
         expect(node.relation).toBe('team.members');
@@ -248,7 +248,7 @@ describe('relation quantifiers go through the answerer, once per node', () => {
       context: context(),
     });
     const matches = await createRowMatcher([plan.where], [{ id: 'a' }], {
-      entity: 'doc.post',
+      entity: withTeam,
       answerer: async () => new Set(['a']),
     });
     expect(() => matches(plan.where, { id: 'zzz' })).toThrow(
@@ -264,7 +264,7 @@ describe('relation quantifiers go through the answerer, once per node', () => {
       context: context(),
     });
     await expect(
-      createRowMatcher([plan.where], [{ id: 'a' }], { entity: 'doc.post' }),
+      createRowMatcher([plan.where], [{ id: 'a' }], { entity: withTeam }),
     ).rejects.toThrow(/answerer/);
     expect(() => plainRowMatcher()(plan.where, { id: 'a' })).toThrow();
   });

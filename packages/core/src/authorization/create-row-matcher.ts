@@ -1,25 +1,25 @@
 import type { Condition } from '../conditions/condition.ts';
 import { conditionFields } from '../conditions/condition-fields.ts';
 import { evaluateCondition } from '../conditions/evaluate-condition.ts';
-import type { EvaluateOptions } from '../conditions/evaluate-options.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
+import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
+import { fieldComparison } from './field-comparison.ts';
 import type { QuantifierNode, RelationAnswerer } from './relation-answerer.ts';
 import type { RowMatcher } from './row-matcher.ts';
 
 /** What a matcher needs beyond the conditions and rows. */
 export interface RowMatcherOptions {
-  /** The entity the conditions are written against. */
-  readonly entity: string;
+  /** The entity the conditions are written against: its fields say how their values compare. */
+  readonly entity: EntityDescriptor;
   /** Required when a condition holds a relation quantifier. */
   readonly answerer?: RelationAnswerer;
-  /** Personal-field normalisers and field kinds (section 14.7.9.3). */
-  readonly evaluate?: Omit<EvaluateOptions, 'matching'>;
 }
 
 /**
  * Builds the matcher for a set of rows: it asks the answerer once per distinct quantifier node of
- * the conditions, for all rows together, and answers every later question from memory. A
+ * the conditions, for all rows together, and answers every later question from memory. Values
+ * compare by the kind of their field, as the database compares them (`fieldComparison`). A
  * quantifier it was not asked about, or a row it was not given, is a programming error and throws.
  */
 export async function createRowMatcher(
@@ -40,7 +40,7 @@ export async function createRowMatcher(
           message: `A ${node.op} on "${node.relation}" needs a relation answerer.`,
         });
       }
-      answers.set(node, await options.answerer(options.entity, node, ids));
+      answers.set(node, await options.answerer(options.entity.ref, node, ids));
     }
   }
   const matching = (node: QuantifierNode, row: StorageRow): boolean => {
@@ -62,5 +62,6 @@ export async function createRowMatcher(
     }
     return answer.has(id);
   };
-  return (condition, row) => evaluateCondition(condition, row, { ...options.evaluate, matching });
+  const comparison = { ...fieldComparison(options.entity), matching };
+  return (condition, row) => evaluateCondition(condition, row, comparison);
 }

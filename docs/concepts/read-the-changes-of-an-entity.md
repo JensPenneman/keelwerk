@@ -78,7 +78,7 @@ flowchart TD
 - **S7** The judgement is uncertain when a row cannot be rebuilt, or a relation the read plan follows had events after the token.
 - **S8** A readable stream created since the token is `created`, any other readable stream is `changed`, and a stream readable at the token position but not at this read is `archived`. With more than `max` streams, `hasMoreChanges` is true and `newState` stops at the last event read.
 
-<!-- src: packages/core/src/generated-actions/generated-changes.ts:28-29, packages/core/src/tokens/decode-state-token.ts:8-18, packages/core/src/tokens/assert-token-scope.ts:7-13, packages/core/src/generated-actions/read-since-token.ts:29-36, packages/core/src/tokens/token-check-holds.ts:7-11, packages/core/src/generated-actions/collect-changed-streams.ts:5-57, packages/core/src/generated-actions/disclosure-rule.ts:57-83, packages/core/src/generated-actions/readable-before.ts:109-182, packages/core/src/generated-actions/generated-changes.ts:62-82 -->
+<!-- src: packages/core/src/generated-actions/generated-changes.ts:28-29, packages/core/src/tokens/decode-state-token.ts:8-18, packages/core/src/tokens/assert-token-scope.ts:7-13, packages/core/src/generated-actions/read-since-token.ts:29-36, packages/core/src/tokens/token-check-holds.ts:7-11, packages/core/src/generated-actions/collect-changed-streams.ts:5-57, packages/core/src/generated-actions/disclosure-rule.ts:57-83, packages/core/src/generated-actions/readable-before.ts:110-183, packages/core/src/generated-actions/generated-changes.ts:62-82 -->
 
 ## Settings and limits
 

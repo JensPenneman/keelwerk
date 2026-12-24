@@ -51,7 +51,7 @@ export function callerView(input: CallerViewInput): CallerView {
       if (plan.maskable.length === 0 || rows.length === 0) return rows;
       const conditions = [...plan.allows, ...plan.fieldDenies].map((clause) => clause.where);
       const matches = await createRowMatcher(conditions, rows, {
-        entity: entry.ref,
+        entity: entry.descriptor,
         answerer,
       });
       return rows.map((row) => maskRow(plan, row, matches));

@@ -105,7 +105,7 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
     );
     const rows = pre === undefined ? [item.row] : [pre, item.row];
     const matcher = await createRowMatcher(conditions, rows, {
-      entity: entry.ref,
+      entity: entry.descriptor,
       answerer: async (related, node, ids) => {
         const target = input.registry.entities.get(related);
         return target === undefined

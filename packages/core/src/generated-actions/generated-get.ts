@@ -58,7 +58,7 @@ export const generatedGet: GeneratedRead = async (input) => {
     }
     const { plan } = session.view;
     const matches = await createRowMatcher([plan.where], folded, {
-      entity: entry.ref,
+      entity: entry.descriptor,
       answerer: session.answerer,
     });
     rows = folded.filter(

@@ -4,7 +4,7 @@
 
 A subscribe that resumes carries an `after` token; the setup refuses a token of the wrong form or another scope before any frame.
 
-<!-- src: packages/core/src/invoker/set-up-subscription.ts:235-241, packages/core/src/invoker/create-live-kernel.ts:282-290, packages/core/src/tokens/decode-state-token.ts:3-24, packages/core/src/tokens/assert-token-scope.ts:6-14 -->
+<!-- src: packages/core/src/invoker/set-up-subscription.ts:235-241, packages/core/src/invoker/create-live-kernel.ts:285-293, packages/core/src/tokens/decode-state-token.ts:3-24, packages/core/src/tokens/assert-token-scope.ts:6-14 -->
 
 Reached from: [Set up a subscribe](set-up-a-subscribe.md).
 
@@ -56,7 +56,7 @@ flowchart TD
 - **S3** The scope part of a token names its scope. A token made for another tenant is refused.
 - **S4** The view's `judge` then answers `resync` for a token of another epoch, of another check, or whose position lies past the head; it throws the two errors above first.
 
-<!-- src: packages/core/src/invoker/choose-live-plan.ts:34-45, packages/core/src/tokens/decode-state-token.ts:12-24, packages/core/src/invoker/create-live-kernel.ts:226-238, packages/core/src/invoker/create-live-kernel.test.ts:99 -->
+<!-- src: packages/core/src/invoker/choose-live-plan.ts:34-45, packages/core/src/tokens/decode-state-token.ts:12-24, packages/core/src/invoker/create-live-kernel.ts:229-241, packages/core/src/invoker/create-live-kernel.test.ts:99 -->
 
 ## Settings and limits
 

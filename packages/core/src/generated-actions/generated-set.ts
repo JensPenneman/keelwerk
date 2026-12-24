@@ -209,7 +209,7 @@ export async function generatedSet(input: GeneratedSetInput): Promise<unknown> {
       const conditions = [...plan.allows, ...plan.denies].map((clause) => clause.where);
       if (conditions.every((condition) => conditionFields(condition).quantifiers.length === 0)) {
         const row: StorageRow = { ...run.behaviours(entry.ref)?.defaults, ...values, id };
-        const matches = await createRowMatcher(conditions, [row], { entity: entry.ref });
+        const matches = await createRowMatcher(conditions, [row], { entity: entry.descriptor });
         const verdict = checkItem(plan, { post: row, matchers: { post: matches } });
         if (!verdict.allowed) {
           throw forbiddenError({

@@ -221,3 +221,25 @@ describe('the live kernel of an invocation entity and of a deployment scope', ()
     );
   });
 });
+
+describe('the plan of a live view on rows in hand', () => {
+  test('inPlan judges a row by the kind of the field a rule compares', async () => {
+    const { open, kernelOf } = setup({
+      apps: new Map([
+        ['notes-app', served],
+        ['core', served],
+      ]),
+    });
+    const buyer = { ...user('bob'), roles: ['buyer'] } as Principal;
+    const session = open(buyer, '2026-11-04', tenant, 'notes-app');
+    const kernel = kernelOf(session, 'notes.note');
+    const view = await kernel.view(session, {});
+    const unit = (await kernel.read(async (one) => one, { timeoutMs: 1000 })) as never;
+    const rows: StorageRow[] = ['4.00', '5.0', '10.00'].map((price, at) => ({
+      id: `n${at}`,
+      owner: 'ada',
+      price,
+    }));
+    expect(await view.inPlan(unit, rows)).toEqual([false, true, true]);
+  });
+});

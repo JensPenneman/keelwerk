@@ -4,6 +4,7 @@ import type { Condition } from '../conditions/condition.ts';
 import { conditionFields } from '../conditions/condition-fields.ts';
 import type { EntityEntry } from '../registry/entity-entry.ts';
 import type { Registry } from '../registry/registry.ts';
+import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 import type { Position } from '../storage/position.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
 import type { Unit } from '../storage/unit.ts';
@@ -58,7 +59,7 @@ const maxTried = 4;
 async function verdictWithoutRelations(
   where: Condition,
   row: StorageRow,
-  entity: string,
+  entity: EntityDescriptor,
   quantifiers: readonly Extract<Condition, { readonly relation: string }>[],
 ): Promise<boolean | undefined> {
   if (quantifiers.length > maxTried) return undefined;
@@ -156,7 +157,7 @@ export async function readableBefore(input: ReadableBeforeInput): Promise<Readab
   if (uncertain) return { rows: before, uncertain };
   const present = candidates.filter((row) => !purged.has(String(row.id)));
   const matches = await createRowMatcher([input.where], present, {
-    entity: entry.ref,
+    entity: entry.descriptor,
     answerer,
   });
   for (const row of present) {
@@ -164,7 +165,7 @@ export async function readableBefore(input: ReadableBeforeInput): Promise<Readab
   }
   for (const row of candidates) {
     if (!purged.has(String(row.id))) continue;
-    const verdict = await verdictWithoutRelations(input.where, row, entry.ref, quantifiers);
+    const verdict = await verdictWithoutRelations(input.where, row, entry.descriptor, quantifiers);
     if (verdict === undefined) uncertain = true;
     else if (verdict) before.set(String(row.id), row);
   }
