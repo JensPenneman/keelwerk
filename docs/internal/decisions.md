@@ -2744,3 +2744,20 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      finishes the call, and after a refusal only a new command id does. This amends entries 368 and
      372 for tenants; a backend's configuration is still set at creation only. Status: decided by
      the lead 2026-12-23 (WP-89). Applied in: sections 4.7 (problems table), 5.7, G4 and gap G10.
+499. **Rows, creates and principals in the rules** (section 8). Each row a command writes of its
+     own entity is judged by what happened to it, whatever the command: a created row passes an
+     allow's `where` and `check` and meets a deny's `check`, else its `where`, unless that deny's
+     `where` matches no row for the caller; a changed row passes as an update does; one refused row
+     refuses the call. The fields a create sets are those that differ from the entity's start row
+     (each declared default, else null) and lie within the field lists. A row an instance command
+     creates passes an allow of its own. An allow names the principal kinds it admits or says
+     `public: true`; `defineApp` refuses `allowWithoutPrincipal`, `publicRuleConflict` and
+     `unknownPrincipalKind` for every enabled rule of every source, and a frozen principal is of one
+     of the five kinds. A rule's `when` receives the call's input wherever the call is judged, and
+     `whenFailsWithoutInput` refuses a `when` over a selector or an entity's actions that throws
+     without one. `core.commandReceipt.submitter` names `user`, `service`, `operator` and `system`.
+     The client export carries a rule's `where`, never its `check` (`serverOnly` for a deny with a
+     `check` and for an allow with one over an action that can create a row), and explain says how
+     a create's row and a custom command's rows are judged. This amends ADR 0005 item 3. Status:
+     decided by the lead 2026-12-24. Applied in: sections 4.4, 4.7 (problems table), 7.3, 8.1, 8.2,
+     8.4, 8.5, 8.6, 8.7 and 15.1.7.

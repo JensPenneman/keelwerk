@@ -1,6 +1,7 @@
 # 5. Authorization: a typed-native engine with CASL vocabulary, the invoked action as the unit, and separate conditions for the row acted on and the row produced
 
-Date: 2026-10-08 (revised 2026-10-11 and 2026-10-24; amended 2026-10-25; notes of 2026-10-28)
+Date: 2026-10-08 (revised 2026-10-11 and 2026-10-24; amended 2026-10-25; notes of 2026-10-28;
+amended 2026-12-24)
 
 ## Status
 
@@ -61,7 +62,8 @@ The review of 2026-10-11 found that the first version of this decision failed it
    match action kinds or transports across modules (gap G13). No subject tagging.
 3. A rule has a `where` condition on the row acted on (the pre-image, and the rows read) and an
    optional `check` condition on the row produced (the post-image), as PostgreSQL separates
-   `USING` from `WITH CHECK`. Reads use `where`. Creates use `check ?? where`. Updates and other
+   `USING` from `WITH CHECK`. Reads use `where`. Creates use `check ?? where` (amended 2026-12-24:
+   an allow's `where` and `check`, below). Updates and other
    instance commands require the target to be selected by some allow rule's `where` and by no deny
    rule without `check`, and the post-image to pass the `check` of an allow rule that selected the
    target (a rule without `check` places no constraint) and no deny rule's `check`. Decision
@@ -113,6 +115,17 @@ The review of 2026-10-11 found that the first version of this decision failed it
 11. Configurability: app-level mode, decision log, disable, add and replace of rules; runtime rule
     sources validated against the registry; replaceable evaluator and compilers; optional
     generated PostgreSQL row-level security as a backstop.
+
+**Amended 2026-12-24** (register entry 499). A create's new row passes an allow when its `where`
+and its `check` both match it, and meets a deny by its `check`, else its `where`, unless the deny's
+`where` matches no row for the caller (item 3); the fields a create sets are those that differ
+from the entity's start row, and they lie within the field lists (item 2). Every row a command
+writes of its own entity is judged by what happened to it, a created row as a create and a
+changed row as a change, and a row an instance command creates passes an allow of its own. An
+allow names the principal kinds it admits or says `public: true`, and a principal list names one
+or more of the five kinds; `defineApp` refuses any other rule. A rule's `when` receives the call's
+input wherever the call is judged. The client export carries a rule's `where`, never its `check`
+(item 9). Architecture.md sections 8.1, 8.2, 8.4, 8.6 and 8.7 hold the rules.
 
 ## Consequences
 

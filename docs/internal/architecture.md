@@ -786,7 +786,9 @@ defines the full option set.
 
 Two command options added on 2026-11-05. `creates: true` marks an entity command that creates its
 row and so takes no `InstanceInput` (`CreatingCommandSpec`; `core.operatorToken.issue`,
-`core.backend.create` and `core.tenant.create` use it; register entry 406). `shownOnce: ['<member>']`
+`core.backend.create` and `core.tenant.create` use it; register entry 406). Such a command has no
+target stage and the gate and plan of a create, and each row it writes is judged by what happened
+to it (section 8.2, register entry 499). `shownOnce: ['<member>']`
 lists output members shown once, such as an issued token: they never reach the stored receipt, and
 a replay of the command answers `conflict`; compose refuses it on a command that answers a row
 (`shownOnceOnRowOutput`) and for a member the output lacks (`unknownShownOnce`; entry 403). `auth`'s
@@ -856,7 +858,9 @@ and relations (`unknownConditionFields`, section 8.3). A rule's custom action na
 key need the module literal, which does not exist when the rule is typed, so `defineModule` checks
 them: a mounted rule that names an action its target does not mount fails with
 `unknownRuleActions`, and a policy key that names a target the rule does not cover fails with
-`unknownPolicyTargets` (section 4.7).
+`unknownPolicyTargets` (section 4.7). `defineApp` refuses an allow that names no principal kind
+and does not say `public: true`, and a `when` over a selector or an entity's actions that throws
+when it runs without an input (section 8.1).
 
 ### 4.5 `defineApp`
 
@@ -1539,6 +1543,8 @@ core's suite (the cases above, and one each for the checks they do not cover):
 | `unknownAuth` | `defineApp` | an action's `auth` is neither `'policy'` nor `{ public: true }` (section 7.3) |
 | `prepareNeedsSyncExecution` | `defineApp` | a command with `prepare` does not run with `execution: 'sync'` (section 7.9.4) |
 | `readRuleFields` | `defineApp` | a rule naming read actions lists a field that is not maskable or not a field of the entity (section 8.1) |
+| `allowWithoutPrincipal`, `publicRuleConflict`, `unknownPrincipalKind` | `defineApp` | an enabled allow names no principal kind and does not say `public: true`; `public: true` stands on a deny or beside a principal list; a principal list is empty or names a kind other than the five (section 8.1) |
+| `whenFailsWithoutInput` | `defineApp` | the `when` of an enabled rule over a selector or over an entity's actions throws when it runs once without an input (section 8.1) |
 | `unknownExtensionPoints`, `singleExtensionPointFillers` | `defineApp` | a fill names a point nobody declares, or a `single` point has several fillers (section 5.5) |
 | `unknownScheduleActions`, `unresolvedPartReferences` | `defineApp` | a schedule invokes no own command the app mounts, or a part the app does not mount (section 9.5.6) |
 | `mismatchedScheduleScopes` | `defineApp` | a schedule invokes a command that does not run at the level the schedule ticks at, or an each-tenant schedule invokes a backend command (section 9.5.6) |
@@ -2390,7 +2396,8 @@ promise:
   on any entity history mode, on a module or on the app. It yields requests with `yield*` (section
   7.9.3) and returns a `Decision`: events alone, or `{ events, effects, result }`. The kernel loads
   the target with its expected version, drives the handler and answers its requests, evolves and
-  appends the events, runs the item check and the entity invariant on the post-image, performs the
+  appends the events, runs the item check on each row it wrote of its entity and the entity
+  invariant on the post-image, performs the
   kernel effects, records the external ones and returns the row (masked for the caller) or
   `result`.
 - `prepare(input, ctx)`, optional, on `execution: 'sync'` commands only: runs before the unit, is the
@@ -3541,11 +3548,12 @@ interface Rule<E> {
   readonly effect: 'allow' | 'deny'
   readonly subject: RuleSubject
   readonly actions: readonly string[]          // action names, set operations, the aliases 'read' and 'write', or '*'
-  readonly principal?: PrincipalKind | readonly PrincipalKind[]   // the rule applies only to these kinds; narrows ctx.principal
-  readonly where?: (ctx: PrincipalContext) => Where<E> | boolean   // the row acted on (the pre-image), the rows read
+  readonly principal?: PrincipalKind | readonly PrincipalKind[]   // the rule applies only to these kinds; narrows ctx.principal; an allow names them or says `public`
+  readonly public?: boolean                    // `true`: an allow over every kind, the anonymous one included; never beside `principal`
+  readonly where?: (ctx: PrincipalContext) => Where<E> | boolean   // the row acted on (the pre-image), the rows read, a create's new row
   readonly check?: (ctx: PrincipalContext) => Where<E> | boolean   // the row produced (the post-image of creates and updates)
-  readonly when?: (ctx: PrincipalContext, input: unknown) => boolean  // module-level, app and cross-module rules
-  readonly fields?: readonly FieldName<E>[]    // reads: the maskable fields this rule reveals; writes: the fields that may change
+  readonly when?: (ctx: PrincipalContext, input: unknown) => boolean  // module-level, app and cross-module rules; `input`: the call's, else undefined
+  readonly fields?: readonly FieldName<E>[]    // reads: the maskable fields this rule reveals; writes: the fields that may change or a create sets
   readonly reason?: string                     // required for deny rules
 }
 // `where` and `check` return the object form of section 8.3, which the registry's RuleEntry keeps as written
@@ -3574,6 +3582,40 @@ checks the custom action names of every mounted rule against the actions mounted
 (`unknownPolicyTargets`); `defineRule` cannot, because the module literal does not exist when the
 rule is typed (section 4.7).
 
+Who a rule admits (amended 2026-12-24, register entry 499). A rule applies to a caller when it
+covers the action and the caller's principal kind. An allow names the kinds it admits, or says
+`public: true` and then admits every kind, the anonymous one included; a deny without a principal
+list applies to every kind. `defineApp` refuses, for every enabled rule of every source (module
+rules, contributions, conditional parts, `policies.add` and `policies.replace`), an allow that
+names no kind and does not say `public: true` (`allowWithoutPrincipal`), `public: true` on a deny
+or beside a principal list (`publicRuleConflict`), and an empty principal list or a kind other
+than the five of section 8.5, on an allow or a deny (`unknownPrincipalKind`). `public: false` is
+the same as no `public`, and a disabled rule is not judged. The kinds an allow names include
+`service` and `system` where reactions, timers, jobs or calls made as the system reach its
+actions (section 8.4): a call of a kind the allow does not name is refused when it runs, not when
+the app is defined. The kernel's view rules outside the registry and the default rules of a
+module's own service principal are the core's own and stand outside this check.
+
+A rule's `when` receives the call's input wherever the call is judged: the gate, the target and
+the rows the call writes, the notice row of `config.set` before its values are stored included.
+At an item of `set` it receives the item's own input, as the single action the item stands for
+receives its call's; the gate of the `set` call receives the whole batch. A rule over `set` covers
+the four operations it batches: its `when` reads the whole batch at that gate and each item's own
+input at the item and its row, so a `when` that reads the batch acts at that gate alone, and an
+allow whose `when` reads an item's input does not open that gate. Where no call input is known (a
+caller's reads inside a handler, the ability of a caller, the client export, the runtime's own
+writes) it receives `undefined`. `ability.can(action, input)` gives its input to the
+gate; its plan, as `ability.plan`, has none. `defineApp` runs the `when` of every enabled rule
+over a selector or over an entity's actions once on an inert context without an input and refuses
+one that throws (`whenFailsWithoutInput`), so such a `when` reads its input as optional. A rule
+over a module-level action is selected at its calls, and by `ability.can` and explain with the
+input they are given; it is not run when the app is defined, so read its input as optional where
+those run without one. A `when` that throws while a call is judged ends the call with
+`core.internal` naming the rule. At an item of `set` it fails that item, which the answer lists
+under `failed` with `core.internal`; the other items go on. Where the rows a `set` wrote are
+judged, it ends the call. A `when` that reads the input is a switch the caller holds, so rows are
+bounded with `where`, `check` and field lists.
+
 Fields and maskability:
 
 - A field is readable whenever its row is, unless the field is declared `.maskable()`. Only
@@ -3582,11 +3624,15 @@ Fields and maskability:
   else (`readRuleFields`). A maskable field is shown when an allow rule that selected the row lists
   it (or lists no fields at all) and no deny rule that matches the row lists it.
 - A deny rule that lists `fields` is field-level only: it hides those fields from the rows it
-  matches, or forbids writes that change them (tested against the pre-image), and never denies the
+  matches, or forbids writes that change them (tested against the pre-image; a create's new row by
+  the deny's `check`, else its `where`), and never denies the
   row or the action.
 - For write actions, `fields` lists the fields the write may change; for custom commands, the
   fields the events of their decision change. A write that changes another field is `forbidden`
-  (`authorization.mode: 'strip'` drops it instead).
+  (`authorization.mode: 'strip'` drops it instead). The fields a create sets are those whose value
+  differs from the entity's start row (each declared field at its declared default, else null),
+  compared as a change compares its fields; they lie within the field lists of the allows that
+  admit the new row and outside every field deny that matches it.
 - `Readable<App, 'module.entity'>`, the type of rows that transports and clients receive, makes
   exactly the maskable fields optional; every other field keeps its declared type. It takes the app
   and the reference, not a row type, because maskability is a field flag that a row type has lost;
@@ -3614,9 +3660,30 @@ revocation, and an allow rule "drafts may be edited" would forbid publishing.
 | Operation | Allowed when |
 |---|---|
 | read (`get`, `query`, `changes`, `queryChanges`, `watch`, `history`, custom queries over the entity) | some allow rule's `where` matches the row and no deny rule's `where` matches it |
-| `create` | some allow rule's `check ?? where` matches the new row and no deny rule's `check ?? where` matches it |
+| `create` | some allow rule's `where` and `check` both match the new row (without `check`, its `where` alone) and no deny rule without fields matches it by its `check`, else its `where`; a deny whose `where` matches no row for this principal does not apply to a create |
 | `update`, `archive`, `restore` and custom instance commands | the target is selected: some allow rule's `where` matches the pre-image and no deny rule without `check` matches it; and the post-image passes: at least one allow rule whose `where` selected the target either has no `check` or its `check` matches the post-image, and no deny rule with a `check` matches (a deny rule with both denies when its `where` matches the pre-image and its `check` the post-image) |
 | module-level and app actions | some allow rule's `when` holds and no deny rule's `when` holds |
+
+At the gate an allow opens a create when neither its `where` nor its `check` is `never`, and a
+deny ends it when its `check`, else its `where`, covers every row and its `where` is not `never`.
+A rule whose `where` and `check` cannot both hold admits no create although the gate opens. On a
+change, a rule without `check` does not test the row after: a rule repeats its `where` in its
+`check` where a row must stay inside its scope.
+
+Each row a command writes of its own entity is judged by what happened to it, whatever the
+command's own operation (amended 2026-12-24, register entry 499): a row it creates by the
+`create` row of the table, a stored row it changes by the `update` row (an item of `set` by the
+rules of its operation, the notice row of `config.set` as a change of the stored row, else of the
+start row). This holds for the generated actions, for `set` and for every custom command of the
+entity, an instance command and a command without a target included, and one refused row refuses
+the call and rolls the unit back. A row an instance command creates is a new row: it passes an
+allow's `where` and `check` of its own, and the allow that selected the target does not carry
+over. The pattern for a command that makes a new row from its target is a second allow over the
+command whose `where` admits the new row; it also widens which targets the caller may pick. Rows
+of other entities, and every row written by a command not mounted on an entity, a reaction, a
+timer or a schedule, are written under the module's own authority and are not judged by rules.
+The action's own operation (read, create, change) decides the gate, the target, `ability.can` and
+`ability.plan`.
 
 Consequences, which the table-driven suite tests as transition cases:
 
@@ -3633,6 +3700,9 @@ Deny rules exist for genuine overrides (suspended accounts, archived records, te
 freezes), must carry a `reason` (`denyWithoutReason`), and should stay rare. They apply to public
 actions too: `auth: { public: true }` removes the need for an allow rule, never the deny rules, so
 a deny whose `when` holds, or whose `where` covers every row, stops a public action at the gate.
+`public: true` on a rule is an allow over every principal kind, bounded by its `where` and
+`check`; `auth: { public: true }` on an action grants no rows. Selector rules are denies only, so
+they never say `public: true`.
 
 ### 8.3 Conditions
 
@@ -3703,7 +3773,7 @@ the invoker:
 | gate | may this principal perform this action here at all (action rules, principal kinds, scope level)? | boolean; cheap; denial ends the pipeline with `forbidden` and the matched rule ids |
 | plan | which rows may the action select, which rows may it produce, which maskable fields may the caller see? | `always`, `never`, or `conditional { where, check, fields }`, memoised per invocation |
 | target | for instance commands: does the plan's `where` select the target? | outside it, `not_found`; `decide` then receives the full row |
-| item check | does the post-image (for creates, the new row) pass the rules of section 8.2 and the entity invariant? | failure rolls the unit back with `forbidden` |
+| item check | does each row the command wrote of its own entity pass the rules of section 8.2 by what happened to it (a created row as a create, a changed row as a change), and its post-image the entity invariant? | failure rolls the unit back with `forbidden` |
 | shape | which rows and fields leave the invoker? | every entity row in the output is checked against the caller's read plan and masked by its fields; a row the plan does not select is an `internal` error (`core.row_outside_plan`) in development and tests, and in production it is dropped from the output and logged |
 
 Inside a handler, data access follows the module boundary, not the caller's rules:
@@ -3890,7 +3960,8 @@ subject and its reference and of the id and its `idRef`, so the kernel builds th
 resolver answers the subject with its `subjectRef` and the id with its `idRef`, and no function. The
 fields that say who the caller is (the kind, the subject and its reference, the id and its
 reference, the reference and its members, the scope and its members, `via`, the roles) are of their
-declared types, and the memberships are checked by their kinds. Anything else is an `internal` error
+declared types, the kind one of the five of `PrincipalKind`, and the memberships are checked by
+their kinds. Anything else is an `internal` error
 that names the member's path and no value; the same holds for what an enricher returns. Every
 principal the kernel makes (the placeholder, the one a resolver's answer becomes, the one a stored
 reference resolves to, the enriched one, and the service, system and operator principals) is frozen
@@ -3921,7 +3992,8 @@ command clears it, and only `accounts.profile.deactivate` writes it. The rule `f
 `deactivate`, `create`, `update` and `archive` (and so the items of a `set` that name them) on a
 profile that is marked, and a creation of a marked row; `restore` stays allowed, because it only
 shows the mark again, and archiving stays denied, because it would hide the mark. The rule `mark`
-forbids the generated writes to change `deactivatedAt` in a profile that is not marked; both bind
+forbids the generated writes to change `deactivatedAt` in a profile that is not marked, and a
+create to set it (a create sets the fields that differ from the start row, section 8.1); both bind
 every principal. A command that a module adds to the profile later is outside what the rules name.
 An app that disables one of the two rules takes the finality on itself. Reactivation, if it comes,
 is a later package with its own design.
@@ -3949,11 +4021,17 @@ asks it before matching on `email`). The policy matchers of `@keelwerk/testing` 
 fails on any `core.*` code, `expectDenied` matches by rule id. `keelwerk explain` derives a rule's
 file from its id, since the registry records no source path.
 
+Explain says how rows are judged (amended 2026-12-24, register entry 499): for a create, that the
+new row passes an allow's `where` and its `check`, meets a deny's `check` (else its `where`) and
+sets only fields within the field lists; for a custom command of an entity, that each row it
+writes of the entity is judged by what happened to it.
+
 ### 8.7 Configurability
 
 - app level: `authorization.mode`, `decisionLog`, `policies.disable` (by rule id; an id that names
   no rule of the selection is the compose problem `unknownDisabledRule`), `policies.add`
-  (extra rules written in the app; an entry that is not a rule with an id is `invalidAddedRules`),
+  (extra rules written in the app; an entry that is not a rule with an id is `invalidAddedRules`,
+  and an added rule says whom it admits as every rule does, section 8.1),
   `policies.replace` (a module's rule set, for a platform that wants a different model for one
   module; a module that owns no rule of the selection is `unknownReplacedModule`). The engine
   applies them as `PolicyOverrides { disable?, add?, replace?: { [module]: RuleEntry[] } }`
@@ -3963,14 +4041,20 @@ file from its id, since the registry records no source path.
 - runtime: the `ruleSources` extension point lets a module load rules in CASL raw-rule shape
   (`{ action, subject, conditions, fields, inverted, reason }`, with `conditions` as `where` and an
   optional `check`) from the database, validated against the registry at load (field lists only
-  over maskable fields), so tenant administrators can define rules without a deploy;
+  over maskable fields; an allow names the principal kinds it admits or says `public: true`, and a
+  principal list names one or more of the five kinds, else the loader refuses the rule with the
+  codes of section 8.1), so tenant administrators can define rules without a deploy;
 - the engine's evaluator, compilers and interpreters are replaceable through the same extension
   mechanism, and the generated PostgreSQL row-level-security backstop is an adapter option;
 - clients: `core.me` returns the principal's effective rules in CASL raw-rule shape so a user
   interface can hide what the user cannot do. Rules with relation quantifiers cannot be evaluated
   by CASL's client packages without the related data, so they are exported with each relation
   resolved to the set of ids the principal reaches, or marked `serverOnly` when that set is
-  unbounded. Enforcement stays on the server. (Added 2026-11-05, register entries 404 and 405:
+  unbounded. The export carries a rule's `where`, the condition on the row a client holds, never
+  its `check`: a deny with a `check` that is not every row, and an allow with such a `check` over
+  an action that can create a row (`create`, `set`, a custom command or every action), are
+  `serverOnly` (amended 2026-12-24, register entry 499). Enforcement stays on the server. (Added
+  2026-11-05, register entries 404 and 405:
   `core.me` resolves a quantifier through `relationReach`, at most 1,000 rows, else `serverOnly`;
   `exportCaslRules` emits allow rules before inverted ones, so deny overrides, uses action names,
   reads `contains` as membership, marks selector rules `serverOnly` and resolves quantifiers only
@@ -9769,8 +9853,9 @@ open point 456). This settles register open point 322.
   the storage type, and `ReceiptStore.claim(commandId, ...)` answers `'inserted'` or `'exists'`;
   neither adapter's `put` takes over an expired receipt, `claim` does, on both.
 - The submitter can follow the 202 `Location`: a core rule `allow get where principalResolver =
-  caller.ref.resolver and principalId = caller.ref.principalId` lets the receipt's own principal
-  read it, and a caller without `ref` matches no row. The `Location` and `receiptId` are written
+  caller.ref.resolver and principalId = caller.ref.principalId` for the kinds `user`, `service`,
+  `operator` and `system` lets the receipt's own principal read it, and a caller without `ref`
+  matches no row. The `Location` and `receiptId` are written
   only when the receipt's scope is the session's, so a backend-scope async action called from a
   tenant session answers 202 without them. `watch` and `changes` on receipts need the transient
   change records of section 15.1.10 and arrive in M2. Amended 2026-11-12: the submitter rule grants
