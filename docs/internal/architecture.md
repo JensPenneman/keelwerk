@@ -4055,9 +4055,23 @@ writes of the entity is judged by what happened to it.
   by CASL's client packages without the related data, so they are exported with each relation
   resolved to the set of ids the principal reaches, or marked `serverOnly` when that set is
   unbounded. The export carries a rule's `where`, the condition on the row a client holds, never
-  its `check`: a deny with a `check` that is not every row, and an allow with such a `check` over
-  an action that can create a row (`create`, `set`, a custom command or every action), are
-  `serverOnly` (amended 2026-12-24, register entry 499). Enforcement stays on the server. (Added
+  its `check`, and marks a rule `serverOnly` where that `where` alone would say more than the rule
+  admits (amended 2026-12-24, register entry 499):
+  - a deny with a `check` that is not every row, and a deny whose `check` is every row over an
+    action that can create a row (`create`, `set`, a custom command or every action), unless its
+    `where` is every row too: a create meets that deny on every new row, a change by its `where`;
+  - an allow with a `check` that is not every row over an action that can create a row, and an
+    allow whose `check` is no row over any action but the generated reads and `read`;
+  - a rule whose `when` declares the call's input, `(ctx, input) => ...`; a `when` that declares
+    the context alone is answered as without an input, and so is one that takes the input through
+    a default value or a rest parameter;
+  - a rule whose `where`, `check` or `when` reads `ctx.flags`;
+  - a rule whose `where` orders a field (`lt`, `lte`, `gt`, `gte`) against anything but a number.
+    Against a number the export adds that the field has a value.
+
+  A client asks the server about the actions a `serverOnly` entry names, and asks an item of a
+  `set` by the item's own operation, as the server judges it. Its CASL matcher reads `$and`, `$or`
+  and `$nor` beside the operators CASL reads by default. Enforcement stays on the server. (Added
   2026-11-05, register entries 404 and 405:
   `core.me` resolves a quantifier through `relationReach`, at most 1,000 rows, else `serverOnly`;
   `exportCaslRules` emits allow rules before inverted ones, so deny overrides, uses action names,

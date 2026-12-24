@@ -2758,8 +2758,10 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      carries, the generated `get`, `query`, `watch` and `changes` included; `whenFailsWithoutInput`
      refuses a `when` over a selector or an entity's actions that throws without one.
      `core.commandReceipt.submitter` names `user`, `service`, `operator` and `system`. The client
-     export carries a rule's `where`, never its `check` (`serverOnly` for a deny with a
-     `check` and for an allow with one over an action that can create a row), and explain says how
-     a create's row and a custom command's rows are judged. This amends ADR 0005 item 3. Status:
+     export carries a rule's `where`, never its `check`, and marks a rule `serverOnly` where that
+     `where` alone would say more than the rule admits, where the `when` declares the call's input,
+     where the rule reads `ctx.flags` and where the `where` orders a field against anything but a
+     number (section 8.7 lists the cases). Explain says how a create's row and a custom command's
+     rows are judged. This amends ADR 0005 item 3. Status:
      decided by the lead 2026-12-24. Applied in: sections 4.4, 4.7 (problems table), 7.3, 8.1, 8.2,
      8.4, 8.5, 8.6, 8.7 and 15.1.7.

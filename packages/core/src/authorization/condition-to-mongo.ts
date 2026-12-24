@@ -30,8 +30,10 @@ export type FieldKindOf = (field: string) => FieldKind | undefined;
  * The mongo-style form of a condition for CASL's matcher (section 8.7). A relation quantifier
  * becomes `id in <ids>` when `reach` answers it, and only in a positive position: under `not` it
  * is left to the server. `contains` is a membership test on a list or set field and a pattern on a
- * string field with a string operand; every other use is left to the server. `undefined` means the condition cannot be
- * written without data the client lacks, so the rule is exported `serverOnly`.
+ * string field with a string operand; every other use is left to the server. `lt`, `lte`, `gt` and `gte`
+ * are written for a number, beside a test that the field has a value; every other operand is left to
+ * the server, whose order of stored values the wire text does not keep. `undefined` means the condition
+ * cannot be written without data the client lacks, so the rule is exported `serverOnly`.
  */
 export function conditionToMongo(
   condition: Condition,
@@ -42,13 +44,16 @@ export function conditionToMongo(
     case 'eq':
       return { [condition.field]: condition.value };
     case 'ne':
+    case 'in':
+    case 'nin':
+      return { [condition.field]: { [`$${condition.op}`]: condition.value } };
     case 'lt':
     case 'lte':
     case 'gt':
     case 'gte':
-    case 'in':
-    case 'nin':
-      return { [condition.field]: { [`$${condition.op}`]: condition.value } };
+      return typeof condition.value === 'number'
+        ? { [condition.field]: { [`$${condition.op}`]: condition.value, $ne: null } }
+        : undefined;
     case 'contains': {
       const kind = kindOf?.(condition.field);
       if (kind === 'list' || kind === 'set') return { [condition.field]: condition.value };
