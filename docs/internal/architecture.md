@@ -5576,7 +5576,7 @@ by `keelwerk db introspect --check`.
 | Node.js | 26 (26.13.0, checked on 2026-11-04) | runs `.ts` sources directly through type stripping; ships `Temporal` natively, so no polyfill (decision 19b); `node:crypto` provides Argon2id and AES-256-GCM |
 | `@types/node` | 26.6.12 (moved and checked 2026-12-22) | the Node 26 declarations that `"types": ["node"]` loads |
 | pnpm | 12.23.0 locally | workspace |
-| Biome | 2.6.11 | the only formatter and linter |
+| Biome | 2.6.12 | the only formatter and linter |
 | Vitest | 5.1.2 with `--typecheck`; expect-type 1.4.0 | unit, integration and type tests |
 | OpenTelemetry | api 1.10.0, SDK 3.2.0 | section 11 |
 
@@ -5894,7 +5894,7 @@ for production.
 
 ### 13.9 Biome preset and framework lint rules
 
-`@keelwerk/biome-config` publishes a Biome 2.6.11 configuration that projects extend with
+`@keelwerk/biome-config` publishes a Biome 2.6.12 configuration that projects extend with
 `"extends": ["@keelwerk/biome-config/biome"]`. Biome stays the only formatter and linter, with
 its formatter with single quotes, two-space indentation and 100 columns (the style of
 `docs/api-sketch.ts`, fixed 2026-11-04). The preset's peer `@biomejs/biome` is exact, so every
@@ -18187,7 +18187,7 @@ In the mail server's own repository, once Jens unparks it (decision 48c; the des
 
 ### 23.12 Enforcement
 
-Rules and options are those of the Biome 2.6.11 schema the preset pins (first checked against 2.5.15 on 2026-10-24).
+Rules and options are those of the Biome 2.6.12 schema the preset pins (first checked against 2.5.15 on 2026-10-24).
 Plugins are scoped with `includes`; GritQL cannot read the file path, so path checks belong to the
 layout pass.
 
@@ -19250,7 +19250,7 @@ re-checked.
 | `@types/node` | 26.6.12 (A.8: 26.6.5) | moved 2026-12-22 | the Node 26 declarations |
 | `typescript` | 7.1.2 (A.8: 7.0.2) | moved 2026-12-23 | `tsc -b`, the type tests and the type budgets; 6.0.3 stays as the CLI's `typescript-6` alias |
 | `vitest` | 5.1.2 (A.9: 5.0.5) | 2026-11-25 | tests; the peer of `@keelwerk/testing` is `>=5.0.5 <6.0.0` |
-| `@biomejs/biome` | 2.6.11 (A.1: 2.5.15) | moved 2026-12-22 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
+| `@biomejs/biome` | 2.6.12 (A.1: 2.5.15) | moved 2026-12-22 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
 | `knip` | 6.57.0 | moved 2026-12-22 | unused files, exports and dependencies (section 23.12) |
 | `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.2.0 | moved 2026-12-22 | tracing and metrics (section 11) |
 | `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.303.0 | moved 2026-12-22 | the OTLP exporters |
