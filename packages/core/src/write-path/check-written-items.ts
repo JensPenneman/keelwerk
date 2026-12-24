@@ -65,9 +65,10 @@ export interface CheckWrittenItemsInput {
 }
 
 /**
- * The item check of section 8.4 on the post-images of the command's own entity: a created row
- * against the `create` rules, a changed row against the `transition` rules with its pre-image,
- * changed fields included; the notice row of a `config.set` is always a changed row. It runs after
+ * The item check of section 8.4 on the post-images of the command's own entity: each row by what
+ * happened to it, whatever the command's own operation: a created row against the rules of a
+ * create, a changed row against the rules of a change with its pre-image and its changed fields;
+ * the notice row of a `config.set` is always a changed row. It runs after
  * the state is written, so a rule over a relation sees the new rows, and a refusal (`forbidden`)
  * fails the unit and rolls the writes back. Commands that are not mounted on an entity have no row
  * conditions to check; rows of other entities were written under the module's own authority.
@@ -81,7 +82,7 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
   const entry = own[0]?.entry;
   if (entry === undefined) return;
   const context = principalContextOf(input.registry, input.principal, input.scope, input.flags);
-  const planOf = (item: WrittenRow) =>
+  const planOf = (item: WrittenRow, operation: 'create' | 'transition') =>
     compilePlan({
       rules: input.rules,
       action: action.generated === 'set' ? itemAction(action, operationOfWritten(item)) : action,
@@ -89,12 +90,12 @@ export async function checkWrittenItems(input: CheckWrittenItemsInput): Promise<
       context,
       transport: input.transport,
       input: input.itemInputs?.get(item.id) ?? input.input,
+      operation,
     });
   const names = Object.keys(entry.descriptor.fields);
   for (const item of own) {
-    const plan = planOf(item);
     const pre = preImageOf(action, item);
-    if ((pre === undefined) !== (plan.operation === 'create')) continue;
+    const plan = planOf(item, pre === undefined ? 'create' : 'transition');
     const clauses = [...plan.allows, ...plan.denies, ...plan.fieldDenies];
     const conditions = clauses.flatMap((clause) =>
       clause.check === null ? [clause.where] : [clause.where, clause.check],

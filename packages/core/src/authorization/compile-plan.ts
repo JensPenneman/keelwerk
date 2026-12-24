@@ -23,7 +23,7 @@ import { selectRules } from './select-rules.ts';
  */
 export function compilePlan(input: CompilePlanInput): Plan {
   const { action, entity, context } = input;
-  const operation = operationOf(action);
+  const operation = input.operation ?? operationOf(action);
   const selected = selectRules(input.rules, action, context, input.transport ?? null, input.input);
   const allows: PlanClause[] = [];
   const denies: PlanClause[] = [];
