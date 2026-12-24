@@ -7,8 +7,10 @@ import { parkedErrorOf } from '../sql/parked-error-of.ts';
 import { parkedLastError } from '../sql/parked-last-error.ts';
 import { refuseConsumerStartScopeId } from '../sql/refuse-consumer-start-scope-id.ts';
 import { floorInstant } from './floor-instant.ts';
+import { memoryConsumerLeases } from './memory-consumer-leases.ts';
 import type { MemoryCounter } from './memory-counter.ts';
 import { memoryM2Collections } from './memory-m2-collections.ts';
+import { memoryParkedStreams } from './memory-parked-streams.ts';
 import type { MemoryUnitContext } from './memory-unit-context.ts';
 
 interface Checkpoint {
@@ -216,5 +218,7 @@ export function memoryConsumerStore(ctx: MemoryUnitContext): ConsumerStore {
           (a.stream.id < b.stream.id ? -1 : a.stream.id > b.stream.id ? 1 : 0),
       );
     },
+    leases: async () => memoryConsumerLeases(ctx),
+    parkedStreams: async (limit) => memoryParkedStreams(ctx, limit),
   };
 }

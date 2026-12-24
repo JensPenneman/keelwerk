@@ -2,6 +2,7 @@
 import type { ConsumerStore, ErrorKind, ParkedStream } from '@keelwerk/core';
 import { errors } from '@keelwerk/core';
 import { checkLeaseTtl } from './check-lease-ttl.ts';
+import { checkListLimit } from './check-list-limit.ts';
 import { consumerForbidden } from './consumer-forbidden.ts';
 import { decodeInstant } from './decode-instant.ts';
 import { encodeInstant } from './encode-instant.ts';
@@ -237,6 +238,43 @@ order by scope_id, from_position, stream_type collate "C", stream_id`,
           parkedAt: decodeInstant(row.parked_at),
         }),
       );
+    },
+    leases: async () => {
+      leasesOnly();
+      const rows = await sqlGuard(async () =>
+        runSql(ctx.db, {
+          sql: `select consumer_id, lease_owner, lease_expires_at from ${root}.kw_consumer_leases order by consumer_id collate "C"`,
+          parameters: [],
+        }),
+      );
+      return rows.map((row) => ({
+        consumer: String(row.consumer_id),
+        owner: String(row.lease_owner),
+        expiresAt: decodeInstant(row.lease_expires_at),
+      }));
+    },
+    parkedStreams: async (limit) => {
+      checkListLimit(limit);
+      const rows = await sqlGuard(async () =>
+        runSql(ctx.db, {
+          sql: `select consumer_id, scope_id::text as scope_id, stream_type, stream_id::text as stream_id,
+  from_position::text as from_position, attempts, last_error, parked_at
+from ${root}.kw_parked
+where ($1::uuid is null or scope_id = $1::uuid)
+order by consumer_id collate "C", scope_id, from_position, stream_type collate "C", stream_id
+limit $2::integer`,
+          parameters: [inNamespace() ? null : ctx.scopeId(), limit],
+        }),
+      );
+      return rows.map((row) => ({
+        consumer: String(row.consumer_id),
+        scopeId: String(row.scope_id),
+        stream: { type: String(row.stream_type), id: String(row.stream_id) },
+        from: BigInt(String(row.from_position)),
+        attempts: Number(row.attempts),
+        lastError: parkedLastError(storedErrorOf(row.last_error)),
+        parkedAt: decodeInstant(row.parked_at),
+      }));
     },
   };
 }

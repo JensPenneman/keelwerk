@@ -129,6 +129,35 @@ export function queuePauseCases(
       ]);
     });
 
+    tableCase(
+      'listAll answers the rows of every queue in queue, namespace and scope order, null first, up to the limit; 0 and 10001 are refused',
+      async () => {
+        const rows = [
+          { queue: 'q-list-b', namespaceId: null, scopeId: null },
+          { queue: 'q-list-a', namespaceId: 'ns-2', scopeId: null },
+          { queue: 'q-list-a', namespaceId: null, scopeId: scopeOne },
+          { queue: 'q-list-a', namespaceId: null, scopeId: null },
+          { queue: 'q-list-a', namespaceId: 'ns-1', scopeId: scopeOne },
+        ];
+        for (const key of rows) await pause(row(key));
+        const listAll = (limit: number) =>
+          subject.read(deployment, async (unit) => unit.pauses?.listAll(limit));
+        expect(keysOf((await listAll(4)) ?? [])).toEqual([
+          [null, null],
+          [null, scopeOne],
+          ['ns-1', scopeOne],
+          ['ns-2', null],
+        ]);
+        expect((await listAll(4))?.map((value) => value.queue)).toEqual(Array(4).fill('q-list-a'));
+        for (const limit of [0, 10_001]) {
+          await expect(listAll(limit)).rejects.toMatchObject({
+            kind: 'validation',
+            code: 'core.malformed_request',
+          });
+        }
+      },
+    );
+
     test('only deployment-scope units have pauses', async () => {
       for (const scope of [tenantA, tenantB, backend, namespaceScope]) {
         expect(await subject.run(scope, async (unit) => unit.pauses)).toBeUndefined();

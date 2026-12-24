@@ -1,6 +1,8 @@
 import { expectTypeOf, test } from 'vitest';
 import type { WireError } from '../errors/wire-error.ts';
 import type { StreamRef } from '../events/stream-ref.ts';
+import type { ConsumerLeaseRow } from './consumer-lease-row.ts';
+import type { ConsumerParkedStream } from './consumer-parked-stream.ts';
 import type { ConsumerStore } from './consumer-store.ts';
 import type { ParkedStream } from './parked-stream.ts';
 import type { Position } from './position.ts';
@@ -17,6 +19,12 @@ test('ConsumerStore follows section 14.3.2', () => {
   >();
   expectTypeOf<ConsumerStore['startAtHeads']>().toEqualTypeOf<
     (consumer: string) => Promise<boolean>
+  >();
+  expectTypeOf<ConsumerStore['leases']>().toEqualTypeOf<
+    () => Promise<readonly ConsumerLeaseRow[]>
+  >();
+  expectTypeOf<ConsumerStore['parkedStreams']>().toEqualTypeOf<
+    (limit: number) => Promise<readonly ConsumerParkedStream[]>
   >();
   expectTypeOf<ConsumerStore['advanceParked']>().toEqualTypeOf<
     (consumer: string, stream: StreamRef, to: Position) => Promise<boolean>

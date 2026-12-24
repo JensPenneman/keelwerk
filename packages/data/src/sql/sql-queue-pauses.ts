@@ -1,4 +1,5 @@
 import type { PrincipalKind, QueuePause, QueuePauses } from '@keelwerk/core';
+import { checkListLimit } from './check-list-limit.ts';
 import { decodeInstant } from './decode-instant.ts';
 import { encodeInstant } from './encode-instant.ts';
 import { quoteIdentifier } from './postgres/quote-identifier.ts';
@@ -39,6 +40,16 @@ export function sqlQueuePauses(ctx: SqlUnitContext): QueuePauses {
         runSql(ctx.db, {
           sql: `select ${columns} from ${table} where queue = $1::text order by namespace_id collate "C" nulls first, scope_id nulls first`,
           parameters: [queue],
+        }),
+      );
+      return rows.map(pauseOf);
+    },
+    listAll: async (limit) => {
+      checkListLimit(limit);
+      const rows = await sqlGuard(() =>
+        runSql(ctx.db, {
+          sql: `select ${columns} from ${table} order by queue collate "C", namespace_id collate "C" nulls first, scope_id nulls first limit $1::integer`,
+          parameters: [limit],
         }),
       );
       return rows.map(pauseOf);

@@ -13,12 +13,16 @@ function pausesOf(unit: Unit): NonNullable<Unit['pauses']> {
 
 /**
  * `ControlStore.pauses`: every call runs in its own deployment-scope unit of the control namespace
- * (`list` read-only); `unsupported` when the adapter's unit has no `pauses`.
+ * (`list` and `listAll` read-only); `unsupported` when the adapter's unit has no `pauses`.
  */
 export function createControlPauses(adapter: DataAdapter, namespace: NamespaceRef): QueuePauses {
   return {
     list: (queue) =>
       adapter.unit(namespace, { level: 'deployment' }, (unit) => pausesOf(unit).list(queue), {
+        readOnly: true,
+      }),
+    listAll: (limit) =>
+      adapter.unit(namespace, { level: 'deployment' }, (unit) => pausesOf(unit).listAll(limit), {
         readOnly: true,
       }),
     pause: (pause) =>

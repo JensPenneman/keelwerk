@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import type { ConformanceSubject } from './conformance-subject.ts';
 import { consumerCheckCases } from './consumer-check-cases.ts';
 import { consumerKit } from './consumer-kit.ts';
+import { consumerListingCases } from './consumer-listing-cases.ts';
 import { consumerParkedCases } from './consumer-parked-cases.ts';
 import { consumerStartCases } from './consumer-start-cases.ts';
 import { failureOf } from './failure-of.ts';
@@ -300,5 +301,6 @@ export function consumerCases(subject: Pick<ConformanceSubject, 'run' | 'read' |
     consumerCheckCases(kit);
     consumerParkedCases(kit, subject);
     consumerStartCases(kit, subject);
+    consumerListingCases(kit);
   });
 }
