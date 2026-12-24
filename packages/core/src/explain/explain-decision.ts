@@ -92,6 +92,16 @@ export function explainDecision(input: ExplainDecisionInput): DecisionExplanatio
       "This command is internal: only a worker's job finds it, and a call from outside answers as for an unknown action, whatever this decision says.",
     );
   }
+  if (plan?.operation === 'create') {
+    notes.push(
+      "A row this call creates passes an allow's where and its check, meets a deny's check (else its where) unless that deny's where holds for no row of this caller, and sets only fields within the field lists (section 8.2).",
+    );
+  }
+  if (action.kind === 'command' && action.entity !== undefined && action.generated === undefined) {
+    notes.push(
+      `Each row of ${action.entity} this command writes is judged by what happened to it: a row it creates by the rules of a create, a row it changes by the rules of a change (section 8.4).`,
+    );
+  }
   return {
     action: action.ref,
     kind: action.kind,
