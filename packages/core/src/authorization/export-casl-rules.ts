@@ -104,7 +104,7 @@ export interface ExportCaslRulesInput {
    * `undefined` when that set is unbounded. Without it every rule with a quantifier is `serverOnly`.
    */
   readonly reach?: (entity: string, node: RelationNode) => readonly string[] | undefined;
-  /** The kind of a field of an entity, for the conditions whose form depends on it (`contains`). */
+  /** The kind of a field of an entity: `contains` and the form of an operand depend on it. */
   readonly fieldKind?: (entity: string, field: string) => FieldKind | undefined;
 }
 

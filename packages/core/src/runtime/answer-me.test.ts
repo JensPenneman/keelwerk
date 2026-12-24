@@ -19,7 +19,7 @@ const registry = {
   ]),
 };
 
-describe('core.me and relation quantifiers (section 8.7)', () => {
+describe('core.me and the rules it writes (section 8.7)', () => {
   test('a quantifier is written as the ids the relation reaches', async () => {
     const asked: string[] = [];
     const me = await answerMe(principal, scope, registry, async (entity, node) => {
@@ -37,5 +37,19 @@ describe('core.me and relation quantifiers (section 8.7)', () => {
     expect(open.rules).toEqual([expect.objectContaining({ serverOnly: true })]);
     const none = await answerMe(principal, scope, registry);
     expect(none.rules).toEqual([expect.objectContaining({ serverOnly: true })]);
+  });
+
+  test('the document has a wire text when a rule compares a wide integer', async () => {
+    const wide = ruleEntry({
+      id: 'doc.counted',
+      effect: 'deny',
+      entity: 'doc.post',
+      where: () => ({ count: 5n }),
+      reason: 'Counted.',
+    });
+    const me = await answerMe(principal, scope, { rules: new Map([[wide.id, wide]]) });
+    expect(JSON.parse(JSON.stringify(me.rules))).toEqual([
+      expect.objectContaining({ inverted: true, serverOnly: true }),
+    ]);
   });
 });

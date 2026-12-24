@@ -5,7 +5,7 @@
  * every rule.
  */
 export interface CaslRule {
-  /** Action names; `manage` stands for every action. */
+  /** Action names; `manage` stands for every action, `read` for every query, a custom one included. */
   readonly action: readonly string[];
   /** The entity reference, the module id for module-level rules, or `all`. */
   readonly subject: string;

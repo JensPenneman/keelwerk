@@ -17,6 +17,31 @@ function allOf(parts: readonly (Mongo | undefined)[]): Mongo[] | undefined {
   return done;
 }
 
+/** The kinds whose value a client's row carries as a rule writes it; every other kind has a wire text of its own. */
+const plainKinds: ReadonlySet<FieldKind | undefined> = new Set([
+  undefined,
+  'string',
+  'text',
+  'enum',
+  'subject',
+  'timeZone',
+  'integer',
+  'float',
+  'boolean',
+  'list',
+  'set',
+]);
+
+/** Whether an operand (or every entry of a list of them) reads the same in the rule and in a client's row. */
+function readsAlike(field: string, value: unknown, kindOf: FieldKindOf | undefined): boolean {
+  const values: readonly unknown[] = Array.isArray(value) ? value : [value];
+  return (
+    field !== 'id' &&
+    plainKinds.has(kindOf?.(field)) &&
+    values.every((one) => typeof one !== 'bigint' && typeof one !== 'object')
+  );
+}
+
 /** A relation quantifier node of a condition. */
 export type RelationNode = Extract<Condition, { readonly relation: string }>;
 
@@ -32,8 +57,10 @@ export type FieldKindOf = (field: string) => FieldKind | undefined;
  * is left to the server. `contains` is a membership test on a list or set field and a pattern on a
  * string field with a string operand; every other use is left to the server. `lt`, `lte`, `gt` and `gte`
  * are written for a number, beside a test that the field has a value; every other operand is left to
- * the server, whose order of stored values the wire text does not keep. `undefined` means the condition
- * cannot be written without data the client lacks, so the rule is exported `serverOnly`.
+ * the server, whose order of stored values the wire text does not keep. An operand is written only
+ * where a client's row carries the value in the same form (`readsAlike`); without `kindOf` a text
+ * operand is written as it is. `undefined` means the condition cannot be written without data the
+ * client lacks, so the rule is exported `serverOnly`.
  */
 export function conditionToMongo(
   condition: Condition,
@@ -42,11 +69,15 @@ export function conditionToMongo(
 ): Mongo | undefined {
   switch (condition.op) {
     case 'eq':
-      return { [condition.field]: condition.value };
+      return readsAlike(condition.field, condition.value, kindOf)
+        ? { [condition.field]: condition.value }
+        : undefined;
     case 'ne':
     case 'in':
     case 'nin':
-      return { [condition.field]: { [`$${condition.op}`]: condition.value } };
+      return readsAlike(condition.field, condition.value, kindOf)
+        ? { [condition.field]: { [`$${condition.op}`]: condition.value } }
+        : undefined;
     case 'lt':
     case 'lte':
     case 'gt':
@@ -56,7 +87,11 @@ export function conditionToMongo(
         : undefined;
     case 'contains': {
       const kind = kindOf?.(condition.field);
-      if (kind === 'list' || kind === 'set') return { [condition.field]: condition.value };
+      if (kind === 'list' || kind === 'set') {
+        return readsAlike(condition.field, condition.value, kindOf)
+          ? { [condition.field]: condition.value }
+          : undefined;
+      }
       if ((kind === 'string' || kind === 'text') && typeof condition.value === 'string') {
         return { [condition.field]: { $regex: escaped(condition.value) } };
       }

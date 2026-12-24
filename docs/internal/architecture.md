@@ -4055,8 +4055,7 @@ writes of the entity is judged by what happened to it.
   by CASL's client packages without the related data, so they are exported with each relation
   resolved to the set of ids the principal reaches, or marked `serverOnly` when that set is
   unbounded. The export carries a rule's `where`, the condition on the row a client holds, never
-  its `check`, and marks a rule `serverOnly` where that `where` alone would say more than the rule
-  admits (amended 2026-12-24, register entry 499):
+  its `check`, and marks a rule `serverOnly` in these cases (amended 2026-12-24, register entry 499):
   - a deny with a `check` that is not every row, and a deny whose `check` is every row over an
     action that can create a row (`create`, `set`, a custom command or every action), unless its
     `where` is every row too: a create meets that deny on every new row, a change by its `where`;
@@ -4065,9 +4064,27 @@ writes of the entity is judged by what happened to it.
   - a rule whose `when` declares the call's input, `(ctx, input) => ...`; a `when` that declares
     the context alone is answered as without an input, and so is one that takes the input through
     a default value or a rest parameter;
-  - a rule whose `where`, `check` or `when` reads `ctx.flags`;
+  - a rule whose `when`, or an entity rule whose `where` or `check`, reads `ctx.flags`;
   - a rule whose `where` orders a field (`lt`, `lte`, `gt`, `gte`) against anything but a number.
-    Against a number the export adds that the field has a value.
+    Against a number the export adds that the field has a value;
+  - a rule whose `where` compares (`eq`, `ne`, `in`, `nin`, `contains` on a set or a list) a field
+    whose wire text is not the value the rule holds: an `id`, a reference, a decimal, an instant, a
+    date, bytes or a wide integer.
+
+  A rule whose `where` is no row for the caller is left out. A module-level rule is decided by its
+  `when`; its `where` and `check` are not run. An action named by its reference goes by its name. A
+  deny with an empty field list denies the row. `manage` stands for every action and `read` for
+  every query, a custom one included, so a client that asks about a query reads the `read` entries
+  too.
+
+  The export does not express these shapes, and a client asks the server there:
+
+  - a module-level deny with a field list: the server denies the action, the entry names fields;
+  - a rule over a selector that names an action by its reference: the entry carries the reference;
+  - a caller on an older API version: conditions name the fields of the newest version;
+  - a condition on a field the row lists in `$masked`: the row does not carry the value;
+  - a set or a list of references or decimals, and the ids a relation was resolved to: the entry
+    carries the stored form, the row the wire text.
 
   A client asks the server about the actions a `serverOnly` entry names, and asks an item of a
   `set` by the item's own operation, as the server judges it. Its CASL matcher reads `$and`, `$or`
@@ -19239,8 +19256,8 @@ against the workspace's exact pins. Licences not re-checked.
 The entries of A.1, A.2, A.8 and A.9 are the records of the days they were checked; this block holds
 what the workspace pins after the dependency update of 2026-11-18 (below 1.0.0 every dependency is
 an exact pin at its newest release that pnpm's one-day install hold admits). Checked against the npm
-registry on 2026-11-18; the rows moved by the updates of 2026-11-23, 2026-12-09, 2026-12-22 and
-2026-12-23 on those days. The updates of 2026-12-22 and 2026-12-23 did not read publication dates:
+registry on 2026-11-18; the rows moved by the updates of 2026-11-23, 2026-12-09, 2026-12-22,
+2026-12-23 and 2026-12-24 on those days. The last three updates did not read publication dates:
 their cells say "moved" and the day of the move, not the day of the release. Licences not
 re-checked.
 
@@ -19254,7 +19271,7 @@ re-checked.
 | `@types/node` | 26.6.12 (A.8: 26.6.5) | moved 2026-12-22 | the Node 26 declarations |
 | `typescript` | 7.1.2 (A.8: 7.0.2) | moved 2026-12-23 | `tsc -b`, the type tests and the type budgets; 6.0.3 stays as the CLI's `typescript-6` alias |
 | `vitest` | 5.1.2 (A.9: 5.0.5) | 2026-11-25 | tests; the peer of `@keelwerk/testing` is `>=5.0.5 <6.0.0` |
-| `@biomejs/biome` | 2.6.12 (A.1: 2.5.15) | moved 2026-12-22 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
+| `@biomejs/biome` | 2.6.12 (A.1: 2.5.15) | moved 2026-12-24 | the formatter and linter; `@keelwerk/biome-config` peers on this one exact version |
 | `knip` | 6.57.0 | moved 2026-12-22 | unused files, exports and dependencies (section 23.12) |
 | `@opentelemetry/sdk-trace`, `sdk-metrics`, `resources`, `context-async-hooks` | 3.2.0 | moved 2026-12-22 | tracing and metrics (section 11) |
 | `@opentelemetry/exporter-trace-otlp-http`, `exporter-metrics-otlp-http` | 0.303.0 | moved 2026-12-22 | the OTLP exporters |

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { context, entityAction, rule } from '../../test/authorization/fixtures.ts';
 import { post } from '../../test/authorization/post-fixture.ts';
+import type { FieldKind } from '../storage/field-kind.ts';
 import type { CaslRule } from './casl-rule.ts';
 import { compilePlan } from './compile-plan.ts';
 import { evaluateGate } from './evaluate-gate.ts';
@@ -213,5 +214,47 @@ describe('the client export stays within the gate and the plans (section 8.7)', 
       expect(order(5)?.conditions).toEqual({ score: { [`$${op}`]: 5, $ne: null } });
       expect(order('9.50')).toMatchObject({ serverOnly: true });
     }
+  });
+
+  test("a comparison with a field whose wire text is another is the server's", () => {
+    const id = '0193e4a0-0000-7000-8000-000000000001';
+    const day = Temporal.PlainDate.from('2026-12-24');
+    const at = Temporal.Instant.from('2026-12-24T10:00:00Z');
+    const cases: readonly (readonly [string, FieldKind | undefined, unknown, unknown])[] = [
+      ['id', undefined, id, undefined],
+      ['ownerId', 'ref', id, undefined],
+      ['price', 'decimal', '9.5', undefined],
+      ['bytes', 'binary', new Uint8Array([1, 2]), undefined],
+      ['at', 'instant', at, undefined],
+      ['at', undefined, at, undefined],
+      ['day', 'date', day, undefined],
+      ['wide', 'integer', 5n, undefined],
+      ['count', 'integer', 5, 5],
+      ['status', 'enum', 'open', 'open'],
+      ['owner', 'subject', 'u1', 'u1'],
+      ['done', 'boolean', false, false],
+    ];
+    const written = (field: string, kind: FieldKind | undefined, where: unknown) =>
+      exportCaslRules({
+        rules: [rule({ ...base, effect: 'deny', where: () => ({ [field]: where }) })],
+        principal: user.principal,
+        scope: user.scope,
+        fieldKind: () => kind,
+      })[0];
+    const server = expect.objectContaining({ serverOnly: true });
+    for (const [field, kind, value, plain] of cases) {
+      const forms = [
+        [{ eq: value }, plain],
+        [{ ne: value }, { $ne: plain }],
+        [{ in: [value] }, { $in: [plain] }],
+        [{ nin: [value] }, { $nin: [plain] }],
+      ];
+      for (const [where, form] of forms)
+        expect(written(field, kind, where)).toEqual(
+          plain === undefined ? server : expect.objectContaining({ conditions: { [field]: form } }),
+        );
+    }
+    expect(written('days', 'set', { contains: day })).toEqual(server);
+    expect(written('tags', 'set', { contains: 'a' })?.conditions).toEqual({ tags: 'a' });
   });
 });
