@@ -4,7 +4,7 @@
 
 A rule that names a relation to other rows is exported to a client with the ids of the rows it reaches, up to a cap.
 
-<!-- src: packages/core/src/runtime/relation-reach.ts:29-34, packages/core/src/runtime/answer-me.ts:28-34, packages/core/src/runtime/reach-cap.ts:1-2 -->
+<!-- src: packages/core/src/runtime/relation-reach.ts:29-34, packages/core/src/runtime/answer-me.ts:27-33, packages/core/src/runtime/reach-cap.ts:1-2 -->
 
 Reached from: [Rebuild a scope](rebuild-a-scope.md), [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -44,7 +44,7 @@ flowchart TD
 | E1 | `continues` | The read succeeds and holds at most 1000 ids. | No HTTP answer. The ids as strings; `core.me` writes the rule with them. | [relation-reach.test.ts](../../packages/core/src/runtime/relation-reach.test.ts): "answers the ids of the rows it admits"; [answer-me.test.ts](../../packages/core/src/runtime/answer-me.test.ts): "a quantifier is written as the ids the relation reaches" |
 | E2 | `continues` | The entity or scope is unknown, the read fails, or more than 1000 ids match. | No HTTP answer. `undefined`; `core.me` exports the rule as `serverOnly`. | [relation-reach.test.ts](../../packages/core/src/runtime/relation-reach.test.ts): "answers undefined above the cap, for an unknown entity and for an unreadable set"; [answer-me.test.ts](../../packages/core/src/runtime/answer-me.test.ts): "a set the reach leaves open, or no reach at all, is serverOnly" |
 
-<!-- src: packages/core/src/runtime/relation-reach.ts:40-61, packages/core/src/runtime/answer-me.ts:47-85, packages/core/src/runtime/relation-reach.test.ts:38, packages/core/src/runtime/relation-reach.test.ts:43, packages/core/src/runtime/answer-me.test.ts:23, packages/core/src/runtime/answer-me.test.ts:35 -->
+<!-- src: packages/core/src/runtime/relation-reach.ts:40-61, packages/core/src/runtime/answer-me.ts:48-86, packages/core/src/runtime/relation-reach.test.ts:38, packages/core/src/runtime/relation-reach.test.ts:43, packages/core/src/runtime/answer-me.test.ts:24, packages/core/src/runtime/answer-me.test.ts:36 -->
 
 ## Steps
 

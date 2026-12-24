@@ -1,5 +1,7 @@
 import { checkItem } from '../authorization/check-item.ts';
+import { fieldComparison } from '../authorization/field-comparison.ts';
 import { forbiddenError } from '../authorization/forbidden-error.ts';
+import { plainRowMatcher } from '../authorization/plain-row-matcher.ts';
 import { configStartRow } from '../dsl/config-start-row.ts';
 import { errors } from '../errors/errors.ts';
 import { configView } from '../model/config-view.ts';
@@ -29,7 +31,10 @@ export const configGet: GeneratedRead = async (input) => {
       where: { op: 'eq', field: 'id', value: scope.tenantId },
       page: { first: 1 },
     });
-    const verdict = checkItem(plan, { pre: found.rows[0] ?? configStartRow(scope.tenantId) });
+    const verdict = checkItem(plan, {
+      pre: found.rows[0] ?? configStartRow(scope.tenantId),
+      matchers: { pre: plainRowMatcher(fieldComparison(entry.descriptor)) },
+    });
     if (!verdict.allowed) {
       throw forbiddenError({
         rules: verdict.rules,

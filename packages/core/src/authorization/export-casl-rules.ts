@@ -1,10 +1,9 @@
 import type { PrincipalContext } from '../contexts/principal-context.ts';
 import { ownedPrincipal } from '../principals/owned-principal.ts';
 import type { Principal } from '../principals/principal.ts';
-import type { FieldKind } from '../storage/field-kind.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { CaslRule } from './casl-rule.ts';
-import type { RelationNode } from './condition-to-mongo.ts';
+import type { ExportKind, RelationNode } from './condition-to-mongo.ts';
 import { conditionToMongo } from './condition-to-mongo.ts';
 import { isAlways } from './is-always.ts';
 import { isNever } from './is-never.ts';
@@ -104,8 +103,11 @@ export interface ExportCaslRulesInput {
    * `undefined` when that set is unbounded. Without it every rule with a quantifier is `serverOnly`.
    */
   readonly reach?: (entity: string, node: RelationNode) => readonly string[] | undefined;
-  /** The kind of a field of an entity: `contains` and the form of an operand depend on it. */
-  readonly fieldKind?: (entity: string, field: string) => FieldKind | undefined;
+  /**
+   * The kind of a field of an entity, `personal` for a personal field: `contains` and the form of an
+   * operand depend on it.
+   */
+  readonly fieldKind?: (entity: string, field: string) => ExportKind | undefined;
 }
 
 /**

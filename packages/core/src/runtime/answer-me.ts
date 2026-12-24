@@ -1,10 +1,9 @@
-import type { RelationNode } from '../authorization/condition-to-mongo.ts';
+import type { ExportKind, RelationNode } from '../authorization/condition-to-mongo.ts';
 import { exportCaslRules } from '../authorization/export-casl-rules.ts';
 import { normalizeRule } from '../authorization/normalize-rule.ts';
 import type { MeDocument } from '../core-module/me-document.ts';
 import type { Principal } from '../principals/principal.ts';
 import type { Registry } from '../registry/registry.ts';
-import type { FieldKind } from '../storage/field-kind.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { RelationReach } from './relation-reach.ts';
 
@@ -42,8 +41,10 @@ export async function answerMe(
   const rules = [...registry.rules.values()]
     .filter((rule) => rule.disabled !== true)
     .map(normalizeRule);
-  const fieldKind = (entity: string, field: string): FieldKind | undefined =>
-    registry.entities?.get(entity)?.descriptor.fields[field]?.kind;
+  const fieldKind = (entity: string, name: string): ExportKind | undefined => {
+    const field = registry.entities?.get(entity)?.descriptor.fields[name];
+    return field === undefined || field.personal === false ? field?.kind : 'personal';
+  };
   const asked = new Map<string, { entity: string; node: RelationNode }>();
   if (reach !== undefined) {
     exportCaslRules({

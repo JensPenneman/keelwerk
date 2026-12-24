@@ -4069,7 +4069,9 @@ writes of the entity is judged by what happened to it.
     Against a number the export adds that the field has a value;
   - a rule whose `where` compares (`eq`, `ne`, `in`, `nin`, `contains` on a set or a list) a field
     whose wire text is not the value the rule holds: an `id`, a reference, a decimal, an instant, a
-    date, bytes or a wide integer.
+    date, bytes or a wide integer;
+  - a rule whose `where` compares a personal field in any way but `isNull`: the server compares it
+    by the field's normaliser.
 
   A rule whose `where` is no row for the caller is left out. A module-level rule is decided by its
   `when`; its `where` and `check` are not run. An action named by its reference goes by its name. A

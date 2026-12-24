@@ -17,8 +17,11 @@ function allOf(parts: readonly (Mongo | undefined)[]): Mongo[] | undefined {
   return done;
 }
 
-/** The kinds whose value a client's row carries as a rule writes it; every other kind has a wire text of its own. */
-const plainKinds: ReadonlySet<FieldKind | undefined> = new Set([
+/**
+ * The kinds whose value a client's row carries as a rule writes it; every other kind has a wire text of
+ * its own. A `personal` field is not among them: it compares by its normaliser, which a client lacks.
+ */
+const plainKinds: ReadonlySet<ExportKind | undefined> = new Set([
   undefined,
   'string',
   'text',
@@ -26,6 +29,7 @@ const plainKinds: ReadonlySet<FieldKind | undefined> = new Set([
   'subject',
   'timeZone',
   'integer',
+  'serial',
   'float',
   'boolean',
   'list',
@@ -48,8 +52,11 @@ export type RelationNode = Extract<Condition, { readonly relation: string }>;
 /** The ids of the rows of the rule's entity that meet a relation quantifier; `undefined` when that set is unbounded. */
 export type RelationReach = (node: RelationNode) => readonly string[] | undefined;
 
-/** The kind of a field of the rule's entity; `undefined` when it is unknown or a path through a relation. */
-export type FieldKindOf = (field: string) => FieldKind | undefined;
+/** What the export reads of a field: its kind, or `personal` for a personal field of any kind. */
+export type ExportKind = FieldKind | 'personal';
+
+/** What the export reads of a field of the rule's entity; `undefined` when it is unknown or a path through a relation. */
+export type FieldKindOf = (field: string) => ExportKind | undefined;
 
 /**
  * The mongo-style form of a condition for CASL's matcher (section 8.7). A relation quantifier
@@ -58,8 +65,8 @@ export type FieldKindOf = (field: string) => FieldKind | undefined;
  * string field with a string operand; every other use is left to the server. `lt`, `lte`, `gt` and `gte`
  * are written for a number, beside a test that the field has a value; every other operand is left to
  * the server, whose order of stored values the wire text does not keep. An operand is written only
- * where a client's row carries the value in the same form (`readsAlike`); without `kindOf` a text
- * operand is written as it is. `undefined` means the condition cannot be written without data the
+ * where a client's row carries the value in the same form (`readsAlike`), so none on a personal
+ * field; without `kindOf` a text operand is written as it is. `undefined` means the condition cannot be written without data the
  * client lacks, so the rule is exported `serverOnly`.
  */
 export function conditionToMongo(
@@ -82,7 +89,8 @@ export function conditionToMongo(
     case 'lte':
     case 'gt':
     case 'gte':
-      return typeof condition.value === 'number'
+      return typeof condition.value === 'number' &&
+        readsAlike(condition.field, condition.value, kindOf)
         ? { [condition.field]: { [`$${condition.op}`]: condition.value, $ne: null } }
         : undefined;
     case 'contains': {
@@ -98,7 +106,8 @@ export function conditionToMongo(
       return undefined;
     }
     case 'startsWith':
-      return typeof condition.value === 'string'
+      return typeof condition.value === 'string' &&
+        readsAlike(condition.field, condition.value, kindOf)
         ? { [condition.field]: { $regex: `^${escaped(condition.value)}` } }
         : undefined;
     case 'isNull':

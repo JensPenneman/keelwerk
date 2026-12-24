@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { ruleEntry } from '../../test/authorization/fixtures.ts';
+import { entityDescriptor, fieldDescriptor, ruleEntry } from '../../test/authorization/fixtures.ts';
 import { runtimeOperator } from '../principals/runtime-operator.ts';
+import type { EntityEntry } from '../registry/entity-entry.ts';
 import { answerMe } from './answer-me.ts';
 
 const principal = { ...runtimeOperator, id: 'ops' };
@@ -51,5 +52,24 @@ describe('core.me and the rules it writes (section 8.7)', () => {
     expect(JSON.parse(JSON.stringify(me.rules))).toEqual([
       expect.objectContaining({ inverted: true, serverOnly: true }),
     ]);
+  });
+
+  test('a rule over a personal field is serverOnly, one over a serial carries its number', async () => {
+    const descriptor = entityDescriptor('doc.post', {
+      mail: fieldDescriptor('string', { personal: ['eq'] }),
+      no: fieldDescriptor('serial'),
+    });
+    const deny = (id: string, where: Record<string, unknown>) =>
+      ruleEntry({ id, effect: 'deny', entity: 'doc.post', where: () => where, reason: 'Closed.' });
+    const rules = [deny('doc.a', { mail: 'closed@acme.example' }), deny('doc.b', { no: 1 })];
+    const me = await answerMe(principal, scope, {
+      rules: new Map(rules.map((one) => [one.id, one])),
+      entities: new Map([['doc.post', { descriptor } as EntityEntry]]),
+    });
+    expect(me.rules).toEqual([
+      expect.objectContaining({ serverOnly: true }),
+      expect.objectContaining({ conditions: { no: 1 } }),
+    ]);
+    expect(me.rules[0]).not.toHaveProperty('conditions');
   });
 });

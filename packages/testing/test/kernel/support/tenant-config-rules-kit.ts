@@ -48,6 +48,8 @@ type Booted = Awaited<ReturnType<typeof bootRules>>;
 const codeOf = (outcome: Awaited<ReturnType<Booted['call']>>) =>
   outcome.ok ? 'ok' : outcome.error.code;
 
+type Ctx = { readonly scope: { readonly tenantId: string } };
+
 const shut = { effect: 'deny', actions: ['set'], reason: 'Not now.' };
 const refused = 'core.forbidden';
 
@@ -311,5 +313,10 @@ export const getCases: readonly (readonly [
       write: { ...open, actions: ['set'] },
     },
     ['ok', refused],
+  ],
+  [
+    'an allow whose where names the id in upper case',
+    { open: { ...open, where: (ctx: Ctx) => ({ id: ctx.scope.tenantId.toUpperCase() }) } },
+    ['ok', 'ok'],
   ],
 ];

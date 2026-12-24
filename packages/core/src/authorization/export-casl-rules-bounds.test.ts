@@ -230,6 +230,7 @@ describe('the client export stays within the gate and the plans (section 8.7)', 
       ['day', 'date', day, undefined],
       ['wide', 'integer', 5n, undefined],
       ['count', 'integer', 5, 5],
+      ['no', 'serial', 5, 5],
       ['status', 'enum', 'open', 'open'],
       ['owner', 'subject', 'u1', 'u1'],
       ['done', 'boolean', false, false],
@@ -256,5 +257,29 @@ describe('the client export stays within the gate and the plans (section 8.7)', 
     }
     expect(written('days', 'set', { contains: day })).toEqual(server);
     expect(written('tags', 'set', { contains: 'a' })?.conditions).toEqual({ tags: 'a' });
+  });
+
+  test("a comparison on a personal field is the server's, a test for a value is written", () => {
+    const written = (where: unknown) =>
+      exportCaslRules({
+        rules: [rule({ ...base, effect: 'deny', where: () => ({ mail: where }) })],
+        principal: user.principal,
+        scope: user.scope,
+        fieldKind: () => 'personal',
+      })[0];
+    for (const where of [
+      { eq: 'a' },
+      { ne: 'a' },
+      { in: ['a'] },
+      { nin: ['a'] },
+      { contains: 'a' },
+      { startsWith: 'a' },
+      { lt: 5 },
+      { gte: 5 },
+    ]) {
+      expect(written(where)).toMatchObject({ serverOnly: true });
+      expect(written(where)).not.toHaveProperty('conditions');
+    }
+    expect(written({ isNull: true })?.conditions).toEqual({ mail: null });
   });
 });
