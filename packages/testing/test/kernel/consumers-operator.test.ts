@@ -50,16 +50,22 @@ describe.each(['memory', 'pglite'] as const)(
     });
     let count = 0;
 
-    /** Fails the consumer, adds a book and waits for the consumer to park its stream. */
-    async function park() {
+    /**
+     * Fails the consumer, adds a book, waits for the consumer to park its stream and answers that
+     * stream's row, whatever streams earlier cases left parked.
+     */
+    async function park(): Promise<Parked> {
       const runtime = await started;
       failing = true;
       count += 1;
+      const before = new Set((await listed()).parked.map((row) => row.streamId));
       await createLocalClient(runtime, { principal: testPrincipal('ada') })
         .as({ tenant: 'acme' })
         .invoke('library.addBook', { title: `Book ${count}`, isbn: `isbn-${count}` });
       await worker.settled();
-      return listed();
+      const fresh = (await listed()).parked.filter((row) => !before.has(row.streamId));
+      expect(fresh).toHaveLength(1);
+      return fresh[0] as Parked;
     }
 
     async function listed() {
@@ -80,13 +86,13 @@ describe.each(['memory', 'pglite'] as const)(
     });
 
     test('core.consumerList lists the lease of the running consumer and the stream it parked, with the error code', async () => {
-      const answered = await park();
+      const parked = await park();
+      const answered = await listed();
       expect(answered.items.length).toBeGreaterThan(0);
       expect(answered.items.every((item) => item.leaseOwner !== '')).toBe(true);
       expect(answered.items.every((item) => item.consumer === consumer)).toBe(true);
       expect(answered.items.map((item) => item.namespace)).toContain((await started).namespace.id);
-      expect(answered.parked).toHaveLength(1);
-      expect(answered.parked[0]).toMatchObject({
+      expect(parked).toMatchObject({
         consumer,
         scopeId: (await started).tenants.acme.id,
         attempts: 1,
@@ -96,14 +102,14 @@ describe.each(['memory', 'pglite'] as const)(
 
     test('a user and a tenant operator are refused for both actions, and the stream stays parked', async () => {
       const { invoker, tenants } = await started;
-      const before = await park();
-      const [parked] = before.parked;
+      const parked = await park();
+      const before = await listed();
       const user = testCarrier(tenants.acme, { subject: 'bea', roles: [], claims: {} });
       const tenantOperator = testCarrier(tenants.acme, testOperator('olive'));
       for (const carrier of [user, tenantOperator]) {
         for (const [action, input] of [
           ['core.consumerList', {}],
-          ['core.unparkStream', reference(parked as Parked)],
+          ['core.unparkStream', reference(parked)],
         ] as const) {
           expect(await call(invoker, carrier, action, input)).toMatchObject({
             ok: false,
@@ -116,10 +122,10 @@ describe.each(['memory', 'pglite'] as const)(
 
     test('core.unparkStream for a consumer this process does not run is not_found', async () => {
       const { invoker } = await started;
-      const [parked] = (await park()).parked;
+      const parked = await park();
       expect(
         await call(invoker, local, 'core.unparkStream', {
-          ...reference(parked as Parked),
+          ...reference(parked),
           consumer: 'test.other',
         }),
       ).toMatchObject({ ok: false, error: { kind: 'not_found', code: 'core.not_found' } });
@@ -127,8 +133,7 @@ describe.each(['memory', 'pglite'] as const)(
 
     test('core.unparkStream replays the stream, answers the position it was parked at, and a second call answers null', async () => {
       const { invoker } = await started;
-      const { parked } = await park();
-      const [first] = parked as [Parked, ...Parked[]];
+      const first = await park();
       failing = false;
       const input = reference(first);
       expect(await call(invoker, local, 'core.unparkStream', input)).toMatchObject({
@@ -145,7 +150,7 @@ describe.each(['memory', 'pglite'] as const)(
 
     test('a second call with the same command id answers the first answer and replays nothing', async () => {
       const { invoker } = await started;
-      const first = (await park()).parked.at(-1) as Parked;
+      const first = await park();
       failing = false;
       const input = reference(first);
       const answered = await callWithId(invoker, 'core.unparkStream', input, firstCommandId);
