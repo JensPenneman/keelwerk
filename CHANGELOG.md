@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.10.0](https://github.com/JensPenneman/keelwerk/compare/v0.9.0...v0.10.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** a client of core.me finds more entries with serverOnly and asks the server about the actions they name. This concerns rules that compare a set or a list, rules that name a secret field, a wide integer or a path into another value, and, for a caller on an older API version, rules that name a field a later version changed. The action names of a rule over a selector carry no module or entity. The same holds for a rule that compares with a number that is NaN or infinite and for an allow whose entry would carry an empty field list. The entry of a rule over a module carries no read, so a client asks about a module's own query by its name.
+* **core:** a rule over a read whose when reads the call's input selects and masks the rows of that read. A deny takes its rows out of the page and out of the total, and an allow shows the rows it admits. Look at the rules whose when reads the input and whose actions cover get, query, watch, changes, a custom query, read or every action. A client that names another input between two reads by a state token asks for a full read. A client of core.me finds serverOnly on a rule whose when reads the input through a default value or a rest parameter, or answers otherwise with an input, and asks the server about the actions the rule names.
+* **core:** an app that fills core.principalResolvers with a resolver of its own declares on every entity whose rows are its principals the member principal with the resolver's id, or rows null on the resolver when its principals stand for no row. Without either the app does not compose (principalEntityMissing); a fill made with defineFill is looked at when it runs, so there the app starts and every request answers internal with a message that names both declarations. An entity left out goes unreported when another one names the resolver, and an erasure keeps what its principals recorded. An erasure purges by the ids of the owned rows of declared entities. A command that creates a row of a declared entity takes the id from ctx.newId or leaves it out, or runs as an operator; any other id ends the call with core.request_not_allowed.
+* **core:** a call ends with core.internal when a rule it meets compares a decimal field of its own entity with a value that is no plain decimal, such as 1e3, a text with spaces around it, an empty text or a number. Give the rule a text of digits with an optional sign and one optional point, and convert a value that comes from a claim or from a setting before where or check returns it.
+* **core:** eq, ne, in and nin on a personal decimal field answer by the decimal's value in the database. An allow whose value is 10 admits the rows that hold 10.00, and a deny with that value takes them out of a page and out of its total. Write the value of such a rule as you mean it, with any number of trailing zeros. A row takes its tag when it is written. Write a row again when a handler stored its decimal with fewer or more digits than the field's scale, or when the scale of the field was changed after the row was written. Until such a row is written again, a unique field does not see it either.
+
+### Bug Fixes
+
+* **core:** compare a decimal field of a rule with plain decimals ([a9f9029](https://github.com/JensPenneman/keelwerk/commit/a9f902907ce82e96980a5ff1b67fd3f02131c2bb))
+* **core:** find a personal decimal by its value ([efaa179](https://github.com/JensPenneman/keelwerk/commit/efaa1799321c5501536b5cea648aa43074af05a4))
+* **core:** mark more client rules as the server's to judge ([366faf2](https://github.com/JensPenneman/keelwerk/commit/366faf25b02d337f8830cdaf7044d94265538ae8))
+* **core:** plan the rows of a read with the input of its call ([5132221](https://github.com/JensPenneman/keelwerk/commit/5132221ccf56be3a16d021bf0579bc9d3717e00f))
+* **core:** purge the principals of a subject by the rows that declare them ([89996d4](https://github.com/JensPenneman/keelwerk/commit/89996d4593aee761475e3ed48f0f6fbd8eb9fe9f))
+
+
+### Performance Improvements
+
+* **core:** prepare the operands of a rule once per matcher ([c03c98c](https://github.com/JensPenneman/keelwerk/commit/c03c98c998527468c1f2653bf5713a043d3ef104))
+
 ## [0.9.0](https://github.com/JensPenneman/keelwerk/compare/v0.8.0...v0.9.0) (2026-12-24)
 
 
