@@ -4,13 +4,13 @@
 
 An erasure destroys the keys of a data subject, erases the streams that hold the subject's values, purges the principals and effects, and completes the receipt.
 
-<!-- src: packages/core/src/subjects/erasure-step.ts:1-17, packages/events/src/erasure/run-erasure.ts:62-84 -->
+<!-- src: packages/core/src/subjects/erasure-step.ts:1-17, packages/events/src/erasure/run-erasure.ts:63-85 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
 An erasure runs in steps, and each step is idempotent: the record stays in the ledger, so a crash after any step is repaired by running the record again. The steps are named by `ErasureStep`: `ledger`, `reach`, `shred`, `tombstones`, `streams`, `principals`, `flags`, `receipt` and `completed`. The runner is `runErasure` of the events package; the core holds the parts it calls.
 
-<!-- src: packages/core/src/subjects/erasure-step.ts:8-17, packages/events/src/erasure/run-erasure.ts:62-84 -->
+<!-- src: packages/core/src/subjects/erasure-step.ts:8-17, packages/events/src/erasure/run-erasure.ts:63-85 -->
 
 ## Diagram
 
@@ -61,7 +61,7 @@ Links in the diagram: [Start an erasure](start-an-erasure.md), [Reach an erasure
 |---|---|---|---|---|
 | E1 | `succeeded` | Every step has committed and the receipt is complete. | No HTTP answer is sent. The receipt of the erasure command reads `completed` with the number of erased streams. | [complete-erasure-receipt.test.ts](../../packages/core/src/subjects/complete-erasure-receipt.test.ts): "completing moves the expiry to the completion plus the action window" |
 
-<!-- src: packages/events/src/erasure/run-erasure.ts:379-385, packages/core/src/subjects/complete-erasure-receipt.ts:66-71, packages/core/src/subjects/complete-erasure-receipt.test.ts:82 -->
+<!-- src: packages/events/src/erasure/run-erasure.ts:382-388, packages/core/src/subjects/complete-erasure-receipt.ts:66-71, packages/core/src/subjects/complete-erasure-receipt.test.ts:82 -->
 
 ## Steps
 
@@ -71,11 +71,11 @@ Links in the diagram: [Start an erasure](start-an-erasure.md), [Reach an erasure
 - **S4** Each stream the subject holds, found by its references and by the rows it owns, is erased in a writing unit of its own (`streams`).
 - **S5** An effect that names the subject is settled and its secret keys are destroyed.
 - **S6** A stream gets an `erased` event; its value keys are destroyed if the subject owns it.
-- **S7** Receipts, jobs, tickets, keys and rate buckets of the principals are purged (`principals`).
+- **S7** Receipts, jobs, tickets, keys and rate buckets of the principals are purged (`principals`): of the subject, and of its rows whose entity names a principal resolver.
 - **S8** The subject is removed from the principals of flag rules (`flags`).
 - **S9** The receipt of the erasure command is completed (`receipt`), and a completion record follows in the control ledger (`completed`).
 
-<!-- src: packages/events/src/erasure/run-erasure.ts:152-165, packages/events/src/erasure/run-erasure.ts:203-204, packages/events/src/erasure/run-erasure.ts:206-215, packages/events/src/erasure/run-erasure.ts:236-279, packages/events/src/erasure/run-erasure.ts:362-370, packages/events/src/erasure/run-erasure.ts:379-380, packages/events/src/erasure/run-erasure.ts:382-406 -->
+<!-- src: packages/events/src/erasure/run-erasure.ts:153-166, packages/events/src/erasure/run-erasure.ts:204-205, packages/events/src/erasure/run-erasure.ts:207-216, packages/events/src/erasure/run-erasure.ts:237-280, packages/events/src/erasure/run-erasure.ts:365-373, packages/events/src/erasure/run-erasure.ts:382-383, packages/events/src/erasure/run-erasure.ts:385-409 -->
 
 ## Settings and limits
 

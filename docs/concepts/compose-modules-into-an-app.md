@@ -60,7 +60,7 @@ Links in the diagram: [Build the registry](build-the-registry.md).
 - An extension point with fewer fillers than it needs (its `min`, else one for a `single` point without a default) is the warning `emptyExtensionPoints` here. [Start and stop the runtime](start-and-stop-the-runtime.md) refuses it as an error.
 - Each check has a sound twin: an app of the same shape without the fault, which raises no problem of that name. See [compose-twins.test.ts](../../packages/core/src/registry/compose-twins.test.ts).
 
-<!-- src: packages/core/src/dsl/define-app.ts:76-97, packages/core/src/registry/build-registry.ts:58-67, packages/core/src/registry/build-registry.ts:108-133, packages/core/src/registry/select-modules.ts:10-11, packages/core/src/registry/compose-app.ts:12-19, packages/core/src/registry/compose-twins.test.ts:15-17, packages/core/src/registry/m2-compose-checks.ts:62-63, packages/core/src/dsl/define-app.ts:87-96, packages/core/src/registry/check-contract-providers.ts:12-33, packages/core/src/registry/check-own-module-rule-ids.ts:11-25, packages/core/src/registry/bind-extension-fills.ts:95 -->
+<!-- src: packages/core/src/dsl/define-app.ts:76-97, packages/core/src/registry/build-registry.ts:58-67, packages/core/src/registry/build-registry.ts:108-133, packages/core/src/registry/select-modules.ts:10-11, packages/core/src/registry/compose-app.ts:12-19, packages/core/src/registry/compose-twins.test.ts:15-17, packages/core/src/registry/m2-compose-checks.ts:64-65, packages/core/src/dsl/define-app.ts:87-96, packages/core/src/registry/check-contract-providers.ts:12-33, packages/core/src/registry/check-own-module-rule-ids.ts:11-25, packages/core/src/registry/bind-extension-fills.ts:95 -->
 
 ## Settings and limits
 

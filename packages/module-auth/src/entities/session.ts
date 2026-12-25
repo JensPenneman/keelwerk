@@ -3,6 +3,7 @@ import { defineEntity, type EntityType, field } from '@keelwerk/core';
 const sessionDef = defineEntity({
   prefix: 'sess',
   dataSubject: 'subject',
+  principal: 'auth.session',
   fields: {
     subject: field.subject().index(),
     credentialId: field.ref.own('credential'),

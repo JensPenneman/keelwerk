@@ -56,7 +56,7 @@ API keys for people: a signed-in person issues keys that act as them, with read 
 | -------------- | --------- | ------- | ------------ | --------------- | -------------------------------------------------------------------------------- |
 | `api-keys.key` | `akey`    | `state` | `subject`    | `api_keys__key` | Owner, public id, verifier, label, scopes, expiry, pin, last use and revocation. |
 
-<!-- src: packages/module-api-keys/src/entities/key.ts:3-7, packages/module-api-keys/migrations/own/0001-initial.ts:185-187 -->
+<!-- src: packages/module-api-keys/src/entities/key.ts:3-8, packages/module-api-keys/migrations/own/0001-initial.ts:185-187 -->
 
 <!-- table:end -->
 
@@ -77,7 +77,7 @@ API keys for people: a signed-in person issues keys that act as them, with read 
 | `lastUsedAt` | instant         | optional                                    | The last recorded use; written at most once an hour.                                                                                                |
 | `revokedAt`  | instant         | optional                                    | When the key was revoked.                                                                                                                           |
 
-<!-- src: packages/module-api-keys/src/entities/key.ts:6-23, packages/module-api-keys/src/actions/create.ts:24-27, packages/module-api-keys/src/lib/last-use-due.ts:1-12 -->
+<!-- src: packages/module-api-keys/src/entities/key.ts:7-24, packages/module-api-keys/src/actions/create.ts:24-27, packages/module-api-keys/src/lib/last-use-due.ts:1-12 -->
 
 <!-- table:end -->
 

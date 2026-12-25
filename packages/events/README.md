@@ -36,7 +36,7 @@ Runtime workers that read the event log: `consumers()` delivers events to consum
 | `retention`          | `retention`, `RetentionOptions`, `RetentionWorker` | A worker that removes expired receipts, transient records, job history, stream tickets and declared streams, and records a run for each scope it changed. |
 | `version`            | `version`                                          | The package version string.                                                                                                                               |
 
-<!-- src: packages/events/src/index.ts:1-14, packages/events/src/erasure/run-erasure.ts:63-77, packages/events/src/retention/retain-scope.ts:72-88 -->
+<!-- src: packages/events/src/index.ts:1-14, packages/events/src/erasure/run-erasure.ts:64-78, packages/events/src/retention/retain-scope.ts:72-88 -->
 
 ### Commands
 

@@ -74,7 +74,7 @@ Sign-in for people: passwords, sessions and passkeys, with reset links, abuse li
 | `auth.startPasskeySignIn`         | command          | `not set`         | sync    | Answers a ceremony id and options for a passkey sign-in.                         |
 | `auth.whoami`                     | query            | `user`            | sync    | Answers the caller's subject and, with a profile, the display name.              |
 
-<!-- src: packages/module-auth/src/module.generated.ts:82-111, packages/module-auth/src/module.generated.ts:139-141, packages/module-auth/src/actions/revoke-subject.ts:15-18, packages/module-auth/src/actions/extend-session.ts:17-20, packages/module-auth/src/conditional/when-live/actions/session-events.ts:6-20, packages/module-auth/src/entities/credential.ts:3-57, packages/module-auth/src/entities/session.ts:3-23, packages/module-auth/src/entities/reset-token.ts:3-17 -->
+<!-- src: packages/module-auth/src/module.generated.ts:82-111, packages/module-auth/src/module.generated.ts:139-141, packages/module-auth/src/actions/revoke-subject.ts:15-18, packages/module-auth/src/actions/extend-session.ts:17-20, packages/module-auth/src/conditional/when-live/actions/session-events.ts:6-20, packages/module-auth/src/entities/credential.ts:3-57, packages/module-auth/src/entities/session.ts:3-24, packages/module-auth/src/entities/reset-token.ts:3-17 -->
 
 <!-- table:end -->
 
@@ -91,7 +91,7 @@ Sign-in for people: passwords, sessions and passkeys, with reset links, abuse li
 | `auth.resetToken`   | `rtok`    | `state` | `subject`    | `auth__reset_token`   | A one-time password reset token.                                     |
 | `auth.session`      | `sess`    | `state` | `subject`    | `auth__session`       | One opened session of a person.                                      |
 
-<!-- src: packages/module-auth/src/entities/ceremony.ts:3-18, packages/module-auth/src/entities/credential.ts:3-4, packages/module-auth/src/entities/passkey-link.ts:3-12, packages/module-auth/src/entities/relying-party.ts:3-4, packages/module-auth/src/entities/reset-token.ts:3-12, packages/module-auth/src/entities/session.ts:3-18, packages/module-auth/migrations/own/0001-initial.ts:193, packages/module-auth/migrations/own/0001-initial.ts:393, packages/module-auth/migrations/own/0002-reset-token.ts:153, packages/module-auth/migrations/own/0003-passkeys.ts:156, packages/module-auth/migrations/own/0003-passkeys.ts:291, packages/module-auth/migrations/own/0004-passkey-links.ts:145 -->
+<!-- src: packages/module-auth/src/entities/ceremony.ts:3-18, packages/module-auth/src/entities/credential.ts:3-4, packages/module-auth/src/entities/passkey-link.ts:3-12, packages/module-auth/src/entities/relying-party.ts:3-4, packages/module-auth/src/entities/reset-token.ts:3-12, packages/module-auth/src/entities/session.ts:3-19, packages/module-auth/migrations/own/0001-initial.ts:193, packages/module-auth/migrations/own/0001-initial.ts:393, packages/module-auth/migrations/own/0002-reset-token.ts:153, packages/module-auth/migrations/own/0003-passkeys.ts:156, packages/module-auth/migrations/own/0003-passkeys.ts:291, packages/module-auth/migrations/own/0004-passkey-links.ts:145 -->
 
 <!-- table:end -->
 
@@ -214,7 +214,7 @@ Sign-in for people: passwords, sessions and passkeys, with reset links, abuse li
 | `userAgent`         | string                    | optional, up to 512 characters, `personal` | The client that opened the session.            |
 | `address`           | string                    | optional, up to 64 characters, `personal`  | The remote address that opened the session.    |
 
-<!-- src: packages/module-auth/src/entities/session.ts:5-18 -->
+<!-- src: packages/module-auth/src/entities/session.ts:5-19 -->
 
 <!-- table:end -->
 

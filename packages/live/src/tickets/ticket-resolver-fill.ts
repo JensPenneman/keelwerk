@@ -25,6 +25,7 @@ const ticketResolver = defineFill(within(liveBase, liveToCore), 'principalResolv
   {
     id: resolverId,
     describe: () => ticketScheme,
+    rows: null,
     *resolve(carrier, { scope, clock }) {
       const { ticket } = carrier;
       if (ticket === undefined) return null;

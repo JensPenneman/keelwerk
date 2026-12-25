@@ -97,6 +97,12 @@ export interface EntityDefinition<
   readonly invariant?: (row: EntityState<F>) => boolean;
   readonly generated?: G;
   readonly retention?: { readonly suggest: string };
+  /**
+   * The id of the principal resolver whose principals the rows of this entity are (section 8.5): the id
+   * of a row is the id of a principal. Its ids are minted in the command that creates the row, or named
+   * by an operator, and an erasure removes what was recorded under the ids of its owned rows.
+   */
+  readonly principal?: string;
 }
 
 /** An entity value: everything the type model reads, with literal types, and the definition's remaining members. */
@@ -124,6 +130,7 @@ export interface Entity<
   readonly evolve: { readonly [name: string]: (state: never, event: never) => unknown };
   readonly invariant: ((row: never) => boolean) | null;
   readonly retention: { readonly suggest: string } | null;
+  readonly principal?: string;
 }
 
 /**
@@ -153,6 +160,7 @@ export interface AnyEntity {
   readonly evolve: { readonly [name: string]: (state: never, event: never) => unknown };
   readonly invariant: ((row: never) => boolean) | null;
   readonly retention: { readonly suggest: string } | null;
+  readonly principal?: string;
 }
 
 /**
@@ -200,5 +208,6 @@ export function defineEntity<
     evolve: definition.evolve ?? {},
     invariant: definition.invariant ?? null,
     retention: definition.retention ?? null,
+    ...(definition.principal === undefined ? {} : { principal: definition.principal }),
   };
 }

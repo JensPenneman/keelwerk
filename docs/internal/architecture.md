@@ -628,6 +628,7 @@ const credentialDef = defineEntity({
   relations: {},                               // reverse relations are added by contributions, see 6.3
   indexes: [{ fields: ['identifier'], unique: true, where: { kind: 'password', revokedAt: { isNull: true } } }],
   history: 'chain',                            // default; 'state', 'projection' or 'external' (section 6.6)
+  // principal: 'auth.session',               // the rows are principals of this resolver, their ids are minted (section 8.5)
   tenancy: 'tenant',                           // default; 'backend' or 'deployment' for control data; 'invocation' for rows in the scope of the unit that writes them (section 3.1)
   events: {                                    // domain events beyond the generated ones (section 15.1.5)
     revoked: shape({ at: field.instant(), reason: field.string().optional() }),
@@ -1545,6 +1546,7 @@ core's suite (the cases above, and one each for the checks they do not cover):
 | `readRuleFields` | `defineApp` | a rule naming read actions lists a field that is not maskable or not a field of the entity (section 8.1) |
 | `allowWithoutPrincipal`, `publicRuleConflict`, `unknownPrincipalKind` | `defineApp` | an enabled allow names no principal kind and does not say `public: true`; `public: true` stands on a deny or beside a principal list; a principal list is empty or names a kind other than the five (section 8.1) |
 | `whenFailsWithoutInput` | `defineApp` | the `when` of an enabled rule over a selector or over an entity's actions throws when it runs once without an input (section 8.1) |
+| `principalEntityMissing` | `defineApp` | no entity names a filled principal resolver as its `principal`, and the resolver does not say `rows: null` (section 8.5) |
 | `unknownExtensionPoints`, `singleExtensionPointFillers` | `defineApp` | a fill names a point nobody declares, or a `single` point has several fillers (section 5.5) |
 | `unknownScheduleActions`, `unresolvedPartReferences` | `defineApp` | a schedule invokes no own command the app mounts, or a part the app does not mount (section 9.5.6) |
 | `mismatchedScheduleScopes` | `defineApp` | a schedule invokes a command that does not run at the level the schedule ticks at, or an each-tenant schedule invokes a backend command (section 9.5.6) |
@@ -3977,6 +3979,20 @@ rebuilt and frozen at that entry unless the kernel made it, however frozen it lo
 when a ticket's reference is resolved. These rules keep a module from changing who a caller is
 through what it answers or is handed; a module's code runs in the app's process, and they are no
 sandbox against code that attacks the runtime itself.
+
+Amended 2026-12-25: an entity whose rows are principals says so. `principal: '<resolver id>'` on an
+entity (`auth.session`, `api-keys.key`) says that the id of a row is the id of a principal of that
+resolver, so an erasure purges what was recorded under the ids of the owned rows of such an entity
+(section 14.7.5). A resolver whose principals stand for no row, or for the subject alone, says
+`rows: null` (the resolver of stream tickets). Compose refuses a filled resolver with neither
+(`principalEntityMissing`); a fill that is a factory is held to the same rule when the kernel first
+builds it, and answers `internal`. The core's own resolvers are exempt. The id of a new row of such
+an entity is minted in the decision that creates it, by `ctx.newId` in `prepare` or `decide` or by a
+`create` without an id. An id from anywhere else ends the command with `core.request_not_allowed`
+(kind `internal`) and writes nothing. An operator may name the id, to bring rows of another system
+in; such an id must be unique among the principals of all tenants of the backend, because the backend
+scope keeps its records by the id alone. A nested command or a reaction runs as its own principal and
+mints the ids of the rows it creates. The ids of all other rows may come from the caller.
 
 Amended 2026-11-26 (WP-159): an enricher may refuse: an error it throws ends the resolution as that
 error, for a request, the revalidation of a stream or socket and the job whose stored reference is
@@ -6423,6 +6439,7 @@ export interface EntityDescriptor {
   readonly tenancy: 'tenant' | 'backend' | 'deployment' | 'invocation'   // 'invocation': core receipts and effect records, and an entity a module declares with it (amended 2026-11-11, section 3.1)
   readonly shape: ShapeRef                 // the active tracks and their versions; events record its id (section 15.1.9)
   readonly dataSubject: string | null      // 'id', a field, or a path through an immutable reference ('accountId.ownerSubject')
+  readonly principal?: string              // the principal resolver whose principals the rows are (section 8.5); absent for any other entity
   readonly table: string                   // physical name inside the namespace root
   readonly fields: Readonly<Record<string, FieldDescriptor>>
   readonly relations: Readonly<Record<string, RelationDescriptor>>
@@ -8533,7 +8550,7 @@ Added 2026-11-12: rows without a personal member. Rows a subject owns that hold 
 (a session) have no subject reference, so the erasure finds them at erasure time by one lookup per
 entity (`ownedRows`: by `id`, by a data-subject field, or along a path read backwards hop by hop;
 erased and archived rows included), erases them, and purges the receipts, jobs, timers and tickets
-of their ids as principals. `ownsSubject` and the start's check that the subject is known in the
+of the ids of those whose entity names a principal resolver (`principal`, section 8.5). `ownsSubject` and the start's check that the subject is known in the
 tenant (`known`) use the same lookup, so a user with a passkey and no sealed value is erasable. The
 shred step gives the subject a key row before it shreds it (it shreds, creates the row where none
 exists and shreds again, under the subject's lock), so every erased subject keeps a shredded key
@@ -8541,7 +8558,9 @@ row: the durable mark that the subject was erased.
 
 Added 2026-11-12: the purge. Before it completes the receipt, the worker purges, in one tenant unit
 (after step 5, before step 6), the receipts, jobs, timers and stream tickets of the subject and of
-the rows it owns as principals. Of the jobs it removes only the command jobs and timers whose
+the rows it owns whose entity names a principal resolver (section 8.5); the id of any other row may
+be chosen by a caller, so nothing recorded under it is purged. Of a command that wrote in an owned
+row and had no principal, the receipt goes too, whatever the row's entity. Of the jobs it removes only the command jobs and timers whose
 principal is the subject or a row it owns: a job another principal runs is kept, whoever caused
 it. It destroys the value keys of the secret members of the purged jobs, and of the command jobs
 and timers of those principals that stay after the purge (`JobStore.keptForPrincipals`, read after
@@ -8549,7 +8568,7 @@ the purge), in the same unit, after recording a `keyTombstone` for each (section
 only in its closed form (section 15.1.7).
 
 Added 2026-11-27: the purge in the backend scope. A principal whose id is the id of a row the
-erasure erased as the subject's own may have acted in the backend scope of the tenant too, where
+erasure erased as the subject's own, of an entity that names a principal resolver, may have acted in the backend scope of the tenant too, where
 its request records, receipts and jobs are kept under that id. For the id of each such row the
 worker runs the same purge in the tenant's backend scope, in units of its own that follow the
 answers of the rows (the `erased` events of the erasure) and hold no row's lock, and records a

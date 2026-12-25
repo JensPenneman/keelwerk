@@ -4,7 +4,7 @@
 
 A stream ticket presented with a request opens one stream for the principal the ticket was issued to.
 
-<!-- src: packages/live/src/tickets/ticket-resolver-fill.ts:9-23, packages/live/src/tickets/ticket-resolver-fill.ts:24-30, packages/live/src/tickets/ticket-resolver-fill.ts:62 -->
+<!-- src: packages/live/src/tickets/ticket-resolver-fill.ts:9-23, packages/live/src/tickets/ticket-resolver-fill.ts:24-31, packages/live/src/tickets/ticket-resolver-fill.ts:63 -->
 
 Reached from: [Live flows](README.md), [@keelwerk/live](../../README.md), [Resolve the principal of an app call](../../../../docs/concepts/resolve-the-principal-of-an-app-call.md).
 
@@ -57,7 +57,7 @@ flowchart TD
 | E5  | `core.ticket_invalid` | The secret does not verify, the ticket is spent or expired, or it is bound to another endpoint or action. | 401.                                                                              | [ticket-resolver.test.ts](../../test/tickets/ticket-resolver.test.ts): "opens once"; [issue-ticket.test.ts](../../test/tickets/issue-ticket.test.ts): "a ticket 59.999 s old opens and one exactly 60 s old is core.ticket_invalid"                        |
 | E6  | `continues`           | Every check passes.                                                                                       | No answer yet: the call goes on as the stored principal, and the ticket is spent. | [ticket-resolver.test.ts](../../test/tickets/ticket-resolver.test.ts): "opens once"; [ticket-resolver.test.ts](../../test/tickets/ticket-resolver.test.ts): "two requests that present one ticket at once open one session and one is core.ticket_invalid" |
 
-<!-- src: packages/live/src/tickets/ticket-resolver-fill.ts:30-46, packages/live/src/tickets/ticket-resolver-fill.ts:62, packages/live/src/tickets/ticket-invalid.ts:6, packages/live/src/tickets/ticket-prefix.ts:2, packages/live/test/tickets/issue-ticket.test.ts:208, packages/live/test/tickets/issue-ticket.test.ts:288, packages/live/test/tickets/ticket-resolver.test.ts:28, packages/live/test/tickets/ticket-resolver.test.ts:46, packages/live/test/tickets/ticket-resolver.test.ts:67 -->
+<!-- src: packages/live/src/tickets/ticket-resolver-fill.ts:31-47, packages/live/src/tickets/ticket-resolver-fill.ts:63, packages/live/src/tickets/ticket-invalid.ts:6, packages/live/src/tickets/ticket-prefix.ts:2, packages/live/test/tickets/issue-ticket.test.ts:208, packages/live/test/tickets/issue-ticket.test.ts:288, packages/live/test/tickets/ticket-resolver.test.ts:28, packages/live/test/tickets/ticket-resolver.test.ts:46, packages/live/test/tickets/ticket-resolver.test.ts:67 -->
 
 ## Steps
 
@@ -68,7 +68,7 @@ flowchart TD
 - **S5** A ticket is refused when its secret does not verify, its `usedAt` is set, its expiry is not after now, or, unless the ticket is spend-only, its endpoint or its action differs from the stored row.
 - **S6** The principal is anonymous at the ticket's scope, and the redemption names the stored row and its principal reference; the kernel spends the ticket and resolves the stored reference.
 
-<!-- src: packages/live/src/tickets/ticket-resolver-fill.ts:30-46, packages/live/src/tickets/ticket-resolver-fill.ts:48-62, packages/live/src/tickets/ticket-prefix.ts:2, packages/live/src/tickets/stream-ticket.ts:20 -->
+<!-- src: packages/live/src/tickets/ticket-resolver-fill.ts:31-47, packages/live/src/tickets/ticket-resolver-fill.ts:49-63, packages/live/src/tickets/ticket-prefix.ts:2, packages/live/src/tickets/stream-ticket.ts:20 -->
 
 ## Settings and limits
 

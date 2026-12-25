@@ -4,7 +4,7 @@
 
 When an app is defined, keelwerk validates the version changes its API versions adopt, so a version never names a change that cannot be applied.
 
-<!-- src: packages/core/src/registry/check-version-changes.ts:53-102, packages/core/src/registry/m2-compose-checks.ts:42 -->
+<!-- src: packages/core/src/registry/check-version-changes.ts:53-102, packages/core/src/registry/m2-compose-checks.ts:43 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Define the API versions of an app](define-the-api-versions-of-an-app.md), [Compose modules into an app](compose-modules-into-an-app.md).
 

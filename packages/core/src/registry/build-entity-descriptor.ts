@@ -173,6 +173,7 @@ export function buildEntityDescriptor(input: EntityBuildInput): BuiltEntity {
     tenancy: input.entity.tenancy,
     shape: { id: sha256(canonicalizeJson({ entity: ref, tracks })), tracks },
     dataSubject: input.entity.dataSubject,
+    ...(input.entity.principal === undefined ? {} : { principal: input.entity.principal }),
     table: physicalTableName(input.module, input.name),
     fields,
     relations,

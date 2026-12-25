@@ -2769,3 +2769,10 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      ADR 0005 item 3. Status:
      decided by the lead 2026-12-24. Applied in: sections 4.4, 4.7 (problems table), 7.3, 8.1, 8.2,
      8.4, 8.5, 8.6, 8.7, 14.3.4 and 15.1.7.
+500. **Rows that are principals** (sections 8.5 and 14.7.5). An entity whose rows are principals
+     names the resolver (`principal: '<resolver id>'`), and a resolver whose principals stand for no
+     row says `rows: null`; one of the two is required (`principalEntityMissing`). An erasure purges
+     by the ids of the owned rows of such entities only, and the id of a new row of one is minted in
+     the decision that creates it or named by an operator. The ids of all other rows stay the
+     caller's to choose. Status: decided by the lead 2026-12-23. Applied in: sections 4.2, 4.7
+     (problems table), 8.5, 14.3.2 and 14.7.5.

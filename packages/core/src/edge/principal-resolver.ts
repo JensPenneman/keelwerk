@@ -31,6 +31,11 @@ export interface PrincipalResolver {
       readonly retiredPinTarget?: (pin: string) => string | undefined;
     },
   ): Gen<PrincipalResolution | null>;
+  /**
+   * `null`: its principals stand for no row, as the principals of a stream ticket, or for the subject
+   * alone. Without it an entity names this resolver as its `principal` (section 8.5).
+   */
+  readonly rows?: null;
   /** Re-resolves a stored principal reference when a job runs (section 7.4, S-122). */
   readonly fromRef?: PrincipalFromRef['fromRef'];
 }

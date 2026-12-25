@@ -30,6 +30,7 @@ const entities = {
   item: defineEntity({
     prefix: 'czi',
     dataSubject: 'holderId.owner',
+    principal: 'test.principal',
     fields: {
       holderId: field.ref.own('holder'),
       note: field.string().personal(),
@@ -40,12 +41,14 @@ const entities = {
   plain: defineEntity({
     prefix: 'czp',
     dataSubject: 'holderId.owner',
+    principal: 'test.principal',
     fields: { holderId: field.ref.own('holder'), secret: field.secret() },
   }),
   /** Owned through its holder, holding a personal value of another subject (`aboutId`) and a secret. */
   deed: defineEntity({
     prefix: 'czd',
     dataSubject: 'holderId.owner',
+    principal: 'test.principal',
     fields: {
       holderId: field.ref.own('holder'),
       aboutId: field.subject(),
@@ -58,6 +61,7 @@ const entities = {
   memo: defineEntity({
     prefix: 'czo',
     dataSubject: 'owner',
+    principal: 'test.principal',
     fields: {
       owner: field.subject().optional(),
       aboutId: field.subject(),

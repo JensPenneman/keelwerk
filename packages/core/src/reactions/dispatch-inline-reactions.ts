@@ -12,6 +12,7 @@ import { reactionMatches } from '../registry/reaction-matches.ts';
 import { appendEvents } from '../write-path/append-events.ts';
 import { appendStreamRecords } from '../write-path/append-stream-records.ts';
 import { chargeUsage } from '../write-path/charge-usage.ts';
+import { checkPrincipalRowIds } from '../write-path/check-principal-row-ids.ts';
 import { checkWrittenItems } from '../write-path/check-written-items.ts';
 import { draftsToEvents } from '../write-path/drafts-to-events.ts';
 import { normalizeDecision } from '../write-path/normalize-decision.ts';
@@ -87,6 +88,7 @@ export async function dispatchInlineReactions(
         });
         return meta;
       };
+      checkPrincipalRowIds(run.registry, principal, decided.drafts, decision.answers);
       const drafts = await sealDrafts({ registry: run.registry, unit, drafts: decided.drafts });
       const wrote = await draftsToEvents({
         unit,

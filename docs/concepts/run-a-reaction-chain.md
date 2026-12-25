@@ -4,7 +4,7 @@
 
 After a decision's events are written, each inline reaction decides on the events it matches, in module order, and its own events start the next level.
 
-<!-- src: packages/core/src/reactions/dispatch-inline-reactions.ts:40-151, packages/core/src/effects/run-kernel-effects.ts:15-42 -->
+<!-- src: packages/core/src/reactions/dispatch-inline-reactions.ts:41-153, packages/core/src/effects/run-kernel-effects.ts:15-42 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Write rows, events and reactions](write-rows-events-and-reactions.md), [Run an invoke effect](run-an-invoke-effect.md).
 
@@ -60,7 +60,7 @@ flowchart TD
 | E4 | `passed through` | A written item of the reaction breaks a rule or a quota. | The error of the check, unchanged. The unit rolls back. | none |
 | E5 | `continues` | Every matching reaction ran at every level. | No answer is sent here. The effects of the decision run, then those of each reaction in the order the reactions ran. | [inline-reactions.test.ts](../../packages/testing/test/kernel/inline-reactions.test.ts): "events come first, reactions second: rA(e1), rB(e1), rA(e2), rB(e2)"; "reactions run in module order, then by id" |
 
-<!-- src: packages/core/src/reactions/dispatch-inline-reactions.ts:45-61, packages/core/src/reactions/dispatch-inline-reactions.ts:62-149, packages/core/src/reactions/reaction-depth-error.ts:5-12, packages/core/src/effects/run-kernel-effects.ts:36-41, packages/testing/test/kernel/inline-reactions.test.ts:112, packages/testing/test/kernel/inline-reactions.test.ts:169, packages/testing/test/kernel/inline-reactions.test.ts:228 -->
+<!-- src: packages/core/src/reactions/dispatch-inline-reactions.ts:46-62, packages/core/src/reactions/dispatch-inline-reactions.ts:63-151, packages/core/src/reactions/reaction-depth-error.ts:5-12, packages/core/src/effects/run-kernel-effects.ts:36-41, packages/testing/test/kernel/inline-reactions.test.ts:112, packages/testing/test/kernel/inline-reactions.test.ts:169, packages/testing/test/kernel/inline-reactions.test.ts:228 -->
 
 ## Steps
 
@@ -73,13 +73,13 @@ flowchart TD
 - **S7** The rules and the item checks of the command judge what the reaction wrote.
 - **S8** The events a reaction wrote are the input of the next level. An asynchronous process reaction folds its state when its job opens, on [Refresh the process state cache](refresh-the-process-state-cache.md).
 
-<!-- src: packages/core/src/reactions/dispatch-inline-reactions.ts:45-149, packages/core/src/reactions/reactions-in-module-order.ts:5-15, packages/core/src/reactions/module-service-principal.ts:7-24, packages/core/src/reactions/open-async-reaction.ts:136-139, packages/core/src/reactions/dispatch-inline-reactions.test.ts:30, packages/testing/test/kernel/inline-reactions.test.ts:253 -->
+<!-- src: packages/core/src/reactions/dispatch-inline-reactions.ts:46-151, packages/core/src/reactions/reactions-in-module-order.ts:5-15, packages/core/src/reactions/module-service-principal.ts:7-24, packages/core/src/reactions/open-async-reaction.ts:136-139, packages/core/src/reactions/dispatch-inline-reactions.test.ts:30, packages/testing/test/kernel/inline-reactions.test.ts:253 -->
 
 ## Settings and limits
 
 - At most `8` levels of inline reactions and invoked commands in one chain; the next level is refused.
 
-<!-- src: packages/core/src/reactions/max-reaction-depth.ts:2, packages/core/src/reactions/dispatch-inline-reactions.ts:61 -->
+<!-- src: packages/core/src/reactions/max-reaction-depth.ts:2, packages/core/src/reactions/dispatch-inline-reactions.ts:62 -->
 
 ## Where to go next
 

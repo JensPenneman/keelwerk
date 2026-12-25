@@ -59,6 +59,7 @@ function testResolver(own: ProbeContext): PrincipalResolver {
   return {
     id: 'library.token',
     describe: () => ({ scheme: 'bearer' }),
+    rows: null,
     *resolve(carrier) {
       if (carrier.headers?.cookie?.includes('sid=stale') === true) {
         return { principal: anonymous, clearCookies: ['sid'] };

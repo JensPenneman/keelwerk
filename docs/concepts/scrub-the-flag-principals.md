@@ -57,6 +57,7 @@ flowchart TD
 
 ## Settings and limits
 
+- A flag rule names a subject for every tenant of its scope, so the scrub takes the subject out for all of them.
 - The command id is made from the erasure's tenant, command id and subject, so a repeat after a crash answers the first run and no other erasure.
 
 <!-- src: packages/core/src/subjects/flag-scrub-command-id.ts:5-17 -->

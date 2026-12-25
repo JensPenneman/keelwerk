@@ -2,7 +2,7 @@
 
 <!-- page: template=flow-page/1 head=a1eff492 -->
 
-The receipts, jobs, tickets, value keys and rate buckets of the principals the subject owns are purged.
+The receipts, jobs, tickets, value keys and rate buckets of the principals the subject owns are purged: those of its own id, and those of the ids of its rows whose entity names a principal resolver as its `principal`.
 
 <!-- src: packages/core/src/subjects/erase-principals.ts:108-130 -->
 
@@ -60,6 +60,7 @@ flowchart TD
 ## Settings and limits
 
 - At most 500 rows, ids or buckets are handled in one page or chunk.
+- An id that an operator names for a row of such an entity must be unique among the principals of all tenants of the backend: the backend scope keeps what a principal did there by the id alone.
 
 <!-- src: packages/core/src/subjects/erase-principals.ts:11-20 -->
 

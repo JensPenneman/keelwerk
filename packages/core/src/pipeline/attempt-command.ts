@@ -20,6 +20,7 @@ import { appendEvents } from '../write-path/append-events.ts';
 import { appendReceiptChange } from '../write-path/append-receipt-change.ts';
 import { appendStreamRecords } from '../write-path/append-stream-records.ts';
 import { chargeUsage } from '../write-path/charge-usage.ts';
+import { checkPrincipalRowIds } from '../write-path/check-principal-row-ids.ts';
 import { checkWrittenItems } from '../write-path/check-written-items.ts';
 import { commandOutput } from '../write-path/command-output.ts';
 import { decisionDigest } from '../write-path/decision-digest.ts';
@@ -167,6 +168,10 @@ export async function attemptCommand(input: AttemptInput, unit: Unit): Promise<C
   // The events a process's decision holds for its own stream are not entity drafts: they follow
   // the entity events, sealed under the instance and chained by `appendProcessEvents`.
   const split = processDraftsOf(opened, decided.drafts);
+  checkPrincipalRowIds(registry, run.principal, split.entities, [
+    ...decision.answers,
+    ...(input.preparedRun?.record.answers ?? []),
+  ]);
   const drafts = await sealDrafts({ registry, unit, drafts: split.entities, sealedVerifiers });
   // The record keeps an issued verifier sealed, never plain: the row's own sealed text, or a value
   // of its own under the decision when no row took it (7.9.3, 14.7.4).

@@ -114,6 +114,7 @@ const parent: Parent = parentDef;
 const childDef = defineEntity({
   prefix: 'lkc',
   dataSubject: 'parentId.owner',
+  principal: 'test.principal',
   fields: { parentId: field.ref.own('parent'), note: field.string().personal() },
 });
 interface Child extends EntityType<typeof childDef> {}
@@ -123,6 +124,7 @@ const child: Child = childDef;
 const leafDef = defineEntity({
   prefix: 'lkl',
   dataSubject: 'parentId.owner',
+  principal: 'test.principal',
   fields: { parentId: field.ref.own('parent'), label: field.string() },
 });
 interface Leaf extends EntityType<typeof leafDef> {}

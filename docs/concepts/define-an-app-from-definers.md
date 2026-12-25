@@ -4,7 +4,7 @@
 
 A module's files call define functions that build its entities and parts; a name or option that breaks a rule is refused when the call runs.
 
-<!-- src: packages/core/src/dsl/define-entity.ts:174-204, packages/core/src/dsl/define-module.ts:21-83, packages/core/src/dsl/composition-refusal.ts:8-14 -->
+<!-- src: packages/core/src/dsl/define-entity.ts:182-213, packages/core/src/dsl/define-module.ts:21-83, packages/core/src/dsl/composition-refusal.ts:8-14 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Compose modules into an app](compose-modules-into-an-app.md).
 
@@ -90,7 +90,7 @@ Every refusal is a thrown `KeelwerkError` with the code `core.internal`. Its mes
 - **S10** The module value holds the base, its entities with their actions, the parts, and each contribution and conditional section; sections left out are empty.
 - Definers such as `defineCommand`, `defineQuery`, `defineHook`, `defineFill`, `defineCondition`, `defineContribution`, `defineProcess`, `defineContract` and `defineFlag` return a record of what they are given and refuse nothing.
 
-<!-- src: packages/core/src/dsl/refuse-entity-definition.ts:7-93, packages/core/src/dsl/define-entity.ts:174-204, packages/core/src/dsl/define-module-base.ts:15-45, packages/core/src/dsl/config-entity.ts:38-55, packages/core/src/dsl/stamp-refs.ts:42-69, packages/core/src/dsl/define-module.ts:25-82, packages/core/src/dsl/define-command.ts:192-205, packages/core/src/dsl/define-query.ts:115-127, packages/core/src/dsl/define-hook.ts:23-32, packages/core/src/dsl/define-fill.ts:18-29, packages/core/src/dsl/define-condition.ts:19-24, packages/core/src/dsl/define-contribution.ts:54-65, packages/core/src/dsl/define-process.ts:93-100, packages/core/src/dsl/define-contract.ts:18-23, packages/core/src/dsl/define-flag.ts:61-63 -->
+<!-- src: packages/core/src/dsl/refuse-entity-definition.ts:7-93, packages/core/src/dsl/define-entity.ts:182-213, packages/core/src/dsl/define-module-base.ts:15-45, packages/core/src/dsl/config-entity.ts:38-55, packages/core/src/dsl/stamp-refs.ts:42-69, packages/core/src/dsl/define-module.ts:25-82, packages/core/src/dsl/define-command.ts:192-205, packages/core/src/dsl/define-query.ts:115-127, packages/core/src/dsl/define-hook.ts:23-32, packages/core/src/dsl/define-fill.ts:18-29, packages/core/src/dsl/define-condition.ts:19-24, packages/core/src/dsl/define-contribution.ts:54-65, packages/core/src/dsl/define-process.ts:93-100, packages/core/src/dsl/define-contract.ts:18-23, packages/core/src/dsl/define-flag.ts:61-63 -->
 
 ## Settings and limits
 

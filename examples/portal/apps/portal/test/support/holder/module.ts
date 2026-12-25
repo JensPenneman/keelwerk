@@ -45,6 +45,7 @@ const holderResolver = defineFill(
     {
       id: 'holder.token',
       describe: () => ({ scheme: 'apiKey', name: header }),
+      rows: null,
       // biome-ignore lint/correctness/useYield: a resolver is a generator by contract; this one asks for nothing
       *resolve(carrier, { scope }) {
         const profileId = carrier.headers?.[header];

@@ -60,7 +60,7 @@ The directory of people: a profile per person with a unique e-mail address, regi
 | ------------------ | --------- | ------- | ------------ | ------------------- | ----------------------------------------------------------------------- |
 | `accounts.profile` | `prof`    | `chain` | `id`         | `accounts__profile` | One person: display name, e-mail address, locale and deactivation mark. |
 
-<!-- src: packages/module-accounts/src/entities/profile.ts:3-5, packages/core/src/dsl/define-entity.ts:159-191, packages/module-accounts/migrations/own/0001-initial.ts:171-175 -->
+<!-- src: packages/module-accounts/src/entities/profile.ts:3-5, packages/core/src/dsl/define-entity.ts:167-199, packages/module-accounts/migrations/own/0001-initial.ts:171-175 -->
 
 <!-- table:end -->
 

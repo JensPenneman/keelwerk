@@ -4,7 +4,7 @@
 
 When an app is defined, keelwerk checks identifier grammar, internal commands, kill switches and flag defaults; any error refuses the app before it starts.
 
-<!-- src: packages/core/src/registry/build-registry.ts:108-172, packages/core/src/registry/m2-compose-checks.ts:32-60 -->
+<!-- src: packages/core/src/registry/build-registry.ts:108-172, packages/core/src/registry/m2-compose-checks.ts:33-62 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md), [Compose modules into an app](compose-modules-into-an-app.md).
 

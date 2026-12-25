@@ -65,7 +65,7 @@ Memberships, roles and invitations of one tenant: admins invite people by addres
 | `members.invitation` | `minv`    | `state` | `subject`    | `members__invitation` | One invitation: address, role, status, inviter, token parts and expiry.         |
 | `members.membership` | `mbr`     | `chain` | `subject`    | `members__membership` | One member of the tenant: the person, the role and the invitation it came from. |
 
-<!-- src: packages/module-members/src/entities/invitation.ts:4-8, packages/module-members/src/entities/membership.ts:4-7, packages/core/src/dsl/define-entity.ts:159-191, packages/module-members/migrations/own/0001-initial.ts:248, packages/module-members/migrations/own/0001-initial.ts:392 -->
+<!-- src: packages/module-members/src/entities/invitation.ts:4-8, packages/module-members/src/entities/membership.ts:4-7, packages/core/src/dsl/define-entity.ts:167-199, packages/module-members/migrations/own/0001-initial.ts:248, packages/module-members/migrations/own/0001-initial.ts:392 -->
 
 <!-- table:end -->
 

@@ -31,6 +31,7 @@ const person: Person = personDef;
 const threadDef = defineEntity({
   prefix: 'pth',
   dataSubject: 'ownerId',
+  principal: 'test.principal',
   fields: {
     title: field.string({ maxLength: 100 }),
     topic: field.string().optional().personal(),
@@ -50,6 +51,7 @@ const thread: Thread = threadDef;
 const sessionDef = defineEntity({
   prefix: 'pse',
   dataSubject: 'ownerId',
+  principal: 'test.principal',
   fields: { ownerId: field.subject().index(), kind: field.string({ maxLength: 20 }) },
 });
 interface Session extends EntityType<typeof sessionDef> {}

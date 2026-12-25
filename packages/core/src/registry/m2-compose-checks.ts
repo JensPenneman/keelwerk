@@ -15,6 +15,7 @@ import { checkPendingEffectsWhere } from './check-pending-effects-where.ts';
 import { checkPersonalInputOutsideTenant } from './check-personal-input-outside-tenant.ts';
 import { checkPersonalOutsideTenant } from './check-personal-outside-tenant.ts';
 import { checkPersonalScheduleInput } from './check-personal-schedule-input.ts';
+import { checkPrincipalEntities } from './check-principal-entities.ts';
 import { checkPrincipalFromRef } from './check-principal-from-ref.ts';
 import { checkProcessEvents } from './check-process-events.ts';
 import { checkQuotaDefaults } from './check-quota-defaults.ts';
@@ -53,6 +54,7 @@ export const m2ComposeChecks: readonly ((
     checkPersonalInputOutsideTenant(registry.actions, registry.streams, registry.entities),
   (_app, registry) => checkPersonalScheduleInput(registry.schedules, registry.actions),
   checkPrincipalFromRef,
+  checkPrincipalEntities,
   checkStreamDeclarations,
   checkProcessEvents,
   checkPendingEffectsWhere,

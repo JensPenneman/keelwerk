@@ -116,8 +116,8 @@ export interface ErasePrincipalsOptions {
  * `options.commandRequestKeys` (`options.onValueKeys` first), deletes the rate buckets in
  * `options.rateBuckets` and, when
  * the app has `live.streamTicket`, purges its rows, each by the `principalId` that is among `ids`. `ids` are the
- * subject id and the ids of the rows the subject OWNS (never the ids of rows that only hold one
- * of its values), which are the principal ids a user or a session resolves to. `commandIds` are
+ * subject id and the ids of the rows the subject OWNS whose entity names a principal resolver (never
+ * the ids of other rows, which a caller may choose): the ids a user or a session resolves to. `commandIds` are
  * the commands that wrote events in the owned rows: their receipts go too when they have no
  * principal of their own or one among `ids` (a sign-up or a login leaves its receipt with the
  * request's remote address and user agent), never when another principal ran them. A receipt of

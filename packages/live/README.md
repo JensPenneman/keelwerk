@@ -117,7 +117,7 @@ export const streaming = defineApp({ id: 'streaming', modules: [live] });
 - Only a signed-in person follows the pokes and asks for tickets: the rules `live.pokes.signedIn` and `live.ticket.signedIn` allow the `user` kind.
 - A ticket opens only the endpoint, and the action when it names one, that it was issued for.
 
-<!-- src: packages/live/src/index.ts:11, packages/live/src/live-base.ts:11, packages/live/test/watch/watch-local-client.test.ts:12, packages/live/src/pokes/pokes-signed-in.ts:6-8, packages/live/src/tickets/ticket-signed-in.ts:6-8, packages/live/src/tickets/ticket-resolver-fill.ts:42-46 -->
+<!-- src: packages/live/src/index.ts:11, packages/live/src/live-base.ts:11, packages/live/test/watch/watch-local-client.test.ts:12, packages/live/src/pokes/pokes-signed-in.ts:6-8, packages/live/src/tickets/ticket-signed-in.ts:6-8, packages/live/src/tickets/ticket-resolver-fill.ts:43-47 -->
 
 ## Flows
 

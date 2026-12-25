@@ -1,3 +1,4 @@
+import { errors } from '../../errors/errors.ts';
 import type { ScopeRunner } from '../../interpreter/answer-deps.ts';
 import { buildReadContext } from '../../interpreter/build-read-context.ts';
 import { createRequestAnswerer } from '../../interpreter/create-request-answerer.ts';
@@ -8,6 +9,7 @@ import type { AnswerContext } from '../../kernel/answer-context.ts';
 import type { Span } from '../../observability/span.ts';
 import type { Principal } from '../../principals/principal.ts';
 import type { Registry } from '../../registry/registry.ts';
+import { undeclaredResolver } from '../../registry/undeclared-resolver.ts';
 import type { InvokerEnv } from '../invoker-env.ts';
 import type { ScopeTarget } from '../scope-target.ts';
 import type { ResolverKit } from './resolver-kit.ts';
@@ -104,10 +106,14 @@ export function withResolverKit<T>(
               fill.bound && typeof fill.fill === 'function'
                 ? (fill.fill as (own: unknown) => unknown)(contexts.forModule(fill.module))
                 : fill.fill;
-            return (Array.isArray(value) ? value : [value]).map((one) => ({
-              module: fill.module,
-              value: one,
-            }));
+            return (Array.isArray(value) ? value : [value]).map((one) => {
+              const undeclared =
+                fill.bound && point === 'core.principalResolvers'
+                  ? undeclaredResolver(registry, fill.module, one)
+                  : undefined;
+              if (undeclared !== undefined) throw errors.internal(undeclared);
+              return { module: fill.module, value: one };
+            });
           });
         },
         drive: async <R>(generator: unknown, module: string, principal: Principal) => {

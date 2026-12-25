@@ -31,12 +31,14 @@ const entities = {
   parcel: defineEntity({
     prefix: 'chp',
     dataSubject: 'owner',
+    principal: 'test.principal',
     fields: { owner: field.subject().optional(), secret: field.secret() },
   }),
   holder2: defineEntity({ prefix: 'chh', fields: { owner: field.subject().optional() } }),
   item2: defineEntity({
     prefix: 'chi',
     dataSubject: 'holderId.owner',
+    principal: 'test.principal',
     fields: { holderId: field.ref.own('holder2'), note: itemNote, secret: field.secret() },
   }),
   holder3: defineEntity({ prefix: 'chj', fields: { owner: field.subject().optional() } }),
@@ -44,23 +46,27 @@ const entities = {
   parcelHidden: defineEntity({
     prefix: 'chq',
     dataSubject: 'owner',
+    principal: 'test.principal',
     fields: { owner: field.subject().hidden(), secret: field.secret() },
   }),
   parcelState: defineEntity({
     prefix: 'chs',
     dataSubject: 'owner',
+    principal: 'test.principal',
     fields: { owner: field.subject().stateOnly(), secret: field.secret() },
   }),
   holderHidden: defineEntity({ prefix: 'chd', fields: { owner: field.subject().hidden() } }),
   itemHidden: defineEntity({
     prefix: 'chn',
     dataSubject: 'holderId.owner',
+    principal: 'test.principal',
     fields: { holderId: field.ref.own('holderHidden'), secret: field.secret() },
   }),
   /** An owner field that can stay empty, and a personal value of each of two other subjects. */
   memo: defineEntity({
     prefix: 'chy',
     dataSubject: 'owner',
+    principal: 'test.principal',
     fields: {
       owner: field.subject().optional(),
       aboutId: field.subject(),
@@ -75,6 +81,7 @@ const entities = {
   deed: defineEntity({
     prefix: 'chv',
     dataSubject: 'holderId.owner',
+    principal: 'test.principal',
     fields: {
       holderId: field.ref.own('holder4'),
       aboutId: field.subject(),
@@ -95,6 +102,7 @@ const entities = {
   item3: defineEntity({
     prefix: 'chk',
     dataSubject: 'boxId.holderId.owner',
+    principal: 'test.principal',
     fields: { boxId: field.ref.own('box3'), note: itemNote, secret: field.secret() },
   }),
 };

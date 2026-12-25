@@ -32,6 +32,7 @@ import { destroyRecorded } from './destroy-recorded.ts';
 import { ErasureHalted } from './erasure-halted.ts';
 import type { ErasureOptions } from './erasure-options.ts';
 import type { ErasureTarget } from './erasure-target.ts';
+import { isPrincipalRow } from './is-principal-row.ts';
 import { purgeBackendPrincipals } from './purge-backend-principals.ts';
 import { type ReferencedRow, referencedRows } from './referenced-rows.ts';
 import { settleAnswers } from './settle-answers.ts';
@@ -332,7 +333,9 @@ export async function runErasure(
     visited,
     settle: async (rows) => {
       if (rows.length === 0) return;
-      const owners = rows.filter(({ owned }) => owned).map(({ stream }) => stream.id);
+      const owners = rows
+        .filter(({ stream, owned }) => owned && isPrincipalRow(registry, stream))
+        .map(({ stream }) => stream.id);
       const rateBuckets = await principalRateBuckets(context.keys, target.scope, owners);
       await purgeTombstoned((u, onValueKeys) =>
         settleRows(u, { registry, record, rows, rateBuckets, onValueKeys }),

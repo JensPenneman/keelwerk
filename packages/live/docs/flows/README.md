@@ -49,7 +49,7 @@ flowchart LR
 
 Links in the map: [Issue a ticket](issue-a-ticket.md), [Redeem a ticket](redeem-a-ticket.md), [Subscribe to an entity](subscribe-to-an-entity.md), [Deliver changes to an entity subscription](deliver-changes-to-an-entity-subscription.md), [Subscribe to pokes](subscribe-to-pokes.md), [Deliver pokes](deliver-pokes.md), [Serve a stream over server-sent events](serve-over-sse.md), [Serve a stream over a WebSocket](serve-over-websocket.md), [Close the live hub](close-the-live-hub.md), [Life of an action call](../../../../docs/concepts/life-of-an-action-call.md), [Resolve the principal of an app call](../../../../docs/concepts/resolve-the-principal-of-an-app-call.md).
 
-<!-- src: packages/live/src/tickets/issue-ticket.ts:12-18, packages/live/src/tickets/ticket-resolver-fill.ts:24-30, packages/live/src/tickets/ticket-resolver-fill.ts:62 -->
+<!-- src: packages/live/src/tickets/issue-ticket.ts:12-18, packages/live/src/tickets/ticket-resolver-fill.ts:24-31, packages/live/src/tickets/ticket-resolver-fill.ts:63 -->
 
 ## Flows
 

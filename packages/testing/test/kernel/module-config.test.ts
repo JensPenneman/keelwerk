@@ -104,6 +104,7 @@ describe('ctx.config beyond commands and reads (S-106)', () => {
   const resolver = (greeting: string) => ({
     id: 'claims.resolver',
     describe: () => ({ scheme: 'apiKey' as const, name: 'x-claims' }),
+    rows: null,
     // biome-ignore lint/correctness/useYield: a resolver is a generator by contract; this one asks for nothing
     *resolve() {
       return {

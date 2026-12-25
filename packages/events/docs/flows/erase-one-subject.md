@@ -4,7 +4,7 @@
 
 The erasure worker runs the steps of one erasure record: it destroys the subject's keys, erases the rows that hold them and appends the completion to the control ledger.
 
-<!-- src: packages/events/src/erasure/run-erasure.ts:88-407 -->
+<!-- src: packages/events/src/erasure/run-erasure.ts:89-410 -->
 
 Reached from: [Events flows](README.md), [@keelwerk/events](../../README.md), [Finish an erasure record](finish-an-erasure-record.md).
 
@@ -64,7 +64,7 @@ flowchart TD
 | E4  | `done`                | Every step ends and the completion record is appended.                             | No HTTP answer. The control ledger holds one `erasureCompleted` record at the tenant's epoch.                                    | [run-erasure-completion.test.ts](../../test/erasure/run-erasure-completion.test.ts): "the control ledger ends with one completion of epoch 0 and no sink holds it"                                                                                                                                                                 |
 | E5  | `passed through`      | A step of keelwerk's core that this flow calls raises an error that is not a halt. | No HTTP answer. The error reaches [Finish an erasure record](finish-an-erasure-record.md) unchanged.                             | `packages/events/src/erasure/erasure.ts:113-123`                                                                                                                                                                                                                                                                                   |
 
-<!-- src: packages/events/src/erasure/run-erasure.ts:157-164, packages/events/src/erasure/until-tombstoned.ts:47-51, packages/events/src/erasure/run-erasure.ts:398-406, packages/events/src/erasure/erasure.ts:113-123, packages/events/src/erasure/erasure.ts:57-58, packages/events/test/erasure/run-erasure-completion.test.ts:195, packages/events/test/erasure/until-tombstoned.test.ts:25, packages/events/test/erasure/run-erasure-stop.test.ts:12, packages/events/test/erasure/run-erasure-stop.test.ts:33, packages/events/test/erasure/run-erasure-completion.test.ts:44 -->
+<!-- src: packages/events/src/erasure/run-erasure.ts:158-165, packages/events/src/erasure/until-tombstoned.ts:47-51, packages/events/src/erasure/run-erasure.ts:401-409, packages/events/src/erasure/erasure.ts:113-123, packages/events/src/erasure/erasure.ts:57-58, packages/events/test/erasure/run-erasure-completion.test.ts:195, packages/events/test/erasure/until-tombstoned.test.ts:25, packages/events/test/erasure/run-erasure-stop.test.ts:12, packages/events/test/erasure/run-erasure-stop.test.ts:33, packages/events/test/erasure/run-erasure-completion.test.ts:44 -->
 
 ## Steps
 
@@ -74,12 +74,12 @@ flowchart TD
 - **S4** Rows that name the subject's addresses are requested for erasure. The subject's keys are destroyed in one unit; each tombstone goes to the control ledger and every sink.
 - **S5** Rows are erased in three passes of `pageSize` rows: rows named by this erasure's own keys, rows that reference the subject, and owned rows without personal values.
 - **S6** A unit that meets a key without a tombstone rolls back. The tombstones are recorded outside the unit and the unit runs again.
-- **S7** The subject's principals and the principals of erased rows are purged. Then the flags are scrubbed, the receipt is completed and the scope marks are raised.
+- **S7** The subject's principals and the principals of erased rows are purged. A row stands for a principal when its entity names a principal resolver as its `principal`. Then the flags are scrubbed, the receipt is completed and the scope marks are raised.
 - **S8** Errors of these core steps pass on unchanged.
 - **S9** A halt ends the record; the next start pass runs it again.
 - **S10** The completion carries the tenant, command id, canonical subject, epoch and time of recording.
 
-<!-- src: packages/events/src/erasure/run-erasure.ts:157-165, packages/events/src/erasure/erasure.ts:57-64, packages/events/src/erasure/run-erasure.ts:167-193, packages/events/src/erasure/run-erasure.ts:195-215, packages/events/src/erasure/run-erasure.ts:288-325, packages/events/src/erasure/until-tombstoned.ts:27-53, packages/events/src/erasure/run-erasure.ts:327-397, packages/events/src/erasure/erasure.ts:113-124, packages/events/src/erasure/run-erasure.ts:398-406 -->
+<!-- src: packages/events/src/erasure/run-erasure.ts:158-166, packages/events/src/erasure/erasure.ts:57-64, packages/events/src/erasure/run-erasure.ts:168-194, packages/events/src/erasure/run-erasure.ts:196-216, packages/events/src/erasure/run-erasure.ts:289-326, packages/events/src/erasure/until-tombstoned.ts:27-53, packages/events/src/erasure/run-erasure.ts:328-400, packages/events/src/erasure/erasure.ts:113-124, packages/events/src/erasure/run-erasure.ts:401-409 -->
 
 ## Settings and limits
 

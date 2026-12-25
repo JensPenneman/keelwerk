@@ -19,6 +19,8 @@ export interface EntityDescriptor {
   readonly shape: ShapeRef;
   /** 'id', a field, or a path through an immutable reference ('accountId.ownerSubject'). */
   readonly dataSubject: string | null;
+  /** The principal resolver whose principals the rows are, when the entity declares one (section 8.5). */
+  readonly principal?: string;
   /** Physical name inside the namespace root. */
   readonly table: string;
   readonly fields: Readonly<Record<string, FieldDescriptor>>;

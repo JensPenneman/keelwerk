@@ -5,7 +5,7 @@
 A command first inserts its receipt, the stored answer under its command id; a repeat of the id is answered from the receipt or refused.
 The submitter reads its receipt at the `Location` of a 202 answer; an anonymous caller that follows it is asked to sign in, with 401 and `core.unauthenticated`.
 
-<!-- src: packages/core/src/pipeline/attempt-command.ts:116-119, packages/core/src/write-path/insert-pending-receipt.ts:33-50, packages/core/src/core-module/policies/command-receipt/submitter.ts:12-25, packages/core/src/invoker/stages/authorize.ts:41-43, packages/testing/src/conformance/transport/receipt-cases.ts:111-132 -->
+<!-- src: packages/core/src/pipeline/attempt-command.ts:117-120, packages/core/src/write-path/insert-pending-receipt.ts:33-50, packages/core/src/core-module/policies/command-receipt/submitter.ts:12-25, packages/core/src/invoker/stages/authorize.ts:41-43, packages/testing/src/conformance/transport/receipt-cases.ts:111-132 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md), [Run and answer an action call](run-and-answer-an-action-call.md), [Start a command](start-a-command.md), [Accept an asynchronous command](accept-an-asynchronous-command.md).
 
@@ -72,7 +72,7 @@ flowchart TD
 | E7 | `ok` | The receipt is completed and the replay is allowed. | 200 with the stored value; the in-process outcome marks it replayed. | [receipts.test.ts](../../packages/testing/test/kernel/receipts.test.ts): "the same command id and input answers the recorded outcome without running again" |
 | E8 | `continues` | No receipt exists, and the call is not replay only. | No answer is sent. The call goes on to [Load the target and decide](load-the-target-and-decide.md). | none |
 
-<!-- src: packages/core/src/write-path/insert-pending-receipt.ts:41-49, packages/core/src/pipeline/attempt-command.ts:120-122, packages/core/src/write-path/receipt-gone.ts:8-14, packages/core/src/write-path/assert-same-request.ts:17-25, packages/core/src/write-path/refuses-anonymous-replay.ts:18-29, packages/core/src/write-path/replay-receipt.ts:37-73, packages/testing/test/kernel/receipts.test.ts:29, packages/testing/test/kernel/receipts.test.ts:82, packages/testing/test/kernel/receipts.test.ts:105, packages/testing/test/kernel/receipts.test.ts:180, packages/testing/test/kernel/run-command-edges.test.ts:116, packages/core/src/write-path/replay-receipt.test.ts:54 -->
+<!-- src: packages/core/src/write-path/insert-pending-receipt.ts:41-49, packages/core/src/pipeline/attempt-command.ts:121-123, packages/core/src/write-path/receipt-gone.ts:8-14, packages/core/src/write-path/assert-same-request.ts:17-25, packages/core/src/write-path/refuses-anonymous-replay.ts:18-29, packages/core/src/write-path/replay-receipt.ts:37-73, packages/testing/test/kernel/receipts.test.ts:29, packages/testing/test/kernel/receipts.test.ts:82, packages/testing/test/kernel/receipts.test.ts:105, packages/testing/test/kernel/receipts.test.ts:180, packages/testing/test/kernel/run-command-edges.test.ts:116, packages/core/src/write-path/replay-receipt.test.ts:54 -->
 
 ## Steps
 
@@ -87,7 +87,7 @@ flowchart TD
 - **S9** A stored failure is rethrown with its stored kind, code, message, retryable flag and details.
 - **S10** A shown-once action replays only a stored row reference. A completed replay returns the stored value, and an entity command re-reads its row.
 
-<!-- src: packages/core/src/pipeline/run-command.ts:45-65, packages/core/src/write-path/retry-unit.ts:32-54, packages/core/src/pipeline/attempt-command.ts:116-122, packages/core/src/write-path/insert-pending-receipt.ts:21-27, packages/core/src/write-path/insert-pending-receipt.ts:33-50, packages/core/src/write-path/receipt-gone.ts:8-14, packages/core/src/write-path/assert-same-request.ts:12-26, packages/core/src/write-path/refuses-anonymous-replay.ts:18-29, packages/core/src/write-path/replay-receipt.ts:37-73 -->
+<!-- src: packages/core/src/pipeline/run-command.ts:45-65, packages/core/src/write-path/retry-unit.ts:32-54, packages/core/src/pipeline/attempt-command.ts:117-123, packages/core/src/write-path/insert-pending-receipt.ts:21-27, packages/core/src/write-path/insert-pending-receipt.ts:33-50, packages/core/src/write-path/receipt-gone.ts:8-14, packages/core/src/write-path/assert-same-request.ts:12-26, packages/core/src/write-path/refuses-anonymous-replay.ts:18-29, packages/core/src/write-path/replay-receipt.ts:37-73 -->
 
 ## Settings and limits
 

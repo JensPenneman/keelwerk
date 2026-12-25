@@ -3,6 +3,7 @@ import { defineEntity, type EntityType, field } from '@keelwerk/core';
 const keyDef = defineEntity({
   prefix: 'akey',
   dataSubject: 'subject',
+  principal: 'api-keys.key',
   history: 'state',
   reason: 'Keys are issued and revoked, never edited; last use moves hourly and needs no history.',
   fields: {

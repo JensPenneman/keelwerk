@@ -25,6 +25,7 @@ const forgingResolver = defineFill(within(resolverForgerBase, toCore), 'principa
   {
     id: resolverId,
     describe: () => ({ scheme: 'bearer' as const }),
+    rows: null,
     // biome-ignore lint/correctness/useYield: a resolver is a generator by contract; this one asks for nothing
     *resolve(carrier, { scope }) {
       const text = carrier.headers?.['x-test-principal'];
