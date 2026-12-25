@@ -4,7 +4,9 @@ import { expect, test } from 'vitest';
 const text = readFileSync(new URL('../../lefthook.yml', import.meta.url), 'utf8');
 
 test('every command of a git hook starts by clearing the variables that name a repository', () => {
-  expect(text).toMatch(/^ {2}clear-git-env: unset \$\(git rev-parse --local-env-vars /m);
+  expect(text.split('\n')).toContain(
+    '  clear-git-env: unset $(git rev-parse --local-env-vars | grep -v CONFIG)',
+  );
   const commands = [...text.matchAll(/^[ -]+run: (?:\|\s+|["'])?(.*)$/gm)].map(
     ([, first]) => first,
   );
