@@ -69,6 +69,16 @@ const shop = defineModule(base, {
         check: () => ({ mail: 'closed@acme.example' }),
         reason: 'The seller has closed.',
       }),
+      limit: defineRule(base, offer, {
+        effect: 'deny',
+        actions: ['create', 'read'],
+        principal: 'user',
+        where: (ctx) => {
+          const limit = claim(ctx, 'limit');
+          return limit !== '' && { price: { gt: limit } };
+        },
+        reason: 'The offer is above the limit.',
+      }),
       opening: defineRule(base, offer, {
         effect: 'deny',
         actions: ['read'],
@@ -198,6 +208,30 @@ describe.each(['memory', 'pglite'] as const)(
         (await got(clerk, { ids })).map((row) => [row.id, row.note ?? 'masked']),
       );
       expect(ids.map((id) => notes.get(id))).toEqual(['n', 'n', 'masked']);
+    });
+
+    test('a plain decimal is one limit for a create and for a read, any other value ends the call', {
+      timeout: 90_000,
+    }, async () => {
+      const { as, stored } = await opened(kind);
+      await stored('40.00');
+      await stored('60.00');
+      const answers = async (limit: string) => {
+        const clerk = as('clerk', { limit });
+        const create = (price: string) => code(clerk('create', { label: price, price }));
+        const page = await clerk('query', { total: true });
+        return [await create('60.00'), page.ok ? page.value.total : page.error.code];
+      };
+      for (const limit of ['50', '50.', '+50', '050', '50.000', '49.99999']) {
+        expect([limit, ...(await answers(limit))]).toEqual([limit, 'core.forbidden', 1]);
+      }
+      for (const limit of ['5e1', ' 50', '50 ', '5_0', 'NaN', 'Infinity', 'fifty']) {
+        expect([limit, ...(await answers(limit))]).toEqual([
+          limit,
+          'core.internal',
+          'core.internal',
+        ]);
+      }
     });
 
     test('a personal text compares by its normaliser', { timeout: 90_000 }, async () => {

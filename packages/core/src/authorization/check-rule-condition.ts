@@ -1,5 +1,7 @@
 import type { Condition } from '../conditions/condition.ts';
+import { parseDecimal } from '../conditions/parse-decimal.ts';
 import { compositionRefusal } from '../dsl/composition-refusal.ts';
+import { errors } from '../errors/errors.ts';
 import { KeelwerkError } from '../errors/keelwerk-error.ts';
 import type { EntityDescriptor } from '../storage/entity-descriptor.ts';
 
@@ -52,10 +54,30 @@ function checkPersonal(rule: string, entity: EntityDescriptor, field: string, op
 }
 
 /**
+ * Every value a rule compares a decimal field with is a plain decimal text, which has one value
+ * wherever the rule is judged.
+ */
+function checkDecimal(
+  rule: string,
+  entity: EntityDescriptor,
+  node: Extract<Condition, { readonly field: string }>,
+): void {
+  const { field, op, value } = node;
+  if (op === 'isNull' || entity.fields[field]?.kind !== 'decimal') return;
+  const values: unknown = op === 'in' || op === 'nin' ? value : [value];
+  const plain = (one: unknown) => typeof one === 'string' && parseDecimal(one) !== undefined;
+  if (Array.isArray(values) && values.every(plain)) return;
+  throw errors.internal(
+    `Rule "${rule}" compares the decimal field "${field}" with a value that is no plain decimal: a text of digits with an optional sign and one optional point, such as "1000.00".`,
+  );
+}
+
+/**
  * Checks a rule's condition against its entity before it becomes part of a plan: a field or
  * relation the entity does not have is `unknownConditionFields` (decision 97; the types catch it
- * in `defineRule`, this guards rules the types never saw), and a comparison a personal field's
- * declared capabilities cannot answer exactly is `core.personal_operator` (section 14.7.9.4).
+ * in `defineRule`, this guards rules the types never saw), a comparison a personal field's
+ * declared capabilities cannot answer exactly is `core.personal_operator` (section 14.7.9.4), and
+ * a value of a decimal field that is no plain decimal is `core.internal`.
  * The `where` of a relation quantifier belongs to the related entity and is not checked here.
  */
 export function checkRuleCondition(
@@ -92,6 +114,7 @@ export function checkRuleCondition(
           unknown.add(node.field);
         } else if (head === node.field) {
           checkPersonal(rule, entity, head, node.op);
+          checkDecimal(rule, entity, node);
         }
       }
     }
