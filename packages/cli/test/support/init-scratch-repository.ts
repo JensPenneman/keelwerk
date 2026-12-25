@@ -1,6 +1,5 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { scratchGitEnvironment } from './scratch-git-environment.ts';
 
 const run = promisify(execFile);
 
@@ -14,8 +13,7 @@ export type ScratchGit = (
  * The settings go to the repository's own config, so a copy of the project keeps them.
  */
 export async function initScratchRepository(root: string): Promise<ScratchGit> {
-  const git: ScratchGit = (...args) =>
-    run('git', args, { cwd: root, env: scratchGitEnvironment() });
+  const git: ScratchGit = (...args) => run('git', args, { cwd: root });
   await git('init', '--quiet');
   await git('config', '--local', 'maintenance.auto', 'false');
   await git('config', '--local', 'gc.auto', '0');

@@ -1,9 +1,8 @@
 import { execFile } from 'node:child_process';
-import { access } from 'node:fs/promises';
+import { env } from 'node:process';
 import { promisify } from 'node:util';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { initScratchRepository } from './support/init-scratch-repository.ts';
-import { scratchGitEnvironment } from './support/scratch-git-environment.ts';
 import { useScratchProject } from './support/scratch-project.ts';
 
 const run = promisify(execFile);
@@ -25,24 +24,9 @@ describe('initScratchRepository', () => {
     const commit = await run('git', ['commit', '--quiet', '-m', 'base'], {
       cwd: project.root,
       // biome-ignore lint/style/useNamingConvention: the name is git's environment variable
-      env: { ...scratchGitEnvironment(), GIT_TRACE: '1' },
+      env: { ...env, GIT_TRACE: '1' },
     });
     expect(commit.stderr).not.toContain('maintenance run');
     expect(commit.stderr).not.toContain('gc --auto');
-  });
-
-  test('a repository made by the helper ignores GIT_DIR and leaves the repository it points to alone', async () => {
-    const other = await scratch();
-    const otherGit = await initScratchRepository(other.root);
-    await otherGit('config', '--local', '--unset', 'user.name');
-    const project = await scratch();
-    vi.stubEnv('GIT_DIR', `${other.root}/.git`);
-    try {
-      await initScratchRepository(project.root);
-    } finally {
-      vi.unstubAllEnvs();
-    }
-    await expect(access(`${project.root}/.git`)).resolves.toBeUndefined();
-    await expect(otherGit('config', '--local', '--get', 'user.name')).rejects.toThrow();
   });
 });

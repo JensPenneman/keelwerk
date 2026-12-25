@@ -2,7 +2,6 @@ import { readdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { clearGitEnvironment } from './support/clear-git-environment.ts';
 import { initScratchRepository } from './support/init-scratch-repository.ts';
 import { demoBase, useScratchProject } from './support/scratch-project.ts';
 import { shopSources } from './support/shop-project.ts';
@@ -103,7 +102,6 @@ describe('generate --check', () => {
   }, 60_000);
 
   test('a moved part file changes its reference, and surface diff against the committed base reports it breaking', async () => {
-    clearGitEnvironment();
     const project = await newProject();
     await project.write(sources);
     expect((await project.run('generate')).code).toBe(0);

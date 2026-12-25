@@ -1,5 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { env } from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import ciConfig from '../../vitest.ci.config.ts';
@@ -69,7 +70,15 @@ test('every project configuration takes both limits from the one place', async (
 
 test('the set-up file that gives vi.waitFor and vi.waitUntil the case limit is loaded', () => {
   expect(testLimits.expect.poll.timeout).toBe(testLimits.testTimeout);
-  expect(testLimits.setupFiles).toHaveLength(1);
+  expect(testLimits.setupFiles).toHaveLength(2);
   expect(vi.waitFor.name).toBe('waitForBounded');
   expect(vi.waitUntil.name).toBe('waitUntilBounded');
+});
+
+test('the set-up file for git leaves no GIT_ variable in the environment of a test', async () => {
+  expect(testLimits.setupFiles[1]).toMatch(/test-git-environment\.setup\.ts$/);
+  vi.stubEnv('GIT_DIR', '/nonexistent');
+  vi.resetModules();
+  await import('../test-git-environment.setup.ts');
+  expect(Object.keys(env).filter((name) => name.startsWith('GIT_'))).toEqual([]);
 });

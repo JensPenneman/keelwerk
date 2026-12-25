@@ -24,7 +24,7 @@ The command line of keelwerk: it builds, checks, runs and operates a keelwerk pr
 - A URL that uses `http://` for a host that is not loopback is refused before anything is sent.
 - `generate --check` exits 1 when a generated file differs from its sources and writes nothing.
 
-<!-- src: packages/cli/test/exit-codes.test.ts:1-95, packages/cli/test/retries.test.ts:1-50, packages/cli/test/profiles.test.ts:1-162, packages/cli/test/connections.test.ts:1-94, packages/cli/test/generate-check.test.ts:1-173, packages/cli/test/login.test.ts:1-257 -->
+<!-- src: packages/cli/test/exit-codes.test.ts:1-95, packages/cli/test/retries.test.ts:1-50, packages/cli/test/profiles.test.ts:1-162, packages/cli/test/connections.test.ts:1-94, packages/cli/test/generate-check.test.ts:1-171, packages/cli/test/login.test.ts:1-257 -->
 
 ## What it adds
 
