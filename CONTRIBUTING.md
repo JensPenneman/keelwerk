@@ -98,6 +98,9 @@ Every file defines one thing and is named after it, in kebab-case: `add-minutes.
 | `commit-msg` | commitlint                                            |
 | `pre-push`   | `tsc -b`, then the tests                              |
 
+Each command in `lefthook.yml` starts with `{clear-git-env}`, so it works on the repository of its own
+directory, also when git starts the hook in a linked worktree (`scripts/test/lefthook.test.ts`).
+
 `LEFTHOOK=0` skips the hooks for one command. CI runs the same checks.
 
 ## Releases
