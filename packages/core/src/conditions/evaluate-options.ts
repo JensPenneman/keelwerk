@@ -27,4 +27,10 @@ export interface EvaluateOptions {
    * value; every other field compares by its JavaScript value.
    */
   readonly kindOf?: (field: string) => FieldKind | undefined;
+  /**
+   * Keeps the prepared operand of each comparison, so that it is mapped once and read for every
+   * later row. One map serves evaluations that share the other options; without it every evaluation
+   * prepares its operands.
+   */
+  readonly operands?: WeakMap<Condition, unknown>;
 }

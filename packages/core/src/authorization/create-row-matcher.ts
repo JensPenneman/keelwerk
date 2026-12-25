@@ -19,8 +19,9 @@ export interface RowMatcherOptions {
 /**
  * Builds the matcher for a set of rows: it asks the answerer once per distinct quantifier node of
  * the conditions, for all rows together, and answers every later question from memory. Values
- * compare by the kind of their field, as the database compares them (`fieldComparison`). A
- * quantifier it was not asked about, or a row it was not given, is a programming error and throws.
+ * compare by the kind of their field, as the database compares them (`fieldComparison`), and the
+ * matcher prepares the operand of each comparison once, for all rows. A quantifier it was not asked
+ * about, or a row it was not given, is a programming error and throws.
  */
 export async function createRowMatcher(
   conditions: readonly Condition[],
@@ -62,6 +63,6 @@ export async function createRowMatcher(
     }
     return answer.has(id);
   };
-  const comparison = { ...fieldComparison(options.entity), matching };
+  const comparison = { ...fieldComparison(options.entity), matching, operands: new WeakMap() };
   return (condition, row) => evaluateCondition(condition, row, comparison);
 }

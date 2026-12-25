@@ -1,5 +1,6 @@
 import type { FieldKind } from '../storage/field-kind.ts';
 import type { StorageRow } from '../storage/storage-row.ts';
+import { canonicalDecimal } from './canonical-decimal.ts';
 import { compareCodePoints } from './compare-code-points.ts';
 import { compareDecimals } from './compare-decimals.ts';
 import type { Condition } from './condition.ts';
@@ -15,12 +16,14 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
-function valuesEqual(a: unknown, b: unknown, kind?: FieldKind): boolean {
-  if (kind === 'decimal' && typeof a === 'string' && typeof b === 'string') {
-    const sign = compareDecimals(a, b);
-    if (sign !== undefined) return sign === 0;
-  }
-  if (a === b) return true;
+/** A value as equality reads it: a plain decimal in its one canonical text, every other value as it is. */
+function equalityKey(value: unknown, kind: FieldKind | undefined): unknown {
+  if (kind !== 'decimal' || typeof value !== 'string') return value;
+  return canonicalDecimal(value, 0) ?? value;
+}
+
+function valuesEqual(a: unknown, b: unknown): boolean {
+  if (a === b || typeof a === 'string') return a === b;
   if (a instanceof Uint8Array && b instanceof Uint8Array) return sameBytes(a, b);
   if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
   if (typeof a === 'bigint' && typeof b === 'number') return Number.isInteger(b) && a === BigInt(b);
@@ -65,11 +68,26 @@ function order(a: unknown, b: unknown, kind?: FieldKind): number | undefined {
   return undefined;
 }
 
-function operandList(condition: Condition, value: unknown): readonly unknown[] {
-  if (!Array.isArray(value)) {
+type Comparison = Extract<Condition, { readonly field: string; readonly op: string }>;
+
+/** The keys of an `in` or `nin` list; `null` when an entry is absent, so the comparison is false. */
+function listKeys(
+  condition: Comparison,
+  keyOf: (value: unknown) => unknown,
+): readonly unknown[] | null {
+  if (!Array.isArray(condition.value)) {
     throw new TypeError(`the ${condition.op} operand must be an array`);
   }
-  return value;
+  return condition.value.some(isAbsent) ? null : condition.value.map(keyOf);
+}
+
+/** The operand of a condition as `make` prepares it: made once per map of `options.operands`. */
+function prepared<T>(options: EvaluateOptions, condition: Condition, make: () => T): T {
+  const kept = options.operands?.get(condition) as T | undefined;
+  if (kept !== undefined) return kept;
+  const made = make();
+  options.operands?.set(condition, made);
+  return made;
 }
 
 function containsElement(
@@ -84,11 +102,7 @@ function containsElement(
   return false;
 }
 
-function compare(
-  condition: Extract<Condition, { readonly field: string; readonly op: string }>,
-  row: StorageRow,
-  options: EvaluateOptions,
-): boolean {
+function compare(condition: Comparison, row: StorageRow, options: EvaluateOptions): boolean {
   const { field, op } = condition;
   const raw = Object.hasOwn(row, field) ? row[field] : undefined;
   if (op === 'isNull') {
@@ -96,30 +110,32 @@ function compare(
       throw new TypeError('the isNull operand must be a boolean');
     return isAbsent(raw) === condition.value;
   }
-  const map = options.mapValue;
   const kind = options.kindOf?.(field);
-  const elementwise = op === 'contains' && (Array.isArray(raw) || raw instanceof Set);
-  const stored = isAbsent(raw) || map === undefined || elementwise ? raw : map(field, raw);
-  const mapOperand = (value: unknown): unknown =>
-    isAbsent(value) || map === undefined ? value : map(field, value);
+  const map = (value: unknown): unknown =>
+    isAbsent(value) || options.mapValue === undefined ? value : options.mapValue(field, value);
+  const keyOf = (value: unknown): unknown => equalityKey(map(value), kind);
 
   if (op === 'in' || op === 'nin') {
-    const list = operandList(condition, condition.value);
-    if (list.some(isAbsent)) return false;
+    const keys = prepared(options, condition, () => listKeys(condition, keyOf));
+    if (keys === null) return false;
+    const stored = keyOf(raw);
     if (isAbsent(stored)) return op === 'nin';
-    const found = list.some((element) => valuesEqual(stored, mapOperand(element), kind));
-    return op === 'in' ? found : !found;
+    return keys.some((key) => valuesEqual(stored, key)) === (op === 'in');
+  }
+  if (op === 'eq' || op === 'ne') {
+    const key = prepared(options, condition, () => keyOf(condition.value));
+    if (isAbsent(key)) return false;
+    if (isAbsent(raw)) return op === 'ne';
+    return valuesEqual(keyOf(raw), key) === (op === 'eq');
   }
 
-  const operand = mapOperand(condition.value);
+  const operand = prepared(options, condition, () => map(condition.value));
   if (isAbsent(operand)) return false;
+  const elementwise = op === 'contains' && (Array.isArray(raw) || raw instanceof Set);
+  const stored = elementwise ? raw : map(raw);
   switch (op) {
-    case 'eq':
-      return !isAbsent(stored) && valuesEqual(stored, operand, kind);
-    case 'ne':
-      return isAbsent(stored) || !valuesEqual(stored, operand, kind);
     case 'contains':
-      return containsElement(stored, operand, mapOperand);
+      return containsElement(stored, operand, map);
     case 'startsWith':
       return (
         typeof stored === 'string' && typeof operand === 'string' && stored.startsWith(operand)
