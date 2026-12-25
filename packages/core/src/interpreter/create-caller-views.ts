@@ -28,12 +28,14 @@ export type CallerViews = (entry: EntityEntry, context: AnswerContext) => Caller
 /**
  * Builds the views of one invocation. The invoked query's own plan serves the entity it is
  * mounted on (`ctx.target`, and `forCaller()` within it; a command's reads are planned as `query`); every other entity is planned as its
- * generated `query` (section 8.4).
+ * generated `query` (section 8.4). A rule's `when` receives `input`, the call's own, in the invoked
+ * query's plan and `undefined` in every other.
  */
 export function createCallerViews(
   rules: readonly NormalizedRule[],
   invoked: ActionEntry | undefined,
   transport: string | null,
+  input?: unknown,
 ): CallerViews {
   const views = new Map<string, CallerView>();
   return (entry, context) => {
@@ -52,6 +54,7 @@ export function createCallerViews(
         context.flagSnapshot,
       ),
       transport,
+      input: action === invoked ? input : undefined,
     });
     views.set(entry.ref, view);
     return view;

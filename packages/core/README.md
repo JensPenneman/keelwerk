@@ -14,7 +14,7 @@
 
 The kernel of keelwerk: the definers a module is written in, the registry that checks an app, the invoker that runs calls, and the core module every app mounts.
 
-<!-- src: packages/core/src/index.ts:197-268, packages/core/src/invoker/create-invoker.ts:201-264, packages/core/src/core-module/module.ts:61-115 -->
+<!-- src: packages/core/src/index.ts:197-268, packages/core/src/invoker/create-invoker.ts:202-265, packages/core/src/core-module/module.ts:61-115 -->
 
 ## Why use it
 
@@ -220,7 +220,7 @@ export const shipped = defineApp({
 - `startRuntime(deployment, options)` boots a process; its phases run in order and a failing phase closes what the earlier ones opened. A process refuses to start when an extension point has fewer fillers than it needs: fill it, or declare `min: 0` on it.
 - Every call enters through `createInvoker`; see [Life of an action call](../../docs/concepts/life-of-an-action-call.md).
 
-<!-- src: packages/core/src/dsl/define-app.ts:1-60, packages/core/src/runtime/start-runtime.ts:56-62, packages/core/src/invoker/create-invoker.ts:201-264, examples/portal/apps/portal/test/data-subject-indexes.test.ts:30-33, packages/core/src/registry/compose-app.ts:12-20 , packages/core/src/dsl/define-app.ts:87-97, packages/core/src/registry/check-contract-providers.ts:12-33, packages/core/src/registry/check-own-module-rule-ids.ts:11-25, packages/core/src/runtime/compose-phase.ts:59-69 -->
+<!-- src: packages/core/src/dsl/define-app.ts:1-60, packages/core/src/runtime/start-runtime.ts:56-62, packages/core/src/invoker/create-invoker.ts:202-265, examples/portal/apps/portal/test/data-subject-indexes.test.ts:30-33, packages/core/src/registry/compose-app.ts:12-20 , packages/core/src/dsl/define-app.ts:87-97, packages/core/src/registry/check-contract-providers.ts:12-33, packages/core/src/registry/check-own-module-rule-ids.ts:11-25, packages/core/src/runtime/compose-phase.ts:59-69 -->
 
 ## Flows
 
@@ -461,7 +461,7 @@ export const shipped = defineApp({
 | [Verify the chain against its anchors](../../docs/concepts/verify-the-chain-against-its-anchors.md)                   | A tool calls verifyAnchors                          | 6: 5 ok, 1 other            |
 | [Write the deprecation and sunset headers](../../docs/concepts/write-the-deprecation-and-sunset-headers.md)           | A transport or the CLI handles a declared date      | 5: 5 ok                     |
 
-<!-- src: packages/core/src/api-versions/diff-surfaces.ts:230-256, packages/core/src/invoker/create-invoker.ts:201-264, packages/core/src/runtime/start-runtime.ts:56-62, packages/core/src/runtime/answer-job-commands.ts:18-74, packages/core/src/runtime/answer-consumer-list.ts:11-54, packages/core/src/runtime/answer-consumer-commands.ts:13-46 -->
+<!-- src: packages/core/src/api-versions/diff-surfaces.ts:230-256, packages/core/src/invoker/create-invoker.ts:202-265, packages/core/src/runtime/start-runtime.ts:56-62, packages/core/src/runtime/answer-job-commands.ts:18-74, packages/core/src/runtime/answer-consumer-list.ts:11-54, packages/core/src/runtime/answer-consumer-commands.ts:13-46 -->
 
 <!-- table:end -->
 

@@ -76,7 +76,14 @@ export async function createLivePokesView(
     // A type no caller can watch (`generated: { watch: false }`) is never named: no state token of it is accepted.
     const watch = registry.actions.get(`${entry.ref}.watch`);
     if (watch === undefined) continue;
-    const { plan } = callerView({ entry, rules, action: watch, context, transport });
+    const { plan } = callerView({
+      entry,
+      rules,
+      action: watch,
+      context,
+      transport,
+      input: undefined,
+    });
     if (plan.kind === 'never') continue;
     checks.set(entry.ref, currentTokenCheck(tokens, entry.ref, scope));
     // A plan that reads rows of another entity cannot be decided from the batch: such a type is named for every change.

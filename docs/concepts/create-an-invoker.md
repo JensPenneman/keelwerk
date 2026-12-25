@@ -4,7 +4,7 @@
 
 A runtime builds the invoker, the one entry point for calls, from its options; it refuses a deployment it cannot run and answers `open`, `invoke` and `subscribe`.
 
-<!-- src: packages/core/src/invoker/create-invoker.ts:201-264, packages/core/src/invoker/invoker-env.ts:59-84 -->
+<!-- src: packages/core/src/invoker/create-invoker.ts:202-265, packages/core/src/invoker/invoker-env.ts:59-84 -->
 
 Reached from: [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -49,7 +49,7 @@ flowchart TD
 | E2 | `core.internal` | A tenant resolver in `tenantResolution` has the kind `scopeKey`. | `createInvoker` throws a `KeelwerkError` whose details hold the code `scopeDirectoryUnavailable`. No HTTP answer. | [create-invoker.test.ts](../../packages/core/src/invoker/create-invoker.test.ts): "refuses the scopeKey resolver with the named problem" |
 | E3 | `ok` | Every check passes. | An invoker with `open`, `invoke` and `subscribe`. No HTTP answer. | [create-invoker.test.ts](../../packages/core/src/invoker/create-invoker.test.ts): "accepts the path resolver"; [create-invoker-boot-nonce.test.ts](../../packages/core/src/invoker/create-invoker-boot-nonce.test.ts): "a test or production invoker hands none" |
 
-<!-- src: packages/core/src/invoker/invoker-env.ts:59-66, packages/core/src/invoker/invoker-env.ts:25-35, packages/core/src/invoker/create-invoker.ts:201-264, packages/core/src/invoker/create-invoker.test.ts:115, packages/core/src/invoker/create-invoker.test.ts:123, packages/core/src/invoker/create-invoker.test.ts:131, packages/core/src/invoker/create-invoker-boot-nonce.test.ts:47 -->
+<!-- src: packages/core/src/invoker/invoker-env.ts:59-66, packages/core/src/invoker/invoker-env.ts:25-35, packages/core/src/invoker/create-invoker.ts:202-265, packages/core/src/invoker/create-invoker.test.ts:115, packages/core/src/invoker/create-invoker.test.ts:123, packages/core/src/invoker/create-invoker.test.ts:131, packages/core/src/invoker/create-invoker-boot-nonce.test.ts:47 -->
 
 ## Steps
 
@@ -60,7 +60,7 @@ flowchart TD
 - **S5** The boot nonce is a random text, made once for each invoker. Every command the invoker runs receives it, so a cache of derived data lives for one run.
 - **S6** `open` opens a session, `invoke` runs one action call, `subscribe` streams. Each call to `invoke` starts a span `keelwerk.invoke` and reports one decision to `onDecision`.
 
-<!-- src: packages/core/src/invoker/invoker-app.ts:6-17, packages/core/src/invoker/invoker-env.ts:59-84, packages/core/src/invoker/invoker-options.ts:28, packages/core/src/invoker/invoker-env.ts:40-48, packages/core/src/invoker/stages/execute.ts:90, packages/core/src/invoker/create-invoker.ts:201-264 -->
+<!-- src: packages/core/src/invoker/invoker-app.ts:6-17, packages/core/src/invoker/invoker-env.ts:59-84, packages/core/src/invoker/invoker-options.ts:28, packages/core/src/invoker/invoker-env.ts:40-48, packages/core/src/invoker/stages/execute.ts:90, packages/core/src/invoker/create-invoker.ts:202-265 -->
 
 ## Settings and limits
 

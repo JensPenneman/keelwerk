@@ -4,7 +4,7 @@
 
 A call takes its tokens and slot, and a command with a prepare step is checked against the storage limits before it starts; a slot is given back when the call ends.
 
-<!-- src: packages/core/src/invoker/stages/admit.ts:14-24, packages/core/src/quotas/admit-prepare.ts:69-104, packages/core/src/invoker/create-invoker.ts:228-230 -->
+<!-- src: packages/core/src/invoker/stages/admit.ts:14-24, packages/core/src/quotas/admit-prepare.ts:69-104, packages/core/src/invoker/create-invoker.ts:229-231 -->
 
 Reached from: [Flows](../flows/README.md), [Life of an action call](life-of-an-action-call.md), [Apply the quotas and admission rules](apply-the-quotas-and-admission-rules.md), [Start a command](start-a-command.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -82,7 +82,7 @@ Links in the diagram: [Charge the request rate and slot](charge-the-request-rate
 - **S7** `core.eventBytes` is read first, then `core.rows`. A counter equal to its limit admits the command.
 - **S8** An effect record at index 0 means the first attempt was admitted before. The unit of a command with `prepare` declares no storage limit at its commit tail, so its decision is stored.
 
-<!-- src: packages/core/src/invoker/stages/admit.ts:14-24, packages/core/src/invoker/create-invoker.ts:228-230, packages/core/src/quotas/admit-prepare.ts:10-68, packages/core/src/quotas/admit-prepare.ts:72, packages/core/src/quotas/is-exempt-from-admission.ts:3-10, packages/core/src/quotas/storage-limits.ts:19-34, packages/core/src/quotas/admit-prepare.ts:77-84, packages/core/src/quotas/admit-prepare.ts:85-99, packages/core/src/quotas/is-unit-exempt-from-tail.ts:9-11, packages/core/src/quotas/is-exempt-from-tail.ts:23-28 -->
+<!-- src: packages/core/src/invoker/stages/admit.ts:14-24, packages/core/src/invoker/create-invoker.ts:229-231, packages/core/src/quotas/admit-prepare.ts:10-68, packages/core/src/quotas/admit-prepare.ts:72, packages/core/src/quotas/is-exempt-from-admission.ts:3-10, packages/core/src/quotas/storage-limits.ts:19-34, packages/core/src/quotas/admit-prepare.ts:77-84, packages/core/src/quotas/admit-prepare.ts:85-99, packages/core/src/quotas/is-unit-exempt-from-tail.ts:9-11, packages/core/src/quotas/is-exempt-from-tail.ts:23-28 -->
 
 ## Settings and limits
 

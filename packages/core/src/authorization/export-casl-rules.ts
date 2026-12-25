@@ -11,6 +11,7 @@ import type { NormalizedRule } from './normalized-rule.ts';
 import { readActionNames } from './read-action-names.ts';
 import type { RuleConditions } from './rule-conditions.ts';
 import { ruleConditions } from './rule-conditions.ts';
+import { takesInput } from './takes-input.ts';
 
 function subjectOf(rule: NormalizedRule): string {
   const { target } = rule;
@@ -73,7 +74,8 @@ function entryOf(
   const { when } = rule.entry;
   // A selector rule covers actions by kind or transport, which a client cannot evaluate, and a `when`
   // that takes the call's input answers per call.
-  if (rule.target.kind === 'selector' || (when !== undefined && when.length > 1)) return serverOnly;
+  if (rule.target.kind === 'selector' || (when !== undefined && takesInput(when, context)))
+    return serverOnly;
   if (when !== undefined && when(context, undefined) !== true) return undefined;
   // A module-level action has no row: the `when` of its rules decides alone.
   if (rule.target.kind === 'module') return whole;

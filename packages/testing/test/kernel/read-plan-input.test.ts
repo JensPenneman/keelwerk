@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { addBooks, commandKit, rules, withCommand } from './support/command-kit.ts';
 import { ada, call } from './support/invoker-kit.ts';
 
-test("the rows a generated get returns are planned without the call's input", async () => {
+test("the rows a generated get returns are planned with the call's input", async () => {
   const hidden: RuleEntry = {
     id: 'library.book.hiddenWhenArchivedAsked',
     module: 'library',
@@ -33,6 +33,6 @@ test("the rows a generated get returns are planned without the call's input", as
     const { list = [] } = (out.ok ? out.value : {}) as { list?: readonly { title?: unknown }[] };
     return list.map((row) => row.title).sort();
   };
-  expect(await titles({ ids, includeArchived: true })).toEqual(['Book 1', 'Book 2']);
+  expect(await titles({ ids, includeArchived: true })).toEqual(['Book 2']);
   expect(await titles({ ids })).toEqual(['Book 1', 'Book 2']);
 });

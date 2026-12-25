@@ -4,7 +4,7 @@
 
 The invoker shapes the output to what the caller may see, maps it to the caller's API version and the host sends the envelope.
 
-<!-- src: packages/core/src/invoker/create-invoker.ts:155-190, packages/transport-http/src/invoke-one.ts:81-117 -->
+<!-- src: packages/core/src/invoker/create-invoker.ts:155-191, packages/transport-http/src/invoke-one.ts:81-117 -->
 
 Reached from: [Life of an action call](life-of-an-action-call.md), [Write rows, events and reactions](write-rows-events-and-reactions.md), [Run and answer an action call](run-and-answer-an-action-call.md).
 
@@ -76,7 +76,7 @@ flowchart TD
 | E5 | `ok` | The output is shaped and translated, and the call is not an accepted command. | 200 with `{ ok: true, value }`; the value is in the caller's API version. | [protocol.test.ts](../../packages/transport-http/test/protocol.test.ts): "invokes an action through host.fetch and echoes the version and request id" |
 | E6 | `ok, accepted` | The call is an asynchronous command that was accepted with a receipt. | 202 with the receipt as `value`; header `preference-applied: respond-async`. | [protocol.test.ts](../../packages/transport-http/test/protocol.test.ts): "answers 202 with the receipt as the value for an accepted command" |
 
-<!-- src: packages/core/src/invoker/stages/shape.ts:224-228, packages/core/src/invoker/stages/shape.ts:234-239, packages/core/src/authorization/check-row-in-plan.ts:34-49, packages/core/src/invoker/map-unknown-error.ts:12-26, packages/core/src/errors/core-error-codes.ts:167, packages/core/src/invoker/create-invoker.ts:220-227, packages/core/src/invoker/create-invoker.ts:181-190, packages/transport-http/src/invoke-one.ts:81-117, packages/core/src/invoker/stages/shape.test.ts:71, packages/core/src/invoker/stages/shape.test.ts:99, packages/core/src/invoker/stages/shape.test.ts:121, packages/testing/test/kernel/invoker-shape.test.ts:61, packages/testing/test/kernel/invoker-limits.test.ts:205, packages/transport-http/test/errors.test.ts:99, packages/transport-http/test/protocol.test.ts:13, packages/transport-http/test/protocol.test.ts:148 -->
+<!-- src: packages/core/src/invoker/stages/shape.ts:228-232, packages/core/src/invoker/stages/shape.ts:238-243, packages/core/src/authorization/check-row-in-plan.ts:34-49, packages/core/src/invoker/map-unknown-error.ts:12-26, packages/core/src/errors/core-error-codes.ts:167, packages/core/src/invoker/create-invoker.ts:221-228, packages/core/src/invoker/create-invoker.ts:182-191, packages/transport-http/src/invoke-one.ts:81-117, packages/core/src/invoker/stages/shape.test.ts:71, packages/core/src/invoker/stages/shape.test.ts:99, packages/core/src/invoker/stages/shape.test.ts:121, packages/testing/test/kernel/invoker-shape.test.ts:61, packages/testing/test/kernel/invoker-limits.test.ts:205, packages/transport-http/test/errors.test.ts:99, packages/transport-http/test/protocol.test.ts:13, packages/transport-http/test/protocol.test.ts:148 -->
 
 ## Steps
 
@@ -94,7 +94,7 @@ flowchart TD
 - **S12** An error from any stage that is neither core nor declared becomes `core.internal` (E4); its original is kept as cause. `translateError` gives errors the caller's version.
 - **S13** An accepted receipt answers 202 with `value` and `receipt` and the header `preference-applied: respond-async`; any other success answers 200 with `keepMasked` and `toWire` of the output.
 
-<!-- src: packages/core/src/invoker/create-invoker.ts:155-190, packages/core/src/invoker/stages/shape.ts:222-248, packages/core/src/invoker/stages/translate.ts:17-25, packages/core/src/invoker/create-invoker.ts:220-227, packages/core/src/invoker/create-invoker.ts:238-258, packages/core/src/invoker/map-unknown-error.ts:12-26, packages/transport-http/src/invoke-one.ts:81-117, packages/transport-http/src/invoke-endpoint.ts:18-25, packages/transport-http/src/error-response.ts:18-30, packages/core/src/registry/action-entry-of.ts:139-152, packages/core/src/invoker/stages/entity-output-of.ts:18-29, packages/core/src/authorization/mask-row.ts:11-29, packages/core/src/invoker/stages/shape.ts:72-77, packages/core/src/invoker/stages/shape.test.ts:113-120 -->
+<!-- src: packages/core/src/invoker/create-invoker.ts:155-191, packages/core/src/invoker/stages/shape.ts:226-252, packages/core/src/invoker/stages/translate.ts:17-25, packages/core/src/invoker/create-invoker.ts:221-228, packages/core/src/invoker/create-invoker.ts:239-259, packages/core/src/invoker/map-unknown-error.ts:12-26, packages/transport-http/src/invoke-one.ts:81-117, packages/transport-http/src/invoke-endpoint.ts:18-25, packages/transport-http/src/error-response.ts:18-30, packages/core/src/registry/action-entry-of.ts:139-152, packages/core/src/invoker/stages/entity-output-of.ts:18-29, packages/core/src/authorization/mask-row.ts:11-29, packages/core/src/invoker/stages/shape.ts:72-77, packages/core/src/invoker/stages/shape.test.ts:113-120 -->
 
 ## Settings and limits
 

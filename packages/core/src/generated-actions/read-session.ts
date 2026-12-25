@@ -23,7 +23,7 @@ export interface ReadSession {
   present(rows: readonly StorageRow[]): Promise<readonly StorageRow[]>;
 }
 
-/** The session of a generated read: the plan of the invoked action for this principal. */
+/** The session of a generated read: the plan of the invoked action for this principal and this input. */
 export function readSession(input: GeneratedReadInput): ReadSession {
   const { entry, unit, registry } = input;
   const view = callerView({
@@ -32,6 +32,7 @@ export function readSession(input: GeneratedReadInput): ReadSession {
     action: input.action,
     context: principalContextOf(registry, input.principal, input.scope, input.tokens.flags),
     transport: input.transport,
+    input: input.input,
   });
   const answerer: RelationAnswerer = async (ref, node, ids) => {
     const related = registry.entities.get(ref);

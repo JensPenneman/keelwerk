@@ -98,12 +98,14 @@ async function shapeRows(
     }
     return row;
   });
+  const action = plannedAs(entry, input.action, form);
   const view = callerView({
     entry,
     rules: input.rules,
-    action: plannedAs(entry, input.action, form),
+    action,
     context: principalContextOf(input.registry, input.principal, input.scope, input.flags),
     transport: input.transport,
+    input: action === input.action ? input.value : undefined,
   });
   const answerer = input.relations ?? noRelations;
   const matches = await createRowMatcher([view.plan.where], list, {
@@ -193,6 +195,8 @@ export interface ShapeInput {
   readonly environment: RowEnvironment;
   /** Finds the entity rows of an output; default: read from the registry on every call (the invoker memoises it). */
   readonly outputOf?: (action: ActionEntry) => EntityOutput | undefined;
+  /** The call's input, which a rule's `when` receives where the rows are planned as the invoked query. */
+  readonly value?: unknown;
   /** The handler's output, after the output translation. */
   readonly output: unknown;
   /** The reference a replayed entity command kept: it stands in for a row the caller may not read, or that is gone. */

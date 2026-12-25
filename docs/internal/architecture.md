@@ -3598,18 +3598,23 @@ actions (section 8.4): a call of a kind the allow does not name is refused when 
 the app is defined. The kernel's view rules outside the registry and the default rules of a
 module's own service principal are the core's own and stand outside this check.
 
-A rule's `when` receives the call's input wherever the call is judged: the gate, the target and
-the rows the call writes, the notice row of `config.set` before its values are stored included.
+A rule's `when` receives the call's input wherever the call is judged: the gate, the target, the
+rows a read selects, returns and masks, and the rows the call writes, the notice row of
+`config.set` before its values are stored included.
 At an item of `set` it receives the item's own input, as the single action the item stands for
 receives its call's; the gate of the `set` call receives the whole batch. A rule over `set` covers
 the four operations it batches: its `when` reads the whole batch at that gate and each item's own
 input at the item and its row, so a `when` that reads the batch acts at that gate alone, and an
 allow whose `when` reads an item's input does not open that gate. Where no call input is known (a
 caller's reads inside a handler, the ability of a caller, the client export, the runtime's own
-writes) it receives `undefined`. The plan that selects and masks the rows a read returns or an
-answer carries has no input either: the rows of the generated `get`, `query`, `watch`, `changes`
-and the other generated reads are planned with `undefined`, while their gate receives the input.
-`ability.can(action, input)` gives its input to the gate; its plan, as `ability.plan`, has none.
+writes) it receives `undefined`. The plan of the invoked read has the call's input, in the store and
+in process alike: the generated reads, `watch` included, and a custom query mounted on an entity,
+for the rows of that entity. A plan made for another action has none: the rows the answer of a
+command carries, the rows of a module's own query, the rows of another entity a handler reads, the
+types a live connection names, and the check a state token keeps of what its caller could see. A
+client that names another input between two reads asks for a full read, since no change is reported
+for the rows a rule then opens or closes. `ability.can(action, input)` gives its input to the gate;
+its plan, as `ability.plan`, has none.
 `defineApp` runs the `when` of every enabled rule over a selector or over an entity's actions
 once on an inert context without an input and refuses one that throws (`whenFailsWithoutInput`),
 so such a `when` reads its input as optional. A rule
@@ -4077,9 +4082,9 @@ writes of the entity is judged by what happened to it.
     `where` is every row too: a create meets that deny on every new row, a change by its `where`;
   - an allow with a `check` that is not every row over an action that can create a row, and an
     allow whose `check` is no row over any action but the generated reads and `read`;
-  - a rule whose `when` declares the call's input, `(ctx, input) => ...`; a `when` that declares
-    the context alone is answered as without an input, and so is one that takes the input through
-    a default value or a rest parameter;
+  - a rule whose `when` takes the call's input: it declares it, `(ctx, input) => ...`, it reads it
+    through a default value or a rest parameter, or it answers otherwise with an input than without.
+    A `when` that reads the context alone is answered here;
   - a rule whose `when`, or an entity rule whose `where` or `check`, reads `ctx.flags`;
   - a rule whose `where` orders a field (`lt`, `lte`, `gt`, `gte`) against anything but a number.
     Against a number the export adds that the field has a value;

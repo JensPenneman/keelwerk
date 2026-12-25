@@ -2753,13 +2753,13 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      creates passes an allow of its own. An allow names the principal kinds it admits or says
      `public: true`; `defineApp` refuses `allowWithoutPrincipal`, `publicRuleConflict` and
      `unknownPrincipalKind` for every enabled rule of every source, and a frozen principal is of one
-     of the five kinds. A rule's `when` receives the call's input at the gate, the target and the
-     rows a call writes, and `undefined` in the plan of the rows a read returns or an answer
-     carries, the generated `get`, `query`, `watch` and `changes` included; `whenFailsWithoutInput`
+     of the five kinds. A rule's `when` receives the call's input at the gate, the target, the rows
+     the invoked read selects, returns and masks, and the rows a call writes, and `undefined` in a
+     plan made for another action, as for the rows a command's answer carries; `whenFailsWithoutInput`
      refuses a `when` over a selector or an entity's actions that throws without one.
      `core.commandReceipt.submitter` names `user`, `service`, `operator` and `system`. The client
      export carries a rule's `where`, never its `check`, and marks a rule `serverOnly` where the
-     `check` is the server's to judge, where the `when` declares the call's input, where the rule
+     `check` is the server's to judge, where the `when` takes the call's input, where the rule
      reads `ctx.flags`, where the `where` orders a field against anything but a number, where it
      compares a field whose wire text is not the value the rule holds and where it compares a
      personal field. Section 8.7 lists these cases and the shapes the export does not express, for

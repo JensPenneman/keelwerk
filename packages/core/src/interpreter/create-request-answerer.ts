@@ -25,6 +25,8 @@ export interface AnswererOptions {
   readonly transport: string | null;
   /** The invoked action: its plan serves `ctx.target`. */
   readonly action?: ActionEntry;
+  /** The call's input, which a rule's `when` receives in the plan of the invoked query. */
+  readonly input?: unknown;
   readonly inScope: ScopeRunner;
   readonly contexts: ContextFactory;
   /** Produces the `queryState` of a `query` load; default: the decimal position. */
@@ -43,7 +45,7 @@ export interface AnswererOptions {
 export function createRequestAnswerer(options: AnswererOptions): RequestAnswerer {
   const deps: AnswerDeps = {
     ...(options.action === undefined ? {} : { action: options.action }),
-    views: createCallerViews(options.rules, options.action, options.transport),
+    views: createCallerViews(options.rules, options.action, options.transport, options.input),
     inScope: options.inScope,
     contexts: options.contexts,
     authorities: options.authorities,

@@ -83,7 +83,7 @@ flowchart TD
 - The entity page defaults and maximum bound the page size; a larger size is cut to the maximum.
 - The default `queryState` is the decimal position; the invoker supplies the sealed token of the scope in place of it.
 
-<!-- src: packages/core/src/interpreter/plan-query-description.ts:20-23, packages/core/src/interpreter/create-request-answerer.ts:44-54 -->
+<!-- src: packages/core/src/interpreter/plan-query-description.ts:20-23, packages/core/src/interpreter/create-request-answerer.ts:46-56 -->
 
 ## Where to go next
 

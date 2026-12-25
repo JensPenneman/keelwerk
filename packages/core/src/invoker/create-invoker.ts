@@ -162,6 +162,7 @@ async function run(
       registry,
       rules,
       action,
+      value: input,
       principal: session.principal,
       scope: answered.scope,
       flags,

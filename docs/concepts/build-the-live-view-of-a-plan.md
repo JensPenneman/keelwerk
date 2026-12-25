@@ -4,7 +4,7 @@
 
 The kernel builds one subscriber's view of an entity: the plan compiled for the caller, the filter, the plan key and the token checks the hub needs.
 
-<!-- src: packages/core/src/invoker/create-live-kernel.ts:57-293, packages/core/src/invoker/live-plan-key-of.ts:5-30 -->
+<!-- src: packages/core/src/invoker/create-live-kernel.ts:57-294, packages/core/src/invoker/live-plan-key-of.ts:5-30 -->
 
 Reached from: [Set up a subscribe](set-up-a-subscribe.md), [Keep a live connection](keep-a-live-connection.md).
 
@@ -73,7 +73,7 @@ Links in the diagram: [Check a live filter](check-a-live-filter.md).
 | E7 | `passed through` | The filter guard refuses the filter. | The error of [Check a live filter](check-a-live-filter.md). | [create-live-kernel.test.ts](../../packages/core/src/invoker/create-live-kernel.test.ts): "a filter on a hidden field is forbidden" |
 | E8 | `ok` | Every check passes. | A view with the plan key, the selection and the checks of `inFilter`, `inIds`, `present`, `token` and `judge`. | [create-live-kernel.test.ts](../../packages/core/src/invoker/create-live-kernel.test.ts): "equal plans give equal planKeys, another subject or kind of principal another" |
 
-<!-- src: packages/core/src/invoker/create-live-kernel.ts:68-69, packages/core/src/invoker/create-live-kernel.ts:73-75, packages/core/src/invoker/create-live-kernel.ts:89-92, packages/core/src/invoker/parse-watch-input.ts:15-27, packages/core/src/invoker/create-live-kernel.ts:95-101, packages/core/src/invoker/create-live-kernel.ts:102, packages/core/src/invoker/create-live-kernel.ts:130-177, packages/core/src/invoker/create-live-kernel.test.ts:36, packages/core/src/invoker/create-live-kernel.test.ts:61, packages/core/src/invoker/create-live-kernel.test.ts:69, packages/core/src/invoker/create-live-kernel.test.ts:86, packages/core/src/invoker/create-live-kernel.test.ts:200, packages/core/src/invoker/create-live-kernel.test.ts:216 -->
+<!-- src: packages/core/src/invoker/create-live-kernel.ts:68-69, packages/core/src/invoker/create-live-kernel.ts:73-75, packages/core/src/invoker/create-live-kernel.ts:89-92, packages/core/src/invoker/parse-watch-input.ts:15-27, packages/core/src/invoker/create-live-kernel.ts:95-101, packages/core/src/invoker/create-live-kernel.ts:102, packages/core/src/invoker/create-live-kernel.ts:131-178, packages/core/src/invoker/create-live-kernel.test.ts:36, packages/core/src/invoker/create-live-kernel.test.ts:61, packages/core/src/invoker/create-live-kernel.test.ts:69, packages/core/src/invoker/create-live-kernel.test.ts:86, packages/core/src/invoker/create-live-kernel.test.ts:200, packages/core/src/invoker/create-live-kernel.test.ts:216 -->
 
 ## Steps
 
@@ -87,7 +87,7 @@ Links in the diagram: [Check a live filter](check-a-live-filter.md).
 - **S8** A refusal of the guard is handed on unchanged.
 - **S9** The plan key is a hash of the plan's kind, `where`, maskable fields, allow and deny clauses, and, for a kernel view, its members. Subscribers with the same key share one present and one disclosure pass.
 
-<!-- src: packages/core/src/invoker/create-live-kernel.ts:57-125, packages/core/src/invoker/watch-action-of.ts:13-21, packages/core/src/invoker/same-session.ts:4-6, packages/core/src/invoker/parse-watch-input.ts:15-39, packages/core/src/invoker/create-live-kernel.ts:95-102, packages/core/src/invoker/live-plan-key-of.ts:5-30, packages/core/src/invoker/create-live-kernel-prepare.test.ts:64 -->
+<!-- src: packages/core/src/invoker/create-live-kernel.ts:57-126, packages/core/src/invoker/watch-action-of.ts:13-21, packages/core/src/invoker/same-session.ts:4-6, packages/core/src/invoker/parse-watch-input.ts:15-39, packages/core/src/invoker/create-live-kernel.ts:95-102, packages/core/src/invoker/live-plan-key-of.ts:5-30, packages/core/src/invoker/create-live-kernel-prepare.test.ts:64 -->
 
 ## Settings and limits
 

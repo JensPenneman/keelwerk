@@ -56,6 +56,23 @@ describe('createCallerViews', () => {
     );
   });
 
+  test("a rule's when receives the input in the plan of the invoked query, and none in another", () => {
+    const seen: unknown[] = [];
+    const noting = normalizeRule(
+      ruleEntry({
+        id: 'doc.post.noting',
+        effect: 'allow',
+        actions: ['read'],
+        when: (_ctx, input) => seen.push(input) > 0,
+      }),
+    );
+    const input = { limit: 7 };
+    createCallerViews([noting], query, null, input)(entry, context);
+    createCallerViews([noting], command, null, input)(entry, context);
+    createCallerViews([noting], undefined, null, input)(entry, context);
+    expect(seen).toEqual([input, undefined, undefined]);
+  });
+
   test('a query on its own entity is planned as invoked', () => {
     expect(createCallerViews([readers], query, null)(entry, context).plan.action).toBe(
       'doc.post.search',

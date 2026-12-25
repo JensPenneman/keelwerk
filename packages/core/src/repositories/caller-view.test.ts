@@ -29,6 +29,7 @@ function planOf(rules: readonly NormalizedRule[], transport: string | null) {
     action,
     context: context(),
     transport,
+    input: undefined,
   }).plan;
 }
 

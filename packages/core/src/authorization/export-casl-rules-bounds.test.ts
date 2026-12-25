@@ -166,9 +166,25 @@ describe('the client export stays within the gate and the plans (section 8.7)', 
   test("a rule whose when takes the input is the server's; a when over the caller is answered", () => {
     for (const effect of ['allow', 'deny'] as const) {
       const byInput = (_ctx: unknown, input: unknown) => input !== undefined;
-      expect(exported(rule({ ...base, effect, when: byInput }))).toEqual([
-        expect.objectContaining({ serverOnly: true }),
-      ]);
+      const declared = (_ctx: unknown, _input: unknown) => true;
+      for (const when of [byInput, declared])
+        expect(exported(rule({ ...base, effect, when }))).toEqual([
+          expect.objectContaining({ serverOnly: true }),
+        ]);
+      const reads: ((ctx: unknown, input: unknown) => boolean)[] = [
+        (_ctx, input = undefined) => input !== undefined,
+        (_ctx, input = {}) => (input as { limit?: unknown }).limit === 7,
+        (_ctx, input = {}) => 'limit' in (input as object),
+        (...given) => (given[1] as { limit?: unknown }).limit === 7,
+        (...given) => Object.keys(given[1] ?? {}).length > 0,
+        (...given) => (given[1] as { range: { from: number } }).range.from === 7,
+      ];
+      for (const when of reads) {
+        expect(when.length).toBeLessThan(2);
+        expect(exported(rule({ ...base, effect, when }))).toEqual([
+          expect.objectContaining({ serverOnly: true }),
+        ]);
+      }
       expect(exported(rule({ ...base, effect, when: () => false }))).toEqual([]);
       const [one] = exported(
         rule({ ...base, effect, when: (ctx) => ctx.principal.kind === 'user' }),

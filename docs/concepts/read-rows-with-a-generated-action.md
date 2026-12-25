@@ -62,7 +62,7 @@ flowchart TD
 - **S5** The head is the unit's first statement, `0` for a scope that never appended. The `state` a read returns describes the snapshot its rows come from.
 - **S6** The read gets the unit, entity, action, principal, rules, transport, input and head, and the data its state tokens need: epoch, flags and sealing key. It reads under the caller's read plan and shows no hidden, sealed, verifier or secret field.
 
-<!-- src: packages/core/src/generated-actions/run-generated-read.ts:45-93, packages/core/src/generated-actions/generated-read-input.ts:11-28, packages/core/src/generated-actions/read-session.ts:26-62, packages/core/src/generated-actions/register-generated-actions.ts:24-43 -->
+<!-- src: packages/core/src/generated-actions/run-generated-read.ts:45-93, packages/core/src/generated-actions/generated-read-input.ts:11-28, packages/core/src/generated-actions/read-session.ts:26-63, packages/core/src/generated-actions/register-generated-actions.ts:24-43 -->
 
 The reads have their own pages:
 

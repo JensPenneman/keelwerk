@@ -62,7 +62,7 @@ flowchart TD
 - **S4** The charges of all rules are validated: the `admit` charges when they are taken, the failure-only charges at once.
 - **S5** The `admit` charges are taken in one short unit and a failure-only bucket is read without taking; a wait of either refuses the call and releases the slot.
 
-<!-- src: packages/core/src/admission/run-admission.ts:60-144, packages/core/src/admission/token-bucket-policy.ts:16-36, packages/core/src/invoker/create-invoker.ts:228-237 -->
+<!-- src: packages/core/src/admission/run-admission.ts:60-144, packages/core/src/admission/token-bucket-policy.ts:16-36, packages/core/src/invoker/create-invoker.ts:229-238 -->
 
 ## Settings and limits
 

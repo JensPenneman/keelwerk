@@ -77,7 +77,7 @@ flowchart TD
 
 After a failure, the invoker passes the error through `translateError`, which gives it the code and issue paths of the caller's version. Kind, message, retry hints and `details` of a declared error stay as they are.
 
-<!-- src: packages/core/src/invoker/stages/translate.ts:10-40, packages/core/src/api-versions/apply-version-changes.ts:9-28, packages/core/src/api-versions/translate-input.ts:8-38, packages/core/src/api-versions/translate-output.ts:8-30, packages/core/src/api-versions/apply-transform.ts:6-38, packages/core/src/api-versions/apply-output-transform.ts:7-21, packages/core/src/invoker/create-invoker.ts:125, packages/core/src/invoker/create-invoker.ts:179, packages/core/src/invoker/create-invoker.ts:253-257, packages/core/src/api-versions/translate-error.ts:6-41, packages/core/src/invoker/subscription-item-of.ts:24 -->
+<!-- src: packages/core/src/invoker/stages/translate.ts:10-40, packages/core/src/api-versions/apply-version-changes.ts:9-28, packages/core/src/api-versions/translate-input.ts:8-38, packages/core/src/api-versions/translate-output.ts:8-30, packages/core/src/api-versions/apply-transform.ts:6-38, packages/core/src/api-versions/apply-output-transform.ts:7-21, packages/core/src/invoker/create-invoker.ts:125, packages/core/src/invoker/create-invoker.ts:180, packages/core/src/invoker/create-invoker.ts:254-258, packages/core/src/api-versions/translate-error.ts:6-41, packages/core/src/invoker/subscription-item-of.ts:24 -->
 
 ## Settings and limits
 

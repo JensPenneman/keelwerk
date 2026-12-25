@@ -34,12 +34,21 @@ export interface CallerViewInput {
   readonly context: PrincipalContext;
   /** The transport the gate judged the call under (`gateTransportOf`): it selects the rules bound to transports. `null`: unknown, where every deny that lists transports applies. */
   readonly transport: string | null;
+  /** What a rule's `when` receives: the call's input where `action` is the call's own, else `undefined`. */
+  readonly input: unknown;
 }
 
 /** The caller's view of an entity (section 8.4): its read plan, compiled once, and the mask. */
 export function callerView(input: CallerViewInput): CallerView {
   const { entry, rules, action, context, transport } = input;
-  const plan = compilePlan({ rules, action, entity: entry.descriptor, context, transport });
+  const plan = compilePlan({
+    rules,
+    action,
+    entity: entry.descriptor,
+    context,
+    transport,
+    input: input.input,
+  });
   return {
     plan,
     select(where, sortFields) {

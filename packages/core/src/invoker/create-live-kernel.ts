@@ -119,6 +119,7 @@ export function createLiveKernel(
       action,
       context: principalContextOf(registry, other.principal, scope, flags),
       transport,
+      input,
     });
     const { plan } = caller;
     const idsCondition: Condition | undefined =

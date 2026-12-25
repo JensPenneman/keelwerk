@@ -4,7 +4,7 @@
 
 After a call ends with an error its action declares, the failure-only buckets of the admission rules are charged, so a failed attempt counts although its own unit rolled back.
 
-<!-- src: packages/core/src/admission/charge-failure-buckets.ts:14-33, packages/core/src/invoker/create-invoker.ts:228-237 -->
+<!-- src: packages/core/src/admission/charge-failure-buckets.ts:14-33, packages/core/src/invoker/create-invoker.ts:229-238 -->
 
 Reached from: [Run the admission rules](run-the-admission-rules.md), [Apply the quotas and admission rules](apply-the-quotas-and-admission-rules.md), [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -53,7 +53,7 @@ flowchart TD
 - **S2** The charges come from the `onDeclaredError` part of each admission rule's answer. Admission checks their numbers before the action runs.
 - **S3** The charges are taken in one short read-write unit of the call's scope, in hash order so two calls never lock the same buckets in opposite orders. Taking never changes the outcome.
 
-<!-- src: packages/core/src/admission/charge-failure-buckets.ts:5-13, packages/core/src/admission/run-admission.ts:98-100, packages/core/src/admission/take-charges.ts:17-24, packages/core/src/invoker/create-invoker.ts:228-237 -->
+<!-- src: packages/core/src/admission/charge-failure-buckets.ts:5-13, packages/core/src/admission/run-admission.ts:98-100, packages/core/src/admission/take-charges.ts:17-24, packages/core/src/invoker/create-invoker.ts:229-238 -->
 
 ## Settings and limits
 

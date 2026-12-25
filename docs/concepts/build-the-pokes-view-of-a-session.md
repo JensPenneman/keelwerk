@@ -56,7 +56,7 @@ Links in the diagram: [Decide whether a change concerns a principal](decide-whet
 | E3 | `passed through` | The flag snapshot or the scope's token key cannot be read. | The error, unchanged; at set-up this refuses the subscribe. | [create-live-pokes-view.ts](../../packages/core/src/invoker/create-live-pokes-view.ts):57-69 |
 | E4 | `continues` | The view is built. | No answer is sent here; the subscription goes on with the view. | [create-live-pokes-view.test.ts](../../packages/core/src/invoker/create-live-pokes-view.test.ts): "names the entity a deny bound to X would hide, over Y but not without a transport" |
 
-<!-- src: packages/core/src/invoker/create-live-pokes-view.ts:41-44, packages/core/src/invoker/create-live-pokes-view.ts:48-50, packages/core/src/invoker/create-live-pokes-view.ts:57-69, packages/core/src/invoker/create-live-pokes-view.ts:96-117, packages/core/src/invoker/create-live-pokes-view.test.ts:7 -->
+<!-- src: packages/core/src/invoker/create-live-pokes-view.ts:41-44, packages/core/src/invoker/create-live-pokes-view.ts:48-50, packages/core/src/invoker/create-live-pokes-view.ts:57-69, packages/core/src/invoker/create-live-pokes-view.ts:103-124, packages/core/src/invoker/create-live-pokes-view.test.ts:7 -->
 
 ## Steps
 
@@ -68,13 +68,13 @@ Links in the diagram: [Decide whether a change concerns a principal](decide-whet
 - **S6** A plan that selects rows with a `where` and no relation quantifier gets a concern test; every other plan counts every change as concerning the principal.
 - **S7** The key is a SHA-256 hash over the sorted pairs of entity and token check, so equal keys poke alike. The view also offers `stateToken(entity, position)`, which refuses an entity outside the view, and `token(position)`; the check of a pokes token is the first 8 characters of a hash of the key and the API version.
 
-<!-- src: packages/core/src/invoker/create-live-pokes-view.ts:41-44, packages/core/src/invoker/register-pokes-view.ts:23-39, packages/core/src/invoker/create-live-pokes-view.ts:48-50, packages/core/src/invoker/create-live-pokes-view.ts:57-69, packages/core/src/invoker/create-live-pokes-view.ts:70-81, packages/core/src/invoker/create-live-pokes-view.ts:83-88, packages/core/src/invoker/create-live-pokes-view.ts:90-94, packages/core/src/invoker/create-live-pokes-view.ts:101-109, packages/core/src/live/live-pokes-view.ts:9-14 -->
+<!-- src: packages/core/src/invoker/create-live-pokes-view.ts:41-44, packages/core/src/invoker/register-pokes-view.ts:23-39, packages/core/src/invoker/create-live-pokes-view.ts:48-50, packages/core/src/invoker/create-live-pokes-view.ts:57-69, packages/core/src/invoker/create-live-pokes-view.ts:70-88, packages/core/src/invoker/create-live-pokes-view.ts:90-95, packages/core/src/invoker/create-live-pokes-view.ts:97-101, packages/core/src/invoker/create-live-pokes-view.ts:108-116, packages/core/src/live/live-pokes-view.ts:9-14 -->
 
 ## Settings and limits
 
 - Entities of an `invocation` kind, such as command receipts and effects, are never in the view. The submitter follows its own with the generated `watch` and `ids`.
 
-<!-- src: packages/core/src/live/live-pokes-view.ts:9-14, packages/core/src/invoker/create-live-pokes-view.ts:74-80 -->
+<!-- src: packages/core/src/live/live-pokes-view.ts:9-14, packages/core/src/invoker/create-live-pokes-view.ts:74-87 -->
 
 ## Where to go next
 

@@ -78,6 +78,7 @@ export async function runReadUnit(
         rules,
         transport: input.transport,
         action,
+        input: input.input,
         inScope,
         contexts,
         authorities,

@@ -4,7 +4,7 @@
 
 A handler reads a flag of the app; the interpreter answers from the invocation's snapshot, or with the declared default, and records the read.
 
-<!-- src: packages/core/src/interpreter/answer-flag.ts:16-33, packages/core/src/interpreter/create-request-answerer.ts:60 -->
+<!-- src: packages/core/src/interpreter/answer-flag.ts:16-33, packages/core/src/interpreter/create-request-answerer.ts:62 -->
 
 Reached from: [Answer a draft with the interpreter](answer-a-draft-with-the-interpreter.md), [Life of an action call](life-of-an-action-call.md), [Flows](../flows/README.md), [@keelwerk/core](../../packages/core/README.md).
 
@@ -68,7 +68,7 @@ Links in the diagram: [Answer a draft with the interpreter](answer-a-draft-with-
 - **S6** The read is stored with its key, variant, reason and rule version (`null` when none), and becomes part of the event's flag list.
 - **S7** `ctx.flags` answers the value alone. `ctx.flagDetails` answers the whole resolution.
 
-<!-- src: packages/core/src/interpreter/dispatch-request.ts:21-24, packages/core/src/flags/flag-spec-of.ts:10-11, packages/core/src/kernel/answer-context.ts:34-35, packages/core/src/flags/flag-snapshot.ts:4-9, packages/core/src/flags/default-flag-resolution.ts:12-17, packages/core/src/interpreter/answer-flag.ts:26-31, packages/core/src/write-path/open-decision.ts:133-135, packages/core/src/interpreter/run-read-unit.ts:106-108, packages/core/src/protocol/flag-request.ts:4-10 -->
+<!-- src: packages/core/src/interpreter/dispatch-request.ts:21-24, packages/core/src/flags/flag-spec-of.ts:10-11, packages/core/src/kernel/answer-context.ts:34-35, packages/core/src/flags/flag-snapshot.ts:4-9, packages/core/src/flags/default-flag-resolution.ts:12-17, packages/core/src/interpreter/answer-flag.ts:26-31, packages/core/src/write-path/open-decision.ts:133-135, packages/core/src/interpreter/run-read-unit.ts:107-109, packages/core/src/protocol/flag-request.ts:4-10 -->
 
 ## Settings and limits
 
