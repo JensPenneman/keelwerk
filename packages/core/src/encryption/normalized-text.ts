@@ -1,7 +1,11 @@
+import { canonicalDecimal } from '../conditions/canonical-decimal.ts';
 import type { NormalizerEntry } from '../fields/normalizer-registry.ts';
 import type { FieldDescriptor } from '../storage/field-descriptor.ts';
 
-/** The kind's canonical text (14.7.9.3 `exact`): decimal integers, RFC 3339 instants with milliseconds, strings as written. */
+/**
+ * The kind's canonical text (14.7.9.3 `exact`): decimal integers, decimals with the digits of the
+ * field's scale, RFC 3339 instants with milliseconds, strings as written.
+ */
 function canonicalText(field: FieldDescriptor, value: unknown): string | undefined {
   switch (field.kind) {
     case 'string':
@@ -10,8 +14,10 @@ function canonicalText(field: FieldDescriptor, value: unknown): string | undefin
     case 'subject':
     case 'ref':
     case 'timeZone':
-    case 'decimal':
       return typeof value === 'string' ? value : undefined;
+    case 'decimal':
+      if (typeof value !== 'string') return undefined;
+      return canonicalDecimal(value, field.constraints.scale ?? 0) ?? value;
     case 'integer':
       if (typeof value === 'bigint') return value.toString();
       if (typeof value === 'number' && Number.isSafeInteger(value)) return value.toString();

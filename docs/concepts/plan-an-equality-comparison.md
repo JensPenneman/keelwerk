@@ -62,10 +62,10 @@ flowchart TD
 - **S2** A tag is truncated when the field's `params.eq.bits` is below 128. A truncated tag answers a positive `eq` or `in` only, outside a quantifier.
 - **S3** `in` and `nin` carry a list of operands; `eq` and `ne` carry one.
 - **S4** An `in` or `nin` operand that is not an array is refused before any tag is made.
-- **S5** Each operand is normalised by the field's normaliser. An operand that does not fit is an error, never a silent miss.
+- **S5** Each operand is normalised by the field's normaliser. A decimal takes the digits of the field's scale first, as a stored value does, so `10` and `10.00` give one tag. An operand that does not fit is an error, never a silent miss.
 - **S6** The tag is derived from the field's index key and the normalised text. A truncated tag marks the plan `approximate`: the unsealed value decides afterwards.
 
-<!-- src: packages/core/src/encryption/plan-encryption.ts:82-109, packages/core/src/encryption/plan-encryption.ts:19 -->
+<!-- src: packages/core/src/encryption/plan-encryption.ts:82-109, packages/core/src/encryption/plan-encryption.ts:19, packages/core/src/encryption/normalized-text.ts:18-20, packages/core/src/encryption/normalized-text.test.ts:25, packages/testing/test/kernel/decimal-rules.test.ts:5 -->
 
 ## Settings and limits
 

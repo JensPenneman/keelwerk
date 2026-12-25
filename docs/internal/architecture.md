@@ -8800,8 +8800,8 @@ The normaliser `N` defines equality for the field in both interpreters of the co
 compiled one compares tags of `N(value)`; the in-memory one compares `N(stored)` with `N(operand)`.
 Every operator, uniqueness and search tokens use it; the stored value keeps its written form.
 
-- `exact`: the kind's canonical encoding (decimal integers and decimals, RFC 3339 instants with
-  milliseconds, strings as written).
+- `exact`: the kind's canonical encoding (decimal integers, decimals with the digits of the field's
+  scale, RFC 3339 instants with milliseconds, strings as written).
 - `nfc`, the default for strings: Unicode NFC, so a composed and a decomposed "é" are equal
   (decision point 66).
 - `caseless`: NFKC, then locale-independent lower case.
