@@ -1,6 +1,6 @@
 import type { Condition } from '../conditions/condition.ts';
-import type { FieldKind } from '../storage/field-kind.ts';
 import { isAlways } from './is-always.ts';
+import { type ExportKind, readsAsWritten } from './reads-as-written.ts';
 
 type Mongo = Readonly<Record<string, unknown>>;
 
@@ -17,33 +17,16 @@ function allOf(parts: readonly (Mongo | undefined)[]): Mongo[] | undefined {
   return done;
 }
 
-/**
- * The kinds whose value a client's row carries as a rule writes it; every other kind has a wire text of
- * its own. A `personal` field is not among them: it compares by its normaliser, which a client lacks.
- */
-const plainKinds: ReadonlySet<ExportKind | undefined> = new Set([
-  undefined,
-  'string',
-  'text',
-  'enum',
-  'subject',
-  'timeZone',
-  'integer',
-  'serial',
-  'float',
-  'boolean',
-  'list',
-  'set',
-]);
+/** Whether a value is a text, a finite number or a boolean, which JSON carries as it is. */
+function isPlain(value: unknown): boolean {
+  if (typeof value === 'number') return Number.isFinite(value);
+  return typeof value !== 'bigint' && typeof value !== 'object';
+}
 
 /** Whether an operand (or every entry of a list of them) reads the same in the rule and in a client's row. */
 function readsAlike(field: string, value: unknown, kindOf: FieldKindOf | undefined): boolean {
   const values: readonly unknown[] = Array.isArray(value) ? value : [value];
-  return (
-    field !== 'id' &&
-    plainKinds.has(kindOf?.(field)) &&
-    values.every((one) => typeof one !== 'bigint' && typeof one !== 'object')
-  );
+  return field !== 'id' && readsAsWritten(kindOf?.(field)) && values.every(isPlain);
 }
 
 /** A relation quantifier node of a condition. */
@@ -51,9 +34,6 @@ export type RelationNode = Extract<Condition, { readonly relation: string }>;
 
 /** The ids of the rows of the rule's entity that meet a relation quantifier; `undefined` when that set is unbounded. */
 export type RelationReach = (node: RelationNode) => readonly string[] | undefined;
-
-/** What the export reads of a field: its kind, or `personal` for a personal field of any kind. */
-export type ExportKind = FieldKind | 'personal';
 
 /** What the export reads of a field of the rule's entity; `undefined` when it is unknown or a path through a relation. */
 export type FieldKindOf = (field: string) => ExportKind | undefined;
@@ -96,9 +76,7 @@ export function conditionToMongo(
     case 'contains': {
       const kind = kindOf?.(condition.field);
       if (kind === 'list' || kind === 'set') {
-        return readsAlike(condition.field, condition.value, kindOf)
-          ? { [condition.field]: condition.value }
-          : undefined;
+        return isPlain(condition.value) ? { [condition.field]: condition.value } : undefined;
       }
       if ((kind === 'string' || kind === 'text') && typeof condition.value === 'string') {
         return { [condition.field]: { $regex: escaped(condition.value) } };
@@ -119,7 +97,9 @@ export function conditionToMongo(
     }
     case 'or': {
       const parts = allOf(condition.conditions.map((one) => conditionToMongo(one, reach, kindOf)));
-      return parts === undefined ? undefined : { $or: parts };
+      if (parts === undefined) return undefined;
+      // CASL takes no empty `$or`: an or of no conditions is written as one that matches no row.
+      return parts.length === 0 ? { $nor: [{}] } : { $or: parts };
     }
     case 'not': {
       // A quantifier under `not` flips from "at least these ids" to "not these ids": never resolved here.

@@ -1,14 +1,16 @@
+import { conditionFields } from '../conditions/condition-fields.ts';
 import type { PrincipalContext } from '../contexts/principal-context.ts';
 import { ownedPrincipal } from '../principals/owned-principal.ts';
 import type { Principal } from '../principals/principal.ts';
 import type { Scope } from '../storage/scope.ts';
 import type { CaslRule } from './casl-rule.ts';
-import type { ExportKind, RelationNode } from './condition-to-mongo.ts';
+import type { RelationNode } from './condition-to-mongo.ts';
 import { conditionToMongo } from './condition-to-mongo.ts';
 import { isAlways } from './is-always.ts';
 import { isNever } from './is-never.ts';
 import type { NormalizedRule } from './normalized-rule.ts';
 import { readActionNames } from './read-action-names.ts';
+import type { ExportKind } from './reads-as-written.ts';
 import type { RuleConditions } from './rule-conditions.ts';
 import { ruleConditions } from './rule-conditions.ts';
 import { takesInput } from './takes-input.ts';
@@ -21,16 +23,23 @@ function subjectOf(rule: NormalizedRule): string {
 
 /**
  * The action names the rule covers once aliases are expanded; `read` and `manage` stand for their
- * groups. An action named by its reference (`doc.post.update`) is exported by its name.
+ * groups. `read` stands for queries of entities, so a rule over a module names its own reads one by
+ * one. An action named by its reference (`doc.post.update`) is exported by its name where it is
+ * one of the rule's target, and in every rule over a selector; any other keeps the reference.
  */
 function actionsOf(rule: NormalizedRule): readonly string[] {
   const { all, reads, names } = rule.actions;
   if (all) return ['manage'];
   const prefix = `${subjectOf(rule)}.`;
+  const selector = rule.target.kind === 'selector';
   const plain = new Set(
-    [...names].map((name) => (name.startsWith(prefix) ? name.slice(prefix.length) : name)),
+    [...names].map((name) => {
+      if (selector) return name.slice(name.lastIndexOf('.') + 1);
+      return name.startsWith(prefix) ? name.slice(prefix.length) : name;
+    }),
   );
-  return [...(reads ? ['read'] : []), ...[...plain].filter((name) => name !== 'read').sort()];
+  const grouped = reads && rule.target.kind !== 'module' ? ['read'] : [];
+  return [...grouped, ...[...plain].filter((name) => name !== 'read').sort()];
 }
 
 /** The exported action names that read; every other name may write. */
@@ -81,8 +90,12 @@ function entryOf(
   if (rule.target.kind === 'module') return whole;
   const conditions = ruleConditions(rule, context);
   if (isNever(conditions.where)) return undefined;
-  if (serverJudges(rule.effect, whole.action, conditions)) return serverOnly;
+  // CASL takes no empty field list, and such an allow still shows the row: the server judges it.
+  if (rule.effect === 'allow' && rule.fields?.size === 0) return serverOnly;
   const entity = subjectOf(rule);
+  const named = [...(whole.fields ?? []), ...conditionFields(conditions.where).fields];
+  if (named.some((field) => input.fieldKind?.(entity, field) === 'absent')) return serverOnly;
+  if (serverJudges(rule.effect, whole.action, conditions)) return serverOnly;
   // A deny rule never resolves a quantifier: a bounded set of ids would turn "deny these" into "allow the rest".
   const reach =
     input.reach === undefined || rule.effect === 'deny'
@@ -106,8 +119,8 @@ export interface ExportCaslRulesInput {
    */
   readonly reach?: (entity: string, node: RelationNode) => readonly string[] | undefined;
   /**
-   * The kind of a field of an entity, `personal` for a personal field: `contains` and the form of an
-   * operand depend on it.
+   * What a client's row carries of a field of an entity: `contains` and the form of an operand depend
+   * on it, and a rule that names an `absent` field is the server's.
    */
   readonly fieldKind?: (entity: string, field: string) => ExportKind | undefined;
 }
@@ -138,8 +151,11 @@ export function exportCaslRules(given: ExportCaslRulesInput): readonly CaslRule[
   for (const rule of ordered) {
     if (rule.entry.disabled) continue;
     if (rule.principals !== null && !rule.principals.has(input.principal.kind)) continue;
-    // A deny with an empty field list denies the row, as one without a list does.
-    const listed = rule.effect === 'deny' && rule.fields?.size === 0 ? null : rule.fields;
+    // A deny with an empty field list denies the row, as one without a list does, and an action of a
+    // module has no fields.
+    const rowWide =
+      rule.target.kind === 'module' || (rule.effect === 'deny' && rule.fields?.size === 0);
+    const listed = rowWide || rule.fields?.size === 0 ? null : rule.fields;
     const whole: CaslRule = {
       action: actionsOf(rule),
       subject: subjectOf(rule),

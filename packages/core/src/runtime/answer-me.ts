@@ -1,6 +1,8 @@
-import type { ExportKind, RelationNode } from '../authorization/condition-to-mongo.ts';
+import type { RelationNode } from '../authorization/condition-to-mongo.ts';
 import { exportCaslRules } from '../authorization/export-casl-rules.ts';
+import { exportKindOf } from '../authorization/export-kind-of.ts';
 import { normalizeRule } from '../authorization/normalize-rule.ts';
+import type { ExportKind } from '../authorization/reads-as-written.ts';
 import type { MeDocument } from '../core-module/me-document.ts';
 import type { Principal } from '../principals/principal.ts';
 import type { Registry } from '../registry/registry.ts';
@@ -29,22 +31,25 @@ function keyOf(entity: string, node: RelationNode): string {
  * CASL raw-rule shape. A rule with a relation quantifier carries the ids `reach` resolves for it
  * (up to its cap), and is `serverOnly` when `reach` answers `undefined` or is absent. The export
  * is synchronous, so a first pass collects the quantifiers it meets, they are resolved together,
- * and a second pass writes the rules with the answers.
+ * and a second pass writes the rules with the answers. `changed` holds the fields, as
+ * `<entity>.<field>`, that the caller's API version shows in another way: a rule that names one is
+ * `serverOnly`.
  */
 export async function answerMe(
   principal: Principal,
   scope: Scope,
   registry: Pick<Registry, 'rules'> & Partial<Pick<Registry, 'entities'>>,
   reach?: RelationReach,
+  changed: ReadonlySet<string> = new Set(),
 ): Promise<MeDocument> {
   const id = idOf(principal);
   const rules = [...registry.rules.values()]
     .filter((rule) => rule.disabled !== true)
     .map(normalizeRule);
-  const fieldKind = (entity: string, name: string): ExportKind | undefined => {
-    const field = registry.entities?.get(entity)?.descriptor.fields[name];
-    return field === undefined || field.personal === false ? field?.kind : 'personal';
-  };
+  const fieldKind = (entity: string, name: string): ExportKind | undefined =>
+    changed.has(`${entity}.${name}`)
+      ? 'absent'
+      : exportKindOf(registry.entities?.get(entity)?.descriptor, name);
   const asked = new Map<string, { entity: string; node: RelationNode }>();
   if (reach !== undefined) {
     exportCaslRules({

@@ -232,6 +232,15 @@ describe('the client export stays within the gate and the plans (section 8.7)', 
     }
   });
 
+  test("a comparison with a number that is NaN or infinite is the server's", () => {
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY])
+      for (const where of [{ eq: value }, { in: [value] }, { lt: value }]) {
+        const [one] = exported(rule({ ...base, effect: 'deny', where: () => ({ score: where }) }));
+        expect(one).toMatchObject({ serverOnly: true });
+        expect(one).not.toHaveProperty('conditions');
+      }
+  });
+
   test("a comparison with a field whose wire text is another is the server's", () => {
     const id = '0193e4a0-0000-7000-8000-000000000001';
     const day = Temporal.PlainDate.from('2026-12-24');

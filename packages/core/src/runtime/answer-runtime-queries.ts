@@ -1,4 +1,5 @@
 import { metrics } from '@opentelemetry/api';
+import { changedFields } from '../api-versions/changed-fields.ts';
 import { utcDayOf } from '../api-versions/utc-day-of.ts';
 import type { ControlStore } from '../control/control-store.ts';
 import { findControlRows } from '../control/find-control-rows.ts';
@@ -118,6 +119,7 @@ export function answerRuntimeQueries(
                 session.scope,
                 registry,
                 relationReach(options, session.scope, registry),
+                changedFields(registry, app?.source.api, session.apiVersion),
               )
             : answerCapabilities(
                 app === undefined ? coreApiVersions : app.source.api,

@@ -64,7 +64,7 @@ Links in the diagram: [Life of an action call](life-of-an-action-call.md).
 - **S6** Each list is cut at 1000, and `truncated` is true when one was.
 - A lease whose `leaseExpiresAt` lies in the past is held by no process.
 
-<!-- src: packages/core/src/core-module/actions/consumer-list.ts:13-20, packages/core/src/core-module/policies/consumer-list/operators.ts:7-15, packages/core/src/runtime/answer-runtime-queries.ts:86-90, packages/core/src/runtime/job-sources-of.ts:10-28, packages/core/src/runtime/queue-sources.ts:14-46, packages/core/src/runtime/answer-consumer-list.ts:14-54, packages/core/src/core-module/consumer-list-document.ts:1-32, packages/cli/src/commands/consumers/list.ts:19 -->
+<!-- src: packages/core/src/core-module/actions/consumer-list.ts:13-20, packages/core/src/core-module/policies/consumer-list/operators.ts:7-15, packages/core/src/runtime/answer-runtime-queries.ts:87-91, packages/core/src/runtime/job-sources-of.ts:10-28, packages/core/src/runtime/queue-sources.ts:14-46, packages/core/src/runtime/answer-consumer-list.ts:14-54, packages/core/src/core-module/consumer-list-document.ts:1-32, packages/cli/src/commands/consumers/list.ts:19 -->
 
 ## Settings and limits
 

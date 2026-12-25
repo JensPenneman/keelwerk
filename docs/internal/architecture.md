@@ -4090,24 +4090,33 @@ writes of the entity is judged by what happened to it.
     Against a number the export adds that the field has a value;
   - a rule whose `where` compares (`eq`, `ne`, `in`, `nin`, `contains` on a set or a list) a field
     whose wire text is not the value the rule holds: an `id`, a reference, a decimal, an instant, a
-    date, bytes or a wide integer;
+    date, bytes or a wide integer, and a set or a list of these;
+  - a rule whose `where` compares a set or a list in any way but `contains` and `isNull`: CASL's
+    matcher compares it item by item, the server as a whole;
+  - a rule whose `where` or field list names a field the row on the wire does not carry under that
+    name: a secret, a path into another value, and, for a caller on an older API version, a field a
+    later version renames, adds or declares in another way (section 18.2);
   - a rule whose `where` compares a personal field in any way but `isNull`: the server compares it
     by the field's normaliser.
 
   A rule whose `where` is no row for the caller is left out. A module-level rule is decided by its
-  `when`; its `where` and `check` are not run. An action named by its reference goes by its name. A
+  `when`; its `where` and `check` are not run, and its entry names no fields. An action of the rule's
+  target named by its reference goes by its name, and in a rule over a selector every reference does. A
   deny with an empty field list denies the row. `manage` stands for every action and `read` for
   every query, a custom one included, so a client that asks about a query reads the `read` entries
   too.
 
   The export does not express these shapes, and a client asks the server there:
 
-  - a module-level deny with a field list: the server denies the action, the entry names fields;
-  - a rule over a selector that names an action by its reference: the entry carries the reference;
-  - a caller on an older API version: conditions name the fields of the newest version;
+  - an action that a caller's older API version calls by another name: the entry carries the newest;
+  - a value that the output transform of a version change writes in another form without naming the
+    field in its `surface`;
   - a condition on a field the row lists in `$masked`: the row does not carry the value;
-  - a set or a list of references or decimals, and the ids a relation was resolved to: the entry
-    carries the stored form, the row the wire text.
+  - the ids a relation was resolved to: the entry carries the stored form, the row the wire text.
+
+  A test compares the export with the gate, the plans, the masks and the field lists over 30,000
+  drawn sets of rules and rows with a field of every kind, from one fixed seed: what a client reads
+  as allowed, the server allows (`export-casl-rules-comparison.test.ts`).
 
   A client asks the server about the actions a `serverOnly` entry names, and asks an item of a
   `set` by the item's own operation, as the server judges it. Its CASL matcher reads `$and`, `$or`

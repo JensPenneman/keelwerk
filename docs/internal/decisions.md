@@ -2761,7 +2761,9 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      export carries a rule's `where`, never its `check`, and marks a rule `serverOnly` where the
      `check` is the server's to judge, where the `when` takes the call's input, where the rule
      reads `ctx.flags`, where the `where` orders a field against anything but a number, where it
-     compares a field whose wire text is not the value the rule holds and where it compares a
+     compares a field whose wire text is not the value the rule holds, where it compares a set or a
+     list other than by `contains`, where it names a field the caller's row does not carry under that
+     name, an older API version's renamed field included, and where it compares a
      personal field. Section 8.7 lists these cases and the shapes the export does not express, for
      which a client asks the server. Explain says how a create's row and a custom command's rows are
      judged. A condition judged in process compares by the kind of its field, as the
