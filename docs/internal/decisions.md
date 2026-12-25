@@ -2767,8 +2767,8 @@ changes carries a dated amendment. The follow-ups below needed an entry of their
      personal field. Section 8.7 lists these cases and the shapes the export does not express, for
      which a client asks the server. Explain says how a create's row and a custom command's rows are
      judged. A condition judged in process compares by the kind of its field, as the
-     database compares it, and a rule compares a decimal field with plain decimals only. This amends
-     ADR 0005 item 3. Status:
+     database compares it, and a rule compares a decimal field of its own entity with plain decimals
+     only. This amends ADR 0005 item 3. Status:
      decided by the lead 2026-12-24. Applied in: sections 4.4, 4.7 (problems table), 7.3, 8.1, 8.2,
      8.4, 8.5, 8.6, 8.7, 14.3.4 and 15.1.7.
 500. **Rows that are principals** (sections 8.5 and 14.7.5). An entity whose rows are principals

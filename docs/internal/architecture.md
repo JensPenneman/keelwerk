@@ -3606,10 +3606,12 @@ receives its call's; the gate of the `set` call receives the whole batch. A rule
 the four operations it batches: its `when` reads the whole batch at that gate and each item's own
 input at the item and its row, so a `when` that reads the batch acts at that gate alone, and an
 allow whose `when` reads an item's input does not open that gate. Where no call input is known (a
-caller's reads inside a handler, the ability of a caller, the client export, the runtime's own
-writes) it receives `undefined`. The plan of the invoked read has the call's input, in the store and
+caller's reads of another entity inside a handler, the ability of a caller, the runtime's own
+writes) it receives `undefined`. The client export runs a `when` without an input and with an empty
+one that notes each look at it. The plan of the invoked read has the call's input, in the store and
 in process alike: the generated reads, `watch` included, and a custom query mounted on an entity,
-for the rows of that entity. A plan made for another action has none: the rows the answer of a
+for the rows of that entity. A custom live source follows an entity as its `watch`, and a `when`
+there receives the watch input the source is made of. A plan made for another action has none: the rows the answer of a
 command carries, the rows of a module's own query, the rows of another entity a handler reads, the
 types a live connection names, and the check a state token keeps of what its caller could see. A
 client that names another input between two reads asks for a full read, since no change is reported
@@ -4103,8 +4105,9 @@ writes of the entity is judged by what happened to it.
   `when`; its `where` and `check` are not run, and its entry names no fields. An action of the rule's
   target named by its reference goes by its name, and in a rule over a selector every reference does. A
   deny with an empty field list denies the row. `manage` stands for every action and `read` for
-  every query, a custom one included, so a client that asks about a query reads the `read` entries
-  too.
+  every query of an entity, a custom one included, so a client that asks about a query of an entity
+  reads the `read` entries too. A rule over a module covers the module's own queries by their names
+  or by `*`.
 
   The export does not express these shapes, and a client asks the server there:
 
@@ -4112,6 +4115,10 @@ writes of the entity is judged by what happened to it.
   - a value that the output transform of a version change writes in another form without naming the
     field in its `surface`;
   - a condition on a field the row lists in `$masked`: the row does not carry the value;
+  - an action that does not admit the caller by its own declaration (its `principal` list or its
+    scope level): the entry carries the rule alone;
+  - a rule that compares with a number that is NaN or infinite: the entry is the server's to judge;
+  - an allow whose entry would carry an empty field list: the entry is the server's to judge and names no fields;
   - the ids a relation was resolved to: the entry carries the stored form, the row the wire text.
 
   A test compares the export with the gate, the plans, the masks and the field lists over 30,000
@@ -6876,8 +6883,8 @@ Rules that keep the two interpreters equal:
   earlier state or of a live event) read the kinds of the entity's fields: a decimal compares
   numerically, an instant at the millisecond its column keeps, an `id` or a reference as a UUID in
   any letter case, a personal text by its normaliser, every other value as it is. A rule compares a
-  decimal with plain decimal texts only (digits, an optional sign, one optional point), so the value
-  is one number in both interpreters; any other value ends the call with `core.internal` when the
+  decimal field of its own entity with plain decimals only (digits, an optional sign, one optional
+  point), so the value is one number in both interpreters; any other value ends the call with `core.internal` when the
   condition is built. (Added 2026-12-24, register entry 499.)
 - Personal fields compare normalised values: the compiled interpreter compares tags of `N(value)`,
   the in-memory one compares `N(stored)` with `N(operand)`, where `N` is the field's normaliser
