@@ -52,12 +52,12 @@
   "devDependencies": {
     "@keelwerk/testing": "workspace:*",
     "@types/pg": "8.23.1",
-    "fast-check": "4.11.0",
+    "fast-check": "5.0.1",
     "pg": "8.23.1",
     "vitest": "5.1.2"
   },
   "peerDependencies": {
-    "fast-check": "4.11.0"
+    "fast-check": "5.0.1"
   },
   "peerDependenciesMeta": {
     "fast-check": {
