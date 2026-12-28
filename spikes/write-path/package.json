@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@keelwerk/testing": "workspace:*",
-    "@testcontainers/postgresql": "12.2.3",
+    "@testcontainers/postgresql": "12.2.4",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "pg": "8.23.1",
